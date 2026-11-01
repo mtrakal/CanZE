@@ -133,9 +133,9 @@ data/          Repository (ObdRepository, SettingsRepository, …)
 
 ## Samostatné featury (kdykoli po fázi 2)
 
-- [ ] **F.1** BLE dongly (Vgate iCar Pro BLE, Veepeak BLE, …): `BleTransport` (GATT, služby
-      `FFF0`/`FFE0`, notifikace) + skenování v nastavení. Hodně levných donglů je jen BLE a
-      v seznamu spárovaných zařízení se vůbec neobjeví. Dělat silnějším modelem.
+- [x] **F.1** BLE dongly (Vgate iCar Pro BLE, Veepeak BLE, …): `BleTransport` (GATT, služby
+      `FFF0`/`FFE0`/`18F0`/Vgate + obecný fallback, notifikace, MTU) + skenování v nastavení
+      („+ Scan for BLE dongles…"). Zbývá ověřit na skutečných donglech.
 - [ ] **F.2** USB: vlastní `ProbeTable` pro klony s nestandardním VID/PID (CH340 varianty).
 - [ ] **F.3** `AllData`/`Dtc` volají `device.stopAndJoin()`, které u ELM327 odpojí spojení – ověřit
       na autě, zda to není důvod hlášky „no connection" (převzaté z upstreamu).

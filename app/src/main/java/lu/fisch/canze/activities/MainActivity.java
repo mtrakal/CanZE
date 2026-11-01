@@ -91,6 +91,7 @@ import lu.fisch.canze.devices.CanSee;
 import lu.fisch.canze.devices.Device;
 import lu.fisch.canze.devices.ELM327;
 import lu.fisch.canze.devices.Http;
+import lu.fisch.canze.devices.transport.BleTransport;
 import lu.fisch.canze.devices.transport.UsbTransport;
 import lu.fisch.canze.devices.transport.WifiTransport;
 import lu.fisch.canze.interfaces.BluetoothEvent;
@@ -388,9 +389,12 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
                     break;
                 case "ELM327":
                 case "ELM327Wifi":
+                case "ELM327Ble":
                 case "USB":
                     // the transport follows from the stored address
-                    if (bluetoothDeviceAddress != null && bluetoothDeviceAddress.startsWith(UsbTransport.ADDRESS_PREFIX)) {
+                    if (bluetoothDeviceAddress != null && bluetoothDeviceAddress.startsWith(BleTransport.ADDRESS_PREFIX)) {
+                        device = new ELM327(new BleTransport(bluetoothDeviceAddress));
+                    } else if (bluetoothDeviceAddress != null && bluetoothDeviceAddress.startsWith(UsbTransport.ADDRESS_PREFIX)) {
                         device = new ELM327(new UsbTransport(bluetoothDeviceAddress));
                     } else if (deviceType.equals("ELM327Wifi") || (bluetoothDeviceAddress != null && bluetoothDeviceAddress.startsWith(WifiTransport.ADDRESS_PREFIX))) {
                         device = new ELM327(new WifiTransport(bluetoothDeviceAddress));
@@ -662,7 +666,7 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
         if (actionBar != null)
             actionBar.setDisplayOptions(ActionBar.DISPLAY_SHOW_HOME | ActionBar.DISPLAY_SHOW_TITLE);
         //actionBar.setNavigationMode(ActionBar.NAVIGATION_MODE_TABS);
-        viewPager = findViewById(R.id.main);
+        viewPager = <ViewPager>findViewById(R.id.main);
         viewPager.setAdapter(appSectionsPagerAdapter);
         // viewPager.setOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
         viewPager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
@@ -801,11 +805,11 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
         // remove progress spinners
         runOnUiThread(() -> {
             ProgressBar pb;
-            pb = findViewById(R.id.progressBar_cyclic0);
+            pb = <ProgressBar>findViewById(R.id.progressBar_cyclic0);
             if (pb != null) pb.setVisibility(View.GONE);
-            pb = findViewById(R.id.progressBar_cyclic1);
+            pb = <ProgressBar>findViewById(R.id.progressBar_cyclic1);
             if (pb != null) pb.setVisibility(View.GONE);
-            pb = findViewById(R.id.progressBar_cyclic2);
+            pb = <ProgressBar>findViewById(R.id.progressBar_cyclic2);
             if (pb != null) pb.setVisibility(View.GONE);
         });
 
@@ -1103,7 +1107,7 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
         bluetoothMenutItem = menu.findItem(R.id.action_bluetooth);
         showBluetoothState(mBtState);
         // get access to the image view
-        ImageView imageView = bluetoothMenutItem.getActionView().findViewById(R.id.animated_menu_item_action);
+        ImageView imageView = bluetoothMenutItem.getActionView().<ImageView>findViewById(R.id.animated_menu_item_action);
         // define an action
         imageView.setOnClickListener(v -> (new Thread(new Runnable() {
             @Override
@@ -1145,7 +1149,7 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
         if (bluetoothMenutItem != null) {
             View view = bluetoothMenutItem.getActionView();
             if (view == null) return;
-            final ImageView imageView = view.findViewById(R.id.animated_menu_item_action);
+            final ImageView imageView = view.<ImageView>findViewById(R.id.animated_menu_item_action);
 
             runOnUiThread(() -> {
                 // stop the animation if there is one running
@@ -1190,11 +1194,11 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
                 runOnUiThread(() -> {
                     ProgressBar pb = null;
                     if (viewPager.getCurrentItem() == 0) {
-                        pb = findViewById(R.id.progressBar_cyclic0);
+                        pb = <ProgressBar>findViewById(R.id.progressBar_cyclic0);
                     } else if (viewPager.getCurrentItem() == 1) {
-                        pb = findViewById(R.id.progressBar_cyclic1);
+                        pb = <ProgressBar>findViewById(R.id.progressBar_cyclic1);
                     } else if (viewPager.getCurrentItem() == 2) {
-                        pb = findViewById(R.id.progressBar_cyclic2);
+                        pb = <ProgressBar>findViewById(R.id.progressBar_cyclic2);
                     }
                     if (pb != null) pb.setVisibility(View.VISIBLE);
                 });

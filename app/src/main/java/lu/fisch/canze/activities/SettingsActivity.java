@@ -21,25 +21,35 @@
 
 package lu.fisch.canze.activities;
 
+import android.Manifest;
 import android.app.AlertDialog;
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.bluetooth.le.BluetoothLeScanner;
+import android.bluetooth.le.ScanCallback;
+import android.bluetooth.le.ScanResult;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.graphics.Point;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Html;
 import android.view.Display;
 import android.view.Menu;
 import android.view.MenuItem;
+import android.widget.ArrayAdapter;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
+import androidx.core.content.ContextCompat;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
 import androidx.preference.Preference;
@@ -56,7 +66,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import lu.fisch.canze.devices.transport.WifiTransport;
 import lu.fisch.canze.BuildConfig;
 import lu.fisch.canze.R;
 import lu.fisch.canze.actors.Utils;
@@ -64,6 +73,8 @@ import lu.fisch.canze.classes.Activity;
 import lu.fisch.canze.classes.ActivityRegistry;
 import lu.fisch.canze.classes.Crashlytics;
 import lu.fisch.canze.database.CanzeDataSource;
+import lu.fisch.canze.devices.transport.BleTransport;
+import lu.fisch.canze.devices.transport.WifiTransport;
 
 public class SettingsActivity extends AppCompatActivity {
 
@@ -118,6 +129,8 @@ public class SettingsActivity extends AppCompatActivity {
     public static final String DEVICE_TYPE_ELM_WIFI = "ELM327Wifi";
     public static final String DEVICE_VALUE_WIFI = WifiTransport.ADDRESS_PREFIX + WifiTransport.DEFAULT_HOST + ":" + WifiTransport.DEFAULT_PORT;
     public static final String DEVICE_VALUE_PAIR_NEW = "PAIR_NEW";
+    public static final String DEVICE_TYPE_ELM_BLE = "ELM327Ble";
+    public static final String DEVICE_VALUE_SCAN_BLE = "SCAN_BLE";
 
     // Car models
     public static final CharSequence[] CAR_MODELS_LABELS = {
@@ -411,6 +424,11 @@ public class SettingsActivity extends AppCompatActivity {
                         // pairing is done in the Android Bluetooth settings. The list is
                         // refreshed when the settings are opened again
                         startActivity(new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
+                        return false;
+                    }
+                    if (DEVICE_VALUE_SCAN_BLE.equals(choiceValue)) {
+                        // BLE dongles are not paired, they are found by a scan
+                        startBleScan();
                         return false;
                     }
                     String choiceLabel = devicesList.getEntries()[devicesList.findIndexOfValue(choiceValue)].toString();
@@ -912,6 +930,21 @@ public class SettingsActivity extends AppCompatActivity {
                     editor.putString(SETTING_DEVICE_TYPE, DEVICE_TYPE_ELM_WIFI);
                     editor.apply();
                 }
+            } else if (choiceValue.startsWith(BleTransport.ADDRESS_PREFIX)) {
+                // BLE dongle selected
+                deviceAddress.setText(choiceValue);
+                deviceAddress.setEnabled(false);
+                deviceType.setValue(DEVICE_TYPE_ELM_BLE);
+                deviceType.setEnabled(false);
+                useIsotp.setChecked(true);
+
+                if (isUserSelection) {
+                    SharedPreferences.Editor editor = settings.edit();
+                    editor.putString(SETTING_DEVICE_NAME, choiceLabel);
+                    editor.putString(SETTING_DEVICE_ADDRESS, choiceValue);
+                    editor.putString(SETTING_DEVICE_TYPE, DEVICE_TYPE_ELM_BLE);
+                    editor.apply();
+                }
             } else if (choiceValue.startsWith("USB:")) {
                 // USB device selected
                 MainActivity.debug("USB device selected: " + choiceLabel + " (" + choiceValue + ")");
@@ -967,6 +1000,133 @@ public class SettingsActivity extends AppCompatActivity {
                 }
             }
             fillDeviceList(); // if no BT, still allow the http devices
+        }
+
+        private static final int REQUEST_BLE_SCAN_PERMISSIONS = 201;
+        private static final long BLE_SCAN_DURATION = 15000;
+
+        private String[] bleScanPermissions() {
+            return Build.VERSION.SDK_INT > Build.VERSION_CODES.R
+                    ? new String[]{Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT}
+                    : new String[]{Manifest.permission.ACCESS_FINE_LOCATION};
+        }
+
+        @Override
+        @SuppressWarnings("deprecation")
+        public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+            if (requestCode != REQUEST_BLE_SCAN_PERMISSIONS) return;
+            for (int result : grantResults) {
+                if (result != PackageManager.PERMISSION_GRANTED) {
+                    MainActivity.toast(MainActivity.TOAST_NONE, "Bluetooth scan permission is needed to find BLE dongles");
+                    return;
+                }
+            }
+            startBleScan();
+        }
+
+        private static boolean looksLikeObdDongle(String name) {
+            String upper = name.toUpperCase();
+            for (String hint : new String[]{"OBD", "ELM", "VLINK", "VGATE", "ICAR", "VEEPEAK", "KONNWEI", "CAR", "V-LINK", "IOS-", "ANDROID-"}) {
+                if (upper.contains(hint)) return true;
+            }
+            return false;
+        }
+
+        /**
+         * Scan for BLE dongles and let the user pick one. Likely OBD dongles are listed first.
+         */
+        @SuppressWarnings("deprecation")
+        @android.annotation.SuppressLint("MissingPermission") // checked right below
+        private void startBleScan() {
+            final Context context = getActivity();
+            if (context == null) return;
+            BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+            if (adapter == null || !adapter.isEnabled()) {
+                MainActivity.toast(MainActivity.TOAST_NONE, R.string.toast_NoBluetooth);
+                return;
+            }
+            for (String permission : bleScanPermissions()) {
+                if (ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
+                    requestPermissions(bleScanPermissions(), REQUEST_BLE_SCAN_PERMISSIONS);
+                    return;
+                }
+            }
+            final BluetoothLeScanner scanner = adapter.getBluetoothLeScanner();
+            if (scanner == null) {
+                MainActivity.toast(MainActivity.TOAST_NONE, R.string.toast_NoBluetooth);
+                return;
+            }
+
+            final List<String> labels = new ArrayList<>();
+            final List<String> addresses = new ArrayList<>();
+            final ArrayAdapter<String> listAdapter = new ArrayAdapter<>(context, android.R.layout.simple_list_item_1, labels);
+            final Handler handler = new Handler(Looper.getMainLooper());
+            final boolean[] scanning = {true};
+
+            final ScanCallback callback = new ScanCallback() {
+                @Override
+                public void onScanResult(int callbackType, final ScanResult result) {
+                    handler.post(() -> {
+                        String address = BleTransport.ADDRESS_PREFIX + result.getDevice().getAddress();
+                        if (addresses.contains(address)) return;
+                        String name = result.getScanRecord() != null ? result.getScanRecord().getDeviceName() : null;
+                        if (name == null) {
+                            try {
+                                name = result.getDevice().getName();
+                            } catch (SecurityException e) {
+                                // keep it null
+                            }
+                        }
+                        if (name == null || name.trim().isEmpty()) return; // OBD dongles always advertise a name
+                        String label = name.trim() + " (BLE)\n" + result.getDevice().getAddress();
+                        int position = looksLikeObdDongle(name) ? 0 : labels.size();
+                        labels.add(position, label);
+                        addresses.add(position, address);
+                        listAdapter.notifyDataSetChanged();
+                    });
+                }
+
+                @Override
+                public void onScanFailed(int errorCode) {
+                    MainActivity.debug("BLE scan failed: " + errorCode);
+                    MainActivity.toast(MainActivity.TOAST_NONE, "BLE scan failed (" + errorCode + ")");
+                }
+            };
+
+            final Runnable stopScan = () -> {
+                if (!scanning[0]) return;
+                scanning[0] = false;
+                try {
+                    scanner.stopScan(callback);
+                } catch (SecurityException | IllegalStateException e) {
+                    // Bluetooth was switched off or the permission revoked meanwhile
+                }
+            };
+
+            final AlertDialog dialog = new AlertDialog.Builder(context)
+                    .setTitle("Searching BLE dongles…")
+                    .setAdapter(listAdapter, (d, which) -> {
+                        stopScan.run();
+                        selectBleDongle(labels.get(which), addresses.get(which));
+                    })
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .setOnDismissListener(d -> stopScan.run())
+                    .create();
+            dialog.show();
+
+            scanner.startScan(callback);
+            handler.postDelayed(() -> {
+                stopScan.run();
+                if (dialog.isShowing()) dialog.setTitle("BLE dongles found: " + labels.size());
+            }, BLE_SCAN_DURATION);
+        }
+
+        private void selectBleDongle(String label, String address) {
+            applyDeviceSettings(label, address, true);
+            fillDeviceList();
+            ListPreference devicesList = findPreference(SETTING_DEVICE_CHOICE);
+            if (devicesList != null) devicesList.setValue(address);
         }
 
         private void fillDeviceList() {
@@ -1031,6 +1191,16 @@ public class SettingsActivity extends AppCompatActivity {
             // address (IP:port) can be changed in the device address field
             listLabels.add("WiFi ELM327\n" + WifiTransport.DEFAULT_HOST + ":" + WifiTransport.DEFAULT_PORT);
             listValues.add(DEVICE_VALUE_WIFI);
+
+            // the BLE dongle chosen earlier (BLE dongles are not paired, so they are not listed above)
+            String storedAddress = settings.getString(SETTING_DEVICE_ADDRESS, "");
+            if (storedAddress.startsWith(BleTransport.ADDRESS_PREFIX)) {
+                listLabels.add(settings.getString(SETTING_DEVICE_NAME, "BLE dongle"));
+                listValues.add(storedAddress);
+            }
+
+            listLabels.add("+ Scan for BLE dongles…\n");
+            listValues.add(DEVICE_VALUE_SCAN_BLE);
 
             // shortcut to pair a new Bluetooth dongle (only paired devices are listed above)
             listLabels.add("+ Pair new Bluetooth device…\n");
