@@ -38,6 +38,7 @@ import lu.fisch.canze.R;
 import lu.fisch.canze.activities.MainActivity;
 import lu.fisch.canze.actors.Field;
 import lu.fisch.canze.actors.Fields;
+import lu.fisch.canze.classes.Sid;
 import lu.fisch.canze.interfaces.FieldListener;
 
 /**
@@ -46,26 +47,9 @@ import lu.fisch.canze.interfaces.FieldListener;
  */
 public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManager.DemoDataListener {
 
-    // SID constants for monitored data
-    private static final String SID_USER_SOC = "42e.0";
-    private static final String SID_REAL_SOC = "654.25";
-    private static final String SID_RANGE_ESTIMATE = "654.42";
-    private static final String SID_DC_POWER_IN = "800.6101.24";
-    private static final String SID_HV_TEMP = "42e.44";
-    private static final String SID_SPEED = "5d7.0";
-    private static final String SID_SOH = "658.33";
 
-    // Dynamic field values map for custom fields
+    // Dynamic field values map - stores all active SID values
     private final java.util.Map<String, Double> fieldValues = new java.util.HashMap<>();
-
-    // Legacy field storage (for compatibility with demo manager)
-    private double userSoc = 0.0;
-    private double realSoc = 0.0;
-    private double rangeEstimate = 0.0;
-    private double dcPowerIn = 0.0;
-    private double hvTemp = 0.0;
-    private double speed = 0.0;
-    private double soh = 100.0;
 
     private boolean isRegistered = false;
     // True once at least one real field value has been received from the device
@@ -106,13 +90,13 @@ public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManag
         // If no custom selection or no mappings found, use default fields
         if (activeSids == null || activeSids.length == 0) {
             activeSids = new String[]{
-                    SID_USER_SOC,
-                    SID_REAL_SOC,
-                    SID_RANGE_ESTIMATE,
-                    SID_DC_POWER_IN,
-                    SID_HV_TEMP,
-                    SID_SPEED,
-                    SID_SOH
+                    Sid.UserSoC,
+                    Sid.RealSoC,
+                    Sid.RangeEstimate,
+                    Sid.DcPowerIn,
+                    Sid.HvTemp,
+                    Sid.RealSpeed,
+                    Sid.SOH
             };
         }
 
@@ -121,9 +105,9 @@ public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManag
             fieldValues.put(sid, 0.0);
         }
 
-        // Set default for SOH if included
-        if (fieldValues.containsKey(SID_SOH)) {
-            fieldValues.put(SID_SOH, 100.0);
+        // Default SOH to 100 if included
+        if (fieldValues.containsKey(Sid.SOH)) {
+            fieldValues.put(Sid.SOH, 100.0);
         }
     }
 
@@ -194,59 +178,185 @@ public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManag
         }
 
         switch (sid) {
-            case SID_USER_SOC:
-                return new Row.Builder()
-                        .setTitle(getCarContext().getString(R.string.aa_user_soc_title))
-                        .addText(String.format(Locale.getDefault(), getCarContext().getString(R.string.aa_format_percent), value))
-                        .build();
+            // --- SOC / Battery health ---
+            // Note: Sid.SoC == Sid.UserSoC == "42e.0", only one case allowed
+            case Sid.UserSoC:
+                return row(R.string.aa_user_soc_title, R.string.aa_format_percent, value);
+            case Sid.RealSoC:
+                return row(R.string.aa_real_soc_title, R.string.aa_format_percent, value);
+            case Sid.SOH:
+                return row(R.string.aa_soh_title, R.string.aa_format_percent, value);
 
-            case SID_REAL_SOC:
-                return new Row.Builder()
-                        .setTitle(getCarContext().getString(R.string.aa_real_soc_title))
-                        .addText(String.format(Locale.getDefault(), getCarContext().getString(R.string.aa_format_percent), value))
-                        .build();
+            // --- Range / Energy ---
+            case Sid.RangeEstimate:
+                return row(R.string.aa_range_title, R.string.aa_format_km, value);
+            case Sid.AvailableEnergy:
+                return row(R.string.label_AvEner, R.string.aa_format_kwh, value);
+            case Sid.Total_kWh:
+                return row(R.string.label_TotKwh, R.string.aa_format_kwh0, value);
+            case Sid.Counter_Full:
+                return row(R.string.label_CountFull, R.string.aa_format_number, value);
+            case Sid.Counter_Partial:
+                return row(R.string.label_CountPartial, R.string.aa_format_number, value);
 
-            case SID_RANGE_ESTIMATE:
-                return new Row.Builder()
-                        .setTitle(getCarContext().getString(R.string.aa_range_title))
-                        .addText(String.format(Locale.getDefault(), getCarContext().getString(R.string.aa_format_km), value))
-                        .build();
+            // --- Speed / Trip ---
+            case Sid.RealSpeed:
+                return row(R.string.aa_speed_title, R.string.aa_format_kmh, value);
+            case Sid.TripMeterB:
+                return row(R.string.label_TripDistance, R.string.aa_format_km, value);
+            case Sid.TripEnergyB:
+                return row(R.string.label_TripEnergy, R.string.aa_format_kwh, value);
+            case Sid.EVC_Odometer:
+                return row(R.string.label_distance, R.string.aa_format_km, value);
 
-            case SID_SPEED:
-                return new Row.Builder()
-                        .setTitle(getCarContext().getString(R.string.aa_speed_title))
-                        .addText(String.format(Locale.getDefault(), getCarContext().getString(R.string.aa_format_kmh), value))
-                        .build();
+            // --- Temperature ---
+            case Sid.HvTemp:
+                return row(R.string.aa_hv_temp_title, R.string.aa_format_celsius, value);
+            case Sid.AverageBatteryTemperature:
+                return row(R.string.label_BatteryTemperature, R.string.aa_format_celsius, value);
+            case Sid.HvEvaporationTemp:
+                return row(R.string.label_HVEvaporationTemp, R.string.aa_format_celsius, value);
 
-            case SID_HV_TEMP:
-                return new Row.Builder()
-                        .setTitle(getCarContext().getString(R.string.aa_hv_temp_title))
-                        .addText(String.format(Locale.getDefault(), getCarContext().getString(R.string.aa_format_celsius), value))
-                        .build();
+            // --- HV Power / Voltage / Current ---
+            case Sid.DcPowerIn:
+                return row(R.string.aa_charging_power_title, R.string.aa_format_kw, value);
+            case Sid.DcPowerOut:
+                return row(R.string.label_DcPwr, R.string.aa_format_kw, value);
+            case Sid.TractionBatteryVoltage:
+                return row(R.string.label_Volt, R.string.aa_format_v1, value);
+            case Sid.TractionBatteryCurrent:
+                return row(R.string.label_Amps, R.string.aa_format_a, value);
 
-            case SID_DC_POWER_IN:
-                // Only show charging power if value > 0.1 kW
-                if (value > 0.1) {
-                    return new Row.Builder()
-                            .setTitle(getCarContext().getString(R.string.aa_charging_power_title))
-                            .addText(String.format(Locale.getDefault(), getCarContext().getString(R.string.aa_format_kw), value))
-                            .build();
-                }
-                return null; // Don't show if not charging
+            // --- Consumption ---
+            case Sid.Instant_Consumption:
+                return row(R.string.label_InstantConsumption, R.string.aa_format_kwh100km, value);
+            case Sid.AverageConsumption:
+                return row(R.string.label_TripConsumption, R.string.aa_format_kwh100km, value);
+            case Sid.WorstAverageConsumption:
+                return row(R.string.label_kWh100km, R.string.aa_format_kwh100km, value);
+            case Sid.BestAverageConsumption:
+                return row(R.string.label_kWh100km, R.string.aa_format_kwh100km, value);
 
-            case SID_SOH:
-                return new Row.Builder()
-                        .setTitle(getCarContext().getString(R.string.aa_soh_title))
-                        .addText(String.format(Locale.getDefault(), getCarContext().getString(R.string.aa_format_percent), value))
-                        .build();
+            // --- Torque ---
+            case Sid.TotalPositiveTorque:
+                return row(R.string.label_driver_torque_request, R.string.aa_format_nm, value);
+            case Sid.TotalNegativeTorque:
+                return row(R.string.label_WheelTorque, R.string.aa_format_nm, value);
+            case Sid.TotalPotentialResistiveWheelsTorque:
+                return row(R.string.label_WheelTorque, R.string.aa_format_nm, value);
+            case Sid.FrictionTorque:
+                return row(R.string.label_diff_friction_torque, R.string.aa_format_nm, value);
+            case Sid.ElecBrakeTorque:
+                return row(R.string.label_ElecBrakeWheelsTorqueApplied, R.string.aa_format_nm, value);
+
+            // --- Charging ---
+            case Sid.MaxCharge:
+                return row(R.string.label_max_charge, R.string.aa_format_a, value);
+            case Sid.ACPilot:
+                return row(R.string.label_max_pilot, R.string.aa_format_a, value);
+            case Sid.AvailableChargingPower:
+                return row(R.string.label_AvChPwr, R.string.aa_format_kw, value);
+            case Sid.PlugConnected:
+                return rowText(R.string.label_Plug,
+                        value > 0 ? R.string.aa_plug_connected : R.string.aa_plug_disconnected);
+            case Sid.MainsActivePower:
+                return row(R.string.label_MainsActivePowerConsumed, R.string.aa_format_kw, value);
+            case Sid.Phase1currentRMS:
+            case Sid.Phase2CurrentRMS:
+            case Sid.Phase3CurrentRMS:
+                return row(R.string.label_phaseCurrent, R.string.aa_format_a, value);
+            case Sid.PhaseVoltage1:
+            case Sid.PhaseVoltage2:
+            case Sid.PhaseVoltage3:
+                return row(R.string.label_PhaseVoltage, R.string.aa_format_v0, value);
+            case Sid.InterPhaseVoltage12:
+            case Sid.InterPhaseVoltage23:
+            case Sid.InterPhaseVoltage31:
+                return row(R.string.label_InterPhaseVoltage, R.string.aa_format_v0, value);
+
+            // --- 12V Battery ---
+            case Sid.Aux12V:
+                return row(R.string.label_12V, R.string.aa_format_v2, value);
+            case Sid.Aux12A:
+                return row(R.string.label_12A, R.string.aa_format_a, value);
+            case Sid.DcLoad:
+                return row(R.string.label_DcLoad, R.string.aa_format_w, value);
+            case Sid.AuxStatus:
+                return row(R.string.label_AuxStatus, R.string.aa_format_number, value);
+            case Sid.VehicleState:
+                return row(R.string.label_vehiclestate, R.string.aa_format_number, value);
+            case Sid.VoltageUnderLoad:
+                return row(R.string.label_VoltageLoad, R.string.aa_format_v2, value);
+            case Sid.CurrentUnderLoad:
+                return row(R.string.label_CurrentLoad, R.string.aa_format_a, value);
+
+            // --- Climate ---
+            case Sid.EngineFanSpeed:
+                return row(R.string.label_EngineFanSpeed, R.string.aa_format_percent, value);
+            case Sid.HvCoolingState:
+                return row(R.string.label_HVCoolingState, R.string.aa_format_number, value);
+            case Sid.Pressure:
+                return row(R.string.label_ACPressure, R.string.aa_format_bar, value);
+            case Sid.BatteryConditioningMode:
+                return row(R.string.label_HVBatConditioningMode, R.string.aa_format_number, value);
+            case Sid.ThermalComfortPower:
+                return row(R.string.label_ThermalComfortPower, R.string.aa_format_kw, value);
+
+            // --- Tires ---
+            case Sid.TireFLPressure:
+                return row(R.string.label_TireFL, R.string.aa_format_kpa, value);
+            case Sid.TireFRPressure:
+                return row(R.string.label_TireFR, R.string.aa_format_kpa, value);
+            case Sid.TireRLPressure:
+                return row(R.string.label_TireRL, R.string.aa_format_kpa, value);
+            case Sid.TireRRPressure:
+                return row(R.string.label_TireRR, R.string.aa_format_kpa, value);
+            case Sid.TireFLState:
+                return row(R.string.label_TireFL, R.string.aa_format_number, value);
+            case Sid.TireFRState:
+                return row(R.string.label_TireFR, R.string.aa_format_number, value);
+            case Sid.TireRLState:
+                return row(R.string.label_TireRL, R.string.aa_format_number, value);
+            case Sid.TireRRState:
+                return row(R.string.label_TireRR, R.string.aa_format_number, value);
+
+            // --- Misc ---
+            case Sid.HvKilometers:
+                return row(R.string.label_HKM, R.string.aa_format_km, value);
+            case Sid.BcbTesterAwake:
+                return rowText(R.string.label_ChaStatus,
+                        value > 0 ? R.string.aa_bcb_awake : R.string.aa_bcb_sleeping);
 
             default:
-                // Unknown SID - show with generic formatting
                 return new Row.Builder()
                         .setTitle("SID: " + sid)
-                        .addText(String.format(Locale.getDefault(), "%.2f", value))
+                        .addText(fmt("%.2f", value))
                         .build();
         }
+    }
+
+    /** Builds a Row using a label string resource and a format string resource with a double value. */
+    private Row row(int titleRes, int formatRes, double value) {
+        return new Row.Builder()
+                .setTitle(getCarContext().getString(titleRes))
+                .addText(String.format(Locale.getDefault(), getCarContext().getString(formatRes), value))
+                .build();
+    }
+
+    /** Builds a Row using two string resources (title + text, no formatting). */
+    private Row rowText(int titleRes, int textRes) {
+        return new Row.Builder()
+                .setTitle(getCarContext().getString(titleRes))
+                .addText(getCarContext().getString(textRes))
+                .build();
+    }
+
+    private Row row(String title, String text) {
+        return new Row.Builder().setTitle(title).addText(text).build();
+    }
+
+    private String fmt(String format, Object... args) {
+        return String.format(Locale.getDefault(), format, args);
     }
 
     private void registerFieldListeners() {
@@ -288,36 +398,7 @@ public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManag
     @Override
     public void onFieldUpdateEvent(Field field) {
         if (field == null) return;
-        String sid = field.getSID();
-        double value = field.getValue();
-
-        // Store in dynamic map
-        fieldValues.put(sid, value);
-
-        // Also update legacy fields for backwards compatibility and demo
-        switch (sid) {
-            case SID_USER_SOC:
-                userSoc = value;
-                break;
-            case SID_REAL_SOC:
-                realSoc = value;
-                break;
-            case SID_RANGE_ESTIMATE:
-                rangeEstimate = value;
-                break;
-            case SID_DC_POWER_IN:
-                dcPowerIn = value;
-                break;
-            case SID_HV_TEMP:
-                hvTemp = value;
-                break;
-            case SID_SPEED:
-                speed = value;
-                break;
-            case SID_SOH:
-                soh = value;
-                break;
-        }
+        fieldValues.put(field.getSID(), field.getValue());
         hasRealData = true;
         invalidate();
     }
@@ -326,33 +407,7 @@ public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManag
 
     @Override
     public void onDemoDataUpdate(String sid, double value) {
-        // Store in dynamic map
         fieldValues.put(sid, value);
-
-        // Also update legacy fields for backwards compatibility
-        switch (sid) {
-            case SID_USER_SOC:
-                userSoc = value;
-                break;
-            case SID_REAL_SOC:
-                realSoc = value;
-                break;
-            case SID_RANGE_ESTIMATE:
-                rangeEstimate = value;
-                break;
-            case SID_DC_POWER_IN:
-                dcPowerIn = value;
-                break;
-            case SID_HV_TEMP:
-                hvTemp = value;
-                break;
-            case SID_SPEED:
-                speed = value;
-                break;
-            case SID_SOH:
-                soh = value;
-                break;
-        }
         invalidate();
     }
 
@@ -360,15 +415,8 @@ public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManag
     public void onDemoStateChanged(boolean active) {
         if (!active) {
             // Demo stopped – clear all values and return to welcome screen
-            for (String sid : fieldValues.keySet()) {
-                fieldValues.put(sid, 0.0);
-            }
-            // Reset legacy fields
-            userSoc = realSoc = rangeEstimate = dcPowerIn = hvTemp = speed = 0.0;
-            soh = 100.0;
-            // Also reset SOH in map if present
-            if (fieldValues.containsKey(SID_SOH)) {
-                fieldValues.put(SID_SOH, 100.0);
+            for (String key : fieldValues.keySet()) {
+                fieldValues.put(key, 0.0);
             }
             hasRealData = false;
         }

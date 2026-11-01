@@ -22,226 +22,249 @@
 package lu.fisch.canze.androidauto;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import lu.fisch.canze.classes.ActivityRegistry;
+import lu.fisch.canze.classes.Sid;
 
 /**
- * Maps activity IDs to their key field SIDs for Android Auto display.
- * This allows AA to show relevant data based on user's Custom page selection.
+ * Maps activity IDs to their field SIDs for Android Auto display.
+ * SIDs are taken directly from each activity's initListeners() method.
  */
 class ActivityFieldMapper {
 
-    private static final Map<Integer, String[]> ACTIVITY_FIELDS = new HashMap<>();
+    private static final Map<Integer, String[]> ACTIVITY_FIELDS = new LinkedHashMap<>();
 
     static {
-        // MAIN activities
-
-        // Consumption - key fields for consumption monitoring
+        // ConsumptionActivity.initListeners()
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_CONSUMPTION, new String[]{
-                "42e.0",    // User SOC
-                "654.42",   // Range estimate
-                "5d7.0"     // Speed
+                Sid.TotalPositiveTorque,
+                Sid.TotalNegativeTorque,
+                Sid.TotalPotentialResistiveWheelsTorque,
+                Sid.Instant_Consumption,
         });
 
-        // Charging - key fields for charging monitoring
+        // ChargingActivity.initListeners()
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_CHARGING, new String[]{
-                "42e.0",        // User SOC
-                "654.25",       // Real SOC
-                "800.6101.24",  // DC power in
-                "42e.44"        // HV battery temp
+                Sid.MaxCharge,
+                Sid.UserSoC,
+                Sid.RealSoC,
+                Sid.SOH,
+                Sid.RangeEstimate,
+                Sid.DcPowerIn,
+                Sid.AvailableChargingPower,
+                Sid.HvTemp,
         });
 
-        // Battery - key battery health fields
+        // BatteryActivity - uses widgets, only BatterySerial in initListeners, skip
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_BATTERY, new String[]{
-                "42e.0",    // User SOC
-                "654.25",   // Real SOC
-                "658.33",   // SOH
-                "42e.44"    // HV battery temp
+                Sid.SOH,
+                Sid.RealSoC,
+                Sid.UserSoC,
+                Sid.HvTemp,
+                Sid.TractionBatteryVoltage,
         });
 
-        // Driving - key driving fields
+        // DrivingActivity.initListeners()
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_DRIVING, new String[]{
-                "5d7.0",    // Speed
-                "654.42",   // Range estimate
-                "42e.0"     // User SOC
+                Sid.RealSpeed,
+                Sid.SoC,
+                Sid.RangeEstimate,
+                Sid.TotalPositiveTorque,
+                Sid.TotalNegativeTorque,
+                Sid.TripMeterB,
+                Sid.TripEnergyB,
+                Sid.EVC_Odometer,
         });
 
-        // Climate - key climate fields
+        // ClimaTechActivity.initListeners()
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_CLIMATE, new String[]{
-                "42e.44",       // HV battery temp
-                "42e.0",        // User SOC (climate affects battery)
-                "800.6101.24"   // DC power (climate power consumption)
+                Sid.EngineFanSpeed,
+                Sid.HvCoolingState,
+                Sid.HvEvaporationTemp,
+                Sid.Pressure,
+                Sid.BatteryConditioningMode,
+                Sid.ThermalComfortPower,
         });
 
-        // Braking - key braking/regen fields
+        // BrakingActivity.initListeners()
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_BRAKING, new String[]{
-                "5d7.0",    // Speed
-                "42e.0"     // User SOC (regen affects SOC)
+                Sid.TotalPotentialResistiveWheelsTorque,
+                Sid.FrictionTorque,
+                Sid.ElecBrakeTorque,
         });
 
-        // Average speed
+        // SpeedcontrolActivity.initListeners()
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_AVERAGE_SPEED, new String[]{
-                "5d7.0",    // Speed
-                "654.42"    // Range estimate
+                Sid.RealSpeed,
+                Sid.TripMeterB,
         });
 
-        // TECHNICAL activities
-
-        // Charging tech - detailed charging fields
+        // ChargingTechActivity.initListeners() - key fields (full list is very long)
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_CHARGING_TECH, new String[]{
-                "42e.0",        // User SOC
-                "654.25",       // Real SOC
-                "800.6101.24",  // DC power in
-                "42e.44"        // HV battery temp
+                Sid.MaxCharge,
+                Sid.ACPilot,
+                Sid.PlugConnected,
+                Sid.UserSoC,
+                Sid.RealSoC,
+                Sid.AvailableChargingPower,
+                Sid.AvailableEnergy,
+                Sid.SOH,
+                Sid.RangeEstimate,
+                Sid.TractionBatteryVoltage,
+                Sid.TractionBatteryCurrent,
+                Sid.MainsActivePower,
         });
 
-        // DTC Readout - show basic status
+        // DtcActivity - no addField calls
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_DTC_READOUT, new String[]{
-                "42e.0",    // User SOC
-                "5d7.0"     // Speed
+                Sid.UserSoC,
         });
 
-        // Charging graphs - same as charging
+        // ChargingGraphActivity - no addField calls, uses widgets
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_CHARGING_GRAPHS, new String[]{
-                "42e.0",        // User SOC
-                "654.25",       // Real SOC
-                "800.6101.24",  // DC power in
-                "42e.44"        // HV battery temp
+                Sid.DcPowerIn,
+                Sid.UserSoC,
+                Sid.RealSoC,
         });
 
-        // Firmware - basic system status
+        // FirmwareActivity - no addField calls
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_FIRMWARE, new String[]{
-                "42e.0",    // User SOC
-                "658.33"    // SOH
+                Sid.SOH,
+                Sid.UserSoC,
         });
 
-        // Charging prediction - charging related
+        // PredictionActivity.initListeners()
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_CHARGING_PREDICTION, new String[]{
-                "42e.0",        // User SOC
-                "654.25",       // Real SOC
-                "800.6101.24"   // DC power in
+                Sid.RangeEstimate,
+                Sid.AvailableChargingPower,
+                Sid.UserSoC,
+                Sid.AverageBatteryTemperature,
+                Sid.SOH,
         });
 
-        // ELM testing - basic diagnostics
+        // ElmTestActivity - no addField calls
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_ELM_TESTING, new String[]{
-                "42e.0",    // User SOC
-                "5d7.0"     // Speed
+                Sid.UserSoC,
+                Sid.RealSpeed,
         });
 
-        // Charging history - historical charging data
+        // ChargingHistActivity.initListeners()
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_CHARGING_HISTORY, new String[]{
-                "42e.0",    // User SOC
-                "654.25"    // Real SOC
+                Sid.Total_kWh,
+                Sid.Counter_Full,
+                Sid.Counter_Partial,
         });
 
-        // 12V battery - auxiliary battery monitoring
+        // AuxBattTechActivity.initListeners()
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_12_VOLT_BATT, new String[]{
-                "42e.0"     // User SOC (main battery affects 12V charging)
+                Sid.Aux12V,
+                Sid.Aux12A,
+                Sid.DcLoad,
+                Sid.AuxStatus,
+                Sid.VehicleState,
+                Sid.VoltageUnderLoad,
+                Sid.CurrentUnderLoad,
         });
 
-        // Leak currents - battery monitoring
+        // LeakCurrentsActivity.initListeners()
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_LEAK_CURRENTS, new String[]{
-                "42e.0",    // User SOC
-                "658.33"    // SOH
+                Sid.BcbTesterAwake,
+                Sid.SOH,
+                Sid.UserSoC,
         });
 
-        // Tires - driving related
+        // TiresActivity.initListeners()
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_TIRES, new String[]{
-                "5d7.0",    // Speed
-                "42e.0"     // User SOC
+                Sid.TireFLPressure,
+                Sid.TireFRPressure,
+                Sid.TireRLPressure,
+                Sid.TireRRPressure,
+                Sid.TireFLState,
+                Sid.TireFRState,
+                Sid.TireRLState,
+                Sid.TireRRState,
         });
 
-        // Voltage heatmap - battery cell monitoring
+        // HeatmapCellvoltageActivity - generates SIDs dynamically, show summary fields
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_VOLTAGE_HEATMAP, new String[]{
-                "42e.0",    // User SOC
-                "654.25",   // Real SOC
-                "42e.44"    // HV battery temp
+                Sid.TractionBatteryVoltage,
+                Sid.UserSoC,
+                Sid.HvTemp,
         });
 
-        // Temperature heatmap - battery thermal monitoring
+        // HeatmapBatcompActivity - generates SIDs dynamically, show summary fields
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_TEMPERATURE_HEATMAP, new String[]{
-                "42e.44",   // HV battery temp
-                "42e.0",    // User SOC
-                "654.25"    // Real SOC
+                Sid.AverageBatteryTemperature,
+                Sid.HvTemp,
+                Sid.UserSoC,
         });
 
-        // Range - range estimation
+        // RangeActivity.initListeners()
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_RANGE, new String[]{
-                "654.42",   // Range estimate
-                "42e.0",    // User SOC
-                "5d7.0"     // Speed
+                Sid.RangeEstimate,
+                Sid.AvailableEnergy,
+                Sid.AverageConsumption,
+                Sid.WorstAverageConsumption,
+                Sid.BestAverageConsumption,
         });
 
-        // All data - show comprehensive set
+        // DashActivity.initListeners()
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_ALL_DATA, new String[]{
-                "42e.0",        // User SOC
-                "654.25",       // Real SOC
-                "654.42",       // Range estimate
-                "5d7.0",        // Speed
-                "42e.44",       // HV battery temp
-                "800.6101.24",  // DC power in
-                "658.33"        // SOH
+                Sid.UserSoC,
+                Sid.RealSoC,
+                Sid.RangeEstimate,
+                Sid.RealSpeed,
+                Sid.HvTemp,
+                Sid.DcPowerIn,
+                Sid.SOH,
         });
 
-        // EXPERIMENTAL activities
-
-        // Dash - dashboard overview
+        // DashActivity.initListeners()
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_DASH, new String[]{
-                "5d7.0",    // Speed
-                "42e.0",    // User SOC
-                "654.42"    // Range estimate
+                Sid.TotalPotentialResistiveWheelsTorque,
+                Sid.Instant_Consumption,
+                Sid.TotalPositiveTorque,
+                Sid.TotalNegativeTorque,
         });
 
-        // Research - comprehensive monitoring
+        // ResearchActivity - no addField calls
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_RESEARCH, new String[]{
-                "42e.0",        // User SOC
-                "654.25",       // Real SOC
-                "654.42",       // Range estimate
-                "5d7.0",        // Speed
-                "42e.44",       // HV battery temp
-                "800.6101.24",  // DC power in
-                "658.33"        // SOH
+                Sid.UserSoC,
+                Sid.RealSpeed,
         });
 
-        // Field test - diagnostic/testing
+        // FieldTestActivity - no addField calls (user-configurable)
         ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_FIELD_TEST, new String[]{
-                "42e.0",    // User SOC
-                "5d7.0"     // Speed
+                Sid.UserSoC,
+                Sid.RealSpeed,
         });
     }
 
     /**
-     * Returns aggregated list of unique SIDs from user's selected Custom page activities.
-     * If no custom activities selected, returns null (use default fields).
-     *
-     * @param selectedActivityIds List of activity IDs from Custom page
-     * @return Array of unique SIDs, or null if empty selection
+     * Returns aggregated list of unique SIDs for selected Custom page activities.
+     * Returns null if no activities selected (use default fields).
      */
     static String[] getAggregatedSids(List<Integer> selectedActivityIds) {
         if (selectedActivityIds == null || selectedActivityIds.isEmpty()) {
             return null;
         }
 
-        // Use map to ensure uniqueness
-        Map<String, Boolean> uniqueSids = new HashMap<>();
-
+        // LinkedHashMap preserves insertion order and ensures uniqueness
+        Map<String, Boolean> uniqueSids = new LinkedHashMap<>();
         for (Integer activityId : selectedActivityIds) {
             String[] sids = ACTIVITY_FIELDS.get(activityId);
             if (sids != null) {
-                // Add only the FIRST (primary) SID for each activity
-                // This ensures 1 activity = 1 displayed field in AA
-                if (sids.length > 0) {
-                    uniqueSids.put(sids[0], true);
+                for (String sid : sids) {
+                    uniqueSids.put(sid, true);
                 }
             }
         }
 
-        // If no matching activities found, return default minimal set
         if (uniqueSids.isEmpty()) {
-            return new String[]{"42e.0", "654.42", "5d7.0"}; // SOC, Range, Speed
+            return null;
         }
 
         return uniqueSids.keySet().toArray(new String[0]);
@@ -249,60 +272,31 @@ class ActivityFieldMapper {
 
     /**
      * Returns list of activity IDs selected on Custom page.
-     * Handles cases where registry may not be initialized or selection is empty.
      */
     static List<Integer> getSelectedActivityIds() {
         List<Integer> ids = new ArrayList<>();
-
         try {
-            // Check if MainActivity is properly initialized
             if (lu.fisch.canze.activities.MainActivity.getInstance() == null ||
-                lu.fisch.canze.activities.MainActivity.getInstance().getBaseContext() == null) {
-                lu.fisch.canze.activities.MainActivity.debug("ActivityFieldMapper: MainActivity not initialized yet, using defaults");
-                return ids; // Empty list → will use default fields
+                    lu.fisch.canze.activities.MainActivity.getInstance().getBaseContext() == null) {
+                return ids;
             }
+            lu.fisch.canze.classes.ActivityRegistry registry = lu.fisch.canze.classes.ActivityRegistry.getInstance();
+            if (registry == null) return ids;
 
-            ActivityRegistry registry = ActivityRegistry.getInstance();
-            if (registry == null) {
-                lu.fisch.canze.activities.MainActivity.debug("ActivityFieldMapper: ActivityRegistry is null");
-                return ids; // Empty list
-            }
+            registry.loadSelection();
 
-            // Try to load selection (may fail if SharedPreferences not accessible)
-            try {
-                registry.loadSelection();
-            } catch (Exception e) {
-                lu.fisch.canze.activities.MainActivity.debug("ActivityFieldMapper: Failed to load selection: " + e.getMessage());
-                return ids; // Empty list
-            }
-
-            // Get selected activities
-            int selectedSize = registry.selectedSize();
-            lu.fisch.canze.activities.MainActivity.debug("ActivityFieldMapper: Custom page has " + selectedSize + " activities");
-
-            for (int i = 0; i < selectedSize; i++) {
-                try {
-                    lu.fisch.canze.classes.Activity activity = registry.selectedGet(i);
-                    if (activity != null) {
-                        int activityId = registry.getPos(activity);
-                        // Validate activity ID is in valid range (0-23)
-                        if (activityId >= 0 && activityId <= ActivityRegistry.ACTIVITY_FIELD_TEST) {
-                            ids.add(activityId);
-                            lu.fisch.canze.activities.MainActivity.debug("ActivityFieldMapper: Added activity ID " + activityId);
-                        } else {
-                            lu.fisch.canze.activities.MainActivity.debug("ActivityFieldMapper: Invalid activity ID " + activityId);
-                        }
+            for (int i = 0; i < registry.selectedSize(); i++) {
+                lu.fisch.canze.classes.Activity activity = registry.selectedGet(i);
+                if (activity != null) {
+                    int activityId = registry.getPos(activity);
+                    if (activityId >= 0 && activityId <= ActivityRegistry.ACTIVITY_FIELD_TEST) {
+                        ids.add(activityId);
                     }
-                } catch (Exception e) {
-                    // Skip invalid activity
-                    lu.fisch.canze.activities.MainActivity.debug("ActivityFieldMapper: Error at index " + i + ": " + e.getMessage());
                 }
             }
         } catch (Exception e) {
-            // If any error occurs, return empty list (will use default fields)
-            lu.fisch.canze.activities.MainActivity.debug("ActivityFieldMapper: Fatal error loading activities: " + e.getMessage());
+            lu.fisch.canze.activities.MainActivity.debug("ActivityFieldMapper: " + e.getMessage());
         }
-
         return ids;
     }
 }

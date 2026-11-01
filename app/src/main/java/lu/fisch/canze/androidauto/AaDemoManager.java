@@ -28,10 +28,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
+import lu.fisch.canze.classes.Sid;
+
 /**
  * Manages Android Auto demo mode.
- * Sends fake vehicle data to registered listeners when real device is not connected.
- * Now supports dynamic SIDs from user's Custom page selection.
+ * Sends random fake data for all SIDs from user's Custom page selection.
  */
 public class AaDemoManager {
 
@@ -40,14 +41,14 @@ public class AaDemoManager {
         void onDemoStateChanged(boolean active);
     }
 
-    // SID constants matching CanZeCarScreen
-    static final String SID_USER_SOC       = "42e.0";
-    static final String SID_REAL_SOC       = "654.25";
-    static final String SID_RANGE_ESTIMATE = "654.42";
-    static final String SID_DC_POWER_IN    = "800.6101.24";
-    static final String SID_HV_TEMP        = "42e.44";
-    static final String SID_SPEED          = "5d7.0";
-    static final String SID_SOH            = "658.33";
+    // Default SID constants (using Sid.java)
+    static final String SID_USER_SOC       = Sid.UserSoC;
+    static final String SID_REAL_SOC       = Sid.RealSoC;
+    static final String SID_RANGE_ESTIMATE = Sid.RangeEstimate;
+    static final String SID_DC_POWER_IN    = Sid.DcPowerIn;
+    static final String SID_HV_TEMP        = Sid.HvTemp;
+    static final String SID_SPEED          = Sid.RealSpeed;
+    static final String SID_SOH            = Sid.SOH;
 
     private static final long UPDATE_INTERVAL_MS = 1500;
 
@@ -58,11 +59,8 @@ public class AaDemoManager {
     private final Random random = new Random();
     private final List<DemoDataListener> listeners = new ArrayList<>();
 
-    // Active SIDs to generate demo data for (from Custom page)
+    // Active SIDs to generate demo data for (from Custom page or defaults)
     private String[] activeSids = null;
-
-    // Demo value storage for all possible SIDs
-    private final java.util.Map<String, Double> demoValues = new java.util.HashMap<>();
 
     private final Runnable tickRunnable = new Runnable() {
         @Override
@@ -103,77 +101,10 @@ public class AaDemoManager {
         // Load active SIDs from Custom page (or use defaults)
         loadActiveSids();
 
-        // Initialize demo values for all active SIDs
-        initializeDemoValues();
-
         demoActive = true;
         notifyStateChanged(true);
 
-        // Start first tick after one interval so the welcome→data transition is visible
         handler.postDelayed(tickRunnable, UPDATE_INTERVAL_MS);
-    }
-
-    /**
-     * Loads active SIDs from user's Custom page selection.
-     */
-    private void loadActiveSids() {
-        try {
-            java.util.List<Integer> selectedIds = ActivityFieldMapper.getSelectedActivityIds();
-            activeSids = ActivityFieldMapper.getAggregatedSids(selectedIds);
-        } catch (Exception e) {
-            lu.fisch.canze.activities.MainActivity.debug("AaDemoManager: Error loading custom SIDs: " + e.getMessage());
-            activeSids = null;
-        }
-
-        // If no custom selection, use default fields
-        if (activeSids == null || activeSids.length == 0) {
-            activeSids = new String[]{
-                    SID_USER_SOC,
-                    SID_REAL_SOC,
-                    SID_RANGE_ESTIMATE,
-                    SID_DC_POWER_IN,
-                    SID_HV_TEMP,
-                    SID_SPEED,
-                    SID_SOH
-            };
-        }
-    }
-
-    /**
-     * Initializes demo values for all active SIDs with realistic starting points.
-     */
-    private void initializeDemoValues() {
-        demoValues.clear();
-
-        for (String sid : activeSids) {
-            switch (sid) {
-                case SID_USER_SOC:
-                    demoValues.put(sid, 72.0);
-                    break;
-                case SID_REAL_SOC:
-                    demoValues.put(sid, 68.5);
-                    break;
-                case SID_RANGE_ESTIMATE:
-                    demoValues.put(sid, 180.0);
-                    break;
-                case SID_SPEED:
-                    demoValues.put(sid, 0.0);
-                    break;
-                case SID_HV_TEMP:
-                    demoValues.put(sid, 24.5);
-                    break;
-                case SID_DC_POWER_IN:
-                    demoValues.put(sid, 0.0);
-                    break;
-                case SID_SOH:
-                    demoValues.put(sid, 94.2);
-                    break;
-                default:
-                    // Unknown SID - initialize with reasonable default
-                    demoValues.put(sid, 50.0);
-                    break;
-            }
-        }
     }
 
     /** Stops demo mode. Does nothing if not active. */
@@ -194,53 +125,185 @@ public class AaDemoManager {
         return demoActive;
     }
 
-    // Animates demo values slightly each tick and notifies listeners
+    private void loadActiveSids() {
+        try {
+            List<Integer> selectedIds = ActivityFieldMapper.getSelectedActivityIds();
+            activeSids = ActivityFieldMapper.getAggregatedSids(selectedIds);
+        } catch (Exception e) {
+            lu.fisch.canze.activities.MainActivity.debug("AaDemoManager: " + e.getMessage());
+            activeSids = null;
+        }
+
+        if (activeSids == null || activeSids.length == 0) {
+            activeSids = new String[]{
+//                    SID_USER_SOC, SID_REAL_SOC, SID_RANGE_ESTIMATE,
+//                    SID_DC_POWER_IN, SID_HV_TEMP, SID_SPEED,
+                    SID_SOH
+            };
+        }
+    }
+
+    // Sends random value in a realistic range for each SID
     private void tickDemoData() {
         if (activeSids == null) return;
 
-        // Get current values from map (with fallbacks)
-        double speed = demoValues.getOrDefault(SID_SPEED, 0.0);
-        double userSoc = demoValues.getOrDefault(SID_USER_SOC, 72.0);
-        double realSoc = demoValues.getOrDefault(SID_REAL_SOC, 68.5);
-        double hvTemp = demoValues.getOrDefault(SID_HV_TEMP, 24.5);
-        double dcPowerIn = demoValues.getOrDefault(SID_DC_POWER_IN, 0.0);
-        double rangeEstimate = demoValues.getOrDefault(SID_RANGE_ESTIMATE, 180.0);
-
-        // Simulate gentle driving: speed oscillates 0–120 km/h
-        speed = clamp(speed + (random.nextDouble() * 10 - 4), 0, 120);
-        demoValues.put(SID_SPEED, speed);
-
-        // SOC slowly decreases while driving, recovers if charging
-        if (dcPowerIn > 0.1) {
-            userSoc = clamp(userSoc + 0.3, 0, 100);
-            realSoc = clamp(realSoc + 0.25, 0, 100);
-        } else {
-            userSoc = clamp(userSoc - (speed > 5 ? 0.05 : 0), 0, 100);
-            realSoc = clamp(realSoc - (speed > 5 ? 0.04 : 0), 0, 100);
-        }
-        demoValues.put(SID_USER_SOC, userSoc);
-        demoValues.put(SID_REAL_SOC, realSoc);
-
-        // Range follows SOC roughly
-        rangeEstimate = realSoc * 2.8;
-        demoValues.put(SID_RANGE_ESTIMATE, rangeEstimate);
-
-        // Temperature oscillates around 24°C
-        hvTemp = clamp(hvTemp + (random.nextDouble() * 0.4 - 0.2), 15, 45);
-        demoValues.put(SID_HV_TEMP, hvTemp);
-
-        // Occasionally simulate charging (only when slow/stopped)
-        if (speed < 5 && random.nextInt(20) == 0) {
-            dcPowerIn = dcPowerIn > 0 ? 0 : 22.0 + random.nextDouble() * 28;
-        }
-        demoValues.put(SID_DC_POWER_IN, dcPowerIn);
-
-        // Notify all active SIDs
         for (String sid : activeSids) {
-            Double value = demoValues.get(sid);
-            if (value != null) {
-                notifyData(sid, value);
-            }
+            double value = randomValueForSid(sid);
+            notifyData(sid, value);
+        }
+    }
+
+    /**
+     * Returns a random value in a realistic range for the given SID.
+     * Uses Sid.java constants for matching.
+     */
+    private double randomValueForSid(String sid) {
+        switch (sid) {
+            // SOC values: 0-100%
+            // Note: Sid.SoC == Sid.UserSoC == "42e.0", cannot have both as case labels
+            case Sid.UserSoC: // covers Sid.SoC too
+            case Sid.RealSoC:
+            case Sid.SOH:
+                return 50 + random.nextDouble() * 50;  // 50-100%
+
+            // Speed: 0-130 km/h
+            case Sid.RealSpeed:
+                return random.nextDouble() * 130;
+
+            // Range: 50-250 km
+            case Sid.RangeEstimate:
+                return 50 + random.nextDouble() * 200;
+
+            // Temperature values: 15-45°C
+            case Sid.HvTemp:
+            case Sid.AverageBatteryTemperature:
+            case Sid.HvEvaporationTemp:
+                return 15 + random.nextDouble() * 30;
+
+            // Power: 0-50 kW
+            case Sid.DcPowerIn:
+            case Sid.DcPowerOut:
+            case Sid.ThermalComfortPower:
+            case Sid.MainsActivePower:
+                return random.nextDouble() * 50;
+
+            // 12V voltage: 11.5-14.5V
+            case Sid.Aux12V:
+            case Sid.VoltageUnderLoad:
+                return 11.5 + random.nextDouble() * 3;
+
+            // 12V current: 0-30A
+            case Sid.Aux12A:
+            case Sid.CurrentUnderLoad:
+                return random.nextDouble() * 30;
+
+            // DC load: 0-2000W
+            case Sid.DcLoad:
+                return random.nextDouble() * 2000;
+
+            // Traction battery voltage: 300-420V
+            case Sid.TractionBatteryVoltage:
+                return 300 + random.nextDouble() * 120;
+
+            // Traction battery current: -200 to 200A
+            case Sid.TractionBatteryCurrent:
+                return -200 + random.nextDouble() * 400;
+
+            // Charging current: 0-32A
+            case Sid.MaxCharge:
+            case Sid.ACPilot:
+            case Sid.AvailableChargingPower:
+            case Sid.Phase1currentRMS:
+            case Sid.Phase2CurrentRMS:
+            case Sid.Phase3CurrentRMS:
+                return random.nextDouble() * 32;
+
+            // Available energy: 0-40 kWh
+            case Sid.AvailableEnergy:
+                return random.nextDouble() * 40;
+
+            // Consumption: 5-30 kWh/100km
+            case Sid.Instant_Consumption:
+            case Sid.AverageConsumption:
+            case Sid.WorstAverageConsumption:
+            case Sid.BestAverageConsumption:
+                return 5 + random.nextDouble() * 25;
+
+            // Torque: -200 to 200 Nm
+            case Sid.TotalPositiveTorque:
+            case Sid.TotalNegativeTorque:
+            case Sid.TotalPotentialResistiveWheelsTorque:
+            case Sid.FrictionTorque:
+            case Sid.ElecBrakeTorque:
+                return -200 + random.nextDouble() * 400;
+
+            // Odometer / trip: 0-200000 km
+            case Sid.EVC_Odometer:
+                return random.nextDouble() * 200000;
+
+            // Trip meter: 0-1000 km
+            case Sid.TripMeterB:
+                return random.nextDouble() * 1000;
+
+            // Trip energy: 0-200 kWh
+            case Sid.TripEnergyB:
+                return random.nextDouble() * 200;
+
+            // Total kWh: 0-100000 kWh
+            case Sid.Total_kWh:
+                return random.nextDouble() * 100000;
+
+            // Counters: 0-2000
+            case Sid.Counter_Full:
+            case Sid.Counter_Partial:
+                return random.nextDouble() * 2000;
+
+            // Tire pressure: 200-300 kPa
+            case Sid.TireFLPressure:
+            case Sid.TireFRPressure:
+            case Sid.TireRLPressure:
+            case Sid.TireRRPressure:
+                return 200 + random.nextDouble() * 100;
+
+            // Tire state / status: 0-3
+            case Sid.TireFLState:
+            case Sid.TireFRState:
+            case Sid.TireRLState:
+            case Sid.TireRRState:
+            case Sid.AuxStatus:
+            case Sid.VehicleState:
+            case Sid.PlugConnected:
+            case Sid.BatteryConditioningMode:
+            case Sid.HvCoolingState:
+                return (double) random.nextInt(4);
+
+            // Mains voltage: 200-240V
+            case Sid.PhaseVoltage1:
+            case Sid.PhaseVoltage2:
+            case Sid.PhaseVoltage3:
+            case Sid.InterPhaseVoltage12:
+            case Sid.InterPhaseVoltage23:
+            case Sid.InterPhaseVoltage31:
+                return 200 + random.nextDouble() * 40;
+
+            // Pressure (climate): 0-30 bar
+            case Sid.Pressure:
+                return random.nextDouble() * 30;
+
+            // Fan speed: 0-100%
+            case Sid.EngineFanSpeed:
+                return random.nextDouble() * 100;
+
+            // HV km: 0-200000
+            case Sid.HvKilometers:
+                return random.nextDouble() * 200000;
+
+            // BCB tester: 0 or 1
+            case Sid.BcbTesterAwake:
+                return (double) random.nextInt(2);
+
+            default:
+                return random.nextDouble() * 100;
         }
     }
 
@@ -254,9 +317,5 @@ public class AaDemoManager {
         for (DemoDataListener l : new ArrayList<>(listeners)) {
             l.onDemoStateChanged(active);
         }
-    }
-
-    private static double clamp(double value, double min, double max) {
-        return Math.max(min, Math.min(max, value));
     }
 }

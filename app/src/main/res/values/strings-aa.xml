@@ -6,6 +6,7 @@
     <string name="aa_connection_instructions_title">Instructions</string>
     <string name="aa_connection_instructions_text">Open the CanZE app and connect to your vehicle</string>
 
+    <!-- Existing titles -->
     <string name="aa_user_soc_title">Battery (User SOC)</string>
     <string name="aa_real_soc_title">Real state (Real SOC)</string>
     <string name="aa_range_title">Remaining range</string>
@@ -14,6 +15,7 @@
     <string name="aa_charging_power_title">Charging power</string>
     <string name="aa_soh_title">Battery health (SOH)</string>
 
+    <!-- Demo -->
     <string name="aa_demo_badge" translatable="false">[DEMO]</string>
     <string name="menu_aa_demo" translatable="false">Demo AA</string>
     <string name="menu_aa_demo_stop" translatable="false">Stop Demo AA</string>
@@ -21,9 +23,28 @@
     <string name="aa_demo_stopped" translatable="false">Android Auto demo stopped</string>
     <string name="aa_demo_unavailable" translatable="false">Demo is only available when not connected to a device</string>
 
-    <string name="aa_format_percent" translatable="false">%.1f%%</string>
+    <!-- Format strings (not translatable) -->
+    <string name="aa_format_percent" translatable="false">%.0f%%</string>
     <string name="aa_format_km" translatable="false">%.0f km</string>
     <string name="aa_format_kmh" translatable="false">%.0f km/h</string>
     <string name="aa_format_celsius" translatable="false">%.1f°C</string>
     <string name="aa_format_kw" translatable="false">%.1f kW</string>
+    <string name="aa_format_kwh" translatable="false">%.1f kWh</string>
+    <string name="aa_format_kwh0" translatable="false">%.0f kWh</string>
+    <string name="aa_format_v1" translatable="false">%.1f V</string>
+    <string name="aa_format_v2" translatable="false">%.2f V</string>
+    <string name="aa_format_v0" translatable="false">%.0f V</string>
+    <string name="aa_format_a" translatable="false">%.1f A</string>
+    <string name="aa_format_nm" translatable="false">%.0f Nm</string>
+    <string name="aa_format_w" translatable="false">%.0f W</string>
+    <string name="aa_format_kpa" translatable="false">%.0f kPa</string>
+    <string name="aa_format_bar" translatable="false">%.1f bar</string>
+    <string name="aa_format_kwh100km" translatable="false">%.1f kWh/100km</string>
+    <string name="aa_format_number" translatable="false">%.0f</string>
+
+    <!-- State values -->
+    <string name="aa_plug_connected">Connected</string>
+    <string name="aa_plug_disconnected">Disconnected</string>
+    <string name="aa_bcb_awake">Awake</string>
+    <string name="aa_bcb_sleeping">Sleeping</string>
 </resources>
