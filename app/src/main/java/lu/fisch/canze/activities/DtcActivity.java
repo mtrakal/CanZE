@@ -104,7 +104,7 @@ public class DtcActivity extends CanzeActivity {
                 MainActivity.device.stopAndJoin();
             }
 
-            if (!BluetoothManager.getInstance().isConnected()) {
+            if (MainActivity.device == null || !MainActivity.device.isConnected()) {
                 appendResult(R.string.message_NoConnection);
                 return;
             }

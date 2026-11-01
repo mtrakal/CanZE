@@ -9,7 +9,7 @@ import lu.fisch.canze.actors.Field;
 import lu.fisch.canze.actors.Fields;
 import lu.fisch.canze.actors.Message;
 import lu.fisch.canze.bluetooth.BluetoothManager;
-import lu.fisch.canze.devices.USB;
+import lu.fisch.canze.devices.Device;
 
 /*
     CanZE
@@ -76,31 +76,14 @@ public class ElmTestActivity extends CanzeActivity {
                     }
                 }
 
-                // Check connection based on device type
-                boolean isConnected = false;
-                String deviceType = MainActivity.deviceType;
-
-                if (deviceType != null && deviceType.equals("USB")) {
-                    // For USB, check if device exists and try to connect
-                    if (MainActivity.device instanceof USB) {
-                        USB usbDevice = (USB) MainActivity.device;
-                        if (!usbDevice.isConnected()) {
-                            appendResult(MainActivity.getStringSingle(R.string.message_Connecting) + "\n");
-                            if (!usbDevice.connect()) {
-                                appendResult(MainActivity.getStringSingle(R.string.message_NoConnection));
-                                return;
-                            }
-                        }
-                        isConnected = true;
-                    } else {
-                        appendResult("\nUSB device type selected but device is not USB instance\n");
-                    }
-                } else {
-                    // For Bluetooth or other devices
-                    isConnected = BluetoothManager.getInstance().isConnected();
+                // USB / WiFi devices can be connected right here, Bluetooth is handled by the BluetoothManager
+                Device device = MainActivity.device;
+                if (!device.isConnected() && !device.usesBluetoothManager()) {
+                    appendResult(MainActivity.getStringSingle(R.string.message_Connecting) + "\n");
+                    device.connect();
                 }
 
-                if (!isConnected) {
+                if (!device.isConnected()) {
                     appendResult(MainActivity.getStringSingle(R.string.message_NoConnection));
                     return;
                 }

@@ -113,7 +113,7 @@ public class AllDataActivity extends CanzeActivity {
                 MainActivity.device.stopAndJoin();
             }
 
-            if (!BluetoothManager.getInstance().isConnected()) {
+            if (MainActivity.device == null || !MainActivity.device.isConnected()) {
                 appendResult(R.string.message_NoConnection);
                 //} else {
                 //    appendResult(MainActivity.getStringSingle(R.string.message_Ready));

@@ -22,15 +22,17 @@
 package lu.fisch.canze.devices;
 
 import java.io.IOException;
-import java.util.Calendar;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import lu.fisch.canze.R;
 import lu.fisch.canze.activities.MainActivity;
-import lu.fisch.canze.actors.Ecu;
-import lu.fisch.canze.actors.Ecus;
 import lu.fisch.canze.actors.Frame;
 import lu.fisch.canze.actors.Message;
 import lu.fisch.canze.bluetooth.BluetoothManager;
+import lu.fisch.canze.devices.transport.BluetoothTransport;
+import lu.fisch.canze.devices.transport.ElmTransport;
+import lu.fisch.canze.interfaces.BluetoothEvent;
 
 /**
  * Created by robertfisch on 07.09.2015.
@@ -47,20 +49,93 @@ public class ELM327 extends Device {
     // This is a fairly complex driver dealing with subtle intricacies and it's better not touched
     // without extensive testing afterwards. Any assumpion may safely be considered wrong ;-)
 
+    // The driver is transport agnostic: Bluetooth, USB and WiFi dongles all go through an
+    // ElmTransport. It is also tolerant to the many ELM327 clones that do not implement the full
+    // command set: only ATCAF0 and ATSP6 are mandatory, everything else degrades gracefully.
+
     // define the Timeout we may wait to get an answer
-    private static int DEFAULT_TIMEOUT = 500;
-    private static int MINIMUM_TIMEOUT = 100;
-    private int generalTimeout = 500;
+    private static final int DEFAULT_TIMEOUT = 500;
+    private static final int MINIMUM_TIMEOUT = 100;
+    // AT commands are answered with OK<cr>> by real ELMs, but some clones are slow
+    private static final int AT_TIMEOUT = 1000;
+    // ATZ takes about 1s on real ELMs, some clones need more
+    private static final int RESET_TIMEOUT = 3000;
+    private int generalTimeout = DEFAULT_TIMEOUT;
     // define End Of Message for this type of reader
     private static final char EOM1 = '\r';
     private static final char EOM2 = '>';
     private static final char EOM3 = '?';
+
+    private static final int AT_OK = 0;
+    private static final int AT_UNSUPPORTED = 1;
+    private static final int AT_NO_ANSWER = 2;
+
+    private static final Pattern VERSION_PATTERN = Pattern.compile("[Vv]\\s?(\\d)\\.(\\d)");
+
+    private final ElmTransport transport;
 
     private boolean deviceIsInitialized = false;
 
     private int lastId = 0; // used to skip sending unneeded commands
     private boolean lastCommandWasFreeFrame = false; // ditto
 
+    // capabilities, detected during init. Clones often lack some of these
+    private boolean craSupported = true;           // ATCRA, else ATCF + ATCM
+    private boolean flowControlSupported = true;   // ATFCSH / ATFCSD / ATFCSM
+    private boolean cpSupported = true;            // ATCP (29 bit priority)
+
+    // listener for transports that are not managed by the BluetoothManager (USB, WiFi)
+    private static BluetoothEvent directConnectionListener = null;
+
+    public ELM327() {
+        this(new BluetoothTransport());
+    }
+
+    public ELM327(ElmTransport transport) {
+        this.transport = transport;
+    }
+
+    public static void setDirectConnectionListener(BluetoothEvent listener) {
+        directConnectionListener = listener;
+    }
+
+    /* ----------------------------------------------------------------
+     * Connection
+     \ -------------------------------------------------------------- */
+
+    @Override
+    public boolean usesBluetoothManager() {
+        return transport instanceof BluetoothTransport;
+    }
+
+    @Override
+    public boolean isConnected() {
+        return transport.isConnected();
+    }
+
+    @Override
+    public boolean connect() {
+        if (usesBluetoothManager()) return isConnected();
+        if (directConnectionListener != null) directConnectionListener.onBeforeConnect();
+        boolean connected = transport.connect();
+        MainActivity.debug("ELM327: connect " + transport.getName() + " > " + connected);
+        if (directConnectionListener != null) {
+            if (connected) directConnectionListener.onAfterConnect(null);
+            else directConnectionListener.onAfterDisconnect();
+        }
+        return connected;
+    }
+
+    @Override
+    public void disconnect() {
+        transport.disconnect();
+        if (!usesBluetoothManager() && directConnectionListener != null)
+            directConnectionListener.onAfterDisconnect();
+    }
+
+    /* ----------------------------------------------------------------
+     * Initialisation
+     \ -------------------------------------------------------------- */
 
     protected boolean initDevice(int toughness, int retries) {
         if (initDevice(toughness)) return true;
@@ -71,7 +146,7 @@ public class ELM327 extends Device {
             if (initDevice(toughness)) return true;
         }
         MainActivity.toast(MainActivity.TOAST_ELM, R.string.message_HardResetFailed);
-        MainActivity.debug("ELM327: Hard reset failed, restarting Bluetooth ...");
+        MainActivity.debug("ELM327: Hard reset failed, restarting connection ...");
 
         ///----- WE ARE HERE INSIDE THE POLLER THREAD, SO
         ///----- JOINING CAN'T WORK!
@@ -84,11 +159,11 @@ public class ELM327 extends Device {
         (new Thread(new Runnable() {
             @Override
             public void run() {
-                // -- give up and restart BT
-                // stop BT without resetting the registered fields
+                // -- give up and restart the connection
+                // stop the connection without resetting the registered fields
                 MainActivity.debug("ELM327: stopBluetooth (via MainActivity)");
                 MainActivity.getInstance().stopBluetooth(false);
-                // restart BT without reloading all settings
+                // restart the connection without reloading all settings
                 MainActivity.debug("ELM327: reloadBluetooth (via MainActivity)");
                 MainActivity.getInstance().reloadBluetooth(false);
             }
@@ -97,18 +172,17 @@ public class ELM327 extends Device {
         return false;
     }
 
-
     public boolean initDevice(int toughness) {
 
-        MainActivity.debug("ELM327: initDevice (" + toughness + ")");
+        MainActivity.debug("ELM327: initDevice (" + toughness + ") over " + transport.getName());
 
         String response;
-        int elmVersion = 0;
 
         lastInitProblem = "";
 
         // ensure the dongle header field is set again
         lastId = 0;
+        lastCommandWasFreeFrame = false;
 
         // extremely soft, just clear the global error condition
         if (toughness == TOUGHNESS_NONE) {
@@ -116,46 +190,40 @@ public class ELM327 extends Device {
             return deviceIsInitialized;
         }
 
-        killCurrentOperation();
-
-        if (toughness == TOUGHNESS_HARD || toughness == TOUGHNESS_MEDIUM) {
-            // the default 500mS should be enough to answer, however, the answer contains various <cr>'s, so we need to set untilEmpty to true
-            response = sendAndWaitForAnswer("atws", 500, true, -1, true);
-        } else { // TOUGHNESS_WEAK
-            response = sendAndWaitForAnswer("atd", 500, true, -1, true);
-            MainActivity.debug("ELM327: version = " + response);
-        }
-        MainActivity.debug("ELM327: version: [" + response + "]");
-
-        response = response.trim();
-        if (response.equals("")) {
-            lastInitProblem = "ELM is not responding (toughness = " + toughness + ")";
-            MainActivity.toast(MainActivity.TOAST_ELM, lastInitProblem);
+        if (!transport.isConnected()) {
+            lastInitProblem = "Not connected (" + transport.getName() + ")";
+            MainActivity.debug("ELM327: " + lastInitProblem);
             return false;
         }
 
-        // only do version control at a full reset
-        if (toughness <= TOUGHNESS_MEDIUM) {
-            if (response.toUpperCase().contains("V1.3")) {
-                elmVersion = 13;
-            } else if (response.toUpperCase().contains("V1.4")) {
-                elmVersion = 14;
-            } else if (response.toUpperCase().contains("V1.5")) {
-                elmVersion = 15;
-            } else if (response.toUpperCase().contains("V2.")) {
-                elmVersion = 20;
-            } else if (response.toUpperCase().contains("INNOCAR")) {
-                elmVersion = 8015;
-            } else {
-                lastInitProblem = "Unrecognized ELM version response [" + response.replace("\r", "<cr>").replace(" ", "<sp>") + "]";
-                MainActivity.toast(MainActivity.TOAST_ELM, lastInitProblem);
-                return false;
-            }
-        }
-
-
         deviceIsInitialized = false;
 
+        killCurrentOperation();
+
+        // Reset the dongle. Many clones do not implement ATWS (or answer it with garbage), and
+        // ATZ takes longer than a single line timeout, so wait for the prompt in both cases.
+        if (toughness == TOUGHNESS_HARD) {
+            response = sendAndWaitForPrompt("atz", RESET_TIMEOUT);
+            if (response.trim().isEmpty()) response = sendAndWaitForPrompt("atws", RESET_TIMEOUT);
+        } else if (toughness == TOUGHNESS_MEDIUM) {
+            response = sendAndWaitForPrompt("atws", RESET_TIMEOUT);
+            if (response.trim().isEmpty()) response = sendAndWaitForPrompt("atz", RESET_TIMEOUT);
+        } else { // TOUGHNESS_WEAK
+            response = sendAndWaitForPrompt("atd", AT_TIMEOUT);
+        }
+        // some clones answer the reset with an empty line only. ATI must always give a version
+        if (!response.toUpperCase().contains("ELM") && !VERSION_PATTERN.matcher(response).find()) {
+            String ati = sendAndWaitForPrompt("ati", AT_TIMEOUT);
+            if (!ati.trim().isEmpty()) response = ati;
+        }
+        MainActivity.debug("ELM327: version: [" + printable(response) + "]");
+
+        response = response.trim();
+        if (response.isEmpty()) {
+            lastInitProblem = "ELM is not responding (toughness = " + toughness + ", " + transport.getName() + ")";
+            MainActivity.toast(MainActivity.TOAST_ELM, lastInitProblem);
+            return false;
+        }
 
         // ***** CanZE version *******************************************************************
         // ate0         (no echo. At this point, echo is still on (except when atd was issued), so
@@ -175,8 +243,6 @@ public class ELM327 extends Device {
         //               the ELM request each frame as the Altered Flow Control only responds to a
         //               FRST, not a NEXT)
         // atfcsm1 (flow control mode 1: ID and data suplied)
-
-        //String[] commands = "ate0;ats0;atsp6;atat1;atcaf0;atfcsh77b;atfcsd300010;atfcsm1".split(";");
 
         // ***** DDT4ALL version *****************************************************************
         // ate1         (echo on) ==> we don't do this
@@ -199,47 +265,76 @@ public class ELM327 extends Device {
         // atsp6        (CAN 500K 11 bit) ==> might need to change that if we want to support
         //               pin re-assignment to ie the MM bus
 
-        String[] commands = "ate0;ats0;ath0;atl0;atal;atcaf0;atfcsh77b;atfcsd300000;atfcsm1;atsp6".split(";");
+        // ***** Clone tolerance *****************************************************************
+        // Cheap clones (and some "v2.x" firmwares) answer "?" to commands they do not know.
+        // Echo, spaces, linefeeds and headers are handled by the parser, so these are optional.
+        // Without custom flow control the ELM uses its default flow control, which works for
+        // ECUs that respond on request ID + 8. Only ATCAF0 (raw ISO-TP) and ATSP6 are a must.
 
-        boolean first = true;
-        for (String command : commands) {
-            if (!initCommandExpectOk(command, first)) {
-                lastInitProblem = command + " command problem";
-                return deviceIsInitialized;
-            }
-            first = false;
+        for (String command : new String[]{"ate0", "ats0", "ath0", "atl0", "atal"}) {
+            if (sendAt(command) != AT_OK)
+                MainActivity.debug("ELM327: optional command " + command + " not supported, continuing");
         }
 
-        if (toughness == TOUGHNESS_HARD) {
-            switch (elmVersion) {
-                case 13:
-                    MainActivity.toast(MainActivity.TOAST_ELM, R.string.message_ELM13Ready);
-                    break;
-                case 14:
-                    MainActivity.toast(MainActivity.TOAST_ELM, R.string.message_ELM13Ready);
-                    break;
-                case 15:
-                    MainActivity.toast(MainActivity.TOAST_ELM, R.string.message_ELMReady);
-                    break;
-                case 20:
-                    lastInitProblem = MainActivity.getStringSingle(R.string.message_ELM20Ready);
-                    MainActivity.toast(MainActivity.TOAST_ELM, lastInitProblem);
-                    break;
-                case 8015:
-                    MainActivity.toast(MainActivity.TOAST_ELM, R.string.message_ELM8015Ready);
-                    break;
+        if (sendAt("atcaf0") != AT_OK) {
+            lastInitProblem = "atcaf0 command problem (dongle does not support raw CAN frames)";
+            MainActivity.toast(MainActivity.TOAST_ELM, lastInitProblem);
+            return false;
+        }
 
-                // default should never be reached!!
-                default:
-                    lastInitProblem = MainActivity.getStringSingle(R.string.message_ELMUnknown);
-                    MainActivity.toast(MainActivity.TOAST_ELM, lastInitProblem);
-                    break;
-            }
+        flowControlSupported = sendAt("atfcsh77b") == AT_OK
+                && sendAt("atfcsd300000") == AT_OK
+                && sendAt("atfcsm1") == AT_OK;
+        if (!flowControlSupported) {
+            sendAt("atfcsm0"); // back to default flow control, in case only part of it got set
+            MainActivity.debug("ELM327: custom flow control not supported, using ELM default flow control");
+        }
+
+        if (sendAt("atsp6") != AT_OK) {
+            lastInitProblem = "atsp6 command problem";
+            MainActivity.toast(MainActivity.TOAST_ELM, lastInitProblem);
+            return false;
+        }
+
+        // assume the best, these are re-detected on first use
+        craSupported = true;
+        cpSupported = true;
+
+        if (toughness == TOUGHNESS_HARD) {
+            toastVersion(response);
         }
 
         deviceIsInitialized = true;
         return deviceIsInitialized;
     }
+
+    private void toastVersion(String response) {
+        String upper = response.toUpperCase();
+        Matcher matcher = VERSION_PATTERN.matcher(response);
+        int elmVersion = matcher.find() ? Integer.parseInt(matcher.group(1)) * 10 + Integer.parseInt(matcher.group(2)) : 0;
+        MainActivity.debug("ELM327: version " + elmVersion + ", flow control " + flowControlSupported);
+
+        if (upper.contains("INNOCAR")) {
+            MainActivity.toast(MainActivity.TOAST_ELM, R.string.message_ELM8015Ready);
+        } else if (elmVersion == 13) {
+            MainActivity.toast(MainActivity.TOAST_ELM, R.string.message_ELM13Ready);
+        } else if (elmVersion == 14) {
+            MainActivity.toast(MainActivity.TOAST_ELM, R.string.message_ELM14Ready);
+        } else if (elmVersion == 15 && flowControlSupported) {
+            MainActivity.toast(MainActivity.TOAST_ELM, R.string.message_ELMReady);
+        } else if (flowControlSupported) {
+            // a v2.x or unknown version that passed initialisation: most likely a clone, but it
+            // does the job. Do not set lastInitProblem, as it did work
+            MainActivity.toast(MainActivity.TOAST_ELM, MainActivity.getStringSingle(R.string.message_ELMReady) + " [" + response.replace("\r", " ").trim() + "]");
+        } else {
+            lastInitProblem = MainActivity.getStringSingle(R.string.message_ELMUnknown);
+            MainActivity.toast(MainActivity.TOAST_ELM, lastInitProblem + " (no custom flow control)");
+        }
+    }
+
+    /* ----------------------------------------------------------------
+     * Low level communication
+     \ -------------------------------------------------------------- */
 
     private void killCurrentOperation() {
         // ensure any running operation is stopped
@@ -280,25 +375,25 @@ public class ELM327 extends Device {
         try {
             // fast track, don't use expensive calendar.....
             if (timeout == 0) {
-                while (BluetoothManager.getInstance().isConnected() && BluetoothManager.getInstance().available() > 0) {
-                    BluetoothManager.getInstance().read();
+                while (transport.isConnected() && transport.available() > 0) {
+                    transport.read();
                     if (count-- == 0) return false;
                 }
             } else {
-                long end = Calendar.getInstance().getTimeInMillis() + timeout;
-                while (Calendar.getInstance().getTimeInMillis() < end) {
+                long end = System.currentTimeMillis() + timeout;
+                while (System.currentTimeMillis() < end) {
                     // read a byte
-                    if (!BluetoothManager.getInstance().isConnected()) return false;
-                    if (BluetoothManager.getInstance().available() > 0) {
+                    if (!transport.isConnected()) return false;
+                    if (transport.available() > 0) {
                         // absorb the characters
-                        while (BluetoothManager.getInstance().available() > 0) {
-                            int c = BluetoothManager.getInstance().read();
+                        while (transport.available() > 0) {
+                            int c = transport.read();
                             if (c == (int) eom) return true;
                             if (count-- == 0) return false;
 
                         }
                         // restart the timer
-                        end = Calendar.getInstance().getTimeInMillis() + timeout;
+                        end = System.currentTimeMillis() + timeout;
                     } else {
                         // let the system breath if there was no data
                         Thread.sleep(5);
@@ -311,175 +406,196 @@ public class ELM327 extends Device {
         return true;
     }
 
-    private boolean initCommandExpectOk(String command) {
-        return initCommandExpectOk(command, false, true);
-    }
-
-    private boolean initCommandExpectOk(String command, boolean untilEmpty) {
-        return initCommandExpectOk(command, untilEmpty, true);
-    }
-
-    private boolean initCommandExpectOk(String command, boolean untilEmpty, boolean addReturn) {
+    /**
+     * Send an AT command and classify the answer.
+     */
+    private int sendAt(String command) {
         String response = "";
         for (int i = 2; i > 0; i--) {
-            if (untilEmpty) {
-                response = sendAndWaitForAnswer(command, 40, true, -1, addReturn); // wait 40 ms for untilempty
-            } else {
-                response = sendAndWaitForAnswer(command, 0, false, -1, addReturn); // // just one line
+            response = sendAndWaitForPrompt(command, AT_TIMEOUT).toUpperCase();
+            if (response.contains("OK")) return AT_OK;
+            // unknown command. Retry once, the ? might have been caused by garbage in the buffer
+            if (response.contains("?") && i == 1) {
+                MainActivity.debug("ELM327: [" + command + "] not supported by dongle");
+                return AT_UNSUPPORTED;
             }
-            if (response.toUpperCase().contains("OK")) return true; // we're done if we got an OK
-            if (MainActivity.altFieldsMode) untilEmpty = true; // crappy dongles answer with things like CR > LF [space]
         }
+        MainActivity.debug("ELM327.sendAt c:" + command + " res:" + printable(response));
+        return response.contains("?") ? AT_UNSUPPORTED : AT_NO_ANSWER;
+    }
 
-        // we've tried and tried and failed here
-        /* if (timeoutLogLevel >= 2 || (timeoutLogLevel >= 1 && !command.startsWith("atma") && command.startsWith("at"))) {
-            MainActivity.toast("Err " + command + " [" + response.replace("\r", "<cr>").replace(" ", "<sp>") + "]");
-        } */
-        MainActivity.toast(MainActivity.TOAST_ELM, "Error [" + command + "] [" + response.replace("\r", "<cr>").replace(" ", "<sp>") + "]");
-        MainActivity.debug("ELM327.initCommandExpectOk c:" + command + ", untilempty:" + untilEmpty + " res:" + response);
-
+    private boolean initCommandExpectOk(String command) {
+        if (sendAt(command) == AT_OK) return true;
+        MainActivity.toast(MainActivity.TOAST_ELM, "Error [" + command + "]");
         return false;
     }
 
     private void sendNoWait(String command) {
-        if (!BluetoothManager.getInstance().isConnected()) return;
+        if (!transport.isConnected()) return;
         if (command != null) {
-            BluetoothManager.getInstance().write(command);
+            transport.write(command);
         }
     }
 
-    private String sendAndWaitForAnswer(String command, int waitMillis) {
-        return sendAndWaitForAnswer(command, waitMillis, false, -1, true);
+    /**
+     * Send a command and read everything up to the ELM prompt (>). Used for AT commands and
+     * resets, where the answer may contain an echo, empty lines and several text lines. Once an
+     * OK or ? is in, only a short grace period is given for the prompt, as some clones are sloppy
+     * with it.
+     *
+     * @return the answer without prompt, line ends normalized to \r. Empty on no answer at all.
+     */
+    private String sendAndWaitForPrompt(String command, int timeout) {
+        if (!transport.isConnected()) return "";
+
+        flushWithTimeout(10, '>');
+        transport.write(command + "\r");
+        MainActivity.debug("Send > " + command);
+
+        StringBuilder readBuffer = new StringBuilder();
+        long end = System.currentTimeMillis() + timeout;
+        boolean finalAnswerSeen = false;
+        try {
+            while (System.currentTimeMillis() < end) {
+                if (transport.available() > 0) {
+                    int data = transport.read();
+                    if (data == -1) continue;
+                    char ch = (char) data;
+                    if (ch == '>') {
+                        // the ELM always answers something before its prompt, so a prompt
+                        // without anything before it is a stale one from the previous command
+                        if (readBuffer.toString().trim().isEmpty()) continue;
+                        MainActivity.debug("Recv < " + printable(readBuffer.toString()));
+                        return readBuffer.toString();
+                    }
+                    if (ch == '\n') ch = '\r';
+                    if (ch == 0) continue; // some clones send NUL bytes
+                    readBuffer.append(ch);
+                    if (readBuffer.length() > 1000) break; // babbling, give up
+                    if (!finalAnswerSeen && (ch == '\r' || ch == '?')) {
+                        String upper = readBuffer.toString().toUpperCase();
+                        if (upper.contains("OK") || upper.contains("?")) {
+                            finalAnswerSeen = true;
+                            end = Math.min(end, System.currentTimeMillis() + 200);
+                        }
+                    }
+                } else {
+                    Thread.sleep(5);
+                }
+            }
+        } catch (IOException | InterruptedException e) {
+            // ignore
+        }
+        MainActivity.debug("ELM327: no prompt for [" + command + "] [" + printable(readBuffer.toString()) + "]");
+        return readBuffer.toString();
     }
 
-    private String sendAndWaitForAnswer(String command, int waitMillis, int answerLinesCount) {
-        return sendAndWaitForAnswer(command, waitMillis, false, answerLinesCount, true);
-    }
+    /**
+     * Send a command (or nothing if command is null) and read answerLinesCount non empty lines.
+     * Empty lines, echoed commands and stale prompts are skipped, spaces are removed. A prompt
+     * after data means the ELM is done, so we stop even if we got less lines than expected.
+     *
+     * @return the lines, each terminated by \r. Empty on timeout.
+     */
+    private String sendAndWaitForAnswer(String command, int answerLinesCount) {
 
-    private String sendAndWaitForAnswer(String command, int waitMillis, boolean untilEmpty) {
-        return sendAndWaitForAnswer(command, waitMillis, untilEmpty, -1, true);
-    }
+        int maxLengthCounter = 8192; // char = nibble. ISO-TP can be up to 4095 bytes
 
-    private String sendAndWaitForAnswer(String command, int waitMillis, boolean untilEmpty, int answerLinesCount, boolean addReturn) {
-
-        int maxUntilEmptyCounter = 10;
-        int maxLengthCounter = 500; // char = nibble, so 2000 bits
-
-        if (!BluetoothManager.getInstance().isConnected()) return "";
+        if (!transport.isConnected()) return "";
 
         if (command != null) {
             flushWithTimeout(10, '>');
             // send the command
-            BluetoothManager.getInstance().write(command + (addReturn ? "\r" : ""));
+            transport.write(command + "\r");
         }
 
-        MainActivity.debug("Send > "+command);
-        // wait if needed (JM: tbh, I think waiting here is never needed. Any waiting should be handled in the wait for an answer timeout. But that's me.
-/*        if(waitMillis>0) {
-            try {
-                Thread.sleep(waitMillis);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        } */
-        // init the buffer
-        boolean stop = false;
+        MainActivity.debug("Send > " + command);
+
+        int linesToGo = Math.max(1, answerLinesCount);
         StringBuilder readBuffer = new StringBuilder();
+        StringBuilder line = new StringBuilder();
         // wait for answer
-        long end = Calendar.getInstance().getTimeInMillis() + generalTimeout;
+        long end = System.currentTimeMillis() + generalTimeout;
         boolean timedOut = false;
-        while (!stop && !timedOut) {
-            //MainActivity.debug("Delta = "+(Calendar.getInstance().getTimeInMillis()-start));
-            try {
-                // read a byte
-                if (BluetoothManager.getInstance().isConnected() && BluetoothManager.getInstance().available() > 0) {
-                    //MainActivity.debug("Reading ...");
-                    int data = BluetoothManager.getInstance().read();
-                    //MainActivity.debug("... done");
-                    // if it is a real one
+        boolean stop = false;
+        try {
+            while (!stop && !timedOut) {
+                if (transport.isConnected() && transport.available() > 0) {
+                    int data = transport.read();
                     if (data != -1) {
-                        // we might be JUST approaching the generalTimeout, so give it a chance to get to the EOM,
-                        // end = end + 2;
-                        // convert it to a character
                         char ch = (char) data;
                         if (ch == '\n') ch = '\r';
-                        // add it to the readBuffer
-                        readBuffer.append(ch);
-                        // if we reach the end of a line
                         if (ch == EOM1 || ch == EOM2 || ch == EOM3) {
-                            //MainActivity.debug("ALC: "+answerLinesCount+")\n"+readBuffer);
-                            // decrease awaiting answer lines
-                            answerLinesCount--;
-                            // if we not asked to keep on and we got enough lines, stop
-                            if (!untilEmpty) {
-                                if (answerLinesCount <= 0) { // the number of lines is in
-                                    //MainActivity.debug("ELM327: sendAndWaitForAnswer > stop on decimal char [" + data + "]");
-                                    stop = true; // so quit
-                                } else // the number of lines is NOT in
-                                {
-                                    end = Calendar.getInstance().getTimeInMillis() + generalTimeout; // so restart the timeout
-                                }
-                            } else { // if (untilEmpty) {
-                                stop = (BluetoothManager.getInstance().available() == 0);
-                                // a problem here is that we assume the next character is already available, which might not be the case, so adding.....
-                                if (stop) {
-                                    // wait a fraction
-                                    try {
-                                        //Thread.sleep(50);
-                                        if (waitMillis > 50) {
-                                                Thread.sleep(400);
-                                            } else {
-                                                Thread.sleep(50);
-                                            }
-                                        end = Calendar.getInstance().getTimeInMillis() + generalTimeout;
-                                    } catch (InterruptedException e) {
-                                        // do nothing
-                                    }
-                                    stop = (BluetoothManager.getInstance().available() == 0);
+                            if (ch == EOM3) line.append(ch);
+                            String content = line.toString().replace(" ", "").trim();
+                            line.setLength(0);
+                            if (!content.isEmpty() && !isEcho(content, command)) {
+                                readBuffer.append(content).append(EOM1);
+                                if (--linesToGo <= 0) {
+                                    stop = true;
                                 } else {
-                                    if (--maxUntilEmptyCounter <= 0)
-                                        timedOut = true; // well, this is a timed"In", as in, too many lines
+                                    end = System.currentTimeMillis() + generalTimeout; // restart the timeout
                                 }
                             }
-                        } else {
+                            // a prompt with data in means the ELM is done. A prompt without data is
+                            // a stale one from the previous command (slow dongle), ignore it
+                            if (ch == EOM2 && readBuffer.length() > 0) stop = true;
+                        } else if (ch != 0) {
+                            line.append(ch);
                             if (--maxLengthCounter <= 0)
-                                timedOut = true; // well, this is a timed"In", as in, too many lines
+                                timedOut = true; // well, this is a timed"In", as in, too many characters
                         }
-
                     }
                 } else {
                     // let the system breath if there was no data
-                    try {
-                        Thread.sleep(10);
-                    } catch (InterruptedException e) {
-                        // do nothing
-                    }
+                    Thread.sleep(5);
                 }
 
-                if (Calendar.getInstance().getTimeInMillis() > end) {
+                if (System.currentTimeMillis() > end) {
                     timedOut = true;
-                    // MainActivity.toast("Sum Ting Wong on command " + command);
                 }
-
-            } catch (IOException e) {
-                // ignore: e.printStackTrace();
             }
+        } catch (IOException | InterruptedException e) {
+            // ignore
         }
 
         // set the flag that a timeout has occurred. someThingWrong can be inspected anywhere, but we reset the device after a full filter has been run
         if (timedOut) {
-            /* if (timeoutLogLevel >= 2 || (timeoutLogLevel >= 1 && (command==null || (!command.startsWith("atma") && command.startsWith("at"))))) {
-                MainActivity.toast("Timeout on [" + command + "][" + readBuffer.replace("\r", "<cr>").replace(" ", "<sp>") + "]");
-            } */
-            MainActivity.toast(MainActivity.TOAST_ELM, "Timeout on [" + command + "] [" + readBuffer.toString().replace("\r", "<cr>").replace(" ", "<sp>") + "]");
-            MainActivity.debug("ELM327: sendAndWaitForAnswer > timed out on [" + command + "] [" + readBuffer.toString().replace("\r", "<cr>").replace(" ", "<sp>") + "]");
+            MainActivity.toast(MainActivity.TOAST_ELM, "Timeout on [" + command + "] [" + printable(readBuffer + line.toString()) + "]");
+            MainActivity.debug("ELM327: sendAndWaitForAnswer > timed out on [" + command + "] [" + printable(readBuffer + line.toString()) + "]");
             return ("");
         }
 
-        //MainActivity.debug("ALC: "+answerLinesCount+" && Stop: "+stop+" && Delta: "+(Calendar.getInstance().getTimeInMillis()-start));
-        MainActivity.debug("Recv < "+readBuffer);
+        MainActivity.debug("Recv < " + readBuffer);
         return readBuffer.toString();
     }
+
+    private static boolean isEcho(String content, String command) {
+        return command != null && content.equalsIgnoreCase(command.replace(" ", ""));
+    }
+
+    private static String printable(String s) {
+        return s.replace("\r", "<cr>").replace(" ", "<sp>");
+    }
+
+    /**
+     * Only accept frames from the given id. ATCRA if supported, else the older filter/mask pair.
+     */
+    private boolean setReceiveFilter(String idHex) {
+        if (craSupported) {
+            int result = sendAt("atcra" + idHex);
+            if (result == AT_OK) return true;
+            if (result != AT_UNSUPPORTED) return false;
+            MainActivity.debug("ELM327: ATCRA not supported, falling back to ATCF/ATCM");
+            craSupported = false;
+        }
+        String mask = idHex.length() > 3 ? "1fffffff" : "7ff";
+        return sendAt("atcf" + idHex) == AT_OK && sendAt("atcm" + mask) == AT_OK;
+    }
+
+    /* ----------------------------------------------------------------
+     * Frame requests
+     \ -------------------------------------------------------------- */
 
     @Override
     public void clearFields() {
@@ -503,18 +619,17 @@ public class ELM327 extends Device {
         // getFromIdHex returns 3 chars for 11 bit id, and 8 bits for a 29 bit id
         String emlFilter = frame.getFromIdHex();
 
-        MainActivity.debug("ELM327: requestFreeFrame: atcra" + emlFilter);
-        if (!initCommandExpectOk("atcra" + emlFilter))
+        MainActivity.debug("ELM327: requestFreeFrame: filter " + emlFilter);
+        if (!setReceiveFilter(emlFilter))
             return new Message(frame, "-E-Problem sending atcra command", true);
 
-        //sendAndWaitForAnswer("atcra" + emlFilter, 400);
         // atma     (wait for one answer line)
         generalTimeout = (int) (frame.getInterval() * intervalMultiplicator + 50);
         if (generalTimeout < MINIMUM_TIMEOUT) generalTimeout = MINIMUM_TIMEOUT;
         MainActivity.debug("ELM327: requestFreeFrame > TIMEOUT = " + generalTimeout);
 
-        // 10 ms plus repeat time timeout, do not wait until empty, do not count lines, add \r to command
-        hexData = sendAndWaitForAnswer("atma", frame.getInterval() + 10);
+        // wait for the first line
+        hexData = sendAndWaitForAnswer("atma", 1);
 
         MainActivity.debug("ELM327: requestFreeFrame > hexData = [" + hexData + "]");
         // the dongle starts babbling now. sendAndWaitForAnswer should stop at the first full line
@@ -533,8 +648,10 @@ public class ELM327 extends Device {
         // if (!initCommandExpectOk("atar")) someThingWrong |= true;
 
         hexData = hexData.trim();
-        if (hexData.equals(""))
+        if (hexData.isEmpty())
             return new Message(frame, "-E-data empty", true);
+        else if (!isHex(hexData))
+            return new Message(frame, "-E-unexpected answer:" + hexData, true);
         else
             return new Message(frame, hexData, false);
     }
@@ -551,9 +668,14 @@ public class ELM327 extends Device {
 
         // PERFORMANCE ENHANCEMENT: only send ATAR if coming from a free frame
         if (lastCommandWasFreeFrame) {
-            // atar     (clear filter set by free frame capture method)
-            if (!initCommandExpectOk("atar")) {
-                return new Message(frame, "-E-Problem sending atar command", true);
+            if (craSupported) {
+                // atar     (clear filter set by free frame capture method)
+                if (!initCommandExpectOk("atar")) {
+                    return new Message(frame, "-E-Problem sending atar command", true);
+                }
+            } else {
+                // the ATCF/ATCM filter is not cleared by ATAR, so force setting the ECU filter again
+                lastId = 0;
             }
             lastCommandWasFreeFrame = false;
         }
@@ -568,16 +690,20 @@ public class ELM327 extends Device {
             if (frame.isExtended()) {
                 if (lastId < 0x1000) {
                     // switch to 29 bit
-                    if (!initCommandExpectOk("atsp7",true))
+                    if (!initCommandExpectOk("atsp7"))
                         return new Message(frame, "-E-Problem sending atsp7 command", true);
                     // set prio using AT CP
-                    if (!initCommandExpectOk("atcp" + frame.getToIdHexMSB(), true))
-                        return new Message(frame, "-E-Problem sending atcp command", true);
+                    if (cpSupported) {
+                        int result = sendAt("atcp" + frame.getToIdHexMSB());
+                        if (result == AT_UNSUPPORTED) cpSupported = false;
+                        else if (result != AT_OK)
+                            return new Message(frame, "-E-Problem sending atcp command", true);
+                    }
                 }
             } else {
                 if (lastId >= 0x1000 || lastId == 0) { // 0 check if optimization II is disabled
                     // switch to 11 bit
-                    if (!initCommandExpectOk("atsp6", true))
+                    if (!initCommandExpectOk("atsp6"))
                         return new Message(frame, "-E-Problem sending atsp6 command", true);
                 }
             }
@@ -587,10 +713,10 @@ public class ELM327 extends Device {
             if (!initCommandExpectOk("atsh" + frame.getToIdHexLSB()))
                 return new Message(frame, "-E-Problem sending atsh command", true);
             // Set filter
-            if (!initCommandExpectOk("atcra" + frame.getFromIdHex()))
+            if (!setReceiveFilter(frame.getFromIdHex()))
                 return new Message(frame, "-E-Problem sending atcra command", true);
             // Set flow control response ID
-            if (!initCommandExpectOk("atfcsh" + frame.getToIdHex()))
+            if (flowControlSupported && !initCommandExpectOk("atfcsh" + frame.getToIdHex()))
                 return new Message(frame, "-E-Problem sending atfcsh command", true);
 
             lastId = frame.getFromId();
@@ -605,14 +731,13 @@ public class ELM327 extends Device {
             // 022104           ISO-TP single frame - length 2 - payload 2104, which means PID 21 (??), id 04 (see first tab).
             String elmCommand = "0" + (outgoingLength / 2) + frame.getRequestId();
             // send SING frame.
-            elmResponse = sendAndWaitForAnswer(elmCommand, 0, false).replace("\r", "");
+            elmResponse = sendAndWaitForAnswer(elmCommand, 1).replace("\r", "");
         } else {
             int startIndex = 0;
             int endIndex = 12;
             // send FRST frame.
             String elmCommand = String.format("1%03X", outgoingLength / 2) + frame.getRequestId().substring(startIndex, endIndex);
-            //flushWithTimeout(500, '>');
-            String elmFlowResponse = sendAndWaitForAnswer(elmCommand, 0, false).replace("\r", "");
+            String elmFlowResponse = sendAndWaitForAnswer(elmCommand, 1).replace("\r", "");
             startIndex = endIndex;
             if (startIndex > outgoingLength) startIndex = outgoingLength;
             endIndex += 14;
@@ -627,15 +752,13 @@ public class ELM327 extends Device {
                     // the ELM still answers with at least a \n after each sent frame.
                     // Since there are no further flow control frames, we just pretent the answer
                     // of each frame is the actual answer and won't change the FlowResponse
-                    //flushWithTimeout(500, '>');
-                    elmResponse = sendAndWaitForAnswer(elmCommand, 0, false).replace("\r", "");
+                    elmResponse = sendAndWaitForAnswer(elmCommand, 1).replace("\r", "");
                 } else if (elmFlowResponse.startsWith("30")) {
                     // The receiving ECU expects the next frame of data to be sent, and it will
                     // respond with the next flow control command, or the actual answer. We just
                     // pretent the answer of the frame is both the actual answer as wel as the next
                     // FlowResponse
-                    //flushWithTimeout(500, '>');
-                    elmFlowResponse = sendAndWaitForAnswer(elmCommand, 0, false).replace("\r", "");
+                    elmFlowResponse = sendAndWaitForAnswer(elmCommand, 1).replace("\r", "");
                     elmResponse = elmFlowResponse;
                 } else {
                     return new Message(frame, "-E-ISOTP tx flow Error:" + elmFlowResponse, true);
@@ -654,13 +777,17 @@ public class ELM327 extends Device {
         elmResponse = elmResponse.trim();
         if (elmResponse.startsWith(">")) elmResponse = elmResponse.substring(1);
 
-        // quit on error conditions
-        if (elmResponse.compareTo("CAN ERROR") == 0) {
-            return new Message(frame, "-E-Can Error", true);
-        } else if (elmResponse.compareTo("?") == 0) {
-            return new Message(frame, "-E-Unknown command", true);
-        } else if (elmResponse.compareTo("") == 0) {
+        // quit on error conditions (spaces are already removed by sendAndWaitForAnswer)
+        if (elmResponse.isEmpty()) {
             return new Message(frame, "-E-Empty result", true);
+        } else if (elmResponse.equalsIgnoreCase("CANERROR")) {
+            return new Message(frame, "-E-Can Error", true);
+        } else if (elmResponse.equals("?")) {
+            return new Message(frame, "-E-Unknown command", true);
+        } else if (!isHex(elmResponse)) {
+            // NO DATA, BUFFER FULL, STOPPED, <RX ERROR, ...
+            flushWithTimeout(400, '>');
+            return new Message(frame, "-E-ISOTP rx error:" + elmResponse, true);
         }
 
         // get type (first nibble of first line)
@@ -690,7 +817,7 @@ public class ELM327 extends Device {
                 // calculate the # of frames to come. 6 byte are in and each of the 0x2 frames has a payload of 7 bytes
                 int framesToReceive = len / 7; // read this as ((len - 6 [remaining characters]) + 6 [offset to / 7, so 0->0, 1-7->7, etc]) / 7
                 // get all remaining 0x2 (NEXT) frames
-                String lines0x1 = sendAndWaitForAnswer(null, 0, framesToReceive);
+                String lines0x1 = sendAndWaitForAnswer(null, framesToReceive);
                 // split into lines with hex data
                 String[] hexDataLines = lines0x1.split("[\\r]+");
                 int next = 1;
@@ -728,15 +855,26 @@ public class ELM327 extends Device {
         // if there is more data than specified in length, that is OK (filler bytes in the last frame), so cut those away
         hexData = (hexData.length() <= len) ? hexData.trim().toLowerCase() : hexData.substring(0, len).trim().toLowerCase();
 
-        if (hexData.equals(""))
+        if (hexData.isEmpty())
             return new Message(frame, "-E-ISOTP rx data empty", true);
         else
             return new Message(frame, hexData.toLowerCase(), false);
     }
 
+    private static boolean isHex(String s) {
+        for (int i = 0; i < s.length(); i++) {
+            if (Character.digit(s.charAt(i), 16) < 0) return false;
+        }
+        return true;
+    }
+
     @Override
     public void stopAndJoin() {
         super.stopAndJoin();
-        BluetoothManager.getInstance().disconnect();
+        if (usesBluetoothManager()) {
+            BluetoothManager.getInstance().disconnect();
+        } else {
+            disconnect();
+        }
     }
 }

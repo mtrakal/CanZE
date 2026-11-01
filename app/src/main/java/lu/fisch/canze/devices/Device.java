@@ -99,6 +99,34 @@ public abstract class Device {
     String lastInitProblem = "";
 
     /* ----------------------------------------------------------------
+     * Connection. By default a device talks through the BluetoothManager. Devices with their
+     * own transport (USB, WiFi) override these.
+     \ -------------------------------------------------------------- */
+
+    /**
+     * @return true if the connection is set up and torn down by the BluetoothManager
+     */
+    public boolean usesBluetoothManager() {
+        return true;
+    }
+
+    public boolean isConnected() {
+        return BluetoothManager.getInstance().isConnected();
+    }
+
+    /**
+     * Open a connection that is not managed by the BluetoothManager. Blocking, never call this
+     * from the UI thread.
+     */
+    public boolean connect() {
+        return isConnected();
+    }
+
+    public void disconnect() {
+        BluetoothManager.getInstance().disconnect();
+    }
+
+    /* ----------------------------------------------------------------
      * Abstract methods (to be implemented in each "real" device)
      \ -------------------------------------------------------------- */
 
@@ -108,8 +136,8 @@ public abstract class Device {
     public void initConnection() {
         MainActivity.debug("Device.initConnection: start");
 
-        if (BluetoothManager.getInstance().isConnected()) {
-            MainActivity.debug("Device.initConnection: BT is connected");
+        if (isConnected()) {
+            MainActivity.debug("Device.initConnection: device is connected");
             // make sure we only have one poller task
             if (pollerThread == null) {
                 MainActivity.debug("Device.initConnection: starting new poller");
@@ -126,7 +154,7 @@ public abstract class Device {
                             while (isPollerActive()) {
                                 // MainActivity.debug("Device: inside poller thread");
                                 if (applicationFields.size() + activityFieldsScheduled.size() + activityFieldsAsFastAsPossible.size() == 0
-                                        || !BluetoothManager.getInstance().isConnected()) {
+                                        || !isConnected()) {
                                     // MainActivity.debug("Device.poller: no work");
                                     try {
                                         if (isPollerActive())
@@ -174,7 +202,7 @@ public abstract class Device {
                 pollerThread.start();
             } // never mind, the BT is active, and the poller thread is running. Nothing to do
         } else {
-            MainActivity.debug("Device.initConnection: BT is not connected");
+            MainActivity.debug("Device.initConnection: device is not connected");
             if (pollerThread != null && pollerThread.isAlive()) {
                 MainActivity.debug("Device.initConnection: stopping poller");
                 setPollerActive(false);
@@ -299,7 +327,7 @@ public abstract class Device {
                             message.onMessageIncompleteEvent();
                             // reset if something went wrong ...
                             // ... but only if we are not asked to stop!
-                            if (BluetoothManager.getInstance().isConnected()) {
+                            if (isConnected()) {
                                 MainActivity.debug("Device.queryNextFilter: Re-initializing");
                                 deviceIsInitialized = false; // force a true device init
                                 initDevice(TOUGHNESS_MEDIUM, 2); // toughness = 1, retries = 2

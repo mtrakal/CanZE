@@ -1,0 +1,53 @@
+/*
+    CanZE
+    Take a closer look at your ZE car
+
+    Copyright (C) 2015 - The CanZE Team
+    http://canze.fisch.lu
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or any
+    later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+package lu.fisch.canze.devices.transport;
+
+import java.io.IOException;
+
+/**
+ * Byte pipe to an ELM327 compatible dongle. The ELM327 protocol driver only talks to this
+ * interface, so the same (single) protocol implementation is used for Bluetooth, USB and WiFi.
+ */
+public interface ElmTransport {
+
+    /**
+     * Open the connection. Blocking, never call from the UI thread.
+     * Transports that are connected by someone else (Bluetooth via BluetoothManager) just
+     * return their current state.
+     */
+    boolean connect();
+
+    void disconnect();
+
+    boolean isConnected();
+
+    /** number of bytes that can be read without blocking */
+    int available() throws IOException;
+
+    /** read one byte, -1 if nothing could be read */
+    int read() throws IOException;
+
+    void write(String message);
+
+    /** human readable name for logs */
+    String getName();
+}

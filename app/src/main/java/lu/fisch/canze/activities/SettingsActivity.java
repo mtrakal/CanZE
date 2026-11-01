@@ -56,6 +56,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
+import lu.fisch.canze.devices.transport.WifiTransport;
 import lu.fisch.canze.BuildConfig;
 import lu.fisch.canze.R;
 import lu.fisch.canze.actors.Utils;
@@ -114,6 +115,9 @@ public class SettingsActivity extends AppCompatActivity {
     public static final String DEVICE_NAME_HTTP_GATEWAY = "http gateway";
     public static final String DEVICE_NAME_CAN_SEE = "cansee";
     public static final String DEVICE_NAME_USB = "usb";
+    public static final String DEVICE_TYPE_ELM_WIFI = "ELM327Wifi";
+    public static final String DEVICE_VALUE_WIFI = WifiTransport.ADDRESS_PREFIX + WifiTransport.DEFAULT_HOST + ":" + WifiTransport.DEFAULT_PORT;
+    public static final String DEVICE_VALUE_PAIR_NEW = "PAIR_NEW";
 
     // Car models
     public static final CharSequence[] CAR_MODELS_LABELS = {
@@ -403,6 +407,12 @@ public class SettingsActivity extends AppCompatActivity {
                 public boolean onPreferenceChange(Preference preference, Object newValue) {
                     ListPreference devicesList = (ListPreference) preference;
                     String choiceValue = newValue.toString();
+                    if (DEVICE_VALUE_PAIR_NEW.equals(choiceValue)) {
+                        // pairing is done in the Android Bluetooth settings. The list is
+                        // refreshed when the settings are opened again
+                        startActivity(new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
+                        return false;
+                    }
                     String choiceLabel = devicesList.getEntries()[devicesList.findIndexOfValue(choiceValue)].toString();
 
                     applyDeviceSettings(choiceLabel, choiceValue, true); // true = user selection
@@ -686,6 +696,8 @@ public class SettingsActivity extends AppCompatActivity {
             if (deviceNameValue.toLowerCase().startsWith(DEVICE_NAME_HTTP_GATEWAY)) {
                 devicesList.setValue(DEVICE_TYPE_HTTP_GATEWAY);
                 //deviceAddressValue = settings.getString(SETTING_DEVICE_HTTP_GATEWAY, "");
+            } else if (deviceTypeValue.equals(DEVICE_TYPE_ELM_WIFI) || deviceAddressValue.startsWith(WifiTransport.ADDRESS_PREFIX)) {
+                devicesList.setValue(DEVICE_VALUE_WIFI);
             } else if (deviceTypeValue.equals(DEVICE_TYPE_USB) || deviceAddressValue.startsWith("USB:")) {
                 // USB device selected - set the value to the stored USB device identifier
                 devicesList.setValue(deviceAddressValue);
@@ -880,6 +892,26 @@ public class SettingsActivity extends AppCompatActivity {
                 // Set device type and disable field
                 deviceType.setValue(DEVICE_TYPE_HTTP_GATEWAY);
                 deviceType.setEnabled(false);
+            } else if (choiceValue.startsWith(WifiTransport.ADDRESS_PREFIX)
+                    || (!isUserSelection && DEVICE_TYPE_ELM_WIFI.equals(settings.getString(SETTING_DEVICE_TYPE, "")))) {
+                // WiFi dongle selected. Keep an address the user has entered before
+                String storedAddress = settings.getString(SETTING_DEVICE_ADDRESS, "");
+                boolean storedIsWifi = DEVICE_TYPE_ELM_WIFI.equals(settings.getString(SETTING_DEVICE_TYPE, ""));
+                String address = storedIsWifi && !storedAddress.isEmpty() ? storedAddress : choiceValue;
+
+                deviceAddress.setText(address);
+                deviceAddress.setEnabled(true);
+                deviceType.setValue(DEVICE_TYPE_ELM_WIFI);
+                deviceType.setEnabled(false);
+                useIsotp.setChecked(true);
+
+                if (isUserSelection) {
+                    SharedPreferences.Editor editor = settings.edit();
+                    editor.putString(SETTING_DEVICE_NAME, choiceLabel);
+                    editor.putString(SETTING_DEVICE_ADDRESS, address);
+                    editor.putString(SETTING_DEVICE_TYPE, DEVICE_TYPE_ELM_WIFI);
+                    editor.apply();
+                }
             } else if (choiceValue.startsWith("USB:")) {
                 // USB device selected
                 MainActivity.debug("USB device selected: " + choiceLabel + " (" + choiceValue + ")");
@@ -994,6 +1026,15 @@ public class SettingsActivity extends AppCompatActivity {
             // Add a static entry for the HTTP Gateway
             listLabels.add("HTTP Gateway\n-");
             listValues.add(DEVICE_TYPE_HTTP_GATEWAY);
+
+            // WiFi ELM327 dongles: connect the phone to the dongle's WiFi network first. The
+            // address (IP:port) can be changed in the device address field
+            listLabels.add("WiFi ELM327\n" + WifiTransport.DEFAULT_HOST + ":" + WifiTransport.DEFAULT_PORT);
+            listValues.add(DEVICE_VALUE_WIFI);
+
+            // shortcut to pair a new Bluetooth dongle (only paired devices are listed above)
+            listLabels.add("+ Pair new Bluetooth device…\n");
+            listValues.add(DEVICE_VALUE_PAIR_NEW);
 
             // Add all available USB devices
             try {

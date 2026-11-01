@@ -1,0 +1,122 @@
+package lu.fisch.canze.devices;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+import lu.fisch.canze.actors.Ecu;
+import lu.fisch.canze.actors.Ecus;
+import lu.fisch.canze.actors.Frame;
+import lu.fisch.canze.actors.Message;
+
+public class ELM327Test {
+
+    private static Ecu ecu;
+
+    @BeforeClass
+    public static void setUpEcu() {
+        ecu = new Ecu("Test", 0, "V", 0x7ec, 0x7e4, "TST", "", "", "", false);
+        Ecus.getInstance().add(ecu);
+    }
+
+    private static FakeElmDongle withAnswers(FakeElmDongle dongle) {
+        // single frame: request 2180 -> 6180 01020304
+        dongle.isoTpAnswers.put("022180", new String[]{"0661800102030405"});
+        // multi frame: request 2181 -> 10 bytes in a FIRST + one NEXT frame
+        dongle.isoTpAnswers.put("022181", new String[]{"100A618101020304", "2105060708AAAAAA"});
+        return dongle;
+    }
+
+    private static ELM327 initialised(FakeElmDongle dongle) {
+        ELM327 elm = new ELM327(dongle);
+        boolean initialised = elm.initDevice(Device.TOUGHNESS_HARD);
+        assertTrue("init failed: " + elm.getLastInitProblem() + " " + dongle.receivedCommands, initialised);
+        return elm;
+    }
+
+    @Test
+    public void genuineElm_initialisesAndUsesAdvancedCommands() {
+        FakeElmDongle dongle = withAnswers(FakeElmDongle.genuine());
+        ELM327 elm = initialised(dongle);
+
+        Message message = elm.requestIsoTpFrame(new Frame(0x7ec, 0, ecu, "6180", null));
+
+        assertFalse(message.getError(), message.isError());
+        assertEquals("618001020304", message.getData());
+        assertTrue(dongle.receivedCommands.contains("atfcsm1"));
+        assertTrue(dongle.receivedCommands.contains("atcra7ec"));
+        assertTrue(dongle.receivedCommands.contains("atfcsh7e4"));
+    }
+
+    @Test
+    public void cheapClone_initialisesWithoutFlowControlCommands() {
+        FakeElmDongle dongle = withAnswers(FakeElmDongle.cheapClone());
+        initialised(dongle);
+
+        assertTrue(dongle.receivedCommands.contains("atcaf0"));
+        assertTrue(dongle.receivedCommands.contains("atsp6"));
+    }
+
+    @Test
+    public void cheapClone_singleFrameWithEchoSpacesAndCrLf() {
+        FakeElmDongle dongle = withAnswers(FakeElmDongle.cheapClone());
+        ELM327 elm = initialised(dongle);
+
+        Message message = elm.requestIsoTpFrame(new Frame(0x7ec, 0, ecu, "6180", null));
+
+        assertFalse(message.getError(), message.isError());
+        assertEquals("618001020304", message.getData());
+        // ATCRA is not known, so the filter falls back to ATCF / ATCM, and no ATFCSH is sent
+        assertTrue(dongle.receivedCommands.contains("atcf7ec"));
+        assertTrue(dongle.receivedCommands.contains("atcm7ff"));
+        assertFalse(dongle.receivedCommands.contains("atfcsh7e4"));
+    }
+
+    @Test
+    public void cheapClone_multiFrame() {
+        FakeElmDongle dongle = withAnswers(FakeElmDongle.cheapClone());
+        ELM327 elm = initialised(dongle);
+
+        Message message = elm.requestIsoTpFrame(new Frame(0x7ec, 0, ecu, "6181", null));
+
+        assertFalse(message.getError(), message.isError());
+        assertEquals("61810102030405060708", message.getData());
+    }
+
+    @Test
+    public void cheapClone_freeFrameThenIsoTpResetsFilter() {
+        FakeElmDongle dongle = withAnswers(FakeElmDongle.cheapClone());
+        ELM327 elm = initialised(dongle);
+
+        Message free = elm.requestFreeFrame(new Frame(0x186, 100, null, null, null));
+        assertFalse(free.getError(), free.isError());
+        assertEquals("123456789abcdef0", free.getData().toLowerCase());
+
+        dongle.receivedCommands.clear();
+        Message isoTp = elm.requestIsoTpFrame(new Frame(0x7ec, 0, ecu, "6180", null));
+        assertFalse(isoTp.getError(), isoTp.isError());
+        // ATCF/ATCM filters survive ATAR, so the ECU filter must be set again
+        assertTrue(dongle.receivedCommands.contains("atcf7ec"));
+    }
+
+    @Test
+    public void unknownVersionString_isAccepted() {
+        FakeElmDongle dongle = withAnswers(FakeElmDongle.cheapClone());
+        dongle.version = "OBDII to RS232 Interpreter";
+        initialised(dongle);
+    }
+
+    @Test
+    public void noAnswerToRequest_isAnError() {
+        FakeElmDongle dongle = withAnswers(FakeElmDongle.cheapClone());
+        dongle.isoTpAnswers.put("022182", new String[]{"NO DATA"});
+        ELM327 elm = initialised(dongle);
+
+        Message message = elm.requestIsoTpFrame(new Frame(0x7ec, 0, ecu, "6182", null));
+
+        assertTrue(message.isError());
+    }
+}

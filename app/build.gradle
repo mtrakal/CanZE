@@ -55,6 +55,10 @@ android {
     buildFeatures {
         buildConfig true
     }
+    testOptions {
+        // android.* stubs (Log, ...) return defaults instead of throwing in JVM unit tests
+        unitTests.returnDefaultValues = true
+    }
 }
 
 //static def getGitRevParseInfo() {
@@ -90,4 +94,5 @@ dependencies {
     implementation libs.androidx.app
     implementation libs.androidx.app.projected
     testImplementation libs.androidx.app.testing
+    testImplementation libs.junit
 }

@@ -91,7 +91,8 @@ import lu.fisch.canze.devices.CanSee;
 import lu.fisch.canze.devices.Device;
 import lu.fisch.canze.devices.ELM327;
 import lu.fisch.canze.devices.Http;
-import lu.fisch.canze.devices.USB;
+import lu.fisch.canze.devices.transport.UsbTransport;
+import lu.fisch.canze.devices.transport.WifiTransport;
 import lu.fisch.canze.interfaces.BluetoothEvent;
 import lu.fisch.canze.interfaces.DebugListener;
 import lu.fisch.canze.interfaces.FieldListener;
@@ -386,10 +387,16 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
                     device = new CanSee();
                     break;
                 case "ELM327":
-                    device = new ELM327();
-                    break;
+                case "ELM327Wifi":
                 case "USB":
-                    device = new USB();
+                    // the transport follows from the stored address
+                    if (bluetoothDeviceAddress != null && bluetoothDeviceAddress.startsWith(UsbTransport.ADDRESS_PREFIX)) {
+                        device = new ELM327(new UsbTransport(bluetoothDeviceAddress));
+                    } else if (deviceType.equals("ELM327Wifi") || (bluetoothDeviceAddress != null && bluetoothDeviceAddress.startsWith(WifiTransport.ADDRESS_PREFIX))) {
+                        device = new ELM327(new WifiTransport(bluetoothDeviceAddress));
+                    } else {
+                        device = new ELM327();
+                    }
                     break;
                 case "ELM327Http":
                 case "Http":
@@ -483,10 +490,11 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
 
     private static final int MY_PERMISSIONS_REQUEST = 123;
 
-    private void configureBluetoothManager()
-    {
-        // configure Bluetooth manager
-        BluetoothManager.getInstance().setBluetoothEvent(new BluetoothEvent() {
+    /**
+     * USB and WiFi dongles do not need any Bluetooth permission, so their listener is always set
+     */
+    private void configureDirectConnectionListener() {
+        ELM327.setDirectConnectionListener(new BluetoothEvent() {
             @Override
             public void onBeforeConnect() {
                 showBluetoothState(BLUETOOTH_SEARCH);
@@ -508,9 +516,12 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
                 showBluetoothState(BLUETOOTH_DISCONNECTED);
             }
         });
+    }
 
-        // Configure USB with the same event listener (despite the name, it works for USB too)
-        USB.setConnectionEventListener(new BluetoothEvent() {
+    private void configureBluetoothManager()
+    {
+        // configure Bluetooth manager
+        BluetoothManager.getInstance().setBluetoothEvent(new BluetoothEvent() {
             @Override
             public void onBeforeConnect() {
                 showBluetoothState(BLUETOOTH_SEARCH);
@@ -556,6 +567,7 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
                 } else {
                     // toast("BLUETOOTH_CONNECT Denied!");
                 }
+                break;
             case 101:
                 if (grantResults.length > 0
                         && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
@@ -564,6 +576,7 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
                 } else {
                     // toast("BLUETOOTH_SCAN Denied!");
                 }
+                break;
             case 102:
                 if (grantResults.length > 0
                         && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
@@ -586,16 +599,12 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
         int permissionCheck;
 
         if(Build.VERSION.SDK_INT>30) {
-            permissionCheck = ContextCompat.checkSelfPermission(
-                    this, Manifest.permission.BLUETOOTH_CONNECT);
-            if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
-                requestPermission(Manifest.permission.BLUETOOTH_CONNECT, 100);
-            }
-
-            permissionCheck = ContextCompat.checkSelfPermission(
-                    this, Manifest.permission.BLUETOOTH_SCAN);
-            if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
-                requestPermission(Manifest.permission.BLUETOOTH_SCAN, 101);
+            // request both at once: a second request while the first dialog is showing is dropped
+            // by Android, which left BLUETOOTH_SCAN (or CONNECT) silently ungranted
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
+                    || ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(this,
+                        new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}, 100);
             }
         }
         else
@@ -611,6 +620,7 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
     @Override
     protected void onStart() {
         super.onStart();
+        configureDirectConnectionListener();
         checkPermissions();
 
         if((ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED &&
@@ -918,16 +928,15 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
             }
         }
 
-        // Handle USB devices differently
-        if (deviceType != null && deviceType.equals("USB")) {
-            debug("MainActivity.reloadBluetooth: USB device selected, initiating USB connection");
-
-            if (device instanceof USB) {
-                USB usbDevice = (USB) device;
-                if (!usbDevice.connect()) {
-                    toast("Failed to connect to USB device");
+        // USB and WiFi devices connect themselves (blocking, so not on the UI thread)
+        if (device != null && !device.usesBluetoothManager()) {
+            debug("MainActivity.reloadBluetooth: direct (USB / WiFi) device selected, connecting");
+            final Device directDevice = device;
+            new Thread(() -> {
+                if (!directDevice.connect()) {
+                    toast(R.string.message_CantConnect);
                 }
-            }
+            }).start();
             return;
         }
 
@@ -975,12 +984,10 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
             }
         }
 
-        // Handle USB devices differently - disconnect USB
-        if (deviceType != null && deviceType.equals("USB")) {
-            debug("MainActivity.stopBluetooth: USB device selected, disconnecting USB");
-            if (device instanceof USB) {
-                ((USB) device).disconnect();
-            }
+        // USB and WiFi devices manage their own connection
+        if (device != null && !device.usesBluetoothManager()) {
+            debug("MainActivity.stopBluetooth: disconnecting direct (USB / WiFi) device");
+            device.disconnect();
             return;
         }
 
@@ -1107,30 +1114,21 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
                     loadSettings();
                 }
 
-                // Check if USB is selected
-                if (deviceType != null && deviceType.equals("USB")) {
-                    if (device instanceof USB) {
-                        USB usbDevice = (USB) device;
-
-                        // Toggle connection: if connected, disconnect; if disconnected, connect
-                        if (usbDevice.isConnected()) {
-                            debug("MainActivity: USB is connected, disconnecting...");
-                            toast("Disconnecting USB device...");
-                            stopBluetooth(false); // This will call disconnect via event
-                        } else {
-                            debug("MainActivity: USB is disconnected, connecting...");
-                            toast("Connecting to USB device...");
-                            stopBluetooth(false); // Stop any previous state
-
-                            if (!usbDevice.connect()) {
-                                toast("Failed to connect to USB device");
-                            } else {
-                                device.initConnection();
-                                toast("USB device connected");
-                            }
-                        }
+                // USB / WiFi: toggle the connection
+                if (device != null && !device.usesBluetoothManager()) {
+                    if (device.isConnected()) {
+                        debug("MainActivity: direct device is connected, disconnecting...");
+                        toast("Disconnecting...");
+                        stopBluetooth(false); // This will call disconnect via event
                     } else {
-                        toast("USB device not initialized");
+                        debug("MainActivity: direct device is disconnected, connecting...");
+                        toast(getStringSingle(R.string.toast_Reconnecting));
+                        stopBluetooth(false); // Stop any previous state
+
+                        // a successful connect fires onAfterConnect, which starts the poller
+                        if (!device.connect()) {
+                            toast(R.string.message_CantConnect);
+                        }
                     }
                 } else {
                     // Bluetooth - use original behavior (reconnect)

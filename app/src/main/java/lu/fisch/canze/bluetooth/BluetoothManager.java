@@ -128,17 +128,48 @@ public class BluetoothManager {
         }
     }
 
+    // Ways to open an RFCOMM socket. Cheap ELM327 clones often have a broken SDP record or no
+    // authentication at all, so if the "proper" secure SPP socket fails we fall back to an
+    // insecure one, and finally to a raw RFCOMM channel 1 socket (what most OBD apps do).
+    private static final int SOCKET_SECURE = 0;
+    private static final int SOCKET_INSECURE = 1;
+    private static final int SOCKET_CHANNEL_1 = 2;
+    private static final String[] SOCKET_TYPE_NAMES = {"secure SPP", "insecure SPP", "RFCOMM channel 1"};
+    // the socket type that worked last time is tried first
+    private int lastWorkingSocketType = -1;
+
     /**
      * Creates a new Bluetooth socket from a given device
      */
-    private BluetoothSocket createBluetoothSocket(BluetoothDevice device, boolean secure) throws IOException {
-        try {
-            final Method m = device.getClass().getMethod(secure ? "createRfcommSocketToServiceRecor" : "createInsecureRfcommSocketToServiceRecord", new Class[]{UUID.class});
-            return (BluetoothSocket) m.invoke(device, MY_UUID);
-        } catch (Exception e) {
-            debug("Could not create RFComm Connection");
+    private BluetoothSocket createBluetoothSocket(BluetoothDevice device, int socketType) throws IOException {
+        switch (socketType) {
+            case SOCKET_INSECURE:
+                return device.createInsecureRfcommSocketToServiceRecord(MY_UUID);
+            case SOCKET_CHANNEL_1:
+                try {
+                    final Method m = device.getClass().getMethod("createRfcommSocket", int.class);
+                    return (BluetoothSocket) m.invoke(device, 1);
+                } catch (Exception e) {
+                    throw new IOException("createRfcommSocket(1) not available: " + e.getMessage());
+                }
+            default:
+                return device.createRfcommSocketToServiceRecord(MY_UUID);
         }
-        return device.createRfcommSocketToServiceRecord(MY_UUID);
+    }
+
+    private int[] socketTypeOrder(boolean secure) {
+        int[] order = secure
+                ? new int[]{SOCKET_SECURE, SOCKET_INSECURE, SOCKET_CHANNEL_1}
+                : new int[]{SOCKET_INSECURE, SOCKET_SECURE, SOCKET_CHANNEL_1};
+        if (lastWorkingSocketType >= 0) {
+            // move the last working type to the front
+            int[] reordered = new int[order.length];
+            reordered[0] = lastWorkingSocketType;
+            int i = 1;
+            for (int type : order) if (type != lastWorkingSocketType) reordered[i++] = type;
+            return reordered;
+        }
+        return order;
     }
 
     public void connect() {
@@ -193,22 +224,28 @@ public class BluetoothManager {
                 debug("Get remote device: " + bluetoothAddress);
                 BluetoothDevice device = bluetoothAdapter.getRemoteDevice(bluetoothAddress);
 
-                // create a socket
                 try {
-                    debug("Create new socket");
-                    bluetoothSocket = createBluetoothSocket(device, secure);
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
+                    // discovery is resource intensive and makes connects fail, so make sure it is stopped
+                    debug("Cancel discovery");
+                    bluetoothAdapter.cancelDiscovery();
 
-                // discovery is resource intensive so make sure it is stopped
-                debug("Cancel discovery");
-                bluetoothAdapter.cancelDiscovery();
-
-                try {
-                    debug("Connect the socket");
-                    if (bluetoothSocket != null)
-                        bluetoothSocket.connect();
+                    // try the different socket types until one connects
+                    for (int socketType : socketTypeOrder(secure)) {
+                        try {
+                            debug("Create new socket (" + SOCKET_TYPE_NAMES[socketType] + ")");
+                            bluetoothSocket = createBluetoothSocket(device, socketType);
+                            debug("Connect the socket");
+                            bluetoothSocket.connect();
+                            lastWorkingSocketType = socketType;
+                            debug("Socket connected (" + SOCKET_TYPE_NAMES[socketType] + ")");
+                            break;
+                        } catch (IOException e) {
+                            debug("Socket connect failed (" + SOCKET_TYPE_NAMES[socketType] + "): " + e.getMessage());
+                            closeSocketAndclearFileDescriptor();
+                            bluetoothSocket = null;
+                        }
+                    }
+                    if (bluetoothSocket == null) throw new IOException("no socket type could connect");
 
                     debug("Connect the streams");
                     // init with null
@@ -231,8 +268,11 @@ public class BluetoothManager {
                         debug("Connected");
                         return;
                     }
-                } catch (IOException | SecurityException e) {
-                    //e.printStackTrace();
+                } catch (IOException e) {
+                    debug("Connect failed: " + e.getMessage());
+                } catch (SecurityException e) {
+                    // BLUETOOTH_CONNECT not granted (Android 12+)
+                    debug("Connect failed, missing Bluetooth permission: " + e.getMessage());
                 }
             }
             // if we reach this line, something went wrong and no connection has been established

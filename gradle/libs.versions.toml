@@ -11,6 +11,7 @@ firebaseCrashlyticsKtx = "19.4.4"
 googleServices = "4.4.4"
 gradle = "9.0.1"
 gson = "2.13.2"
+junit = "4.13.2"
 legacySupportV4 = "1.0.0"
 preference = "1.2.1"
 toastcompat = "1.1.0"
@@ -33,5 +34,6 @@ firebase-crashlytics-ktx = { group = "com.google.firebase", name = "firebase-cra
 google-services = { group = "com.google.gms", name = "google-services", version.ref = "googleServices" }
 gradle = { group = "com.android.tools.build", name = "gradle", version.ref = "gradle" }
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
 toastcompat = { group = "me.drakeet.support", name = "toastcompat", version.ref = "toastcompat" }
 usb-serial-for1-android = { group = "com.github.mik3y", name = "usb-serial-for-android", version.ref = "usbSerialForAndroid" }
