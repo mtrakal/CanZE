@@ -56,13 +56,11 @@ data/          Repository (ObdRepository, SettingsRepository, …)
 ## Fáze 0 – záchranná síť (testy, nástroje)
 
 - [x] **0.1** Unit testy ELM327 se simulovaným donglem (`ELM327Test`, `FakeElmDongle`).
-- [ ] **0.2** Charakterizační testy dekódování: `Field`/`Fields` – načíst `assets/ZOE/_Fields.csv`
-      (bez Androidu, přes `AssetLoadHelper` náhradu) a pro 5 polí ověřit hodnotu z daného hex
-      řetězce `Message`. Hotovo: test zelený, nic v `main/` se nezměnilo kromě případného
-      `AssetLoadHelper` hooku pro testy (statický `setReaderFactory`).
-- [ ] **0.3** Test `Frame`: `getRequestId`, `getToIdHex*`, `isExtended` pro 11 a 29 bit.
-- [ ] **0.4** `CLAUDE.md` v kořeni: build/test příkazy, pravidla výše, odkaz na tento plán.
-- [ ] **0.5** GitHub Actions: build obou flavor + unit testy na PR.
+- [x] **0.2** Charakterizační testy dekódování `Message` → `Field` (`FieldDecodingTest`).
+      Načítání CSV z `assets/` zatím netestováno – doplnit ve fázi 3 s `AssetDataSource`.
+- [x] **0.3** Test `Frame`: `getRequestId`, `getToIdHex*`, `isExtended` pro 11 a 29 bit.
+- [x] **0.4** `CLAUDE.md` v kořeni: build/test příkazy, pravidla výše, odkaz na tento plán.
+- [x] **0.5** GitHub Actions: build obou flavor + unit testy na PR.
 
 ## Fáze 1 – Kotlin (bez změny architektury)
 
