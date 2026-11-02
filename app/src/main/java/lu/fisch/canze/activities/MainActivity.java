@@ -666,7 +666,7 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
         if (actionBar != null)
             actionBar.setDisplayOptions(ActionBar.DISPLAY_SHOW_HOME | ActionBar.DISPLAY_SHOW_TITLE);
         //actionBar.setNavigationMode(ActionBar.NAVIGATION_MODE_TABS);
-        viewPager = <ViewPager>findViewById(R.id.main);
+        viewPager = findViewById(R.id.main);
         viewPager.setAdapter(appSectionsPagerAdapter);
         // viewPager.setOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
         viewPager.addOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
@@ -805,11 +805,11 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
         // remove progress spinners
         runOnUiThread(() -> {
             ProgressBar pb;
-            pb = <ProgressBar>findViewById(R.id.progressBar_cyclic0);
+            pb = findViewById(R.id.progressBar_cyclic0);
             if (pb != null) pb.setVisibility(View.GONE);
-            pb = <ProgressBar>findViewById(R.id.progressBar_cyclic1);
+            pb = findViewById(R.id.progressBar_cyclic1);
             if (pb != null) pb.setVisibility(View.GONE);
-            pb = <ProgressBar>findViewById(R.id.progressBar_cyclic2);
+            pb = findViewById(R.id.progressBar_cyclic2);
             if (pb != null) pb.setVisibility(View.GONE);
         });
 
@@ -1107,7 +1107,7 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
         bluetoothMenutItem = menu.findItem(R.id.action_bluetooth);
         showBluetoothState(mBtState);
         // get access to the image view
-        ImageView imageView = bluetoothMenutItem.getActionView().<ImageView>findViewById(R.id.animated_menu_item_action);
+        ImageView imageView = bluetoothMenutItem.getActionView().findViewById(R.id.animated_menu_item_action);
         // define an action
         imageView.setOnClickListener(v -> (new Thread(new Runnable() {
             @Override
@@ -1149,7 +1149,7 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
         if (bluetoothMenutItem != null) {
             View view = bluetoothMenutItem.getActionView();
             if (view == null) return;
-            final ImageView imageView = view.<ImageView>findViewById(R.id.animated_menu_item_action);
+            final ImageView imageView = view.findViewById(R.id.animated_menu_item_action);
 
             runOnUiThread(() -> {
                 // stop the animation if there is one running
@@ -1194,11 +1194,11 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
                 runOnUiThread(() -> {
                     ProgressBar pb = null;
                     if (viewPager.getCurrentItem() == 0) {
-                        pb = <ProgressBar>findViewById(R.id.progressBar_cyclic0);
+                        pb = findViewById(R.id.progressBar_cyclic0);
                     } else if (viewPager.getCurrentItem() == 1) {
-                        pb = <ProgressBar>findViewById(R.id.progressBar_cyclic1);
+                        pb = findViewById(R.id.progressBar_cyclic1);
                     } else if (viewPager.getCurrentItem() == 2) {
-                        pb = <ProgressBar>findViewById(R.id.progressBar_cyclic2);
+                        pb = findViewById(R.id.progressBar_cyclic2);
                     }
                     if (pb != null) pb.setVisibility(View.VISIBLE);
                 });
