@@ -134,11 +134,11 @@ public class SettingsActivity extends AppCompatActivity {
 
     // Car models
     public static final CharSequence[] CAR_MODELS_LABELS = {
-            "ZOE Q210",
-            "ZOE R240",
-            "ZOE Q90",
-            "ZOE R90/110",
-            "ZOE ZE40/ZE50",
+            "ZOE Q210 (ZE22)",
+            "ZOE R240 (ZE22)",
+            "ZOE Q90 (ZE40)",
+            "ZOE R90/R110 (ZE40)",
+            "ZOE Ph2 R110/R135 (ZE50)",
             "TWINGO 3 Ph2 (unsupported)",
             "TWIZY (unsupported)"
     };
