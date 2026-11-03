@@ -14,6 +14,10 @@ The migration is planned in `docs/MIGRATION_PLAN.md`. When asked to do task `X.Y
 - Install on a phone: `./gradlew :app:assembleFdroidDebug`, then
   `adb -s <serial> install -r app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk`
   (`adb devices -l`; an emulator may be attached too, so always pass `-s`)
+- Real dongle (no phone needed): `python tools/elm_probe.py COM6` lists supported AT commands;
+  `python tools/serial_tcp_bridge.py COM6` + `ELM_ADDRESS=127.0.0.1:35001 ./gradlew
+  :app:testFdroidDebugUnitTest --tests '*RealDongleTest'` runs the real `ELM327` driver against it
+  (traffic is logged by the bridge). Without a car only AT commands can be checked.
 - Two flavors: `playstore` (Firebase) and `fdroid`. Code in `src/playstore` and `src/fdroid`
   must expose the same API.
 

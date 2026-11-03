@@ -56,7 +56,12 @@ class Serial:
         self.s.write(data)
 
     def read(self):
-        return self.s.read(256)
+        # read only what is buffered: redirected ports (RDP) fail a blocking read with "end of file"
+        try:
+            waiting = self.s.in_waiting
+            return self.s.read(waiting) if waiting else b""
+        except Exception:
+            return b""
 
     def set_baud(self, baud):
         self.s.baudrate = baud
@@ -96,7 +101,8 @@ def detect_baud(link):
     for baud in BAUD_RATES:
         link.set_baud(baud)
         time.sleep(0.05)
-        if ">" in send(link, "", timeout=0.5):
+        # generous timeout: redirected ports (RDP, network serial) add latency
+        if ">" in send(link, "", timeout=1.5):
             return baud
     return None
 
