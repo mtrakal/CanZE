@@ -22,11 +22,16 @@
 package lu.fisch.canze.devices.transport;
 
 import android.app.PendingIntent;
+import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.hardware.usb.UsbDevice;
 import android.hardware.usb.UsbDeviceConnection;
 import android.hardware.usb.UsbManager;
+import android.os.Build;
+
+import androidx.core.content.ContextCompat;
 
 import com.hoho.android.usbserial.driver.UsbSerialDriver;
 import com.hoho.android.usbserial.driver.UsbSerialPort;
@@ -38,6 +43,7 @@ import java.util.ArrayDeque;
 import java.util.List;
 
 import lu.fisch.canze.activities.MainActivity;
+import lu.fisch.canze.devices.Device;
 
 /**
  * USB serial transport (FTDI, CH340, CP210x, PL2303, CDC-ACM through usb-serial-for-android).
@@ -74,13 +80,17 @@ public class UsbTransport implements ElmTransport {
                 MainActivity.debug("USB: No USB device configured in settings");
                 return false;
             }
+            // "USB:deviceId:port"; older versions stored the label here, which then falls back to
+            // the only serial device present below
+            int savedDeviceId = -1;
+            int savedPortNumber = 0;
             String[] parts = address.split(":");
-            if (parts.length < 3) {
+            try {
+                savedDeviceId = Integer.parseInt(parts[1].trim());
+                savedPortNumber = Integer.parseInt(parts[2].trim());
+            } catch (RuntimeException e) {
                 MainActivity.debug("USB: Invalid USB device address format: " + address);
-                return false;
             }
-            int savedDeviceId = Integer.parseInt(parts[1]);
-            int savedPortNumber = Integer.parseInt(parts[2]);
 
             Context context = MainActivity.getInstance();
             UsbManager usbManager = (UsbManager) context.getSystemService(Context.USB_SERVICE);
@@ -110,20 +120,21 @@ public class UsbTransport implements ElmTransport {
             UsbDevice usbDevice = selectedPort.getDriver().getDevice();
             if (!usbManager.hasPermission(usbDevice)) {
                 // Do not wait for the answer here: the permission dialog pauses the activity, which
-                // disconnects the device (and would block on this lock). Closing the dialog resumes
-                // the activity, and that connects again, now with the permission.
+                // disconnects the device (and would block on this lock). The answer arrives as a
+                // broadcast, which connects again (see permissionReceiver).
                 long now = System.currentTimeMillis();
                 if (now - lastPermissionRequest > PERMISSION_REQUEST_INTERVAL) {
                     lastPermissionRequest = now;
                     MainActivity.debug("USB: No permission for device, requesting permission");
+                    registerPermissionReceiver(context);
+                    // mutable, so the system can add EXTRA_PERMISSION_GRANTED
+                    int flags = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ? PendingIntent.FLAG_MUTABLE : 0;
                     PendingIntent permissionIntent = PendingIntent.getBroadcast(context, 0,
-                            new Intent(ACTION_USB_PERMISSION).setPackage(context.getPackageName()),
-                            PendingIntent.FLAG_IMMUTABLE);
+                            new Intent(ACTION_USB_PERMISSION).setPackage(context.getPackageName()), flags);
                     usbManager.requestPermission(usbDevice, permissionIntent);
                 } else {
-                    // asked a moment ago and still no permission: denied, do not loop the dialog
-                    MainActivity.debug("USB: Permission denied");
-                    MainActivity.toast(MainActivity.TOAST_NONE, "USB permission required. Please grant permission and try again.");
+                    // the dialog is still open, or was answered moments ago: do not open another one
+                    MainActivity.debug("USB: No permission yet, waiting for the permission dialog");
                 }
                 return false;
             }
@@ -168,6 +179,32 @@ public class UsbTransport implements ElmTransport {
             disconnect();
             return false;
         }
+    }
+
+    private static boolean permissionReceiverRegistered = false;
+
+    /**
+     * Connects the current device once the user granted the USB permission. Waiting for the
+     * activity to resume is not enough: it can resume (other system dialogs) before the answer.
+     */
+    private static synchronized void registerPermissionReceiver(Context context) {
+        if (permissionReceiverRegistered) return;
+        permissionReceiverRegistered = true;
+        ContextCompat.registerReceiver(context.getApplicationContext(), new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context ctx, Intent intent) {
+                boolean granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false);
+                MainActivity.debug("USB: permission " + (granted ? "granted" : "denied"));
+                if (!granted) {
+                    MainActivity.toast(MainActivity.TOAST_NONE, "USB permission denied. CanZE can't use the dongle.");
+                    return;
+                }
+                Device device = MainActivity.device;
+                if (device != null && !device.usesBluetoothManager() && !device.isConnected()) {
+                    new Thread(device::connect).start();
+                }
+            }
+        }, new IntentFilter(ACTION_USB_PERMISSION), ContextCompat.RECEIVER_NOT_EXPORTED);
     }
 
     /**

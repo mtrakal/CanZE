@@ -769,7 +769,12 @@ public class SettingsActivity extends AppCompatActivity {
             EditTextPreference versionInfo = findPreference(INFO_APP_VERSION_LABEL);
 
             try {
-                Date buildDate = new Date(BuildConfig.TIMESTAMP);
+                // Gradle reuses the configured TIMESTAMP across local builds, so for debug builds
+                // the install time tells better which build is running
+                long buildTime = BuildConfig.DEBUG
+                        ? requireContext().getPackageManager().getPackageInfo(requireContext().getPackageName(), 0).lastUpdateTime
+                        : BuildConfig.TIMESTAMP;
+                Date buildDate = new Date(buildTime);
                 SimpleDateFormat sdf = new SimpleDateFormat(MainActivity.getStringSingle(R.string.format_YMDHM), Locale.getDefault());
                 String version = MainActivity.getStringSingle(R.string.version) + BuildConfig.VERSION_NAME + " (" + BuildConfig.BUILD_TYPE + "-" + BuildConfig.BRANCH + ") " + MainActivity.getStringSingle(R.string.build) + sdf.format(buildDate);
                 versionInfo.setTitle(version);
@@ -949,8 +954,8 @@ public class SettingsActivity extends AppCompatActivity {
                 // USB device selected
                 MainActivity.debug("USB device selected: " + choiceLabel + " (" + choiceValue + ")");
 
-                // Set UI fields
-                deviceAddress.setText(choiceLabel);
+                // Set UI fields (setText persists the value, so it must be the address, not the label)
+                deviceAddress.setText(choiceValue);
                 deviceAddress.setEnabled(false);
                 deviceType.setValue(DEVICE_TYPE_USB);
                 deviceType.setEnabled(false);

@@ -46,18 +46,22 @@ class FakeElmDongle implements ElmTransport {
         return dongle;
     }
 
+    boolean connected = true;
+
     @Override
     public boolean connect() {
+        connected = true;
         return true;
     }
 
     @Override
     public void disconnect() {
+        connected = false;
     }
 
     @Override
     public boolean isConnected() {
-        return true;
+        return connected;
     }
 
     @Override

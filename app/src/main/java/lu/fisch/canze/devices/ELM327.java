@@ -22,6 +22,7 @@
 package lu.fisch.canze.devices;
 
 import java.io.IOException;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -116,6 +117,8 @@ public class ELM327 extends Device {
     @Override
     public boolean connect() {
         if (usesBluetoothManager()) return isConnected();
+        // e.g. the USB permission result and onResume both connect: init the device only once
+        if (isConnected()) return true;
         if (directConnectionListener != null) directConnectionListener.onBeforeConnect();
         boolean connected = transport.connect();
         MainActivity.debug("ELM327: connect " + transport.getName() + " > " + connected);
@@ -578,6 +581,91 @@ public class ELM327 extends Device {
         return s.replace("\r", "<cr>").replace(" ", "<sp>");
     }
 
+    /* ----------------------------------------------------------------
+     * Diagnostics
+     \ -------------------------------------------------------------- */
+
+    private static final int DIAG_REQUEST_TIMEOUT = 3000;
+    private static final int DIAG_MONITOR_TIME = 2000;
+
+    /**
+     * Raw dongle diagnostics for the ELM test screen: does the dongle see traffic on the bus, and
+     * does the EVC answer the CanZE way (raw ISO-TP frames, ATCAF0) and the standard way (ATCAF1,
+     * the dongle builds the frames, as most other apps do)? All answers are reported as they are.
+     * The poller must be stopped. The dongle is initialised again at the end.
+     */
+    public void runDiagnostics(Consumer<String> report) {
+        diag(report, "atz", RESET_TIMEOUT);
+        for (String command : new String[]{"ate0", "atl0", "ats1", "ath1", "ati", "atrv", "atsp6", "atdp", "atcs"})
+            diag(report, command, AT_TIMEOUT);
+
+        report.accept("--- bus traffic (atma " + DIAG_MONITOR_TIME + " ms)\n");
+        flushWithTimeout(10, '>');
+        sendNoWait("atma\r");
+        String traffic = readUntilPrompt(DIAG_MONITOR_TIME, 1500);
+        // any character stops the monitor
+        sendNoWait("x");
+        traffic += readUntilPrompt(AT_TIMEOUT, 1000);
+        report.accept("atma: " + printable(traffic) + "\n");
+        diag(report, "atcs", AT_TIMEOUT);
+
+        report.accept("--- EVC, CanZE way (atcaf0, custom flow control)\n");
+        for (String command : new String[]{"atcaf0", "atsh7e4", "atcra7ec", "atfcsh7e4", "atfcsd300000", "atfcsm1"})
+            diag(report, command, AT_TIMEOUT);
+        diagRequest(report, "03222003");
+
+        report.accept("--- EVC, standard way (atcaf1)\n");
+        diag(report, "atfcsm0", AT_TIMEOUT);
+        diag(report, "atcaf1", AT_TIMEOUT);
+        diagRequest(report, "222003");
+
+        report.accept("--- standard way, no receive filter (any ECU)\n");
+        diag(report, "atar", AT_TIMEOUT);
+        diagRequest(report, "222003");
+        diag(report, "atcs", AT_TIMEOUT);
+
+        report.accept("--- init again: " + initDevice(TOUGHNESS_HARD) + "\n");
+    }
+
+    private void diag(Consumer<String> report, String command, int timeout) {
+        report.accept(command + ": " + printable(sendAndWaitForPrompt(command, timeout).trim()) + "\n");
+    }
+
+    private void diagRequest(Consumer<String> report, String command) {
+        String answer = sendAndWaitForPrompt(command, DIAG_REQUEST_TIMEOUT);
+        if (answer.trim().isEmpty()) {
+            // a clone may wait for the bus forever: stop it so the next command is understood
+            sendNoWait("x");
+            answer = "(no answer in " + DIAG_REQUEST_TIMEOUT + " ms) " + readUntilPrompt(AT_TIMEOUT, 1000);
+        }
+        report.accept(command + ": " + printable(answer.trim()) + "\n");
+    }
+
+    /**
+     * Read whatever comes in until the prompt, the timeout or maxLength characters.
+     */
+    private String readUntilPrompt(int timeout, int maxLength) {
+        StringBuilder readBuffer = new StringBuilder();
+        long end = System.currentTimeMillis() + timeout;
+        try {
+            while (System.currentTimeMillis() < end && readBuffer.length() < maxLength) {
+                if (transport.available() > 0) {
+                    int data = transport.read();
+                    if (data == -1) continue;
+                    char ch = (char) data;
+                    if (ch == '>') break;
+                    if (ch == '\n') ch = '\r';
+                    if (ch != 0) readBuffer.append(ch);
+                } else {
+                    Thread.sleep(5);
+                }
+            }
+        } catch (IOException | InterruptedException e) {
+            // ignore
+        }
+        return readBuffer.toString();
+    }
+
     /**
      * Only accept frames from the given id. ATCRA if supported, else the older filter/mask pair.
      */
@@ -871,10 +959,11 @@ public class ELM327 extends Device {
     @Override
     public void stopAndJoin() {
         super.stopAndJoin();
+        // Bluetooth: as before, the BluetoothManager connects again by itself. USB / WiFi stay
+        // connected: screens like the ELM test, DTC or AllData stop the poller to use the dongle
+        // themselves, and nothing would reconnect it. Call disconnect() to really disconnect.
         if (usesBluetoothManager()) {
             BluetoothManager.getInstance().disconnect();
-        } else {
-            disconnect();
         }
     }
 }

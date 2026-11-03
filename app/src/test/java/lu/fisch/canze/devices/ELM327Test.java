@@ -110,6 +110,56 @@ public class ELM327Test {
     }
 
     @Test
+    public void connectWhenAlreadyConnected_doesNotNotifyAgain() {
+        final int[] connects = {0};
+        ELM327.setDirectConnectionListener(new lu.fisch.canze.interfaces.BluetoothEvent() {
+            @Override
+            public void onBeforeConnect() {
+            }
+
+            @Override
+            public void onAfterConnect(android.bluetooth.BluetoothSocket socket) {
+                connects[0]++;
+            }
+
+            @Override
+            public void onBeforeDisconnect(android.bluetooth.BluetoothSocket socket) {
+            }
+
+            @Override
+            public void onAfterDisconnect() {
+            }
+        });
+        try {
+            FakeElmDongle dongle = FakeElmDongle.genuine();
+            dongle.connected = false;
+            ELM327 elm = new ELM327(dongle);
+
+            // e.g. the USB permission broadcast and onResume both connect
+            assertTrue(elm.connect());
+            assertTrue(elm.connect());
+
+            assertEquals(1, connects[0]);
+        } finally {
+            ELM327.setDirectConnectionListener(null);
+        }
+    }
+
+    @Test
+    public void diagnostics_reportBothRequestStylesAndInitAgain() {
+        FakeElmDongle dongle = withAnswers(FakeElmDongle.cheapClone());
+        ELM327 elm = initialised(dongle);
+        StringBuilder report = new StringBuilder();
+
+        elm.runDiagnostics(report::append);
+
+        String text = report.toString();
+        assertTrue(text, text.contains("03222003: "));
+        assertTrue(text, text.contains("222003: "));
+        assertTrue(text, text.contains("init again: true"));
+    }
+
+    @Test
     public void noAnswerToRequest_isAnError() {
         FakeElmDongle dongle = withAnswers(FakeElmDongle.cheapClone());
         dongle.isoTpAnswers.put("022182", new String[]{"NO DATA"});

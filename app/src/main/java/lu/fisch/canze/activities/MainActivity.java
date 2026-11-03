@@ -1038,6 +1038,8 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
             // stop the device nicely
             device.stopAndJoin();
             device.clearFields();
+            // USB / WiFi are not disconnected by stopAndJoin
+            if (!device.usesBluetoothManager()) device.disconnect();
         }
         // disconnect the bluetooth
         BluetoothManager.getInstance().disconnect();
@@ -1213,6 +1215,8 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
                         // stop the BT device
                         device.stopAndJoin();
                         device.clearFields();
+                        // USB / WiFi are not disconnected by stopAndJoin
+                        if (!device.usesBluetoothManager()) device.disconnect();
                         BluetoothManager.getInstance().disconnect();
                     }
 

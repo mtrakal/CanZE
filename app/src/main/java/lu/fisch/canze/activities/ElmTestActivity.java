@@ -10,6 +10,7 @@ import lu.fisch.canze.actors.Fields;
 import lu.fisch.canze.actors.Message;
 import lu.fisch.canze.bluetooth.BluetoothManager;
 import lu.fisch.canze.devices.Device;
+import lu.fisch.canze.devices.ELM327;
 
 /*
     CanZE
@@ -81,6 +82,8 @@ public class ElmTestActivity extends CanzeActivity {
                 if (!device.isConnected() && !device.usesBluetoothManager()) {
                     appendResult(MainActivity.getStringSingle(R.string.message_Connecting) + "\n");
                     device.connect();
+                    // connecting starts the poller, which must not talk to the dongle during the test
+                    device.stopAndJoin();
                 }
 
                 if (!device.isConnected()) {
@@ -89,6 +92,16 @@ public class ElmTestActivity extends CanzeActivity {
                 }
 
                 doTest();
+
+                // raw answers of the dongle, to find out why a test failed (also in the debug log)
+                if (device instanceof ELM327) {
+                    appendResult("\n\nDongle diagnostics (raw answers):\n");
+                    ((ELM327) device).runDiagnostics(line -> {
+                        MainActivity.debug("Diagnostics: " + line.trim());
+                        appendResult(line);
+                    });
+                    appendResult("\nDiagnostics done.\n");
+                }
 
             }
         }).start();

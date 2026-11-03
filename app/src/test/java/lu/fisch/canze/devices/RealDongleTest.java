@@ -55,6 +55,10 @@ public class RealDongleTest {
             start = System.currentTimeMillis();
             System.out.println("re-init: " + elm.initDevice(Device.TOUGHNESS_MEDIUM) + " in "
                     + (System.currentTimeMillis() - start) + " ms");
+
+            StringBuilder report = new StringBuilder();
+            elm.runDiagnostics(report::append);
+            System.out.println("diagnostics:\n" + report);
         } finally {
             elm.disconnect();
         }
