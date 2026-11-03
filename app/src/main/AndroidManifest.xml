@@ -52,11 +52,22 @@
         <activity
             android:name=".activities.MainActivity"
             android:exported="true"
-            android:label="@string/app_name">
+            android:label="@string/app_name"
+            android:launchMode="singleTask">
+            <!-- singleTask: plugging in a dongle reuses the running instance (MainActivity holds
+                 static state) instead of starting a second one; screens above it are closed -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- offers to open CanZE when a USB OBD dongle is plugged in; choosing "always" also
+                 grants the USB permission -->
+            <intent-filter>
+                <action android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" />
+            </intent-filter>
+            <meta-data
+                android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED"
+                android:resource="@xml/device_filter" />
         </activity>
         <!--<activity
             android:name=".activities.SplashActivity"
