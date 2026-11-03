@@ -59,6 +59,8 @@ public class UsbTransport implements ElmTransport {
     private SerialInputOutputManager ioManager;
     private final ArrayDeque<Byte> rxQueue = new ArrayDeque<>();
     private static int lastWorkingBaudRate = BAUD_RATES[0];
+    private static final long PERMISSION_REQUEST_INTERVAL = 30000;
+    private static long lastPermissionRequest = 0;
 
     public UsbTransport(String address) {
         this.address = address;
@@ -107,20 +109,23 @@ public class UsbTransport implements ElmTransport {
 
             UsbDevice usbDevice = selectedPort.getDriver().getDevice();
             if (!usbManager.hasPermission(usbDevice)) {
-                MainActivity.debug("USB: No permission for device, requesting permission...");
-                PendingIntent permissionIntent = PendingIntent.getBroadcast(context, 0,
-                        new Intent(ACTION_USB_PERMISSION).setPackage(context.getPackageName()),
-                        PendingIntent.FLAG_IMMUTABLE);
-                usbManager.requestPermission(usbDevice, permissionIntent);
-                // we are on a worker thread, so waiting is fine
-                for (int waited = 0; waited < 15000 && !usbManager.hasPermission(usbDevice); waited += 100) {
-                    Thread.sleep(100);
-                }
-                if (!usbManager.hasPermission(usbDevice)) {
-                    MainActivity.debug("USB: Permission not granted (timeout or denied)");
+                // Do not wait for the answer here: the permission dialog pauses the activity, which
+                // disconnects the device (and would block on this lock). Closing the dialog resumes
+                // the activity, and that connects again, now with the permission.
+                long now = System.currentTimeMillis();
+                if (now - lastPermissionRequest > PERMISSION_REQUEST_INTERVAL) {
+                    lastPermissionRequest = now;
+                    MainActivity.debug("USB: No permission for device, requesting permission");
+                    PendingIntent permissionIntent = PendingIntent.getBroadcast(context, 0,
+                            new Intent(ACTION_USB_PERMISSION).setPackage(context.getPackageName()),
+                            PendingIntent.FLAG_IMMUTABLE);
+                    usbManager.requestPermission(usbDevice, permissionIntent);
+                } else {
+                    // asked a moment ago and still no permission: denied, do not loop the dialog
+                    MainActivity.debug("USB: Permission denied");
                     MainActivity.toast(MainActivity.TOAST_NONE, "USB permission required. Please grant permission and try again.");
-                    return false;
                 }
+                return false;
             }
 
             connection = usbManager.openDevice(usbDevice);
@@ -166,7 +171,8 @@ public class UsbTransport implements ElmTransport {
     }
 
     /**
-     * Send a bare CR and wait for the ELM prompt. Try the last working rate first.
+     * Send ATI and wait for the ELM prompt. Try the last working rate first. (A bare CR is not
+     * enough: it repeats the last command, and clones stay silent on it right after a reset.)
      */
     private void detectBaudRate() throws IOException, InterruptedException {
         if (probe(lastWorkingBaudRate)) return;
@@ -181,8 +187,8 @@ public class UsbTransport implements ElmTransport {
         usbPort.setParameters(baud, 8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE);
         Thread.sleep(50);
         clear();
-        write("\r");
-        for (int waited = 0; waited < 400; waited += 20) {
+        write("ati\r");
+        for (int waited = 0; waited < 500; waited += 20) {
             Thread.sleep(20);
             synchronized (rxQueue) {
                 for (Byte b : rxQueue) {
