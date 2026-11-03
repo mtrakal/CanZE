@@ -611,11 +611,16 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
                         new String[]{Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN}, 100);
             }
         }
-        else
-        {
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            // Android 11+: files go to Download/CanZE, which needs no permission
+            storageGranted = true;
+        } else {
             permissionCheck = ContextCompat.checkSelfPermission(
                     this, Manifest.permission.WRITE_EXTERNAL_STORAGE);
-            if (permissionCheck != PackageManager.PERMISSION_GRANTED) {
+            // granted earlier: there is no permission result callback then
+            storageGranted = permissionCheck == PackageManager.PERMISSION_GRANTED;
+            if (!storageGranted) {
                 requestPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE, 102);
             }
         }
@@ -1461,7 +1466,11 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
         //Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
         //startActivityForResult(intent, 713);
 
-        File path = Environment.getExternalStoragePublicDirectory("CanZE");
+        // Android 11+ (scoped storage) does not allow new folders in the storage root, but an
+        // app may write its own files to Download without any permission
+        File path = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+                ? new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "CanZE")
+                : Environment.getExternalStoragePublicDirectory("CanZE");
         //debug("Datalogger: "+Environment.DIRECTORY_DCIM);
         path.mkdirs();
         return path.getAbsolutePath()+ "/";
