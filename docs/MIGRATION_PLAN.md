@@ -153,8 +153,16 @@ data/          Repository (ObdRepository, SettingsRepository, …), implementace
 
 ## Fáze 3 – data/domain vrstva
 
-- [ ] **3.1 [vzor]** `ObdRepository.observe(fieldSids: List<String>): Flow<Map<String, Double>>`
+- [x] **3.1 [vzor]** `ObdRepository.observe(fieldSids: List<String>): Flow<Map<String, Double>>`
       – interně registruje fieldy u `Device` (`addActivityField`) a odregistruje při zrušení flow.
+      Hotovo: rozhraní `domain.obd.ObdRepository` (`observe(sids, intervalMs = INTERVAL_FRAME_RATE)`),
+      implementace `data.obd.DeviceObdRepository` v `AppContainer` (`obdRepository`). `callbackFlow`:
+      nejdřív aktuální hodnoty (NaN = zatím žádná), pak celá mapa po každé změně, `conflate()`; klíče =
+      SID tak, jak přišly; neznámé SID a fieldy `999999` vynechá (jako `CanzeActivity.addField`).
+      Při zrušení odebere listener a `removeActivityField` – s počítáním odběrů v repozitáři, field
+      sledovaný dvěma flow zůstane v pollingu do konce posledního. `Device.addActivityField` /
+      `removeActivityField` jsou `open` (testy). Zařízení se čte při startu kolekce (nové zařízení po
+      změně nastavení dostane fieldy při další kolekci – jako `initListeners`).
 - [ ] **3.2** `ObdRepository.request(frame)` (suspend, jednorázový dotaz – pro DTC, firmware, AllData).
 - [ ] **3.3 [vzor]** UseCase vzor: `ObserveBatteryUseCase` (vrací doménový model, ne Field).
 - [ ] **3.4** UseCase pro každou obrazovku z tabulky fáze 4 (1 úloha = 1–2 use casy).

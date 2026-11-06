@@ -485,7 +485,7 @@ abstract class Device(
     JM: I made addActivity without interval private, as to change the behavior with interval 0, which
     is used throughout the code to mean "we don't care, as fast as possible"
      */
-    fun addActivityField(field: Field, interval: Int) {
+    open fun addActivityField(field: Field, interval: Int) {
         /*
         JM changed behavior
         interval > 0 is interval
@@ -546,7 +546,7 @@ abstract class Device(
         }
     }
 
-    fun removeActivityField(field: Field) {
+    open fun removeActivityField(field: Field) {
         synchronized(fields) {
             // only remove from the custom fields
             if (activityFieldsScheduled.remove(field)) {

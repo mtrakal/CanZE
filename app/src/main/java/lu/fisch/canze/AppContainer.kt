@@ -5,12 +5,14 @@ import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.data.connection.ConnectionManager
 import lu.fisch.canze.data.device.DeviceFactory
+import lu.fisch.canze.data.obd.DeviceObdRepository
 import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessages
+import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.settings.SettingsRepository
 
 /**
@@ -43,6 +45,8 @@ class AppContainer(
     val deviceFactory: DeviceFactory by lazy {
         DeviceFactory(logger, messages, connectionRestart = { connectionManager.restart() })
     }
+
+    val obdRepository: ObdRepository by lazy { DeviceObdRepository(device = { device }, logger = logger) }
 
     val connectionManager: ConnectionManager by lazy {
         ConnectionManager(device = { device }, messages = messages, logger = logger)
