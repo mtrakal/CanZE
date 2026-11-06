@@ -6,8 +6,10 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import lu.fisch.canze.domain.firmware.FirmwareKind
 import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
+import lu.fisch.canze.ui.firmware.FirmwareRoute
 import lu.fisch.canze.ui.theme.TokenSheet
 
 /**
@@ -46,5 +48,6 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
     when (screen) {
         Screen.Battery -> BatteryRoute(onBack, onBluetoothClick)
         Screen.ThemeTokens -> ConnectionScaffold(screen.title, onBack, onBluetoothClick) { TokenSheet() }
+        Screen.Firmware -> FirmwareRoute(screen, FirmwareKind.FIRMWARE, onBack, onBluetoothClick)
     }
 }

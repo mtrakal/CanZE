@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.BatteryActivity
+import lu.fisch.canze.activities.FirmwareActivity
 
 /**
  * The Compose screens (Navigation 3 keys). A screen converted from an Activity gets a key here,
@@ -21,6 +22,11 @@ sealed interface Screen : NavKey {
         override val title: Int get() = R.string.title_activity_battery
     }
 
+    @Serializable
+    data object Firmware : Screen {
+        override val title: Int get() = R.string.title_activity_firmware
+    }
+
     /** The design tokens; a debug screen to check the theme. */
     @Serializable
     data object ThemeTokens : Screen {
@@ -30,11 +36,12 @@ sealed interface Screen : NavKey {
 
 object Screens {
     /** Every screen, to find one by [id] (intent extras carry the id). */
-    val all: List<Screen> = listOf(Screen.Battery, Screen.ThemeTokens)
+    val all: List<Screen> = listOf(Screen.Battery, Screen.ThemeTokens, Screen.Firmware)
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
     val byActivity: Map<Class<*>, Screen> = mapOf(
         BatteryActivity::class.java to Screen.Battery,
+        FirmwareActivity::class.java to Screen.Firmware,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

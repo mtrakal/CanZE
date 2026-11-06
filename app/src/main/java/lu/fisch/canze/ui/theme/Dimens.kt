@@ -23,6 +23,10 @@ data class CanzeSpacing(
     val medium: Dp = 10.dp,
     /** Preference rows: 16dp start padding (`androidx.preference`). */
     val setting: Dp = 16.dp,
+    /** `android:padding="5dp"` of a text box (the help text of the firmware screen). */
+    val textPadding: Dp = 5.dp,
+    /** Empty `TextView`s with `layout_height="20dp"` between blocks (tires screen). */
+    val block: Dp = 20.dp,
 )
 
 /** Sizes of today's controls. */
@@ -56,6 +60,12 @@ data class CanzeDimens(
     val progressBarThinHeight: Dp = 9.dp,
     /** Frame line of a widget. */
     val widgetBorder: Dp = 1.dp,
+    /**
+     * `?android:attr/progressBarStyleLarge` (76dp, Material indeterminate spinner): the circle (38 of 48
+     * units) and its stroke (4 units).
+     */
+    val spinnerLarge: Dp = 66.dp,
+    val spinnerLargeStroke: Dp = 6.dp,
 )
 
 /** Corner radii: AppCompat buttons have 2dp corners (`abc_control_corner_material`). */

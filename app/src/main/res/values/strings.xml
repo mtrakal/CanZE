@@ -922,4 +922,8 @@
     <string name="label_Odometer">Odometer</string>
     <string name="label_OutsideTemp">Outside temperature (°C)</string>
 
+    <!-- titles of the test screens (were literal android:label values in the manifest) -->
+    <string name="title_activity_twingo_test" translatable="false">T III Ph2 test</string>
+    <string name="title_activity_twizy_test" translatable="false">Tw test</string>
+
 </resources>

@@ -10,6 +10,7 @@ import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.activities.SystemUiCompat
 import lu.fisch.canze.androidauto.CanZeCarScreen
+import lu.fisch.canze.ui.components.PollerHaltedHost
 import lu.fisch.canze.ui.navigation.CanzeNavigation
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.navigation.Screens
@@ -24,7 +25,7 @@ import lu.fisch.canze.widgets.WidgetHost
  * goes to the background (unless Bluetooth background mode or Android Auto keep it), reconnect
  * when it comes back. The fields a screen needs are polled while its flows are collected.
  */
-class ComposeMainActivity : AppCompatActivity(), WidgetHost {
+class ComposeMainActivity : AppCompatActivity(), WidgetHost, PollerHaltedHost {
     private val connection get() = CanZeApplication.container.connectionManager
 
     /** Back left the activity (not the home button or another app). */
@@ -35,6 +36,9 @@ class ComposeMainActivity : AppCompatActivity(), WidgetHost {
 
     /** A widget was opened full screen: keep the connection (as `CanzeActivity`). */
     override var widgetClicked: Boolean = false
+
+    /** A screen halted the poller (firmware): keep the connection as it is on pause. */
+    override var pollerHalted: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,6 +80,8 @@ class ComposeMainActivity : AppCompatActivity(), WidgetHost {
 
     override fun onPause() {
         super.onPause()
+        // stop here if the screen has halted the poller (`CanzeActivity.doReStartQueueOnResume`)
+        if (pollerHalted) return
         // stop here if the connection should stay up (also while Android Auto shows CanZE)
         if (MainActivity.bluetoothBackgroundMode || CanZeCarScreen.isActive) return
         if (!back && !isFinishing && !widgetClicked) connection.disconnect(reset = false)
