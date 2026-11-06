@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,6 +15,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,10 +50,11 @@ fun ConnectionScaffold(
     @StringRes title: Int,
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     val state by CanZeApplication.container.connectionManager.state.collectAsStateWithLifecycle()
-    ConnectionScaffold(stringResource(title), state, onBack, onBluetoothClick, content)
+    ConnectionScaffold(stringResource(title), state, onBack, onBluetoothClick, actions, content)
 }
 
 /** Stateless variant (previews, screenshot tests). */
@@ -59,17 +64,24 @@ fun ConnectionScaffold(
     connection: ConnectionState,
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
+    actions: @Composable RowScope.() -> Unit = {},
     content: @Composable () -> Unit,
 ) {
     Column(Modifier.fillMaxSize().background(CanzeTheme.colors.background)) {
-        CanzeAppBar(title, connection, onBack, onBluetoothClick)
+        CanzeAppBar(title, connection, onBack, onBluetoothClick, actions)
         Box(Modifier.fillMaxWidth().weight(1f)) { content() }
     }
 }
 
 /** `Widget.AppCompat.ActionBar`: 56dp, app bar colour, 4dp shadow; title 72dp from the start. */
 @Composable
-private fun CanzeAppBar(title: String, connection: ConnectionState, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
+private fun CanzeAppBar(
+    title: String,
+    connection: ConnectionState,
+    onBack: () -> Unit,
+    onBluetoothClick: () -> Unit,
+    actions: @Composable RowScope.() -> Unit,
+) {
     val colors = CanzeTheme.colors
     val dimens = CanzeTheme.dimens
     Surface(color = colors.appBar, contentColor = colors.onAppBar, shadowElevation = dimens.appBarElevation) {
@@ -92,6 +104,7 @@ private fun CanzeAppBar(title: String, connection: ConnectionState, onBack: () -
                 overflow = TextOverflow.Ellipsis,
             )
             BluetoothStateIcon(connection, onBluetoothClick)
+            actions()
         }
     }
 }
@@ -130,3 +143,41 @@ private val CONNECTING_FRAMES = intArrayOf(
     R.drawable.bluetooth_0, R.drawable.bluetooth_1, R.drawable.bluetooth_2,
     R.drawable.bluetooth_3, R.drawable.bluetooth_2, R.drawable.bluetooth_1,
 )
+
+/** An item of the app bar's overflow menu. */
+data class OverflowItem(val title: String, val onClick: () -> Unit)
+
+/**
+ * The overflow ("⋮") button of an activity menu with `showAsAction="never"` items, for the
+ * `actions` of [ConnectionScaffold]: 36dp wide, 4dp from the end, a drop-down with [items].
+ */
+@Composable
+fun RowScope.OverflowMenu(items: List<OverflowItem>) {
+    val dimens = CanzeTheme.dimens
+    var expanded by remember { mutableStateOf(false) }
+    Box(
+        Modifier
+            .padding(end = dimens.overflowButtonEnd)
+            .width(dimens.overflowButtonWidth)
+            .fillMaxHeight()
+            .clickable(role = Role.Button) { expanded = true },
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(androidx.appcompat.R.drawable.abc_ic_menu_overflow_material),
+            contentDescription = stringResource(androidx.appcompat.R.string.abc_action_menu_overflow_description),
+            tint = CanzeTheme.colors.onAppBar,
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            for (item in items) {
+                DropdownMenuItem(
+                    text = { Text(item.title, style = CanzeTheme.text.settingTitle) },
+                    onClick = {
+                        expanded = false
+                        item.onClick()
+                    },
+                )
+            }
+        }
+    }
+}

@@ -58,6 +58,9 @@ data class CanzeDimens(
     val progressBarThinHeight: Dp = 9.dp,
     /** Frame line of a widget. */
     val widgetBorder: Dp = 1.dp,
+    /** App bar overflow button: `abc_action_button_min_width_overflow_material` 36dp, 4dp from the end. */
+    val overflowButtonWidth: Dp = 36.dp,
+    val overflowButtonEnd: Dp = 4.dp,
 )
 
 /** Corner radii: AppCompat buttons have 2dp corners (`abc_control_corner_material`). */

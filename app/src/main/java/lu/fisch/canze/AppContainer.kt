@@ -13,6 +13,7 @@ import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.braking.ObserveBrakingUseCase
+import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.logging.AppLog
@@ -73,4 +74,9 @@ class AppContainer(
     }
 
     val observeBraking: ObserveBrakingUseCase by lazy { ObserveBrakingUseCase(obdRepository) }
+
+    /** Miles instead of km (as last loaded by `MainActivity.loadSettings`). */
+    val milesMode: () -> Boolean = { MainActivity.milesMode }
+
+    val observeDriving: ObserveDrivingUseCase by lazy { ObserveDrivingUseCase(obdRepository) }
 }

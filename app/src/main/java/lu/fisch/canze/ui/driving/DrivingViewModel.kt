@@ -1,0 +1,198 @@
+package lu.fisch.canze.ui.driving
+
+import androidx.lifecycle.viewModelScope
+import java.util.Locale
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import lu.fisch.canze.domain.driving.DrivingValues
+import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
+import lu.fisch.canze.domain.driving.TripStart
+import lu.fisch.canze.domain.settings.SettingsRepository
+import lu.fisch.canze.ui.mvi.MviViewModel
+
+/** The trip lines of the driving screen. */
+sealed interface TripDisplay {
+    /** No trip meter value yet: the layout's "0", "-", "-". */
+    data object NotYet : TripDisplay
+
+    /** The trip meter was reset since the start was saved: "Reset", "", "". */
+    data object Reset : TripDisplay
+
+    /** No distance or energy yet: "..." three times. */
+    data object Waiting : TripDisplay
+
+    data class Values(val consumption: String, val distance: String, val energy: String) : TripDisplay
+}
+
+/** Everything the driving screen draws; the defaults are the layout before the first update. */
+data class DrivingState(
+    val milesMode: Boolean = false,
+    /** Pedal position, of [PEDAL_MAX]. */
+    val pedalProgress: Int = 10,
+    /** Total negative torque (decelerating), of [BRAKE_MAX]. */
+    val brakeTorqueProgress: Int = 0,
+    /** The thin "aim" bar: the most the motor can brake, of [BRAKE_MAX]. */
+    val maxBrakeProgress: Int = 10,
+    /** Total positive torque (accelerating), of [ACCEL_MAX]. */
+    val accelTorqueProgress: Int = 0,
+    val speed: String = DASH,
+    val consumption: String = DASH,
+    val distanceToDestination: String = DASH,
+    val distanceAvailableAtDestination: String = DASH,
+    val trip: TripDisplay = TripDisplay.NotYet,
+    val stateOfCharge: String = DASH,
+    /** The "remaining distance" dialog is open. */
+    val distanceDialog: Boolean = false,
+) {
+    companion object {
+        const val DASH = "-"
+        const val PEDAL_MAX = 125
+        const val BRAKE_MAX = 1536
+        const val ACCEL_MAX = 2048
+    }
+}
+
+sealed interface DrivingIntent {
+    /** "Distance to destination" tapped (label or menu): ask for the distance. */
+    data object SetDistanceToDestination : DrivingIntent
+
+    /** The dialog was closed with OK ([double] false) or Double; [distance] as typed. */
+    data class DistanceEntered(val distance: String, val double: Boolean) : DrivingIntent
+
+    data object DismissDistanceDialog : DrivingIntent
+
+    /** "Trip consumption" tapped (label or menu): start the trip here. */
+    data object ResetTripConsumption : DrivingIntent
+}
+
+sealed interface DrivingEffect
+
+/** `DrivingActivity`: the stored destination and trip start come from [settings]. */
+class DrivingViewModel(
+    observeDriving: ObserveDrivingUseCase,
+    private val settings: SettingsRepository,
+    private val milesMode: Boolean,
+) : MviViewModel<DrivingState, DrivingIntent, DrivingEffect>() {
+
+    private data class Local(val destinationOdometer: Float, val tripStart: TripStart, val dialog: Boolean = false)
+
+    private val local = MutableStateFlow(Local(settings.destinationOdometer, settings.tripStart))
+
+    @Volatile
+    private var values = DrivingValues()
+
+    override val state: StateFlow<DrivingState> = combine(observeDriving().onEach { values = it }, local) { values, local ->
+        stateOf(values, local.destinationOdometer, local.tripStart, milesMode).copy(distanceDialog = local.dialog)
+    }.stateIn(
+        viewModelScope,
+        SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+        stateOf(DrivingValues(), local.value.destinationOdometer, local.value.tripStart, milesMode),
+    )
+
+    override fun onIntent(intent: DrivingIntent) {
+        when (intent) {
+            DrivingIntent.SetDistanceToDestination ->
+                // don't react if we do not have a live odo yet
+                if (odometer(values) != 0f) local.update { it.copy(dialog = true) }
+
+            is DrivingIntent.DistanceEntered -> {
+                local.update { it.copy(dialog = false) }
+                val distance = intent.distance.toIntOrNull() ?: return // nonsense entered: do nothing
+                val destination = odometer(values) + (if (intent.double) 2 * distance else distance)
+                if (!destination.isNaN()) {
+                    settings.destinationOdometer = destination
+                    local.update { it.copy(destinationOdometer = destination) }
+                }
+            }
+
+            DrivingIntent.DismissDistanceDialog -> local.update { it.copy(dialog = false) }
+
+            DrivingIntent.ResetTripConsumption -> {
+                val start = newTripStart(values) ?: return
+                settings.tripStart = start
+                local.update { it.copy(tripStart = start) }
+            }
+        }
+    }
+
+    companion object {
+        /** `DrivingActivity.odo`: 0 until the odometer came. */
+        private fun odometer(values: DrivingValues): Float = values.odometer?.toFloat() ?: 0f
+
+        /** As `DrivingActivity.setSavedTripStart`: null while odometer or trip meter B are not known. */
+        fun newTripStart(values: DrivingValues): TripStart? {
+            val odo = odometer(values)
+            val tripDistance = values.tripMeterB?.toFloat() ?: -1f
+            val tripEnergy = values.tripEnergyB?.toFloat() ?: -1f
+            if (odo.isNaN() || odo == 0f || tripDistance.isNaN() || tripDistance == -1f || tripEnergy.isNaN() || tripEnergy == -1f) return null
+            return TripStart(savedTripStart = odo - tripDistance, startDistance = tripDistance, startEnergy = tripEnergy)
+        }
+
+        /** As `DrivingActivity.onFieldUpdateEvent` / `displayTripData` / `displayDistToDest`. */
+        fun stateOf(values: DrivingValues, destinationOdometer: Float, tripStart: TripStart, milesMode: Boolean): DrivingState {
+            val odo = odometer(values)
+            val realSpeed = values.realSpeed ?: 0.0
+            val distances = distancesToDestination(values.rangeEstimate, odo, destinationOdometer)
+            return DrivingState(
+                milesMode = milesMode,
+                pedalProgress = values.pedal?.toInt() ?: 10,
+                brakeTorqueProgress = values.totalNegativeTorque?.toInt() ?: 0,
+                maxBrakeProgress = values.totalPotentialResistiveWheelsTorque?.let {
+                    val potential = -(it.toInt())
+                    if (potential < 2047) potential else 10
+                } ?: 10,
+                accelTorqueProgress = values.totalPositiveTorque?.toInt() ?: 0,
+                speed = values.realSpeed?.let(::oneDecimal) ?: DrivingState.DASH,
+                consumption = values.dcPowerOut?.let { consumption(it, realSpeed, milesMode) } ?: DrivingState.DASH,
+                distanceToDestination = distances?.first?.toString() ?: DrivingState.DASH,
+                distanceAvailableAtDestination = distances?.second?.toString() ?: DrivingState.DASH,
+                trip = trip(values, odo, tripStart, milesMode),
+                stateOfCharge = values.stateOfCharge?.let(::oneDecimal) ?: DrivingState.DASH,
+            )
+        }
+
+        /** Momentary consumption: kWh/100km from DC power and speed, or mi/kWh in miles mode. */
+        fun consumption(dcPower: Double, realSpeed: Double, milesMode: Boolean): String = when {
+            !milesMode && realSpeed > 5 -> String.format(Locale.getDefault(), "%.1f", 100.0 * dcPower / realSpeed)
+            // real speed has already been returned in miles, so no conversions should be done
+            milesMode && dcPower != 0.0 -> String.format(Locale.getDefault(), "%.2f", realSpeed / dcPower)
+            else -> DrivingState.DASH
+        }
+
+        /** Distance to the destination and available there; null shows "-" (no or weird values). */
+        fun distancesToDestination(rangeEstimate: Double?, odo: Float, destinationOdometer: Float): Pair<Int, Int>? {
+            val rangeInBat = rangeEstimate?.toInt() ?: return null
+            // written as the old conditions: NaN compares false
+            if (!(rangeInBat > 0 && odo > 0 && destinationOdometer > 0)) return null
+            if (!(destinationOdometer > odo)) return 0 to 0
+            return (destinationOdometer - odo).toInt() to (rangeInBat - destinationOdometer + odo).toInt()
+        }
+
+        fun trip(values: DrivingValues, odo: Float, start: TripStart, milesMode: Boolean): TripDisplay {
+            if (values.tripMeterB == null && values.tripEnergyB == null) return TripDisplay.NotYet
+            val tripBDistance = values.tripMeterB?.toFloat() ?: -1f
+            val tripDistance = values.tripMeterB?.let { tripBDistance - start.startDistance } ?: -1f
+            val tripEnergy = values.tripEnergyB?.let { it.toFloat() - start.startEnergy } ?: -1f
+            return when {
+                (odo - tripBDistance - 1) > start.savedTripStart -> TripDisplay.Reset
+                tripEnergy <= 0 || tripDistance <= 0 -> TripDisplay.Waiting
+                else -> TripDisplay.Values(
+                    consumption = String.format(
+                        Locale.getDefault(),
+                        "%.1f",
+                        if (milesMode) (tripDistance / tripEnergy).toDouble() else (tripEnergy * 100.0 / tripDistance),
+                    ),
+                    distance = String.format(Locale.getDefault(), "%.1f", tripDistance),
+                    energy = String.format(Locale.getDefault(), "%.1f", tripEnergy),
+                )
+            }
+        }
+
+        private fun oneDecimal(value: Double) = String.format(Locale.getDefault(), "%.1f", value)
+    }
+}
