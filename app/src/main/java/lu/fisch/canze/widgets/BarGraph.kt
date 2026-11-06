@@ -136,7 +136,7 @@ class BarGraph : Plotter {
                             (float) 2 //(getHeight() - my)
                     );
                 }
-                */
+                 */
                 // value
                 my = height - (values.get(i)!! - min) * h
                 g.setColor(Color.RED)
@@ -144,7 +144,7 @@ class BarGraph : Plotter {
                     (x + width - barWidth + mx.toInt()).toFloat() + padding,
                     (y + my.toInt()).toFloat(),
                     w.toFloat() - 2 * padding,
-                    2f //(getHeight()-my)
+                    2f, // (getHeight()-my)
                 )
             }
         }
@@ -165,16 +165,18 @@ class BarGraph : Plotter {
         if (field.car == 0 || field.car == MainActivity.car) {
             val sid = field.sID
 
-            //AppLog.d("Plotter: "+sid+" --> "+field.getValue());
+            // AppLog.d("Plotter: "+sid+" --> "+field.getValue());
             val index = sids.indexOf(sid)
             if (index == -1) {
                 sids.add(sid)
                 values.add(field.getValue())
-                //minValues.add(CanzeDataSource.getInstance().getMin(sid));
-                //maxValues.add(CanzeDataSource.getInstance().getMax(sid));
-            } else setValue(index, field.getValue())
+                // minValues.add(CanzeDataSource.getInstance().getMin(sid));
+                // maxValues.add(CanzeDataSource.getInstance().getMax(sid));
+            } else {
+                setValue(index, field.getValue())
+            }
             // only repaint if the last field has been updated
-            //if(index==sids.size()-1)
+            // if(index==sids.size()-1)
             super.onFieldUpdateEvent(field)
         }
     }

@@ -156,8 +156,11 @@ object WidgetFactory {
                 d.addField(field.sID)
                 field.addListener(d)
                 val interval = d.intervals!!.getInterval(field.sID)
-                if (interval == -1) MainActivity.device?.addActivityField(field, 0) // JM added 0, see that method for rationale
-                else MainActivity.device?.addActivityField(field, interval)
+                if (interval == -1) {
+                    MainActivity.device?.addActivityField(field, 0) // JM added 0, see that method for rationale
+                } else {
+                    MainActivity.device?.addActivityField(field, interval)
+                }
             }
         }
     }

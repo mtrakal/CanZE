@@ -37,6 +37,7 @@ import android.content.res.Resources.NotFoundException
 import android.content.res.Resources.Theme
 import android.graphics.Point
 import android.graphics.drawable.AnimationDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
@@ -51,16 +52,22 @@ import android.view.ViewGroup
 import android.view.Window
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.Toast
+import androidx.activity.compose.setContent
 import androidx.appcompat.app.ActionBar
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.viewpager.widget.ViewPager
-import androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.ExecutionException
@@ -82,6 +89,7 @@ import lu.fisch.canze.classes.DataLogger
 import lu.fisch.canze.classes.DebugLogger
 import lu.fisch.canze.classes.ForegroundCheckTask
 import lu.fisch.canze.data.connection.ConnectionManager
+import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.devices.Device
@@ -91,15 +99,21 @@ import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessage
+import lu.fisch.canze.domain.news.News
 import lu.fisch.canze.domain.settings.SettingsRepository
-import lu.fisch.canze.ui.navigation.ScreenIntents
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
-import lu.fisch.canze.ui.AppSectionsPagerAdapter
+import lu.fisch.canze.ui.home.HomeButton
+import lu.fisch.canze.ui.home.HomeMenu
+import lu.fisch.canze.ui.home.HomeScreen
+import lu.fisch.canze.ui.navigation.ScreenIntents
+import lu.fisch.canze.ui.theme.CanzeTheme
 import me.drakeet.support.toast.ToastCompat
 
-//import com.google.firebase.crashlytics.FirebaseCrashlytics;
-class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.app.ActionBar.TabListener */ {
+// import com.google.firebase.crashlytics.FirebaseCrashlytics;
+class MainActivity :
+    AppCompatActivity(),
+    FieldListener /*, android.support.v7.app.ActionBar.TabListener */ {
     // private StringBuilder sb = new StringBuilder();
     // private String buffer = "";
     // private int count;
@@ -133,19 +147,19 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     private val btLocationGranted = false
     private var startAnotherFragmentIndex = -2
 
-    //The BroadcastReceiver that listens for bluetooth broadcasts
+    // The BroadcastReceiver that listens for bluetooth broadcasts
     private val broadcastReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent) {
             val action = intent.action
 
             // BluetoothDevice bluetoothDevice = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
             if (BluetoothDevice.ACTION_ACL_DISCONNECTED == action) {
-                //Device has disconnected
+                // Device has disconnected
 
                 // only resume if this activity is also visible
                 // jm: changed to always stop the poller and show state change
                 // but only onResume if we are visible
-                //if (visible) {
+                // if (visible) {
                 // stop the poller
 
                 connectionManager.stopPoller()
@@ -161,26 +175,28 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                     // check if application is in foreground
                     // OR
                     // we use background mode
-                    if ((ForegroundCheckTask()).execute(context).get() == true
-                        ||
+                    if ((ForegroundCheckTask()).execute(context).get() == true ||
                         bluetoothBackgroundMode == true
                     ) {
                         // try to reconnect
-                        (Thread(object : Runnable {
-                            override fun run() {
-                                connectionManager.connect()
-                            }
-                        })).start()
-                    } else toast("CanZE is sleeping ...")
+                        (
+                            Thread(object : Runnable {
+                                override fun run() {
+                                    connectionManager.connect()
+                                }
+                            })
+                            ).start()
+                    } else {
+                        toast("CanZE is sleeping ...")
+                    }
                 } catch (e: ExecutionException) {
                     toast(e.message ?: e.toString())
                 } catch (e: InterruptedException) {
                     toast(e.message ?: e.toString())
                 }
 
-
-                //if (visible) onResume();
-                //}
+                // if (visible) onResume();
+                // }
             }
         }
     }
@@ -206,10 +222,11 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             fieldLogMode = stored.fieldLog
             toastLevel = stored.toastLevel
 
-
             val btName = bluetoothDeviceName
-            if (btName != null && btName.length > 4) BluetoothManager.instance.isDummyMode =
-                btName.substring(0, 4).compareTo("HTTP") == 0
+            if (btName != null && btName.length > 4) {
+                BluetoothManager.instance.isDummyMode =
+                    btName.substring(0, 4).compareTo("HTTP") == 0
+            }
 
             // Set car model
             car = stored.car
@@ -230,6 +247,8 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             Ecus.instance.load()
             Frames.instance.load()
             fields.load()
+            // polling flows (Compose screens, Android Auto) look up the new Field objects
+            CanZeApplication.container.definitionsReloaded()
 
             if (device != null) {
                 // initialise the connection
@@ -282,8 +301,51 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         }
     }
 
+    /** The main menu (was a ViewPager with MainFragment, TechnicalFragment, ExperimentalFragment, CustomFragment). */
+    @Composable
+    private fun HomeContent() {
+        @Suppress("UNUSED_EXPRESSION")
+        homeRefresh // the custom buttons and the car may have changed: rebuild the tabs
+        val pages = listOf(
+            HomeMenu.main(),
+            HomeMenu.technical(carFromCode(car)),
+            HomeMenu.experimental(),
+            HomeMenu.custom((0 until ActivityRegistry.instance.selectedSize()).map { ActivityRegistry.instance.selectedGet(it) }),
+        )
+        val pagerState = rememberPagerState(initialPage = homePage.intValue) { pages.size }
+        val page = homePage.intValue
+        LaunchedEffect(page) {
+            if (pagerState.currentPage != page) pagerState.animateScrollToPage(page)
+        }
+        LaunchedEffect(pagerState) {
+            snapshotFlow { pagerState.settledPage }.collect {
+                homePage.intValue = it
+                updateActionBar()
+            }
+        }
+        HomeScreen(
+            pages = pages,
+            pagerState = pagerState,
+            news = homeNews,
+            busyPage = if (homeBusy && page < 3) page else null,
+            onOpen = { openHomeButton(it) },
+            onLink = { url -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
+        )
+    }
+
+    /** A menu button was tapped (as the fragments' activateButton). */
+    private fun openHomeButton(button: HomeButton) {
+        if (!isSafe) return
+        if (device == null) {
+            toast(TOAST_NONE.toInt(), R.string.toast_AdjustSettings)
+            return
+        }
+        leaveBluetoothOn = true
+        startActivityForResult(ScreenIntents.forActivity(this, button.activity), LEAVE_BLUETOOTH_ON)
+    }
+
     private fun updateActionBar() {
-        when (viewPager!!.currentItem) {
+        when (homePage.intValue) {
             0 -> actionBar?.setIcon(R.mipmap.ic_launcher)
             1 -> actionBar?.setIcon(R.drawable.fragment_technical)
             2 -> actionBar?.setIcon(R.drawable.fragment_experimental)
@@ -291,8 +353,11 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         }
     }
 
-
-    private var viewPager: ViewPager? = null
+    /** The shown tab of the main menu, the loading spinner, the news line, a rebuild trigger. */
+    private val homePage = mutableIntStateOf(0)
+    private var homeBusy by mutableStateOf(false)
+    private var homeNews by mutableStateOf<News?>(null)
+    private var homeRefresh by mutableIntStateOf(0)
     private var actionBar: ActionBar? = null
 
     /**
@@ -308,8 +373,9 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
 
         // detect hardware status
         val BT_STATE = BluetoothManager.instance.hardwareState
-        if (BT_STATE == BluetoothManager.STATE_BLUETOOTH_NOT_AVAILABLE) toast("Sorry, but your device doesn't seem to have Bluetooth support!")
-        else if (BT_STATE == BluetoothManager.STATE_BLUETOOTH_NOT_ACTIVE) {
+        if (BT_STATE == BluetoothManager.STATE_BLUETOOTH_NOT_AVAILABLE) {
+            toast("Sorry, but your device doesn't seem to have Bluetooth support!")
+        } else if (BT_STATE == BluetoothManager.STATE_BLUETOOTH_NOT_ACTIVE) {
             val enableBtIntent = Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)
             startActivityForResult(enableBtIntent, 1)
         }
@@ -319,8 +385,8 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
 
         when (requestCode) {
-            100 -> if (grantResults.size > 0
-                && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            100 -> if (grantResults.size > 0 &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
             ) {
                 // toast("BLUETOOTH_CONNECT Granted!");
                 configureBluetoothManager()
@@ -328,8 +394,8 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                 // toast("BLUETOOTH_CONNECT Denied!");
             }
 
-            101 -> if (grantResults.size > 0
-                && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            101 -> if (grantResults.size > 0 &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
             ) {
                 // toast("BLUETOOTH_SCAN Granted!");
                 configureBluetoothManager()
@@ -337,8 +403,8 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                 // toast("BLUETOOTH_SCAN Denied!");
             }
 
-            102 -> if (grantResults.size > 0
-                && grantResults[0] == PackageManager.PERMISSION_GRANTED
+            102 -> if (grantResults.size > 0 &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
             ) {
                 // toast("WRITE_EXTERNAL_STORAGE Granted!");
                 storageGranted = true
@@ -352,7 +418,8 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     private fun requestPermission(permissionName: String?, permissionRequestCode: Int) {
         ActivityCompat.requestPermissions(
             this,
-            arrayOf<String?>(permissionName), permissionRequestCode
+            arrayOf<String?>(permissionName),
+            permissionRequestCode,
         )
     }
 
@@ -362,12 +429,13 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         if (Build.VERSION.SDK_INT > 30) {
             // request both at once: a second request while the first dialog is showing is dropped
             // by Android, which left BLUETOOTH_SCAN (or CONNECT) silently ungranted
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED
-                || ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED ||
+                ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_SCAN) != PackageManager.PERMISSION_GRANTED
             ) {
                 ActivityCompat.requestPermissions(
                     this,
-                    arrayOf<String>(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN), 100
+                    arrayOf<String>(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN),
+                    100,
                 )
             }
         }
@@ -377,7 +445,8 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             storageGranted = true
         } else {
             permissionCheck = ContextCompat.checkSelfPermission(
-                this, Manifest.permission.WRITE_EXTERNAL_STORAGE
+                this,
+                Manifest.permission.WRITE_EXTERNAL_STORAGE,
             )
             // granted earlier: there is no permission result callback then
             storageGranted = permissionCheck == PackageManager.PERMISSION_GRANTED
@@ -392,11 +461,14 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         configureDirectConnectionListener()
         checkPermissions()
 
-        if ((ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED &&
-                    Build.VERSION.SDK_INT > 30)
-            ||
-            (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) == PackageManager.PERMISSION_GRANTED &&
-                    Build.VERSION.SDK_INT <= 30)
+        if ((
+                ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED &&
+                    Build.VERSION.SDK_INT > 30
+                ) ||
+            (
+                ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) == PackageManager.PERMISSION_GRANTED &&
+                    Build.VERSION.SDK_INT <= 30
+                )
         ) {
             configureBluetoothManager()
         }
@@ -426,27 +498,18 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             connectionManager.state.collect { showBluetoothState(it.toBluetoothIconState()) }
         }
 
-        //MainActivity.context = getApplicationContext();
+        // MainActivity.context = getApplicationContext();
         window.requestFeature(Window.FEATURE_ACTION_BAR)
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        // the main menu: four tabs in Compose under the (View) action bar
+        setContent { CanzeTheme { HomeContent() } }
         SystemUiCompat.applySafeSystemBars(this)
 
         // navigation bar
-        val appSectionsPagerAdapter = AppSectionsPagerAdapter(supportFragmentManager)
         actionBar = supportActionBar
         actionBar?.displayOptions = ActionBar.DISPLAY_SHOW_HOME or ActionBar.DISPLAY_SHOW_TITLE
-        //actionBar.setNavigationMode(ActionBar.NAVIGATION_MODE_TABS);
-        viewPager = findViewById<ViewPager>(R.id.main)
-        viewPager?.setAdapter(appSectionsPagerAdapter)
-        // viewPager.setOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
-        viewPager?.addOnPageChangeListener(object : SimpleOnPageChangeListener() {
-            override fun onPageSelected(position: Int) {
-                //actionBar.setSelectedNavigationItem(position);
-                updateActionBar()
-            }
-        })
         updateActionBar()
+        lifecycleScope.launch { homeNews = CanZeApplication.container.newsRepository.latest() }
 
         /*
         int permission;
@@ -493,32 +556,34 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         val handler = Handler()
         handler.postDelayed(cleanUpRunnable, (60 * 1000).toLong())
 
-
         // register for bluetooth changes
         val intentFilter = IntentFilter(BluetoothDevice.ACTION_ACL_DISCONNECTED)
         this.registerReceiver(broadcastReceiver, intentFilter)
 
-
         // load settings
         // - includes the reader
         // - includes the decoder
-        //loadSettings(); --> done in onResume
+        // loadSettings(); --> done in onResume
 
         // load fields from static code
         debug("Loaded fields: " + fields.size())
 
         // load fields
-        //final SharedPreferences settings = getSharedPreferences(PREFERENCES_FILE, 0);
-        (Thread(Runnable {
-            debug("Loading fields last field values from database")
-            for (i in 0..<fields.size()) {
-                val field: Field? = fields.get(i)
-                if (field != null) field.setCalculatedValue((CanzeDataSource.instance?.getLast(field.sID) ?: Double.NaN))
-                //debug("MainActivity: Setting "+field.getSID()+" = "+field.getValue());
-                //f.setValue(settings.getFloat(f.getUniqueID(), 0));
-            }
-            debug("Loading fields last field values from database (done)")
-        })).start()
+        // final SharedPreferences settings = getSharedPreferences(PREFERENCES_FILE, 0);
+        (
+            Thread(
+                Runnable {
+                    debug("Loading fields last field values from database")
+                    for (i in 0..<fields.size()) {
+                        val field: Field? = fields.get(i)
+                        if (field != null) field.setCalculatedValue((CanzeDataSource.instance?.getLast(field.sID) ?: Double.NaN))
+                        // debug("MainActivity: Setting "+field.getSID()+" = "+field.getValue());
+                        // f.setValue(settings.getFloat(f.getUniqueID(), 0));
+                    }
+                    debug("Loading fields last field values from database (done)")
+                },
+            )
+            ).start()
     }
 
     fun handleDarkMode() {
@@ -539,7 +604,16 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         try { // handle old boolean preference
             darkModeSetting = set.getInt(SettingsActivity.SETTING_DISPLAY_THEME, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
         } catch (e: ClassCastException) {
-            darkModeSetting = if (set.getBoolean(SettingsActivity.SETTING_DISPLAY_THEME, false)) AppCompatDelegate.MODE_NIGHT_YES else AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            darkModeSetting =
+                if (set.getBoolean(
+                        SettingsActivity.SETTING_DISPLAY_THEME,
+                        false,
+                    )
+                ) {
+                    AppCompatDelegate.MODE_NIGHT_YES
+                } else {
+                    AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+                }
         }
 
         if (AppCompatDelegate.getDefaultNightMode() != darkModeSetting) { // 2
@@ -568,16 +642,9 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             return
         }
 
-        // remove progress spinners
-        runOnUiThread(Runnable {
-            var pb: ProgressBar?
-            pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic0)
-            if (pb != null) pb.visibility = View.GONE
-            pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic1)
-            if (pb != null) pb.visibility = View.GONE
-            pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic2)
-            if (pb != null) pb.visibility = View.GONE
-        })
+        // remove progress spinners, show the current custom buttons
+        homeBusy = false
+        homeRefresh++
 
         // load/reload settings if they have not been loaded yet
         if (null == this.settings) {
@@ -616,34 +683,38 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             alertDialogBuilder
                 .setMessage(Html.fromHtml(getStringSingle(string.prompt_DisclaimerText)))
                 .setCancelable(true)
-                .setPositiveButton(yes, DialogInterface.OnClickListener { dialog: DialogInterface?, id: Int ->
-                    // if this button is clicked, close
-                    val editor = settings.edit()
-                    editor.putBoolean(SettingsActivity.SETTING_APP_DISCLAIMER_SEEN, true)
-                    // editor.commit();
-                    editor.apply()
-                    // current activity
-                    dialog?.cancel()
-                })
+                .setPositiveButton(
+                    yes,
+                    DialogInterface.OnClickListener { dialog: DialogInterface?, id: Int ->
+                        // if this button is clicked, close
+                        val editor = settings.edit()
+                        editor.putBoolean(SettingsActivity.SETTING_APP_DISCLAIMER_SEEN, true)
+                        // editor.commit();
+                        editor.apply()
+                        // current activity
+                        dialog?.cancel()
+                    },
+                )
                 .setNegativeButton(
                     no,
                     DialogInterface.OnClickListener { dialog: DialogInterface?, id: Int ->
                         // if this button is clicked, just close
                         // the dialog box and do nothing
                         dialog?.cancel()
-                        //MainActivity.this.finishAffinity(); requires API16
+                        // MainActivity.this.finishAffinity(); requires API16
                         this@MainActivity.finish()
                         Process.killProcess(Process.myPid())
                         System.exit(0)
-                    })
+                    },
+                )
 
             // create alert dialog
             val alertDialog = alertDialogBuilder.create()
 
             // show it
             alertDialog.show()
-            //alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextSize(TypedValue.COMPLEX_UNIT_SP, 25.0f);
-            //alertDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextSize(TypedValue.COMPLEX_UNIT_SP, 25.0f);
+            // alertDialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextSize(TypedValue.COMPLEX_UNIT_SP, 25.0f);
+            // alertDialog.getButton(AlertDialog.BUTTON_NEGATIVE).setTextSize(TypedValue.COMPLEX_UNIT_SP, 25.0f);
         }
 
         // do we need to start another default activity (but leave main in the stack)?
@@ -653,7 +724,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         if (startAnotherFragmentIndex == -2) {
             startAnotherFragmentIndex = settings.getInt(SettingsActivity.SETTING_DISPLAY_STARTUP_MENU, -1)
         }
-        //debug("LOADING: "+startAnotherFragmentIndex);
+        // debug("LOADING: "+startAnotherFragmentIndex);
         var startAnotherActivityIndex = -1
         try { // try as in a test version this was a string
             startAnotherActivityIndex = settings.getInt(SettingsActivity.SETTING_DISPLAY_STARTUP_ACTIVITY, -1)
@@ -662,7 +733,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         }
         if (startAnotherFragmentIndex >= 0) {
             // switch to the proper fragment
-            viewPager?.setCurrentItem(startAnotherFragmentIndex)
+            homePage.intValue = startAnotherFragmentIndex
             // ensure it won't happen again i.e. after Settings or dark mode change
             // note that putting this code in onCreate is not the best idea as i.e. the fields have
             // not been read in yet
@@ -732,7 +803,9 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             /*
             registerFields();
              */
-        } else super.onActivityResult(requestCode, resultCode, data)
+        } else {
+            super.onActivityResult(requestCode, resultCode, data)
+        }
     }
 
     override fun onDestroy() {
@@ -766,22 +839,20 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         // Note that beta builds supposed to always be build through the
         // release variant. The safes way to do this is through the command line
         // using ./gradlew bundleRelease
-        //if (BuildConfig.BUILD_TYPE.equals("debug")) setForceCrash(menu);
+        // if (BuildConfig.BUILD_TYPE.equals("debug")) setForceCrash(menu);
         if (BuildConfig.DEBUG) setForceCrash(menu)
 
         // Demo for Android auto, when we don't have real data from vehicle.
         if (BuildConfig.DEBUG) setDemoAa(menu)
 
         // get a reference to the bluetooth action button
-        setBluetoothMenuItem(menu) //bluetoothMenutItem = menu.findItem(R.id.action_bluetooth);
-
+        setBluetoothMenuItem(menu) // bluetoothMenutItem = menu.findItem(R.id.action_bluetooth);
 
         // and put the right view on it
         // bluetoothMenutItem.setActionView(R.layout.animated_menu_item);
 
         // set the correct initial state moved upm as setluetoothMenuItem sets it
         // showBluetoothState(BLUETOOTH_DISCONNECTED);
-
 
         // get access to the image view ==> moved to setBluetoothMenuItem
         /*        ImageView imageView = bluetoothMenutItem.getActionView().findViewById(R.id.animated_menu_item_action);
@@ -814,7 +885,6 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         val crasher = menu.findItem(R.id.action_aa_demo)
         crasher.isVisible = true
     }
-
 
     /**
      * The Bluetooth icon in the app bar was tapped (any screen): toggle a USB / WiFi / BLE dongle,
@@ -876,25 +946,31 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             val view = bluetoothMenutItem?.actionView ?: return
             val imageView = view.findViewById<ImageView>(R.id.animated_menu_item_action)
 
-            runOnUiThread(Runnable {
-                // stop the animation if there is one running
-                var frameAnimation: AnimationDrawable? = null
-                if (imageView.background is AnimationDrawable) {
-                    frameAnimation = imageView.background as AnimationDrawable?
-                    if (frameAnimation?.isRunning == true) frameAnimation.stop()
-                }
-                when (btState) {
-                    BLUETOOTH_DISCONNECTED -> imageView.setBackgroundResource(R.drawable.bluetooth_none) // 21, white icon
-                    BLUETOOTH_CONNECTED -> imageView.setBackgroundResource(R.drawable.bluetooth_3) // 23, blue icon
-                    BLUETOOTH_SEARCH -> {
-                        imageView.setBackgroundResource(R.drawable.animation_bluetooth) // 22, animated blue icon
-                        // AnimationDrawable frameAnimation = (AnimationDrawable) imageView.getBackground();
-                        if (frameAnimation != null) frameAnimation.start()
+            runOnUiThread(
+                Runnable {
+                    // stop the animation if there is one running
+                    var frameAnimation: AnimationDrawable? = null
+                    if (imageView.background is AnimationDrawable) {
+                        frameAnimation = imageView.background as AnimationDrawable?
+                        if (frameAnimation?.isRunning == true) frameAnimation.stop()
                     }
+                    when (btState) {
+                        BLUETOOTH_DISCONNECTED -> imageView.setBackgroundResource(R.drawable.bluetooth_none)
 
-                    else -> {}
-                }
-            })
+                        // 21, white icon
+                        BLUETOOTH_CONNECTED -> imageView.setBackgroundResource(R.drawable.bluetooth_3)
+
+                        // 23, blue icon
+                        BLUETOOTH_SEARCH -> {
+                            imageView.setBackgroundResource(R.drawable.animation_bluetooth) // 22, animated blue icon
+                            // AnimationDrawable frameAnimation = (AnimationDrawable) imageView.getBackground();
+                            if (frameAnimation != null) frameAnimation.start()
+                        }
+
+                        else -> {}
+                    }
+                },
+            )
         }
     }
 
@@ -909,61 +985,60 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
 
                 // display the spinner
 
-                runOnUiThread(Runnable {
-                    var pb: ProgressBar? = null
-                    if (viewPager!!.currentItem == 0) {
-                        pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic0)
-                    } else if (viewPager!!.currentItem == 1) {
-                        pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic1)
-                    } else if (viewPager!!.currentItem == 2) {
-                        pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic2)
-                    }
-                    if (pb != null) pb.visibility = View.VISIBLE
-                })
+                homeBusy = true
 
-                (Thread(Runnable {
-                    if (device != null) {
-                        // stop the BT device
-                        device?.stopAndJoin()
-                        device?.clearFields()
-                        // USB / WiFi are not disconnected by stopAndJoin
-                        if (device?.usesBluetoothManager() == false) device?.disconnect()
-                        BluetoothManager.instance.disconnect()
-                    }
-                    // load the activity
-                    checkPermissions()
-                    if ((ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED &&
-                                Build.VERSION.SDK_INT > 30)
-                        ||
-                        (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED &&
-                                Build.VERSION.SDK_INT <= 30)
-                    ) {
-                        toast("Can't open settings without having the permission to use bluetooth. Sorry!")
-                    } else {
-                        val intent = Intent(this@MainActivity, SettingsActivity::class.java)
-                        startActivityForResult(intent, SETTINGS_ACTIVITY)
-                    }
-                })).start()
+                (
+                    Thread(
+                        Runnable {
+                            if (device != null) {
+                                // stop the BT device
+                                device?.stopAndJoin()
+                                device?.clearFields()
+                                // USB / WiFi are not disconnected by stopAndJoin
+                                if (device?.usesBluetoothManager() == false) device?.disconnect()
+                                BluetoothManager.instance.disconnect()
+                            }
+                            // load the activity
+                            checkPermissions()
+                            if ((
+                                    ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED &&
+                                        Build.VERSION.SDK_INT > 30
+                                    ) ||
+                                (
+                                    ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED &&
+                                        Build.VERSION.SDK_INT <= 30
+                                    )
+                            ) {
+                                toast("Can't open settings without having the permission to use bluetooth. Sorry!")
+                            } else {
+                                val intent = Intent(this@MainActivity, SettingsActivity::class.java)
+                                startActivityForResult(intent, SETTINGS_ACTIVITY)
+                            }
+                        },
+                    )
+                    ).start()
                 return true
             }
 
             // see AppSectionsPagerAdapter for the right sequence
         } else if (id == R.id.action_main) {
-            viewPager?.setCurrentItem(0, true)
+            homePage.intValue = 0
             updateActionBar()
         } else if (id == R.id.action_technical) {
-            viewPager?.setCurrentItem(1, true)
+            homePage.intValue = 1
             updateActionBar()
         } else if (id == R.id.action_experimental) {
-            viewPager?.setCurrentItem(2, true)
+            homePage.intValue = 2
             updateActionBar()
         } else if (id == R.id.action_crash) {
             val alertDialog = AlertDialog.Builder(this).create()
             alertDialog.setButton(
-                AlertDialog.BUTTON_POSITIVE, "Force Crash",
+                AlertDialog.BUTTON_POSITIVE,
+                "Force Crash",
                 DialogInterface.OnClickListener { dialog: DialogInterface?, which: Int ->
                     throw RuntimeException("Test crash")
-                })
+                },
+            )
             alertDialog.show()
 
             val btnPositive = alertDialog.getButton(AlertDialog.BUTTON_POSITIVE) // get the button
@@ -971,7 +1046,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             layoutParams.width = ViewGroup.LayoutParams.MATCH_PARENT // adjust it
             btnPositive.layoutParams = layoutParams // apply it
         } else if (id == R.id.action_custom) {
-            viewPager?.setCurrentItem(3, true)
+            homePage.intValue = 3
             updateActionBar()
         } else if (id == R.id.action_aa_demo) {
             // Demo is only available when no real device address is configured.
@@ -985,7 +1060,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                 Toast.makeText(
                     this,
                     if (nowActive) string.aa_demo_started else string.aa_demo_stopped,
-                    Toast.LENGTH_SHORT
+                    Toast.LENGTH_SHORT,
                 ).show()
                 val demoItem = mOptionsMenu?.findItem(R.id.action_aa_demo)
                 if (demoItem != null) {
@@ -994,13 +1069,12 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             }
         }
 
-
         return super.onOptionsItemSelected(item)
     }
 
     override fun onFieldUpdateEvent(field: Field) {
         if (field.sID == "5d7.0") {
-            //debug("Speed "+field.getValue());
+            // debug("Speed "+field.getValue());
             isDriving = (field.getValue() > 10)
         }
     }
@@ -1023,7 +1097,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         if (previousVersion == null) previousVersion = "" // keep lint happy
 
         when (previousVersion) {
-            "" ->                 // clear database
+            "" -> // clear database
                 CanzeDataSource.instance?.clear()
 
             else ->
@@ -1037,7 +1111,6 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             // finish(); // unclear why I put this here. I see no need to finish the app after a conversion, and finishing in a thread is a pretty bad idea anyway.
         }
     }
-
 
     // same display and level filter ("toast level" setting) as the former MainActivity.toast calls
     private fun showUserMessage(message: UserMessage) {
@@ -1104,21 +1177,22 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             // Two isues
             // - through USB the folder is unfortunately read-only. This makes it almost impossible to use the _Research facility
             // - it selects Internal storage instead of SD card. Why is somewhat unclear, but more or less OK for now
-            //Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-            //startActivityForResult(intent, 713);
+            // Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
+            // startActivityForResult(intent, 713);
 
             // Android 11+ (scoped storage) does not allow new folders in the storage root, but an
             // app may write its own files to Download without any permission
 
-            val path = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R)
+            val path = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "CanZE")
-            else
+            } else {
                 Environment.getExternalStoragePublicDirectory("CanZE")
-            //debug("Datalogger: "+Environment.DIRECTORY_DCIM);
+            }
+            // debug("Datalogger: "+Environment.DIRECTORY_DCIM);
             path.mkdirs()
             return path.absolutePath + "/"
 
-            //return getExternalFilesDir(null).getAbsolutePath() + "/";
+            // return getExternalFilesDir(null).getAbsolutePath() + "/";
         }
 
     companion object {
@@ -1148,11 +1222,11 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         // public static final short CAR_MASK            = 0xff;
         const val CAR_NONE: Short = 0x000
 
-        //public static final int CAR_ANY               = 0x0ff;
+        // public static final int CAR_ANY               = 0x0ff;
         const val CAR_TWINGO: Short = 0x001
         const val CAR_ZOE_Q210: Short = 0x002
 
-        //public static final short CAR_KANGOO = 0x004;
+        // public static final short CAR_KANGOO = 0x004;
         const val CAR_TWIZY: Short = 0x008
         const val CAR_X10PH2: Short = 0x010 // ZE50
         const val CAR_ZOE_R240: Short = 0x020
@@ -1165,7 +1239,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
 
         const val FIELD_TYPE_MASK: Short = 0x700
 
-        //public static final short FIELD_TYPE_UNSIGNED = 0x000;
+        // public static final short FIELD_TYPE_UNSIGNED = 0x000;
         const val FIELD_TYPE_SIGNED: Short = 0x100
         const val FIELD_TYPE_STRING: Short = 0x200
         const val FIELD_TYPE_HEXSTRING: Short = 0x400
@@ -1193,14 +1267,14 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
 
         private var instance: MainActivity? = null
 
-        //private static Context context = null;
+        // private static Context context = null;
         var safeDrivingMode: Boolean = true
         var bluetoothBackgroundMode: Boolean = false
         var debugLogMode: Boolean = false
         var fieldLogMode: Boolean = false
 
         // use "debugLogMode" instead
-        //public static boolean dataExportMode = false;
+        // public static boolean dataExportMode = false;
         var dataLogger: DataLogger? = null // rather use singleton in onCreate
 
         @JvmField
@@ -1222,14 +1296,16 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         private const val BLUETOOTH_SEARCH = 22
         private const val BLUETOOTH_CONNECTED = 23
         fun getInstance(): MainActivity {
-            if (instance == null)  /*  TODO I wonder if this is safe beavior. instance should never be null and if it is,
+            if (instance == null) {
+                    /*  TODO I wonder if this is safe beavior. instance should never be null and if it is,
                 something is pretty wrong and it is probably not a good plan to create a new object,
                 unless I am missing something
 
                 Bob: You are right: in this case instance should never be null! The beneath code
                      is nothing less or more than the singleton-design-pattern.
-             */
+                     */
                 instance = MainActivity()
+            }
             return instance!!
         }
 
@@ -1303,7 +1379,6 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         val isZOE: Boolean
             get() = (car == CAR_ZOE_Q90.toInt() || car == CAR_ZOE_Q210.toInt() || car == CAR_ZOE_R90.toInt() || car == CAR_ZOE_R240.toInt())
 
-
         val isPh2: Boolean
             get() = (car == CAR_X10PH2.toInt())
 
@@ -1327,13 +1402,12 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                 return "ZOE/"
             }
 
-
-        //public static boolean isFluKan() {
+        // public static boolean isFluKan() {
         //    return (car == CAR_FLUENCE || car == CAR_KANGOO);
-        //}
-        //public static boolean isTwizy() {
+        // }
+        // public static boolean isTwizy() {
         //    return (car == CAR_TWIZY);
-        //}
+        // }
         fun getBluetoothDeviceAddress(): String? {
             if ("HTTP Gateway" == bluetoothDeviceName) return gatewayUrl
             return bluetoothDeviceAddress

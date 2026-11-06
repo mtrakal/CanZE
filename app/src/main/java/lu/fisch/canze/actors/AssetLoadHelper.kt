@@ -7,7 +7,6 @@ import java.io.InputStreamReader
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.Crashlytics
 
-
 object AssetLoadHelper {
     fun getBufferedReaderFromAsset(asset: String?): BufferedReader? {
         if (asset == null) return null

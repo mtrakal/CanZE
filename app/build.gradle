@@ -3,6 +3,10 @@ plugins {
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.roborazzi)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.detekt)
+    alias(libs.plugins.ktlint)
+    alias(libs.plugins.kover)
+    alias(libs.plugins.junit5)
 }
 apply plugin: 'com.android.application'
 //apply plugin: 'com.google.gms.google-services'
@@ -67,6 +71,8 @@ android {
         unitTests.returnDefaultValues = true
         // Robolectric (screenshot tests) needs the merged resources, assets and manifest
         unitTests.includeAndroidResources = true
+        // Kotest / JUnit 5 specs and the JUnit 4 tests (vintage engine) on the JUnit Platform
+        unitTests.all { useJUnitPlatform() }
     }
     // Java and Kotlin must target the same JVM version (Kotlin's JVM target validation)
     compileOptions {
@@ -78,6 +84,38 @@ android {
 // JDK 21 compiles both Java and Kotlin, whatever JDK runs Gradle
 kotlin {
     jvmToolchain(21)
+}
+
+// Code quality: ktlint (formatting, .editorconfig) and detekt (config/detekt/detekt.yml), both with
+// the Compose rules. Existing findings are in the baselines; new code must be clean.
+ktlint {
+    version = libs.versions.ktlint.get()
+    android = true
+    verbose = true
+    baseline = file("$rootDir/config/ktlint/baseline.xml")
+    filter {
+        exclude("**/generated/**")
+    }
+}
+
+detekt {
+    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
+    buildUponDefaultConfig = true
+    parallel = true
+    baseline = file("$rootDir/config/detekt/baseline.xml")
+}
+
+// Coverage: ./gradlew :app:koverHtmlReportFdroidDebug
+kover {
+    reports {
+        filters {
+            excludes {
+                classes("*.BuildConfig", "*.R", "*.R\$*", "*\$\$serializer")
+                // composables are covered by the screenshot tests
+                annotatedBy("androidx.compose.runtime.Composable")
+            }
+        }
+    }
 }
 
 //static def getGitRevParseInfo() {
@@ -108,6 +146,15 @@ dependencies {
     testImplementation platform(libs.compose.bom)
     testImplementation libs.compose.ui.test.junit4
     testImplementation libs.kotlinx.coroutines.test
+    testImplementation libs.kotest.runner.junit5
+    testImplementation libs.kotest.assertions.core
+    testImplementation libs.mockk
+    testImplementation platform(libs.junit.bom)
+    testImplementation libs.junit.jupiter
+    testRuntimeOnly libs.junit.vintage.engine
+    testRuntimeOnly libs.junit.platform.launcher
+    detektPlugins libs.compose.rules.detekt
+    ktlintRuleset libs.compose.rules.ktlint
     testImplementation libs.robolectric
     testImplementation libs.roborazzi
     testImplementation libs.roborazzi.compose

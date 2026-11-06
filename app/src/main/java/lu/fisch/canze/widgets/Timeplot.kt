@@ -79,7 +79,7 @@ class Timeplot : Drawable {
         // maximum each second a new value!
         iTime = (iTime / 1000) * 1000
 
-        //AppLog.d(values.size()+"");
+        // AppLog.d(values.size()+"");
         if (!values.containsKey(fieldSID)) values.put(fieldSID, ArrayList<TimePoint?>())
 
         // don't add every point, but check if for the given second we already have this point
@@ -91,21 +91,27 @@ class Timeplot : Drawable {
         /* TODO  given crashlitics, I think we should sync this block JM */
         val `val` = values.get(fieldSID)
         if (`val` == null) return
-        if (`val`.size == 0) `val`.add(TimePoint(iTime, value))
-        else {
+        if (`val`.size == 0) {
+            `val`.add(TimePoint(iTime, value))
+        } else {
             val lastTP = `val`.get(`val`.size - 1)
             // if this is really a new point, add it
-            if (lastTP == null || lastTP.date != iTime) `val`.add(TimePoint(iTime, value))
-            else {
+            if (lastTP == null || lastTP.date != iTime) {
+                `val`.add(TimePoint(iTime, value))
+            } else {
                 `val`.set(`val`.size - 1, TimePoint(iTime, value))
             }
         }
     }
 
     private fun getColor(i: Int): Color {
-        if (i == 0) return Color.RENAULT_RED
-        else if (i == 1) return Color.BLUE
-        else return Color.GREEN_DARK
+        if (i == 0) {
+            return Color.RENAULT_RED
+        } else if (i == 1) {
+            return Color.BLUE
+        } else {
+            return Color.GREEN_DARK
+        }
     }
 
     override fun draw(g: Graphics) {
@@ -118,11 +124,11 @@ class Timeplot : Drawable {
         g.drawRect(x, y, width, height)
 
         // calculate fill height
-        //int fillHeight = (int) ((value-min)/(double)(max-min)*(height-1));
+        // int fillHeight = (int) ((value-min)/(double)(max-min)*(height-1));
         var barWidth = width - max(g.stringWidth(min.toString() + ""), g.stringWidth(max.toString() + "")) - 10 - 10
         var spaceAlt = max(g.stringWidth(minAlt.toString() + ""), g.stringWidth(maxAlt.toString() + "")) + 10 + 10
         // reduce with if second y-axe is used
-        //AppLog.d("Alt: "+minAlt+" - "+maxAlt);
+        // AppLog.d("Alt: "+minAlt+" - "+maxAlt);
         if (minAlt == 0 && maxAlt == 0) {
             spaceAlt = 0
         }
@@ -202,7 +208,7 @@ class Timeplot : Drawable {
                         // alternative labels
                         if (spaceAlt != 0) {
                             text = (actualAlt).toString() + ""
-                            //sw = g.stringWidth(text);
+                            // sw = g.stringWidth(text);
                             bx = (x + width - spaceAlt + 16).toDouble()
                             by = y + i
                             g.drawString(text, (bx).toInt(), (by + g.stringHeight(text) * (1 - i / graphHeight)).toInt())
@@ -259,7 +265,7 @@ class Timeplot : Drawable {
                 }
             }
         } catch (e: Exception) {
-            //AppLog.w("Exception: "+e.getMessage());
+            // AppLog.w("Exception: "+e.getMessage());
             run {
                 var x = width - (start % interval) - spaceAlt
                 while (x >= width - barWidth - spaceAlt) {
@@ -269,11 +275,10 @@ class Timeplot : Drawable {
             }
         }
 
-
         // draw the graph
         for (s in sids.indices) {
             val sid = sids.get(s)
-            //ArrayList<TimePoint> tmpValues = this.values.get(sid);
+            // ArrayList<TimePoint> tmpValues = this.values.get(sid);
             // make a shallow copy. this avoids array size changes and thus out of bounds while drawing
             // (Java copied a null list and threw before the empty-list check below could run)
             var tmpValues = this.values.get(sid)?.let { ArrayList<TimePoint?>(it) }
@@ -296,7 +301,7 @@ class Timeplot : Drawable {
                 g.setColor(getColor(s))
 
                 if (this.isBackward) {
-                    val maxTime = start * 1000 //values.get(values.size() - 1).date;
+                    val maxTime = start * 1000 // values.get(values.size() - 1).date;
 
                     for (i in tmpValues.indices.reversed()) {
                         var tp: TimePoint?
@@ -319,12 +324,17 @@ class Timeplot : Drawable {
                                 // distinct "alt" vs "normal"
                                 if (options.getOption(sid) != null &&
                                     options.getOption(sid)!!.contains("alt")
-                                ) my = graphHeight - (tp.value - minAlt) * hAlt
-                                else my = graphHeight - (tp.value - min) * h
+                                ) {
+                                    my = graphHeight - (tp.value - minAlt) * hAlt
+                                } else {
+                                    my = graphHeight - (tp.value - min) * h
+                                }
 
                                 // check if y should be fixed: colorline[value-of-y]
-                                if ((options.getOption(sid) != null && !options.getOption(sid)!!.isEmpty() &&
-                                            options.getOption(sid)!!.contains("colorline"))
+                                if ((
+                                    options.getOption(sid) != null && !options.getOption(sid)!!.isEmpty() &&
+                                        options.getOption(sid)!!.contains("colorline")
+                                    )
                                 ) {
                                     // parse out position of line
 
@@ -338,28 +348,36 @@ class Timeplot : Drawable {
                                     }
                                     if (options.getOption(sid) != null &&
                                         options.getOption(sid)!!.contains("alt")
-                                    ) my = graphHeight - (value.toDouble() - minAlt) * hAlt
-                                    else my = graphHeight - (value.toDouble() - min) * h
+                                    ) {
+                                        my = graphHeight - (value.toDouble() - minAlt) * hAlt
+                                    } else {
+                                        my = graphHeight - (value.toDouble() - min) * h
+                                    }
                                 }
 
                                 // now get ZY
                                 val zy: Double
                                 if (options.getOption(sid) != null &&
                                     options.getOption(sid)!!.contains("alt")
-                                ) zy = graphHeight - (-minAlt) * hAlt
-                                else zy = graphHeight - (-min) * h
+                                ) {
+                                    zy = graphHeight - (-minAlt) * hAlt
+                                } else {
+                                    zy = graphHeight - (-min) * h
+                                }
 
                                 val rayon = 2
 
                                 if (options.getOption(sid) == null ||
-                                    (options.getOption(sid) != null &&
-                                            (options.getOption(sid)!!.isEmpty() || options.getOption(sid)!!.contains("dot")))
+                                    (
+                                        options.getOption(sid) != null &&
+                                            (options.getOption(sid)!!.isEmpty() || options.getOption(sid)!!.contains("dot"))
+                                        )
                                 ) {
                                     g.fillOval(
                                         x + width - barWidth + mx.toInt() - rayon - spaceAlt,
                                         y + my.toInt() - rayon,
                                         2 * rayon + 1,
-                                        2 * rayon + 1
+                                        2 * rayon + 1,
                                     )
                                 }
 
@@ -371,19 +389,19 @@ class Timeplot : Drawable {
                                             val p = Polygon()
                                             p.addPoint(
                                                 x + width - barWidth + lastX.toInt() - spaceAlt,
-                                                y + lastY.toInt()
+                                                y + lastY.toInt(),
                                             )
                                             p.addPoint(
                                                 x + width - barWidth + mx.toInt() - spaceAlt,
-                                                y + my.toInt()
+                                                y + my.toInt(),
                                             )
                                             p.addPoint(
                                                 x + width - barWidth + mx.toInt() - spaceAlt,
-                                                (y + zy).toInt()
+                                                (y + zy).toInt(),
                                             )
                                             p.addPoint(
                                                 x + width - barWidth + lastX.toInt() - spaceAlt,
-                                                (y + zy).toInt()
+                                                (y + zy).toInt(),
                                             )
                                             g.fillPolygon(p)
                                         }
@@ -395,19 +413,19 @@ class Timeplot : Drawable {
                                                 val p = Polygon()
                                                 p.addPoint(
                                                     x + width - barWidth + lastX.toInt() - spaceAlt,
-                                                    y + lastY.toInt()
+                                                    y + lastY.toInt(),
                                                 )
                                                 p.addPoint(
                                                     x + width - barWidth + mx.toInt() - spaceAlt,
-                                                    y + my.toInt()
+                                                    y + my.toInt(),
                                                 )
                                                 p.addPoint(
                                                     x + width - barWidth + mx.toInt() - spaceAlt,
-                                                    (y + zy).toInt()
+                                                    (y + zy).toInt(),
                                                 )
                                                 p.addPoint(
                                                     x + width - barWidth + lastX.toInt() - spaceAlt,
-                                                    (y + zy).toInt()
+                                                    (y + zy).toInt(),
                                                 )
 
                                                 val colors = colorRanges.getColors(sid)
@@ -416,7 +434,7 @@ class Timeplot : Drawable {
                                                 g.fillPolygon(p)
                                                 g.clearGradient()
 
-                                                //else AppLog.d("size not equal: "+colors.length+"=="+spacings.length);
+                                                // else AppLog.d("size not equal: "+colors.length+"=="+spacings.length);
                                             }
                                         }
                                     } else {
@@ -425,7 +443,7 @@ class Timeplot : Drawable {
                                                 x + width - barWidth + lastX.toInt() - spaceAlt,
                                                 y + lastY.toInt(),
                                                 x + width - barWidth + mx.toInt() - spaceAlt,
-                                                y + my.toInt()
+                                                y + my.toInt(),
                                             )
                                         }
                                     }
@@ -436,7 +454,7 @@ class Timeplot : Drawable {
                         }
                     }
                 } else { // forward
-                    val minTime = start * 1000 //values.get(0).date;
+                    val minTime = start * 1000 // values.get(0).date;
 
                     for (i in tmpValues.indices) {
                         val tp = tmpValues.get(i)
@@ -451,8 +469,10 @@ class Timeplot : Drawable {
                                 var my = graphHeight - (tp.value - min) * h
 
                                 // check if y should be fixed: colorline[value-of-y]
-                                if ((options.getOption(sid) != null && !options.getOption(sid)!!.isEmpty() &&
-                                            options.getOption(sid)!!.contains("colorline"))
+                                if ((
+                                    options.getOption(sid) != null && !options.getOption(sid)!!.isEmpty() &&
+                                        options.getOption(sid)!!.contains("colorline")
+                                    )
                                 ) {
                                     // parse out position of line
 
@@ -479,16 +499,18 @@ class Timeplot : Drawable {
 
                                 val rayon = 2
 
-                                //AppLog.d("HERE: "+sid+" / "+getOptions().getOption(sid));
+                                // AppLog.d("HERE: "+sid+" / "+getOptions().getOption(sid));
                                 if (options.getOption(sid) == null ||
-                                    (options.getOption(sid) != null &&
-                                            (options.getOption(sid)!!.isEmpty() || options.getOption(sid)!!.contains("dot")))
+                                    (
+                                        options.getOption(sid) != null &&
+                                            (options.getOption(sid)!!.isEmpty() || options.getOption(sid)!!.contains("dot"))
+                                        )
                                 ) {
                                     g.fillOval(
                                         x + width - barWidth + mx.toInt() - rayon - spaceAlt,
                                         y + my.toInt() - rayon,
                                         2 * rayon + 1,
-                                        2 * rayon + 1
+                                        2 * rayon + 1,
                                     )
                                 }
 
@@ -500,44 +522,44 @@ class Timeplot : Drawable {
                                             val p = Polygon()
                                             p.addPoint(
                                                 x + width - barWidth + lastX.toInt() - spaceAlt,
-                                                y + lastY.toInt()
+                                                y + lastY.toInt(),
                                             )
                                             p.addPoint(
                                                 x + width - barWidth + mx.toInt() - spaceAlt,
-                                                y + my.toInt()
+                                                y + my.toInt(),
                                             )
                                             p.addPoint(
                                                 x + width - barWidth + mx.toInt() - spaceAlt,
-                                                (y + zy).toInt()
+                                                (y + zy).toInt(),
                                             )
                                             p.addPoint(
                                                 x + width - barWidth + lastX.toInt() - spaceAlt,
-                                                (y + zy).toInt()
+                                                (y + zy).toInt(),
                                             )
                                             g.fillPolygon(p)
                                         }
                                     } else if (options.getOption(sid) != null &&
                                         options.getOption(sid)!!.contains("gradient")
                                     ) {
-                                        //if (i < values.size() && values.get(i - 1) != null) {
+                                        // if (i < values.size() && values.get(i - 1) != null) {
 
                                         if (!testErrorPoint(lastX, lastY, "last grad") && !testErrorPoint(mx, my, "m grad")) {
                                             val p = Polygon()
                                             p.addPoint(
                                                 x + width - barWidth + lastX.toInt() - spaceAlt,
-                                                y + lastY.toInt()
+                                                y + lastY.toInt(),
                                             )
                                             p.addPoint(
                                                 x + width - barWidth + mx.toInt() - spaceAlt,
-                                                y + my.toInt()
+                                                y + my.toInt(),
                                             )
                                             p.addPoint(
                                                 x + width - barWidth + mx.toInt() - spaceAlt,
-                                                (y + zy).toInt()
+                                                (y + zy).toInt(),
                                             )
                                             p.addPoint(
                                                 x + width - barWidth + lastX.toInt() - spaceAlt,
-                                                (y + zy).toInt()
+                                                (y + zy).toInt(),
                                             )
 
                                             val colors = colorRanges.getColors(sid)
@@ -546,16 +568,16 @@ class Timeplot : Drawable {
                                             g.fillPolygon(p)
                                             g.clearGradient()
 
-                                            //else AppLog.d("size not equal: "+colors.length+"=="+spacings.length);
+                                            // else AppLog.d("size not equal: "+colors.length+"=="+spacings.length);
                                         }
-                                        //}
+                                        // }
                                     } else {
                                         if (!testErrorPoint(mx, my, "m line")) {
                                             g.drawLine(
                                                 x + width - barWidth + lastX.toInt() - spaceAlt,
                                                 y + lastY.toInt(),
                                                 x + width - barWidth + mx.toInt() - spaceAlt,
-                                                y + my.toInt()
+                                                y + my.toInt(),
                                             )
                                         }
                                     }
@@ -581,7 +603,7 @@ class Timeplot : Drawable {
         sdf = SimpleDateFormat("HH:mm", Locale.getDefault())
         if (!this.values.isEmpty()) if (this.isBackward) {
             var newStart = (Calendar.getInstance().timeInMillis) // use now as starting
-            for (s in sids.indices) { //check all sids in this graph
+            for (s in sids.indices) { // check all sids in this graph
                 val list = this.values.get(sids.get(s)) // get the timepoints of this sid
                 if (list != null && !list.isEmpty()) {
                     val tp = list.get(list.size - 1) // get the last one
@@ -590,8 +612,8 @@ class Timeplot : Drawable {
                     }
                 }
             }
-            //long newStart = start*1000;
-            //AppLog.d("Start 2: "+sdf.format(newStart));
+            // long newStart = start*1000;
+            // AppLog.d("Start 2: "+sdf.format(newStart));
             run {
                 var x = width - (start % interval) - spaceAlt
                 while (x >= width - barWidth - spaceAlt) {
@@ -611,7 +633,7 @@ class Timeplot : Drawable {
         } else { // forward
             var list: ArrayList<TimePoint?>? // = this.values.get(sids.get(0));
             var newStart = (Calendar.getInstance().timeInMillis)
-            for (s in sids.indices) { //check all sids in this graph
+            for (s in sids.indices) { // check all sids in this graph
                 list = this.values.get(sids.get(s)) // get the timepoints of this sid
                 if (list != null && !list.isEmpty()) {
                     val tp = list.get(0) // get the first one
@@ -620,8 +642,8 @@ class Timeplot : Drawable {
                     }
                 }
             }
-            //AppLog.i("START: "+sdf.format(start));
-            //long newStart = start*1000;
+            // AppLog.i("START: "+sdf.format(start));
+            // long newStart = start*1000;
             run {
                 var x = (width - barWidth - spaceAlt).toLong()
                 while (x < width - spaceAlt) {
@@ -640,12 +662,14 @@ class Timeplot : Drawable {
             }
         }
 
-
         // draw the title
         if (title != null && title != "") {
             g.setColor(titleColor)
-            if (MainActivity.getInstance().isLandscape) g.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 14f, Resources.getSystem().displayMetrics))
-            else g.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 10f, Resources.getSystem().displayMetrics))
+            if (MainActivity.getInstance().isLandscape) {
+                g.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 14f, Resources.getSystem().displayMetrics))
+            } else {
+                g.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 10f, Resources.getSystem().displayMetrics))
+            }
 
             // draw multi-line title
             title = title.replace(" / ", ", ") // let's be lazy
@@ -653,15 +677,18 @@ class Timeplot : Drawable {
             var tx = x + width - barWidth + 8 - spaceAlt
             for (s in sids.indices) {
                 val sid = sids.get(s)
-                //ArrayList<TimePoint> tmpValues = this.values.get(sid);tmpValues =
+                // ArrayList<TimePoint> tmpValues = this.values.get(sid);tmpValues =
                 // no data for this SID yet: nothing to draw (copying null threw in Java too)
                 val tmpValues = ArrayList<TimePoint?>(this.values.get(sid) ?: continue)
 
                 val th = g.stringHeight(title)
                 val ty = y + th + 4
 
-                if (tmpValues.isEmpty()) g.setColor(getColor(s))
-                else g.setColor(colorRanges.getColor(sid, tmpValues.get(tmpValues.size - 1)!!.value, getColor(s))!!)
+                if (tmpValues.isEmpty()) {
+                    g.setColor(getColor(s))
+                } else {
+                    g.setColor(colorRanges.getColor(sid, tmpValues.get(tmpValues.size - 1)!!.value, getColor(s))!!)
+                }
 
                 if (s < parts.size) {
                     g.drawString(parts[s]!!.trim { it <= ' ' }, tx, ty)
@@ -682,14 +709,17 @@ class Timeplot : Drawable {
             int tx = getX()+width-barWidth+8-spaceAlt;
             int ty = getY()+th+4;
             g.drawString(title,tx,ty);
-            */
+             */
         }
 
         // draw the value
         if (isShowValue) {
-            //g.setTextSize(40);
-            if (MainActivity.getInstance().isLandscape) g.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 22f, Resources.getSystem().displayMetrics))
-            else g.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 18f, Resources.getSystem().displayMetrics))
+            // g.setTextSize(40);
+            if (MainActivity.getInstance().isLandscape) {
+                g.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 22f, Resources.getSystem().displayMetrics))
+            } else {
+                g.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 18f, Resources.getSystem().displayMetrics))
+            }
 
             val tx = x + width - 8 - spaceAlt
             var ty = y
@@ -707,8 +737,11 @@ class Timeplot : Drawable {
                 if (field != null) {
                     text = String.format("%." + field.decimals + "f", field.getValue())
                 } else {
-                    if (tmpValues.size == 0) text = "N/A"
-                    else text = tmpValues.get(tmpValues.size - 1)!!.value.toString()
+                    if (tmpValues.size == 0) {
+                        text = "N/A"
+                    } else {
+                        text = tmpValues.get(tmpValues.size - 1)!!.value.toString()
+                    }
                 }
 
                 if (tmpValues.isEmpty()) {
@@ -750,7 +783,7 @@ class Timeplot : Drawable {
     override fun loadValuesFromDatabase() {
         super.loadValuesFromDatabase()
 
-        //values.clear(); // not needed as items will be replaced anyway!
+        // values.clear(); // not needed as items will be replaced anyway!
         for (s in sids.indices) {
             val sid = sids.get(s)
             values.put(sid, (CanzeDataSource.instance?.getData(sid) ?: ArrayList()))
@@ -772,7 +805,6 @@ class Timeplot : Drawable {
 
         this.values = values
     }
-
 
     private fun testErrorPoint(x: Double, y: Double, er: String?): Boolean {
         val maxdelta = 2.0

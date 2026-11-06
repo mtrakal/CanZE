@@ -86,7 +86,12 @@ class DeviceDtcRepositoryTest {
     private var time = 0L
     private var applicationFieldsRegistered = 0
     private val repository = DeviceDtcRepository(
-        { device }, obd, definitions, { applicationFieldsRegistered++ }, { time }, Dispatchers.Unconfined,
+        { device },
+        obd,
+        definitions,
+        { applicationFieldsRegistered++ },
+        { time },
+        Dispatchers.Unconfined,
     )
 
     @Test

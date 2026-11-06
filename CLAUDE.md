@@ -20,6 +20,13 @@ The migration is planned in `docs/MIGRATION_PLAN.md`. When asked to do task `X.Y
   (traffic is logged by the bridge). Without a car only AT commands can be checked.
 - Screenshots of Compose screens (Roborazzi, no device): `./gradlew :app:recordRoborazziFdroidDebug`
   writes `docs/screenshots/compose/*.png`; compare with the View baselines in `docs/screenshots/xml`.
+- Code quality: `./gradlew :app:ktlintCheck :app:detektFdroidDebug :app:detektFdroidDebugUnitTest`
+  (Compose rules included; legacy findings in `config/ktlint/baseline.xml` and
+  `config/detekt/baseline-*.xml`, new code must be clean). `ktlintFormat` turns CRLF files into LF:
+  restore their line endings afterwards. The ktlint baseline is per line number: regenerate it
+  (`:app:ktlintGenerateBaseline`) after editing an old file.
+- Tests: Kotest `ShouldSpec` + MockK for new tests (JUnit Platform), JUnit 4 / Robolectric via the
+  vintage engine. Every screen and component gets a `@PreviewAll` preview with `CanzePreview`.
 - Two flavors: `playstore` (Firebase) and `fdroid`. Code in `src/playstore` and `src/fdroid`
   must expose the same API.
 

@@ -1,9 +1,14 @@
 package lu.fisch.canze
 
 import android.content.SharedPreferences
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
@@ -12,9 +17,10 @@ import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.data.dtc.DeviceDtcRepository
 import lu.fisch.canze.data.firmware.AssetFirmwareDefinitions
 import lu.fisch.canze.data.firmware.CsvFirmwareDump
+import lu.fisch.canze.data.news.GithubNewsRepository
 import lu.fisch.canze.data.obd.AssetFrameDefinitions
-import lu.fisch.canze.data.obd.DevicePollerControl
 import lu.fisch.canze.data.obd.DeviceObdRepository
+import lu.fisch.canze.data.obd.DevicePollerControl
 import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.devices.Device
@@ -26,6 +32,7 @@ import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessages
+import lu.fisch.canze.domain.news.NewsRepository
 import lu.fisch.canze.domain.obd.FrameDefinitions
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.obd.PollerControl
@@ -43,6 +50,8 @@ class AppContainer(
     settingsProvider: () -> SharedPreferences,
     val logger: Logger = AppLog,
     val messages: UserMessages = AppMessages,
+    /** Where blocking work of the screens runs (requests, files). */
+    val io: CoroutineDispatcher = Dispatchers.IO,
 ) {
     val fields: Fields
         get() = Fields.instance
@@ -50,9 +59,28 @@ class AppContainer(
     val ecus: Ecus
         get() = Ecus.instance
 
+    private val deviceState = MutableStateFlow<Device?>(null)
+
     /** The configured dongle; null while none is configured. Set by `MainActivity.loadSettings`. */
-    @Volatile
-    var device: Device? = null
+    var device: Device?
+        get() = deviceState.value
+        set(value) {
+            deviceState.value = value
+        }
+
+    /** Counts the reloads of the field definitions (`Fields.load` creates new `Field` objects). */
+    private val definitionsState = MutableStateFlow(0)
+
+    /** The field definitions were loaded again: polling flows look their fields up again. */
+    fun definitionsReloaded() {
+        definitionsState.update { it + 1 }
+    }
+
+    /**
+     * [device], again after every [definitionsReloaded]: polling flows register their fields anew
+     * when the settings create a new device or reload the definitions.
+     */
+    val pollingTarget: Flow<Device?> = combine(deviceState, definitionsState) { device, _ -> device }
 
     val settings: SharedPreferences by lazy(settingsProvider)
 
@@ -62,7 +90,15 @@ class AppContainer(
         DeviceFactory(logger, messages, connectionRestart = { connectionManager.restart() })
     }
 
-    val obdRepository: ObdRepository by lazy { DeviceObdRepository(device = { device }, logger = logger) }
+    val obdRepository: ObdRepository by lazy {
+        DeviceObdRepository(
+            device = { device },
+            devices = pollingTarget,
+            logger = logger,
+            // MainActivity's own application field (speed for the safe driving mode) may have been among them
+            afterBackgroundFieldsRemoved = { MainActivity.getInstance().registerApplicationFields() },
+        )
+    }
 
     /** The car chosen in the settings (as last loaded by `MainActivity.loadSettings`). */
     val currentCar: () -> Car = { carFromCode(MainActivity.car) }
@@ -77,12 +113,14 @@ class AppContainer(
         )
     }
 
+    val newsRepository: NewsRepository by lazy { GithubNewsRepository() }
+
     val connectionManager: ConnectionManager by lazy {
         ConnectionManager(device = { device }, messages = messages, logger = logger)
     }
 
     /** Work that has to outlive a screen, e.g. restarting the poller after its ViewModel is cleared. */
-    val backgroundScope: CoroutineScope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.IO) }
+    val backgroundScope: CoroutineScope by lazy { CoroutineScope(SupervisorJob() + io) }
 
     /** The car's frame definitions, for screens that decode one-off answers themselves. */
     val frameDefinitions: FrameDefinitions

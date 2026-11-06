@@ -1,0 +1,15 @@
+<?xml version="1.0" ?>
+<SmellBaseline>
+  <ManuallySuppressedIssues/>
+  <CurrentIssues>
+    <ID>HasPlatformType:DeviceObdRepositoryTest.kt:DeviceObdRepositoryTest.FakeDevice$val polled = java.util.Collections.synchronizedList(mutableListOf&lt;String&gt;())</ID>
+    <ID>HasPlatformType:DeviceObdRepositoryTest.kt:DeviceObdRepositoryTest.FakeDevice$val removed = java.util.Collections.synchronizedList(mutableListOf&lt;String&gt;())</ID>
+    <ID>InjectDispatcher:DeviceDtcRepositoryTest.kt:DeviceDtcRepositoryTest$Unconfined</ID>
+    <ID>InjectDispatcher:DeviceObdRepositoryBackgroundTest.kt:DeviceObdRepositoryBackgroundTest$Default</ID>
+    <ID>InjectDispatcher:DeviceObdRepositoryTest.kt:DeviceObdRepositoryTest$Default</ID>
+    <ID>InjectDispatcher:DeviceObdRepositoryTest.kt:DeviceObdRepositoryTest$Unconfined</ID>
+    <ID>TooManyFunctions:ConnectionManagerTest.kt:ConnectionManagerTest</ID>
+    <ID>TooManyFunctions:DeviceObdRepositoryTest.kt:DeviceObdRepositoryTest</ID>
+    <ID>VarCouldBeVal:DeviceDtcRepositoryTest.kt:DeviceDtcRepositoryTest$private var time = 0L</ID>
+  </CurrentIssues>
+</SmellBaseline>

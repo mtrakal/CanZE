@@ -26,9 +26,8 @@ import lu.fisch.awt.Color
 import lu.fisch.awt.Graphics
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
-
 /**
- * 
+ *
  * @author robertfisch
  */
 class Bar : Drawable {
@@ -61,8 +60,11 @@ class Bar : Drawable {
 
         // calculate fill height
         var fillHeight = ((value - min) / (max - min).toDouble() * (height - 1)).toInt()
-        if (value < min) fillHeight = ((min - min) / (max - min).toDouble() * (height - 1)).toInt()
-        else if (value > max) fillHeight = ((max - min) / (max - min).toDouble() * (height - 1)).toInt()
+        if (value < min) {
+            fillHeight = ((min - min) / (max - min).toDouble() * (height - 1)).toInt()
+        } else if (value > max) {
+            fillHeight = ((max - min) / (max - min).toDouble() * (height - 1)).toInt()
+        }
 
         val barWidth = width - max(g.stringWidth(min.toString() + ""), g.stringWidth(max.toString() + "")) - 10 - 10 - g.stringHeight(title) - 4
         var startY = y + height - fillHeight
@@ -168,8 +170,8 @@ class Bar : Drawable {
             g.setTextSize(16f)
             val tw = g.stringWidth(title)
             val th = g.stringHeight(title)
-            val tx = x //x+width-barWidth/2-tw/2;
-            val ty = y + height //getY()+getHeight()-8;
+            val tx = x // x+width-barWidth/2-tw/2;
+            val ty = y + height // getY()+getHeight()-8;
             g.rotate(-90f, tx.toFloat(), ty.toFloat())
             g.drawString(title, tx + 4, ty + th + 2)
             g.rotate(90f, tx.toFloat(), ty.toFloat())
@@ -179,9 +181,7 @@ class Bar : Drawable {
     /* --------------------------------
      * Serialization
      \ ------------------------------ */
-    override fun dataToJson(): String {
-        return ""
-    }
+    override fun dataToJson(): String = ""
 
     override fun dataFromJson(json: String?) {
     }

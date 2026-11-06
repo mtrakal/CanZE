@@ -90,10 +90,12 @@ class ElmTestActivity : CanzeActivity() {
                 // raw answers of the dongle, to find out why a test failed (also in the debug log)
                 if (device is ELM327) {
                     appendResult("\n\nDongle diagnostics (raw answers):\n")
-                    device.runDiagnostics(Consumer { line: String? ->
-                        MainActivity.debug("Diagnostics: " + line!!.trim { it <= ' ' })
-                        appendResult(line)
-                    })
+                    device.runDiagnostics(
+                        Consumer { line: String? ->
+                            MainActivity.debug("Diagnostics: " + line!!.trim { it <= ' ' })
+                            appendResult(line)
+                        },
+                    )
                     appendResult("\nDiagnostics done.\n")
                 }
             }
@@ -162,7 +164,7 @@ class ElmTestActivity : CanzeActivity() {
             appendResult(string.message_ResultEmpty)
             return
         }
-        //if (backRes.length() != 10) {
+        // if (backRes.length() != 10) {
         if (backRes.startsWith("-")) {
             appendResult(MainActivity.getStringSingle(string.message_UnexpectedResult) + backRes.replace('\r', '•') + "]\n")
             return
@@ -171,7 +173,6 @@ class ElmTestActivity : CanzeActivity() {
 
         appendResult(string.message_DevicePassed)
     }
-
 
     // Ensure all UI updates are done on the UiThread
     private fun clearResult() {

@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -23,12 +24,16 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import lu.fisch.canze.R
 import lu.fisch.canze.ui.theme.CanzeColors
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /**
  * A plain `TextView`: default text style (14sp) and the secondary text colour, as the View theme
@@ -78,7 +83,16 @@ fun CanzeButton(
             }
             Text(
                 text.uppercase(),
-                if (icon != null) Modifier.weight(1f).padding(start = dimens.buttonIconGap) else Modifier,
+                // the text keeps the button's vertical padding: two-line labels make the button higher than the icon
+                if (icon !=
+                    null
+                ) {
+                    Modifier.weight(
+                        1f,
+                    ).padding(start = dimens.buttonIconGap, top = dimens.buttonTextPaddingVertical, bottom = dimens.buttonTextPaddingVertical)
+                } else {
+                    Modifier
+                },
                 color = if (enabled) colors.onButton else colors.textSecondary,
                 style = CanzeTheme.text.button,
                 textAlign = TextAlign.Center,
@@ -86,6 +100,9 @@ fun CanzeButton(
         }
     }
 }
+
+/** `android:centerY="0.5"` of the track gradient. */
+private const val TRACK_CENTER = 0.5f
 
 /** The `progressDrawable`s of the horizontal progress bars. */
 enum class BarStyle(
@@ -135,7 +152,7 @@ fun CanzeProgressBar(progress: Int, max: Int, style: BarStyle, modifier: Modifie
             .drawBehind {
                 if (style.track) {
                     // gradient angle 270: start colour (none) at the top, colorButtonNormal from the middle
-                    drawRect(Brush.verticalGradient(0f to Color.Transparent, 0.5f to track, 1f to track))
+                    drawRect(Brush.verticalGradient(0f to Color.Transparent, TRACK_CENTER to track, 1f to track))
                 }
                 val fraction = if (max <= 0) 0f else (progress.toFloat() / max).coerceIn(0f, 1f)
                 val width = size.width * fraction
@@ -144,3 +161,29 @@ fun CanzeProgressBar(progress: Int, max: Int, style: BarStyle, modifier: Modifie
             },
     )
 }
+
+@PreviewAll
+@Composable
+private fun ViewTextPreview() = CanzePreview {
+    ViewText("Requested Torque")
+}
+
+@PreviewAll
+@Composable
+private fun CanzeButtonPreview() = CanzePreview {
+    Row {
+        CanzeButton("Query", onClick = {}, modifier = Modifier.weight(1f))
+        CanzeButton("Battery", onClick = {}, modifier = Modifier.weight(1f), icon = painterResource(R.drawable.button_battery))
+    }
+}
+
+@PreviewAll
+@Composable
+private fun CanzeProgressBarPreview() = CanzePreview {
+    Column {
+        BarStyle.entries.forEach { style -> CanzeProgressBar(progress = PREVIEW_PROGRESS, max = PREVIEW_MAX, style = style) }
+    }
+}
+
+private const val PREVIEW_PROGRESS = 1200
+private const val PREVIEW_MAX = 2048

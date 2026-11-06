@@ -13,7 +13,7 @@ import lu.fisch.canze.domain.firmware.FirmwareEcu
 object AssetFirmwareDefinitions : FirmwareDefinitions {
     override fun listedEcus(): List<FirmwareEcu> = Ecus.instance.allEcus.filter { ecu ->
         // ensure we are only selecting true (as in physical boxes) and reachable (as in, i.e. skipping R-LINK) ECU's
-        ecu.fromId > 0 && ecu.fromId != 0x800 && ecu.fromId != 0x801 &&
+        ecu.fromId > 0 && ecu.fromId != GATEWAY_ID && ecu.fromId != SECOND_GATEWAY_ID &&
             (BuildConfig.BRANCH != "master" || (!ecu.aliases.contains("AIRBAG") && !ecu.aliases.contains("ESC")))
     }.map { it.toFirmwareEcu() }
 
@@ -38,4 +38,8 @@ object AssetFirmwareDefinitions : FirmwareDefinitions {
         get() = MainActivity.pokeSecureGateway
 
     private fun Ecu.toFirmwareEcu() = FirmwareEcu(mnemonic, name, fromId, sessionRequired, startDiag)
+
+    /** The pseudo ECUs 0x800 / 0x801 of the definitions (gateway, R-LINK): not reachable. */
+    private const val GATEWAY_ID = 0x800
+    private const val SECOND_GATEWAY_ID = 0x801
 }

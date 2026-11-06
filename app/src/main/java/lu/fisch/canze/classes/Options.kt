@@ -38,8 +38,11 @@ class Options {
     }
 
     fun getOption(sid: String?): String? {
-        if (intervals.containsKey(sid)) return intervals.get(sid)
-        else return null
+        if (intervals.containsKey(sid)) {
+            return intervals.get(sid)
+        } else {
+            return null
+        }
     }
 
     val json: String

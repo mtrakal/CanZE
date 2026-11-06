@@ -11,8 +11,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /** The tokens at a glance (colours and text sizes), to check them against `docs/screenshots/xml`. */
 @Composable
@@ -33,8 +34,13 @@ internal fun TokenSheet() {
                 .forEach { Swatch(it) }
         }
         listOf(
-            CanzeTheme.text.tiny, CanzeTheme.text.small, CanzeTheme.text.body, CanzeTheme.text.medium,
-            CanzeTheme.text.large, CanzeTheme.text.value, CanzeTheme.text.valueHuge,
+            CanzeTheme.text.tiny,
+            CanzeTheme.text.small,
+            CanzeTheme.text.body,
+            CanzeTheme.text.medium,
+            CanzeTheme.text.large,
+            CanzeTheme.text.value,
+            CanzeTheme.text.valueHuge,
         ).forEach { Text("${it.fontSize}", color = c.onBackground, style = it) }
     }
 }
@@ -42,10 +48,6 @@ internal fun TokenSheet() {
 @Composable
 private fun Swatch(color: Color) = Box(Modifier.size(24.dp).background(color))
 
-@Preview(name = "Tokens light", widthDp = 360)
+@PreviewAll
 @Composable
-private fun TokensLightPreview() = CanzeTheme(darkTheme = false) { TokenSheet() }
-
-@Preview(name = "Tokens dark", widthDp = 360)
-@Composable
-private fun TokensDarkPreview() = CanzeTheme(darkTheme = true) { TokenSheet() }
+private fun TokensPreview() = CanzePreview { TokenSheet() }

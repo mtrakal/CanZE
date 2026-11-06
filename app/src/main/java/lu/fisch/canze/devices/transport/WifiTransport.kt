@@ -34,10 +34,7 @@ import lu.fisch.canze.domain.logging.Logger
  * WiFi ELM327 dongles are a raw TCP socket. Almost all clones use 192.168.0.10:35000,
  * some 192.168.0.123:35000 or 192.168.1.10:35000.
  */
-class WifiTransport @JvmOverloads constructor(
-    address: String?,
-    private val logger: Logger = AppLog,
-) : ElmTransport {
+class WifiTransport @JvmOverloads constructor(address: String?, private val logger: Logger = AppLog) : ElmTransport {
     private val host: String
     private val port: Int
     private var socket: Socket? = null

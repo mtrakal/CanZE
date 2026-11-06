@@ -32,7 +32,7 @@ class CanzeOpenHelper internal constructor(context: Context?) : SQLiteOpenHelper
             db.execSQL("CREATE TABLE data (sid TEXT NOT NULL, moment INTEGER NOT NULL, value REAL NOT NULL)")
             // set an index on the "sid" field
             db.execSQL("CREATE INDEX indexSid ON data (sid)")
-            //db.execSQL("CREATE TABLE data (id_data INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT NOT NULL, moment INTEGER NOT NULL, value REAL NOT NULL)");
+            // db.execSQL("CREATE TABLE data (id_data INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT NOT NULL, moment INTEGER NOT NULL, value REAL NOT NULL)");
         } catch (e: Exception) {
             Crashlytics.logException(e)
             // do nothing

@@ -69,9 +69,12 @@ class AllDataActivity : CanzeActivity() {
         val arrayAdapter = ArrayAdapter<String?>(this, android.R.layout.simple_list_item_1)
         for (ecu in Ecus.instance.allEcus) {
             if (ecu.fromId > 0 && ecu.fromId != 0x800 && ecu.fromId != 0x801 &&
-                (BuildConfig.BRANCH != "master" || (!ecu.aliases.contains("AIRBAG") &&
-                        !ecu.aliases.contains("ESC"))
+                (
+                    BuildConfig.BRANCH != "master" || (
+                        !ecu.aliases.contains("AIRBAG") &&
+                            !ecu.aliases.contains("ESC")
                         )
+                    )
             ) {
                 arrayAdapter.add(ecu.mnemonic) // all reachable ECU's plus the Free Fields Computer. We skip the Virtual Fields Computer for now as it requires real fields and thus frames.
             }
@@ -82,32 +85,36 @@ class AllDataActivity : CanzeActivity() {
         spinnerEcu.adapter = arrayAdapter
 
         val btnDiag = findViewById<Button>(R.id.allData)
-        btnDiag.setOnClickListener(View.OnClickListener { v: View? ->
-            val mne = spinnerEcu.selectedItem.toString()
-            val ecu = Ecus.instance.getByMnemonic(mne)
-            if (ecu != null) {
-                dogetAllData(ecu)
-            } else {
-                appendResult("Can't find ECU:" + mne)
-            }
-        })
+        btnDiag.setOnClickListener(
+            View.OnClickListener { v: View? ->
+                val mne = spinnerEcu.selectedItem.toString()
+                val ecu = Ecus.instance.getByMnemonic(mne)
+                if (ecu != null) {
+                    dogetAllData(ecu)
+                } else {
+                    appendResult("Can't find ECU:" + mne)
+                }
+            },
+        )
 
         setDoRestartQueueOnResume(false)
-        Thread(Runnable {
-            displayProgressSpinner(true, R.id.progressBar_cyclic)
-            //appendResult(R.string.message_PollerStopping);
-            if (MainActivity.device != null) {
-                // stop the poller thread
-                MainActivity.device?.stopAndJoin()
-            }
+        Thread(
+            Runnable {
+                displayProgressSpinner(true, R.id.progressBar_cyclic)
+                // appendResult(R.string.message_PollerStopping);
+                if (MainActivity.device != null) {
+                    // stop the poller thread
+                    MainActivity.device?.stopAndJoin()
+                }
 
-            if (MainActivity.device?.isConnected != true) {
-                appendResult(string.message_NoConnection)
-                //} else {
-                //    appendResult(MainActivity.getStringSingle(R.string.message_Ready));
-            }
-            displayProgressSpinner(false, R.id.progressBar_cyclic)
-        }).start()
+                if (MainActivity.device?.isConnected != true) {
+                    appendResult(string.message_NoConnection)
+                    // } else {
+                    //    appendResult(MainActivity.getStringSingle(R.string.message_Ready));
+                }
+                displayProgressSpinner(false, R.id.progressBar_cyclic)
+            },
+        ).start()
     }
 
     override fun initListeners() {
@@ -118,15 +125,15 @@ class AllDataActivity : CanzeActivity() {
     }
 
     private fun testerKeepalive(ecu: Ecu) {
-        if (!ecu.sessionRequired && !MainActivity.isPh2) return  // quit ticker if no gateway and no session
+        if (!ecu.sessionRequired && !MainActivity.isPh2) return // quit ticker if no gateway and no session
 
-        if (Calendar.getInstance().timeInMillis < ticker) return  // then, quit if no timeout
+        if (Calendar.getInstance().timeInMillis < ticker) return // then, quit if no timeout
 
         if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
             // open the gateway
             MainActivity.device?.requestFrame(Frames.instance.getById(0x18daf1d2, "5003"))
         }
-        //MainActivity.device.requestFrame(Frames.getInstance().getById(ecu.getFromId(), "7e01"));
+        // MainActivity.device.requestFrame(Frames.getInstance().getById(ecu.getFromId(), "7e01"));
         MainActivity.device?.requestFrame(Frames.instance.getById(ecu.fromId, ecu.startDiag))
         ticker = ticker + 3000
     }
@@ -136,7 +143,7 @@ class AllDataActivity : CanzeActivity() {
         val filter = Integer.toHexString(ecu.fromId)
         // we are a testerInit
         appendResult(MainActivity.getStringSingle(string.message_StartTestSession) + " (testerInit)")
-        //field = Fields.getInstance().getBySID(filter + ".7e01.0");
+        // field = Fields.getInstance().getBySID(filter + ".7e01.0");
         val field = Fields.instance.getBySID(filter + "." + ecu.startDiag + ".0")
         if (field != null) {
             // query the Field
@@ -159,7 +166,6 @@ class AllDataActivity : CanzeActivity() {
         return false
     }
 
-
     private fun dogetAllData(ecu: Ecu) {
         // try to stop previous thread
 
@@ -174,85 +180,87 @@ class AllDataActivity : CanzeActivity() {
             }
         }
 
-        queryThread = StoppableThread(Runnable {
-            // Stop responding to rotation
-            freezeOrientation()
-            // clear the screen
-            clearResult()
-            displayProgressSpinner(true, R.id.progressBar_cyclic)
-            appendResult("Query " + ecu.name + " (renault ID:" + ecu.renaultId + ")")
+        queryThread = StoppableThread(
+            Runnable {
+                // Stop responding to rotation
+                freezeOrientation()
+                // clear the screen
+                clearResult()
+                displayProgressSpinner(true, R.id.progressBar_cyclic)
+                appendResult("Query " + ecu.name + " (renault ID:" + ecu.renaultId + ")")
 
-            // here initialize this particular ECU diagnostics fields
-            try {
-                Frames.instance.load(ecu)
-                Fields.instance.load(MainActivity.assetPrefix + ecu.mnemonic + "_Fields.csv")
-            } catch (e: Exception) {
-                appendResult(string.message_NoEcuDefinition)
-                // Reload the default frame & timings
-                Frames.instance.load()
-                Fields.instance.load()
-                // Don't care about DTC's and tests
-                return@Runnable
-            }
+                // here initialize this particular ECU diagnostics fields
+                try {
+                    Frames.instance.load(ecu)
+                    Fields.instance.load(MainActivity.assetPrefix + ecu.mnemonic + "_Fields.csv")
+                } catch (e: Exception) {
+                    appendResult(string.message_NoEcuDefinition)
+                    // Reload the default frame & timings
+                    Frames.instance.load()
+                    Fields.instance.load()
+                    // Don't care about DTC's and tests
+                    return@Runnable
+                }
 
-            // re-initialize the device
-            appendResult(string.message_SendingInit)
+                // re-initialize the device
+                appendResult(string.message_SendingInit)
 
-            // re-initialize the device
-            if (MainActivity.device?.initDevice(1) != true) {
-                appendResult(string.message_InitFailed)
-                displayProgressSpinner(false, R.id.progressBar_cyclic)
-                return@Runnable
-            }
+                // re-initialize the device
+                if (MainActivity.device?.initDevice(1) != true) {
+                    appendResult(string.message_InitFailed)
+                    displayProgressSpinner(false, R.id.progressBar_cyclic)
+                    return@Runnable
+                }
 
-            createDump(ecu)
-            testerInit(ecu)
+                createDump(ecu)
+                testerInit(ecu)
 
-            // for (Frame frame : Frames.getInstance().getAllFrames()) {    <<< this is not thread-safe!
-            for (i in Frames.instance.allFrames.indices) {
-                // see if we need to stop right now
-                if ((Thread.currentThread() as StoppableThread).isStopped) return@Runnable
+                // for (Frame frame : Frames.getInstance().getAllFrames()) {    <<< this is not thread-safe!
+                for (i in Frames.instance.allFrames.indices) {
+                    // see if we need to stop right now
+                    if ((Thread.currentThread() as StoppableThread).isStopped) return@Runnable
 
-                val frame = Frames.instance.get(i) ?: continue
-                if (frame.responseId.let { it != null && !it.startsWith("5") }) { // ship dtc commands and mode controls
+                    val frame = Frames.instance.get(i) ?: continue
+                    if (frame.responseId.let { it != null && !it.startsWith("5") }) { // ship dtc commands and mode controls
 
-                    testerKeepalive(ecu) // may need to set a keepalive/session
+                        testerKeepalive(ecu) // may need to set a keepalive/session
 
-                    if (frame.containingFrame != null || ecu.fromId == 0x801) { // only use subframes and free frames
+                        if (frame.containingFrame != null || ecu.fromId == 0x801) { // only use subframes and free frames
 
-                        // query the Frame
+                            // query the Frame
 
-                        val message: Message? = MainActivity.device?.requestFrame(frame)
-                        if (message != null && !message.isError) { // isError is also true when a 7f is returned
-                            // process the frame by going through all the contained fields
-                            // setting their values and notifying all listeners (there should be none)
-                            message.onMessageCompleteEvent()
-                            // output all the contained fields
-                            for (field in frame.allFields) {
-                                appendResultBuffered(field.debugValue)
-                            }
-                        } else {
-                            // for readability output all contained fields, but instead of the field value state the frame error
-                            for (field in frame.allFields) {
-                                appendResultBuffered(field.getDebugValue(message?.getError() ?: "no device"))
-                            }
-                            if (message?.isError7f != true) { // it makes no sense to re-initialize the device if a 7f is returned
-                                if (MainActivity.device?.initDevice(1) != true) {
-                                    appendResultBuffered(MainActivity.getStringSingle(string.message_InitFailed))
-                                    break
+                            val message: Message? = MainActivity.device?.requestFrame(frame)
+                            if (message != null && !message.isError) { // isError is also true when a 7f is returned
+                                // process the frame by going through all the contained fields
+                                // setting their values and notifying all listeners (there should be none)
+                                message.onMessageCompleteEvent()
+                                // output all the contained fields
+                                for (field in frame.allFields) {
+                                    appendResultBuffered(field.debugValue)
+                                }
+                            } else {
+                                // for readability output all contained fields, but instead of the field value state the frame error
+                                for (field in frame.allFields) {
+                                    appendResultBuffered(field.getDebugValue(message?.getError() ?: "no device"))
+                                }
+                                if (message?.isError7f != true) { // it makes no sense to re-initialize the device if a 7f is returned
+                                    if (MainActivity.device?.initDevice(1) != true) {
+                                        appendResultBuffered(MainActivity.getStringSingle(string.message_InitFailed))
+                                        break
+                                    }
                                 }
                             }
                         }
                     }
                 }
-            }
-            appendResultBuffered("") // empty buffer
-            closeDump()
-            if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.message_DumpDone)
-            displayProgressSpinner(false, R.id.progressBar_cyclic)
-            // allow rotation again
-            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-        })
+                appendResultBuffered("") // empty buffer
+                closeDump()
+                if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.message_DumpDone)
+                displayProgressSpinner(false, R.id.progressBar_cyclic)
+                // allow rotation again
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            },
+        )
         queryThread?.start()
     }
 
@@ -337,7 +345,7 @@ class AllDataActivity : CanzeActivity() {
         }
 
         try {
-            //BufferedWriter for performance, true to set append to file flag
+            // BufferedWriter for performance, true to set append to file flag
             bufferedDumpWriter = BufferedWriter(FileWriter(logFile, true))
             dumpInProgress = true
             if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(string.format_DumpWriting), exportdataFileName)
@@ -345,7 +353,6 @@ class AllDataActivity : CanzeActivity() {
             e.printStackTrace()
         }
     }
-
 
     private fun closeDump() {
         try {
@@ -358,13 +365,14 @@ class AllDataActivity : CanzeActivity() {
         }
     }
 
-
     private fun displayProgressSpinner(on: Boolean, id: Int) {
         // remove progress spinners
-        runOnUiThread(Runnable {
-            val pb = findViewById<ProgressBar?>(id)
-            if (pb != null) pb.visibility = if (on) View.VISIBLE else View.GONE
-        })
+        runOnUiThread(
+            Runnable {
+                val pb = findViewById<ProgressBar?>(id)
+                if (pb != null) pb.visibility = if (on) View.VISIBLE else View.GONE
+            },
+        )
     }
 
     @SuppressLint("SourceLockedOrientationActivity") // this is done to avoid restarting the long running activity

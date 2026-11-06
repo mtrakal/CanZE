@@ -33,7 +33,20 @@ import lu.fisch.canze.interfaces.FieldListener
 /**
  * @author robertfisch
  */
-open class Field(sid: String?, frame: Frame, from: Short, to: Short, resolution: Double, decimals: Int, offset: Long, unit: String, responseId: String?, options: Short, name: String?, list: String?) {
+open class Field(
+    sid: String?,
+    frame: Frame,
+    from: Short,
+    to: Short,
+    resolution: Double,
+    decimals: Int,
+    offset: Long,
+    unit: String,
+    responseId: String?,
+    options: Short,
+    name: String?,
+    list: String?,
+) {
     val fieldListeners: ArrayList<FieldListener?> = ArrayList<FieldListener?>()
 
     val sID: String
@@ -67,13 +80,12 @@ open class Field(sid: String?, frame: Frame, from: Short, to: Short, resolution:
     var stringValue: String? = ""
         private set
 
-    //private int skipsCount = 0;
+    // private int skipsCount = 0;
     var lastRequest: Long
         private set
     private var interval = Int.MAX_VALUE
 
     var isVirtual: Boolean = false
-
 
     /*
         Please note that the offset is applied BEFORE scaling
@@ -84,9 +96,12 @@ open class Field(sid: String?, frame: Frame, from: Short, to: Short, resolution:
      */
     init {
         if (sid == null || sid == "") {
-            if (responseId != null && !responseId.trim { it <= ' ' }.isEmpty()) this.sID =
-                (Integer.toHexString(frame.fromId) + "." + responseId.trim { it <= ' ' } + "." + from).lowercase(Locale.getDefault())
-            else this.sID = (Integer.toHexString(frame.fromId) + "." + from).lowercase(Locale.getDefault())
+            if (responseId != null && !responseId.trim { it <= ' ' }.isEmpty()) {
+                this.sID =
+                    (Integer.toHexString(frame.fromId) + "." + responseId.trim { it <= ' ' } + "." + from).lowercase(Locale.getDefault())
+            } else {
+                this.sID = (Integer.toHexString(frame.fromId) + "." + from).lowercase(Locale.getDefault())
+            }
         } else {
             this.sID = sid.lowercase(Locale.getDefault())
         }
@@ -116,16 +131,13 @@ open class Field(sid: String?, frame: Frame, from: Short, to: Short, resolution:
         return field
     }
 
-    override fun toString(): String {
-        return this.sID + " : " + this.name + " [" + getUnit() + "]"
-    }
+    override fun toString(): String = this.sID + " : " + this.name + " [" + getUnit() + "]"
 
     val isIsoTp: Boolean
         get() = responseId?.isNotBlank() == true
 
     val printValue: String
         get() = getValue().toString() + " " + getUnit()
-
 
     val listValue: String?
         get() {
@@ -138,15 +150,18 @@ open class Field(sid: String?, frame: Frame, from: Short, to: Short, resolution:
         }
 
     fun getValue(): Double {
-        //double val =  ((value-offset)/(double) divider *multiplier)/(decimals==0?1:decimals);
+        // double val =  ((value-offset)/(double) divider *multiplier)/(decimals==0?1:decimals);
         var `val` = (this.rawValue - offset) * resolution
         // This is a tricky one. If we are in miles mode, in a virtual field the sources for that
         // field have already been corrected, so this should not be done twice. I.O.W. virtual
         // field values are, by definition already properly corrected.
         if (MainActivity.milesMode and !this.isVirtual) {
-            if (unit.lowercase(Locale.getDefault()).startsWith("km")) `val` = Math.round(`val` / 1.609344 * 10.0) / 10.0
-            else if (unit.lowercase(Locale.getDefault()).endsWith("km")) `val` = Math.round(`val` * 1.609344 * 10.0) / 10.0
-            //setUnit(getUnit().replace("km", "mi"));
+            if (unit.lowercase(Locale.getDefault()).startsWith("km")) {
+                `val` = Math.round(`val` / 1.609344 * 10.0) / 10.0
+            } else if (unit.lowercase(Locale.getDefault()).endsWith("km")) {
+                `val` = Math.round(`val` * 1.609344 * 10.0) / 10.0
+            }
+            // setUnit(getUnit().replace("km", "mi"));
             return `val`
         }
         return `val`
@@ -166,7 +181,7 @@ open class Field(sid: String?, frame: Frame, from: Short, to: Short, resolution:
             return String.format(Locale.US, "%s,%s,Nan,%s", this.sID, this.name, getUnit())
         }
         return String.format(Locale.US, "%s,%s,%." + this.decimals + "f,%s", this.sID, this.name, getValue(), getUnit())
-        //appendResult(field.getSID() + " " + field.getName() + ":" + field.getValue() + field.getUnit() + "\n");
+        // appendResult(field.getSID() + " " + field.getName() + ":" + field.getValue() + field.getUnit() + "\n");
     }
 
     val max: Double
@@ -198,9 +213,10 @@ open class Field(sid: String?, frame: Frame, from: Short, to: Short, resolution:
 
     /**
      * Notify all listeners
-     * 
+     *
      * @param async true for asynchronous notifications (one thread per listener)
      */
+
     /**
      * Notify all listeners synchronously
      */
@@ -220,11 +236,13 @@ open class Field(sid: String?, frame: Frame, from: Short, to: Short, resolution:
                 val fieldListener = fieldListeners.get(i)
                 val fieldClone = this.fieldClone()
                 if (fieldListener != null) {
-                    (Thread(object : Runnable {
-                        override fun run() {
-                            fieldListener.onFieldUpdateEvent(fieldClone)
-                        }
-                    })).start()
+                    (
+                        Thread(object : Runnable {
+                            override fun run() {
+                                fieldListener.onFieldUpdateEvent(fieldClone)
+                            }
+                        })
+                        ).start()
                 }
             }
         }
@@ -237,41 +255,30 @@ open class Field(sid: String?, frame: Frame, from: Short, to: Short, resolution:
         lastRequest = Calendar.getInstance().timeInMillis
     }
 
-    fun isDue(referenceTime: Long): Boolean {
-        return lastRequest + interval < referenceTime
-    }
+    fun isDue(referenceTime: Long): Boolean = lastRequest + interval < referenceTime
 
     fun setInterval(interval: Int) {
         this.interval = interval
     }
 
-    fun getInterval(): Int {
-        return interval
-    }
-
+    fun getInterval(): Int = interval
 
     /* --------------------------------
      * Getters & setters
     \ ------------------------------ */
-    fun getFrom(): Int {
-        return from.toInt()
-    }
+    fun getFrom(): Int = from.toInt()
 
     fun setFrom(from: Short) {
         this.from = from
     }
 
-    fun getTo(): Int {
-        return to.toInt()
-    }
+    fun getTo(): Int = to.toInt()
 
     fun setTo(to: Short) {
         this.to = to
     }
 
-    fun getOffset(): Double {
-        return offset.toDouble()
-    }
+    fun getOffset(): Double = offset.toDouble()
 
     fun setOffset(offset: Int) {
         this.offset = offset.toLong()
@@ -291,8 +298,11 @@ open class Field(sid: String?, frame: Frame, from: Short, to: Short, resolution:
         // inverted conversion.
         var value = value
         if (MainActivity.milesMode and !this.isVirtual) {
-            if (unit.lowercase(Locale.getDefault()).startsWith("km")) value = value * 1.609344
-            else if (unit.lowercase(Locale.getDefault()).endsWith("km")) value = value / 1.609344
+            if (unit.lowercase(Locale.getDefault()).startsWith("km")) {
+                value = value * 1.609344
+            } else if (unit.lowercase(Locale.getDefault()).endsWith("km")) {
+                value = value / 1.609344
+            }
         }
         // inverted calculation
         setValue(value / resolution + offset)
@@ -305,8 +315,11 @@ open class Field(sid: String?, frame: Frame, from: Short, to: Short, resolution:
         get() = frame.fromIdHex
 
     fun getUnit(): String {
-        if (MainActivity.milesMode) return (unit + "").replace("km", "mi")
-        else return unit
+        if (MainActivity.milesMode) {
+            return (unit + "").replace("km", "mi")
+        } else {
+            return unit
+        }
     }
 
     fun setUnit(unit: String) {
@@ -328,9 +341,7 @@ open class Field(sid: String?, frame: Frame, from: Short, to: Short, resolution:
             options = ((options.toInt() and 0xfe0) + (car and 0x1f)).toShort()
         }
 
-    fun isCar(car: Int): Boolean {
-        return (options.toInt() and car) == car
-    }
+    fun isCar(car: Int): Boolean = (options.toInt() and car) == car
 
     val frequency: Int
         get() = frame.interval
@@ -347,7 +358,5 @@ open class Field(sid: String?, frame: Frame, from: Short, to: Short, resolution:
     val isSelfPropelled: Boolean
         get() = ((this.options.toInt() and MainActivity.FIELD_SELFPROPELLED.toInt()) == MainActivity.FIELD_SELFPROPELLED.toInt())
 
-    fun isList(): Boolean {
-        return list != null && list != ""
-    }
+    fun isList(): Boolean = list != null && list != ""
 }

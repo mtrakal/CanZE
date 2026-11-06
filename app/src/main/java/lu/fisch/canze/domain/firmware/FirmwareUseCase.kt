@@ -75,7 +75,8 @@ class FirmwareUseCase(
 
         kind.assetFolder?.let { definitions.loadAssets(it) }
 
-        createDump()
+        dumpInProgress = false
+        dumpInProgress = dump.open()
         ticker = now()
         log("ECU, Version Type, Version data")
 
@@ -87,7 +88,7 @@ class FirmwareUseCase(
         for (ecu in definitions.allEcus()) {
             // see if we need to stop right now
             coroutineContext.ensureActive()
-            if (ecu.fromId > 0 && (ecu.fromId < 0x800 || ecu.fromId >= 0x900)) {
+            if (ecu.fromId > 0 && (ecu.fromId < FIRST_GATEWAY_ID || ecu.fromId >= FIRST_ID_AFTER_GATEWAYS)) {
                 keepAlive()
                 if (ecu.sessionRequired) {
                     // open the ecu, as the poller is stopped
@@ -115,12 +116,8 @@ class FirmwareUseCase(
             val fields = queryFrame(identification)
             if (fields != null) {
                 for (field in fields) {
-                    when (field.from) {
-                        56 -> show(VersionSlot.DIAG_VERSION, versionText(field, ecu.mnemonic + ", diagVersion"))
-                        64 -> show(VersionSlot.SUPPLIER, versionText(field, ecu.mnemonic + ", supplier"))
-                        128 -> show(VersionSlot.SOFT, versionText(field, ecu.mnemonic + ", soft"))
-                        144 -> show(VersionSlot.VERSION, versionText(field, ecu.mnemonic + ", version"))
-                    }
+                    val (slot, label) = IDENTIFICATION_FIELDS[field.from] ?: continue
+                    show(slot, versionText(field, ecu.mnemonic + label))
                 }
             }
             return
@@ -128,9 +125,8 @@ class FirmwareUseCase(
 
         // else 2nd approach: one request per value
         for ((responseId, slot, label) in SECOND_APPROACH) {
-            val frame = getFrame(FrameId(ecu.fromId, responseId)) ?: continue
-            val field = queryFrame(frame)?.firstOrNull() ?: continue
-            show(slot, versionText(field, ecu.mnemonic + label))
+            val field = getFrame(FrameId(ecu.fromId, responseId))?.let { queryFrame(it) }?.firstOrNull()
+            if (field != null) show(slot, versionText(field, ecu.mnemonic + label))
         }
     }
 
@@ -153,6 +149,7 @@ class FirmwareUseCase(
                 debugMessage(answer.reason)
                 null
             }
+
             is ObdResponse.Data -> {
                 logger.d("msg:" + answer.hex)
                 frames.find(frame)?.fields
@@ -168,11 +165,6 @@ class FirmwareUseCase(
             obd.request(GATEWAY, pausePoller = false)
         }
         ticker += KEEPALIVE_MS
-    }
-
-    private fun createDump() {
-        dumpInProgress = false
-        dumpInProgress = dump.open()
     }
 
     private fun log(text: String) {
@@ -191,6 +183,21 @@ class FirmwareUseCase(
         val GATEWAY = FrameId(0x18daf1d2, "5003")
         const val KEEPALIVE_MS = 3000L
 
+        /** CAN ids 0x800 … 0x8ff are no ECUs (gateways, R-LINK); the dump skips them. */
+        private const val FIRST_GATEWAY_ID = 0x800
+        private const val FIRST_ID_AFTER_GATEWAYS = 0x900
+
+        /** Numbers of up to 8 bits show as 2 hex digits. */
+        private const val BYTE_BITS = 8
+
+        /** The values in the identification frame ("6180"): start bit to line and label. */
+        private val IDENTIFICATION_FIELDS = mapOf(
+            56 to (VersionSlot.DIAG_VERSION to ", diagVersion"),
+            64 to (VersionSlot.SUPPLIER to ", supplier"),
+            128 to (VersionSlot.SOFT to ", soft"),
+            144 to (VersionSlot.VERSION to ", version"),
+        )
+
         private val SECOND_APPROACH = listOf(
             Triple("62f1a0", VersionSlot.DIAG_VERSION, ", diagVersion"),
             Triple("62f18a", VersionSlot.SUPPLIER, ", supplier"),
@@ -201,7 +208,7 @@ class FirmwareUseCase(
         /** As `setSoftwareValue`: text fields as they are, numbers as 2 (up to 8 bits) or 4 hex digits. */
         fun versionText(field: FrameField, label: String): String = when {
             field.isString -> label + ":" + field.text
-            field.to - field.from < 8 -> label + String.format(Locale.getDefault(), ":%02X", field.value.toInt())
+            field.to - field.from < BYTE_BITS -> label + String.format(Locale.getDefault(), ":%02X", field.value.toInt())
             else -> label + String.format(Locale.getDefault(), ":%04X", field.value.toInt())
         }
     }

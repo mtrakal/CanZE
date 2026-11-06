@@ -1,15 +1,15 @@
 package lu.fisch.canze.classes
 
 object Sid {
-    const val DriverBrakeWheel_Torque_Request: String = "130.44" //UBP braking wheel torque the driver wants
+    const val DriverBrakeWheel_Torque_Request: String = "130.44" // UBP braking wheel torque the driver wants
     const val MeanEffectiveTorque: String = "186.16"
-    const val Pedal: String = "186.40" //EVC
+    const val Pedal: String = "186.40" // EVC
     const val Coasting_Torque: String = "18a.27"
     const val TotalPotentialResistiveWheelsTorque: String = "1f8.16" // UBP 10ms
-    const val ElecBrakeWheelsTorqueApplied: String = "1f8.28" //10ms
+    const val ElecBrakeWheelsTorqueApplied: String = "1f8.28" // 10ms
     const val Aux12A: String = "1fd.0"
     const val VehicleState: String = "35c.5"
-    const val SoC: String = "42e.0" //EVC
+    const val SoC: String = "42e.0" // EVC
     const val EngineFanSpeed: String = "42e.20"
     const val ACPilotAmps: String = "42e.38"
     const val ChargingPower: String = "42e.56"
@@ -21,7 +21,7 @@ object Sid {
     const val AvailableChargingPower: String = "427.40"
     const val AvailableEnergy: String = "427.49"
     const val HvTemp: String = "42e.44"
-    const val RealSpeed: String = "5d7.0" //ESC-ABS
+    const val RealSpeed: String = "5d7.0" // ESC-ABS
     const val AuxStatus: String = "638.37"
     const val WorstAverageConsumption: String = "62d.0"
     const val BestAverageConsumption: String = "62d.10"
@@ -74,7 +74,7 @@ object Sid {
     const val Preamble_CellVoltages2: String = "7bb.6142." // (LBC)
     const val HvKilometers: String = "7bb.6161.96"
     const val Total_kWh: String = "7bb.6161.120"
-    const val BatterySerial: String = "7bb.6162.16" //EVC
+    const val BatterySerial: String = "7bb.6162.16" // EVC
     const val Counter_Full: String = "7bb.6166.48"
     const val Counter_Partial: String = "7bb.6166.64"
 

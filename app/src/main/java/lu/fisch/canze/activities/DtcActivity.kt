@@ -67,9 +67,12 @@ class DtcActivity : CanzeActivity() {
         val arrayAdapter = ArrayAdapter<String?>(this, android.R.layout.simple_list_item_1)
         for (ecu in Ecus.instance.allEcus) {
             if (ecu.fromId > 0 && ecu.fromId != 0x800 && ecu.fromId != 0x801 &&
-                (BuildConfig.BRANCH != "master" || (!ecu.aliases.contains("AIRBAG") &&
-                        !ecu.aliases.contains("ESC"))
+                (
+                    BuildConfig.BRANCH != "master" || (
+                        !ecu.aliases.contains("AIRBAG") &&
+                            !ecu.aliases.contains("ESC")
                         )
+                    )
             ) {
                 arrayAdapter.add(ecu.mnemonic) // only list real, known, reachable ECUs
             }
@@ -86,19 +89,21 @@ class DtcActivity : CanzeActivity() {
         btnClear.setOnClickListener(View.OnClickListener { v: View? -> doClearEcu(Ecus.instance.getByMnemonic(spinnerEcu.selectedItem.toString())) })
 
         // stop the poller
-        Thread(Runnable {
-            appendResult(string.message_PollerStopping)
-            if (MainActivity.device != null) {
-                // stop the poller thread
-                MainActivity.device?.stopAndJoin()
-            }
+        Thread(
+            Runnable {
+                appendResult(string.message_PollerStopping)
+                if (MainActivity.device != null) {
+                    // stop the poller thread
+                    MainActivity.device?.stopAndJoin()
+                }
 
-            if (MainActivity.device?.isConnected != true) {
-                appendResult(string.message_NoConnection)
-                return@Runnable
-            }
-            appendResult(MainActivity.getStringSingle(string.message_Ready))
-        }).start()
+                if (MainActivity.device?.isConnected != true) {
+                    appendResult(string.message_NoConnection)
+                    return@Runnable
+                }
+                appendResult(MainActivity.getStringSingle(string.message_Ready))
+            },
+        ).start()
     }
 
     override fun initListeners() {
@@ -112,9 +117,9 @@ class DtcActivity : CanzeActivity() {
 
     // check if we need to ie keep the gateway open, keep diadnostic sessions, testerpresent, etc
     private fun testerKeepalive(ecu: Ecu) {
-        if (!ecu.sessionRequired && !MainActivity.isPh2) return  // quit ticker if no gateway and no session
+        if (!ecu.sessionRequired && !MainActivity.isPh2) return // quit ticker if no gateway and no session
 
-        if (Calendar.getInstance().timeInMillis < ticker) return  // then, quit if no timeout
+        if (Calendar.getInstance().timeInMillis < ticker) return // then, quit if no timeout
 
         if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
             // open the gateway
@@ -164,11 +169,11 @@ class DtcActivity : CanzeActivity() {
 
         // here initialize this particular ECU diagnostics fields
         try {
-            //Object diagEcu = Class.forName("lu.fisch.canze.actors.EcuDiag" + ecu.getMnemonic()).newInstance();
-            //java.lang.reflect.Method methodLoad;
+            // Object diagEcu = Class.forName("lu.fisch.canze.actors.EcuDiag" + ecu.getMnemonic()).newInstance();
+            // java.lang.reflect.Method methodLoad;
 
-            //methodLoad = diagEcu.getClass().getMethod("load");
-            //methodLoad.invoke(diagEcu);
+            // methodLoad = diagEcu.getClass().getMethod("load");
+            // methodLoad.invoke(diagEcu);
 
             Frames.instance.load(ecu)
             Fields.instance.load(MainActivity.assetPrefix + ecu.mnemonic + "_Fields.csv")
@@ -195,90 +200,100 @@ class DtcActivity : CanzeActivity() {
             }
         }
 
-        queryThread = StoppableThread(Runnable {
-            var field: Field?
-            val filter: String?
-            var message: Message?
-            var backRes: String?
+        queryThread = StoppableThread(
+            Runnable {
+                var field: Field?
+                val filter: String?
+                var message: Message?
+                var backRes: String?
 
-            if (MainActivity.device == null) {
-                appendResult(string.message_NoConnection)
-                return@Runnable
-            }
+                if (MainActivity.device == null) {
+                    appendResult(string.message_NoConnection)
+                    return@Runnable
+                }
 
-            if (MainActivity.device?.initDevice(1) != true) {
-                appendResult(string.message_InitFailed)
-                return@Runnable
-            }
+                if (MainActivity.device?.initDevice(1) != true) {
+                    appendResult(string.message_InitFailed)
+                    return@Runnable
+                }
 
-            // still trying desperately to get to the BCB!!!1
-            if (!testerInit(ecu)) {
-                appendResult(string.message_InitFailed)
-                return@Runnable
-            }
+                // still trying desperately to get to the BCB!!!1
+                if (!testerInit(ecu)) {
+                    appendResult(string.message_InitFailed)
+                    return@Runnable
+                }
 
-            // get the from ID from the selected ECU
-            filter = Integer.toHexString(ecu.fromId)
+                // get the from ID from the selected ECU
+                filter = Integer.toHexString(ecu.fromId)
 
-            var onePrinted = false
-            for (getDtc in ecu.getDtcs.split(";")) {
-                testerKeepalive(ecu)
-                // compile the field query and get the Field object
-                appendResult(MainActivity.getStringSingle(string.message_GetDtcs) + getDtc + "]\n")
-                field = Fields.instance.getBySID(filter + "." + getDtc + ".16") // get DTC
-                if (field != null) {
-                    // query the Field
-                    message = MainActivity.device?.requestFrame(field.frame)
-                    if (message != null && !message.isError) {
-                        // check the response
-                        backRes = message.getData()
-                        if (backRes.startsWith("59")) {
-                            // loop trough all DTC's
-                            // format of the message is
-                            // blocks of 4 bytes
-                            //   first 2 bytes is the DTC
-                            //     first nibble of DTC is th P0 etc encoding, but we are nit using that
-                            //   next byte is the test that triggered the DTC
-                            //   next byte contains the flags
-                            // All decoding is done in the Dtcs class
+                var onePrinted = false
+                for (getDtc in ecu.getDtcs.split(";")) {
+                    testerKeepalive(ecu)
+                    // compile the field query and get the Field object
+                    appendResult(MainActivity.getStringSingle(string.message_GetDtcs) + getDtc + "]\n")
+                    field = Fields.instance.getBySID(filter + "." + getDtc + ".16") // get DTC
+                    if (field != null) {
+                        // query the Field
+                        message = MainActivity.device?.requestFrame(field.frame)
+                        if (message != null && !message.isError) {
+                            // check the response
+                            backRes = message.getData()
+                            if (backRes.startsWith("59")) {
+                                // loop trough all DTC's
+                                // format of the message is
+                                // blocks of 4 bytes
+                                //   first 2 bytes is the DTC
+                                //     first nibble of DTC is th P0 etc encoding, but we are nit using that
+                                //   next byte is the test that triggered the DTC
+                                //   next byte contains the flags
+                                // All decoding is done in the Dtcs class
 
-                            var i = 6
-                            while (i < backRes.length - 7) {
-                                // see if we need to stop right now
-                                if ((Thread.currentThread() as StoppableThread).isStopped) return@Runnable
+                                var i = 6
+                                while (i < backRes.length - 7) {
+                                    // see if we need to stop right now
+                                    if ((Thread.currentThread() as StoppableThread).isStopped) return@Runnable
 
-                                try {
-                                    val flags = backRes.substring(i + 6, i + 8).toInt(16)
-                                    // exclude 50 / 10 as it means something like "I have this DTC code, but I have never tested it"
-                                    if (flags != 0x50 && flags != 0x10) {
+                                    try {
+                                        val flags = backRes.substring(i + 6, i + 8).toInt(16)
+                                        // exclude 50 / 10 as it means something like "I have this DTC code, but I have never tested it"
+                                        if (flags != 0x50 && flags != 0x10) {
+                                            onePrinted = true
+                                            appendResult(
+                                                (
+                                                    "\n*** DTC" + backRes.substring(
+                                                        i,
+                                                        i + 6,
+                                                    ) + " (" + Dtcs.instance.getDisplayCodeById(backRes.substring(i, i + 6)) +
+                                                        ") ***\n" +
+                                                        Dtcs.instance.getDescriptionById(backRes.substring(i, i + 6)) +
+                                                        "\nFlags:" + Dtcs.instance.getFlagDescription(flags)
+                                                    ),
+                                            )
+                                        }
+                                    } catch (e: Exception) {
                                         onePrinted = true
                                         appendResult(
-                                            ("\n*** DTC" + backRes.substring(i, i + 6) + " (" + Dtcs.instance.getDisplayCodeById(backRes.substring(i, i + 6)) + ") ***\n"
-                                                    + Dtcs.instance.getDescriptionById(backRes.substring(i, i + 6))
-                                                    + "\nFlags:" + Dtcs.instance.getFlagDescription(flags))
+                                            (
+                                                "\n*** DTC uninterpretable;" + backRes.substring(i, i + 8) + ") ***\n" +
+                                                    e.message
+                                                ),
                                         )
                                     }
-                                } catch (e: Exception) {
-                                    onePrinted = true
-                                    appendResult(
-                                        ("\n*** DTC uninterpretable;" + backRes.substring(i, i + 8) + ") ***\n"
-                                                + e.message)
-                                    )
+                                    i += 8
                                 }
-                                i += 8
+                            } else {
+                                appendResult(MainActivity.getStringSingle(string.message_UnexpectedResult) + backRes + "]\n")
                             }
                         } else {
-                            appendResult(MainActivity.getStringSingle(string.message_UnexpectedResult) + backRes + "]\n")
+                            appendResult(MainActivity.getStringSingle(string.message_UnexpectedResult) + (message?.getError() ?: "no device") + "]\n")
                         }
                     } else {
-                        appendResult(MainActivity.getStringSingle(string.message_UnexpectedResult) + (message?.getError() ?: "no device") + "]\n")
+                        appendResult(string.message_NoGetDtcsField)
                     }
-                } else {
-                    appendResult(string.message_NoGetDtcsField)
                 }
-            }
-            if (!onePrinted) appendResult(string.message_NoActiveDtcs)
-        })
+                if (!onePrinted) appendResult(string.message_NoActiveDtcs)
+            },
+        )
         queryThread?.start()
     }
 
@@ -294,11 +309,11 @@ class DtcActivity : CanzeActivity() {
 
         // here initialize this particular ECU diagnostics fields
         try {
-            //Object diagEcu = Class.forName("lu.fisch.canze.actors.EcuDiag" + ecu.getMnemonic()).newInstance();
-            //java.lang.reflect.Method methodLoad;
+            // Object diagEcu = Class.forName("lu.fisch.canze.actors.EcuDiag" + ecu.getMnemonic()).newInstance();
+            // java.lang.reflect.Method methodLoad;
 
-            //methodLoad = diagEcu.getClass().getMethod("load");
-            //methodLoad.invoke(diagEcu);
+            // methodLoad = diagEcu.getClass().getMethod("load");
+            // methodLoad.invoke(diagEcu);
 
             Frames.instance.load(ecu)
             Fields.instance.load(MainActivity.assetPrefix + ecu.mnemonic + "_Fields.csv")
@@ -323,48 +338,49 @@ class DtcActivity : CanzeActivity() {
             }
         }
 
-        queryThread = StoppableThread(Runnable {
-            val field: Field?
-            val frame: Frame?
-            val filter: String?
+        queryThread = StoppableThread(
+            Runnable {
+                val field: Field?
+                val frame: Frame?
+                val filter: String?
 
-            // get the from ID from the selected ECU
-            filter = Integer.toHexString(ecu.fromId)
+                // get the from ID from the selected ECU
+                filter = Integer.toHexString(ecu.fromId)
 
+                // compile the field query and get the Field object
+                field = Fields.instance.getBySID(filter + ".54ffffff.0") // get DTC Clear
+                if (field == null) {
+                    appendResult(string.message_NoClearDtcField)
+                    return@Runnable
+                }
+                frame = field.frame
 
-            // compile the field query and get the Field object
-            field = Fields.instance.getBySID(filter + ".54ffffff.0") // get DTC Clear
-            if (field == null) {
-                appendResult(string.message_NoClearDtcField)
-                return@Runnable
-            }
-            frame = field.frame
+                // re-initialize the device
+                appendResult(string.message_SendingInit)
+                if (MainActivity.device?.initDevice(1) != true) {
+                    appendResult(string.message_InitFailed)
+                    return@Runnable
+                }
 
-            // re-initialize the device
-            appendResult(string.message_SendingInit)
-            if (MainActivity.device?.initDevice(1) != true) {
-                appendResult(string.message_InitFailed)
-                return@Runnable
-            }
+                testerInit(ecu)
+                testerKeepalive()
 
-            testerInit(ecu)
-            testerKeepalive()
+                // query the Field
+                val message: Message? = MainActivity.device?.requestFrame(frame)
+                if (message == null || message.isError) {
+                    appendResult((message?.getError() ?: "no device"))
+                    return@Runnable
+                }
 
-            // query the Field
-            val message: Message? = MainActivity.device?.requestFrame(frame)
-            if (message == null || message.isError) {
-                appendResult((message?.getError() ?: "no device"))
-                return@Runnable
-            }
-
-            val backRes = message.getData()
-            // check the response
-            if (!backRes.startsWith("54")) {
-                appendResult(MainActivity.getStringSingle(string.message_UnexpectedResult) + backRes + "]\n")
-                return@Runnable
-            }
-            appendResult(string.message_ClearSuccessful)
-        })
+                val backRes = message.getData()
+                // check the response
+                if (!backRes.startsWith("54")) {
+                    appendResult(MainActivity.getStringSingle(string.message_UnexpectedResult) + backRes + "]\n")
+                    return@Runnable
+                }
+                appendResult(string.message_ClearSuccessful)
+            },
+        )
         queryThread?.start()
     }
 
@@ -396,7 +412,6 @@ class DtcActivity : CanzeActivity() {
     private fun createDump(ecu: Ecu) {
         dumpInProgress = false
         val sdf = SimpleDateFormat(MainActivity.getStringSingle(string.format_YMDHMS), Locale.getDefault())
-
 
         // ensure that there is a CanZE Folder in SDcard
         if (!MainActivity.getInstance().isExternalStorageWritable) {
@@ -431,7 +446,7 @@ class DtcActivity : CanzeActivity() {
         }
 
         try {
-            //BufferedWriter for performance, true to set append to file flag
+            // BufferedWriter for performance, true to set append to file flag
             bufferedDumpWriter = BufferedWriter(FileWriter(logFile, true))
             dumpInProgress = true
             MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(string.format_DumpWriting), exportdataFileName)
@@ -439,7 +454,6 @@ class DtcActivity : CanzeActivity() {
             e.printStackTrace()
         }
     }
-
 
     private fun closeDump() {
         try {
@@ -451,7 +465,6 @@ class DtcActivity : CanzeActivity() {
             e.printStackTrace()
         }
     }
-
 
     // UI elements
     override fun onDestroy() {

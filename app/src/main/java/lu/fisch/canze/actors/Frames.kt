@@ -41,17 +41,23 @@ class Frames private constructor() {
     fun fillOneLine(line: String) {
         var line = line
         if (line.contains("#")) line = line.substring(0, line.indexOf('#'))
-        //Get all tokens available in line
+        // Get all tokens available in line
         val tokens: Array<String?> = line.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
         if (tokens.size == 4) {
-            //Create a new field object and fill his  data
+            // Create a new field object and fill his  data
             val ecu: Ecu? = Ecus.instance.getByMnemonic(tokens[FRAME_ECU]!!.trim { it <= ' ' })
             if (ecu == null) {
                 AppLog.d("Ecu does not exist:'" + tokens[FRAME_ECU]!!.trim { it <= ' ' } + "'")
             } else {
                 val frameId = tokens[FRAME_ID]!!.trim { it <= ' ' }.toInt(16)
-                val interval = if (MainActivity.car == MainActivity.CAR_ZOE_Q210.toInt() || MainActivity.car == MainActivity.CAR_ZOE_R240.toInt()) tokens[FRAME_INTERVAL_ZOE]!!.trim { it <= ' ' }
-                    .toInt(10) else tokens[FRAME_INTERVAL_FLUKAN]!!.trim { it <= ' ' }.toInt(10)
+                val interval = if (MainActivity.car == MainActivity.CAR_ZOE_Q210.toInt() ||
+                    MainActivity.car == MainActivity.CAR_ZOE_R240.toInt()
+                ) {
+                    tokens[FRAME_INTERVAL_ZOE]!!.trim { it <= ' ' }
+                        .toInt(10)
+                } else {
+                    tokens[FRAME_INTERVAL_FLUKAN]!!.trim { it <= ' ' }.toInt(10)
+                }
                 var frame = getById(frameId)
                 if (frame == null) {
                     frame = Frame(
@@ -59,7 +65,7 @@ class Frames private constructor() {
                         interval,
                         ecu,
                         null,
-                        null
+                        null,
                     )
                 } else {
                     frame.interval = interval
@@ -71,7 +77,7 @@ class Frames private constructor() {
     }
 
     private fun fillFromAsset(assetName: String?) {
-        //Read text from asset
+        // Read text from asset
         val bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName)
         if (bufferedReader == null) {
             MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(R.string.format_NoAsset), assetName)
@@ -96,7 +102,6 @@ class Frames private constructor() {
         }
     }
 
-
     fun load(ecu: Ecu) {
         if (ecu.fromId != 0x801) { // for all but the Free Frame ECU, just load it's diagnostic frame. Sub-frames will be created automatically for each field
             allFrames.clear()
@@ -105,7 +110,7 @@ class Frames private constructor() {
                 0,
                 ecu,
                 null,
-                null
+                null,
             )
             // add the field to the list of available fields
             add(frame)
@@ -118,9 +123,7 @@ class Frames private constructor() {
         allFrames.add(frame)
     }
 
-    fun get(position: Int): Frame? {
-        return allFrames.get(position)
-    }
+    fun get(position: Int): Frame? = allFrames.get(position)
 
     // Lint mark as can be private so probably never used externally
     fun getById(id: Int): Frame? {

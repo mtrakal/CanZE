@@ -15,7 +15,7 @@ object AssetFrameDefinitions : FrameDefinitions {
             ?: return null
         return DefinedFrame(
             defined.fromIdHex + "." + defined.responseId,
-            defined.allFields.map { FrameField(it.getFrom(), it.getTo(), it.isString, it.stringValue ?: "", it.getValue()) },
+            defined.allFields.map { FrameField(it.getFrom(), it.getTo(), it.isString, it.stringValue.orEmpty(), it.getValue()) },
         )
     }
 }

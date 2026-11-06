@@ -45,7 +45,7 @@ class CanSee @JvmOverloads constructor(
     private var wrongCount = 0
 
     // the actual filter
-    //private int fieldIndex = 0;
+    // private int fieldIndex = 0;
     // the thread that polls the data to the stack
     @Throws(InterruptedException::class)
     override fun join() {
@@ -63,40 +63,44 @@ class CanSee @JvmOverloads constructor(
             // ignore
         }
         // send the command
-        if (command != null)  // prefix fir EOM to make sure the previous command is done!
-        //BluetoothManager.getInstance().write("\r\n"+command + "\r\n");
+        if (command != null) {
+            // prefix fir EOM to make sure the previous command is done!
+            // BluetoothManager.getInstance().write("\r\n"+command + "\r\n");
             BluetoothManager.instance.write(command + "\n")
-        //logger.d("Send > "+command);
+        }
+        // logger.d("Send > "+command);
         // wait if needed
-        if (waitMillis > 0) try {
-            Thread.sleep(waitMillis.toLong())
-        } catch (e: InterruptedException) {
-            e.printStackTrace()
+        if (waitMillis > 0) {
+            try {
+                Thread.sleep(waitMillis.toLong())
+            } catch (e: InterruptedException) {
+                e.printStackTrace()
+            }
         }
         // init the buffer
         var stop = false
-        //Do not use StringBuilder as it's not thread safe
-        //StringBuilder readBuffer = new StringBuilder();
+        // Do not use StringBuilder as it's not thread safe
+        // StringBuilder readBuffer = new StringBuilder();
         val readBuffer = StringBuilder()
         // wait for answer
         val start = Calendar.getInstance().timeInMillis
         var runtime: Long = 0
         while (!stop && runtime < timeout) {
-            //logger.d("Delta = "+(Calendar.getInstance().getTimeInMillis()-start));
+            // logger.d("Delta = "+(Calendar.getInstance().getTimeInMillis()-start));
             try {
                 if (BluetoothManager.instance.available() > 0) { // read a byte
                     val data = BluetoothManager.instance.read()
-                    //logger.d("Received byte:" + Integer.toHexString(data));
-                    if (data != -1) {              // if it is a real one
+                    // logger.d("Received byte:" + Integer.toHexString(data));
+                    if (data != -1) { // if it is a real one
                         val ch = data.toChar() // convert it to a character
-                        if (ch == EOM) {           // stop if we reached the end or if no more data is available
+                        if (ch == EOM) { // stop if we reached the end or if no more data is available
                             stop = true
                         } else {
                             // add it to the readBuffer
                             readBuffer.append(ch)
                         }
                     }
-                    //} else {
+                    // } else {
                     //    //stop = true;
                 }
             } catch (e: IOException) {
@@ -104,7 +108,7 @@ class CanSee @JvmOverloads constructor(
             }
             runtime = Calendar.getInstance().timeInMillis - start
         }
-        //logger.d("Recv < " + readBuffer + ", runtime:" + runtime);
+        // logger.d("Recv < " + readBuffer + ", runtime:" + runtime);
         return readBuffer.toString().replace("\\s".toRegex(), "") // all whitespace is removed
     }
 
@@ -129,7 +133,7 @@ class CanSee @JvmOverloads constructor(
         val text = sendAndWaitForAnswer(command, 0, timeout) // send and wait for an answer, no delay
         logger.d("CanSee.rtm.receive [" + text + "]")
         if (text.length == 0) {
-            //wrongCount++;
+            // wrongCount++;
             if (wrongCount > WRONG_THRESHOLD) {
                 wrongCount = 0
                 (Thread(Runnable { connectionRestart.restart() })).start()
@@ -161,9 +165,7 @@ class CanSee @JvmOverloads constructor(
         return Message(frame, pieces[1]!!.trim { it <= ' ' }.lowercase(Locale.getDefault()), false)
     }
 
-    override fun initDevice(toughness: Int): Boolean {
-        return initDevice(toughness, 1)
-    }
+    override fun initDevice(toughness: Int): Boolean = initDevice(toughness, 1)
 
     override fun initDevice(toughness: Int, retries: Int): Boolean {
         if (BuildConfig.BRANCH == "master" || !BuildConfig.DEBUG) {
@@ -184,8 +186,8 @@ class CanSee @JvmOverloads constructor(
 
     companion object {
         // *** needed by the "reader" part
-        //private String buffer = "";
-        //private final String separator = "\n";
+        // private String buffer = "";
+        // private final String separator = "\n";
         // If there are more than WRONG_THRESHOLD empty answer strings (meaning either just
         // EOM as answer or no answer in TIMEOUT milliseconds, Bluetooth will be restarted
         private const val WRONG_THRESHOLD = 20

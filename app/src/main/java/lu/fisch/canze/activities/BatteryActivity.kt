@@ -32,7 +32,9 @@ import lu.fisch.canze.classes.Sid
 import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.interfaces.DebugListener
 
-class BatteryActivity : CanzeActivity(), DebugListener {
+class BatteryActivity :
+    CanzeActivity(),
+    DebugListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(if (MainActivity.isSpring) R.layout.activity_battery_spring else R.layout.activity_battery)
