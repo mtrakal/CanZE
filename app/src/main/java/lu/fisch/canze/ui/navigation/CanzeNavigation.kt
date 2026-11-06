@@ -49,5 +49,7 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.Battery -> BatteryRoute(onBack, onBluetoothClick)
         Screen.ThemeTokens -> ConnectionScaffold(screen.title, onBack, onBluetoothClick) { TokenSheet() }
         Screen.Firmware -> FirmwareRoute(screen, FirmwareKind.FIRMWARE, onBack, onBluetoothClick)
+        Screen.TwingoTest -> FirmwareRoute(screen, FirmwareKind.TWINGO, onBack, onBluetoothClick)
+        Screen.TwizyTest -> FirmwareRoute(screen, FirmwareKind.TWIZY, onBack, onBluetoothClick)
     }
 }

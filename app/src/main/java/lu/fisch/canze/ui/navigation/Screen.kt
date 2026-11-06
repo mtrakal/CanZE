@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.FirmwareActivity
+import lu.fisch.canze.activities.TwingoTestActivity
+import lu.fisch.canze.activities.TwizyTestActivity
 
 /**
  * The Compose screens (Navigation 3 keys). A screen converted from an Activity gets a key here,
@@ -27,6 +29,16 @@ sealed interface Screen : NavKey {
         override val title: Int get() = R.string.title_activity_firmware
     }
 
+    @Serializable
+    data object TwingoTest : Screen {
+        override val title: Int get() = R.string.title_activity_twingo_test
+    }
+
+    @Serializable
+    data object TwizyTest : Screen {
+        override val title: Int get() = R.string.title_activity_twizy_test
+    }
+
     /** The design tokens; a debug screen to check the theme. */
     @Serializable
     data object ThemeTokens : Screen {
@@ -36,12 +48,14 @@ sealed interface Screen : NavKey {
 
 object Screens {
     /** Every screen, to find one by [id] (intent extras carry the id). */
-    val all: List<Screen> = listOf(Screen.Battery, Screen.ThemeTokens, Screen.Firmware)
+    val all: List<Screen> = listOf(Screen.Battery, Screen.ThemeTokens, Screen.Firmware, Screen.TwingoTest, Screen.TwizyTest)
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
     val byActivity: Map<Class<*>, Screen> = mapOf(
         BatteryActivity::class.java to Screen.Battery,
         FirmwareActivity::class.java to Screen.Firmware,
+        TwingoTestActivity::class.java to Screen.TwingoTest,
+        TwizyTestActivity::class.java to Screen.TwizyTest,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName
