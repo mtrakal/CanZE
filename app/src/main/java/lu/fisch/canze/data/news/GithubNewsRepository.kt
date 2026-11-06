@@ -18,10 +18,7 @@ import lu.fisch.canze.domain.news.NewsRepository
  * a newer [versionCode] than the app's adds an upgrade hint; failures (offline) mean no news.
  * The answer is kept for the rest of the app run (the fragment fetched it once).
  */
-class GithubNewsRepository(
-    private val versionCode: Int = BuildConfig.VERSION_CODE,
-    private val download: () -> String? = ::downloadNews,
-) : NewsRepository {
+class GithubNewsRepository(private val versionCode: Int = BuildConfig.VERSION_CODE, private val download: () -> String? = ::downloadNews) : NewsRepository {
     private val mutex = Mutex()
     private var fetched = false
     private var news: News? = null

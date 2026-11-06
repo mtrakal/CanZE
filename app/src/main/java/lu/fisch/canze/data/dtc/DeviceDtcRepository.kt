@@ -1,5 +1,7 @@
 package lu.fisch.canze.data.dtc
 
+import java.util.Locale
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -16,8 +18,6 @@ import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.obd.FrameId
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.obd.ObdResponse
-import java.util.Locale
-import kotlin.coroutines.coroutineContext
 
 /**
  * [DtcRepository] with the logic of `DtcActivity`: the requests go through [obd] with the poller
@@ -65,6 +65,7 @@ class DeviceDtcRepository(
             }
             when (val answer = obd.request(FrameId(ecu.fromId, request), pausePoller = false)) {
                 is ObdResponse.Error -> problems += DtcProblem.UnexpectedAnswer(request, answer.reason)
+
                 is ObdResponse.Data ->
                     if (!answer.hex.startsWith(DtcResponse.POSITIVE_READ)) {
                         problems += DtcProblem.UnexpectedAnswer(request, answer.hex)
@@ -105,9 +106,13 @@ class DeviceDtcRepository(
 
         when (val answer = obd.request(FrameId(ecu.fromId, CLEAR_ALL), pausePoller = false)) {
             is ObdResponse.Error -> DtcClearResult.Failed(DtcFailure.RequestFailed(answer.reason), problems)
+
             is ObdResponse.Data ->
-                if (answer.hex.startsWith(DtcResponse.POSITIVE_CLEAR)) DtcClearResult.Cleared(problems)
-                else DtcClearResult.Failed(DtcFailure.UnexpectedAnswer(answer.hex), problems)
+                if (answer.hex.startsWith(DtcResponse.POSITIVE_CLEAR)) {
+                    DtcClearResult.Cleared(problems)
+                } else {
+                    DtcClearResult.Failed(DtcFailure.UnexpectedAnswer(answer.hex), problems)
+                }
         }
     }
 
@@ -130,6 +135,7 @@ class DeviceDtcRepository(
         }
         when (val answer = obd.request(FrameId(ecu.fromId, ecu.startDiag), pausePoller = false)) {
             is ObdResponse.Error -> problems += DtcProblem.SessionNotStarted("error result [" + answer.reason + "]")
+
             is ObdResponse.Data ->
                 if (answer.hex.lowercase(Locale.getDefault()).startsWith(ecu.startDiag)) {
                     keepaliveDue = now()

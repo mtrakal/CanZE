@@ -114,7 +114,9 @@ class DeviceObdRepository(
             val message = if (pausePoller) poller.injectRequest(target) else poller.requestFrame(target)
             when {
                 message == null -> ObdResponse.Error("no answer")
+
                 message.isError -> ObdResponse.Error(message.getError() ?: "")
+
                 else -> {
                     if (updateFields) message.onMessageCompleteEvent()
                     ObdResponse.Data(message.getData())

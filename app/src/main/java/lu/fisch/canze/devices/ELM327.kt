@@ -21,10 +21,6 @@
 package lu.fisch.canze.devices
 
 import java.io.IOException
-import lu.fisch.canze.data.connection.AppConnectionRestart
-import lu.fisch.canze.domain.connection.ConnectionRestart
-import lu.fisch.canze.domain.logging.AppLog
-import lu.fisch.canze.domain.logging.Logger
 import java.util.Locale
 import java.util.concurrent.FutureTask
 import java.util.function.Consumer
@@ -37,8 +33,12 @@ import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
 import lu.fisch.canze.bluetooth.BluetoothManager
+import lu.fisch.canze.data.connection.AppConnectionRestart
 import lu.fisch.canze.devices.transport.BluetoothTransport
 import lu.fisch.canze.devices.transport.ElmTransport
+import lu.fisch.canze.domain.connection.ConnectionRestart
+import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.messages.UserMessage
@@ -70,9 +70,7 @@ class ELM327 @JvmOverloads constructor(
     /* ----------------------------------------------------------------
      * Connection
      \ -------------------------------------------------------------- */
-    override fun usesBluetoothManager(): Boolean {
-        return transport is BluetoothTransport
-    }
+    override fun usesBluetoothManager(): Boolean = transport is BluetoothTransport
 
     // a getter, not an initializer: the transport state changes over time
     override val isConnected: Boolean
@@ -128,8 +126,11 @@ class ELM327 @JvmOverloads constructor(
         val connected = transport.connect()
         logger.i("ELM327: connect " + transport.name + " > " + connected)
         if (directConnectionListener != null) {
-            if (connected) directConnectionListener?.onAfterConnect(null)
-            else directConnectionListener?.onAfterDisconnect()
+            if (connected) {
+                directConnectionListener?.onAfterConnect(null)
+            } else {
+                directConnectionListener?.onAfterDisconnect()
+            }
         }
         return connected
     }
@@ -154,21 +155,23 @@ class ELM327 @JvmOverloads constructor(
         messages.show(UserMessage.Resource(R.string.message_HardResetFailed, MessageLevel.DONGLE))
         logger.w("ELM327: Hard reset failed, restarting connection ...")
 
-        ///----- WE ARE HERE INSIDE THE POLLER THREAD, SO
-        ///----- JOINING CAN'T WORK!
+        // /----- WE ARE HERE INSIDE THE POLLER THREAD, SO
+        // /----- JOINING CAN'T WORK!
 
         // ... but we don't want the next request to happen,
         // so we need to stop the poller here anyway, but
         // DO NOT JOIN IT!
         isPollerActive = false
 
-        (Thread(object : Runnable {
-            override fun run() {
-                // -- give up and restart the connection, keeping the registered fields
-                logger.i("ELM327: restarting the connection")
-                connectionRestart.restart()
-            }
-        })).start()
+        (
+            Thread(object : Runnable {
+                override fun run() {
+                    // -- give up and restart the connection, keeping the registered fields
+                    logger.i("ELM327: restarting the connection")
+                    connectionRestart.restart()
+                }
+            })
+            ).start()
 
         return false
     }
@@ -322,7 +325,14 @@ class ELM327 @JvmOverloads constructor(
         } else if (flowControlSupported) {
             // a v2.x or unknown version that passed initialisation: most likely a clone, but it
             // does the job. Do not set lastInitProblem, as it did work
-            messages.show(UserMessage.Text(MainActivity.getStringSingle(R.string.message_ELMReady) + " [" + response.replace("\r", " ").trim { it <= ' ' } + "]", MessageLevel.DONGLE))
+            messages.show(
+                UserMessage.Text(
+                    MainActivity.getStringSingle(R.string.message_ELMReady) + " [" + response.replace("\r", " ").trim {
+                        it <= ' '
+                    } + "]",
+                    MessageLevel.DONGLE,
+                ),
+            )
         } else {
             lastInitProblem = MainActivity.getStringSingle(R.string.message_ELMUnknown)
             messages.show(UserMessage.Text(lastInitProblem + " (no custom flow control)", MessageLevel.DONGLE))
@@ -434,7 +444,7 @@ class ELM327 @JvmOverloads constructor(
      * resets, where the answer may contain an echo, empty lines and several text lines. Once an
      * OK or ? is in, only a short grace period is given for the prompt, as some clones are sloppy
      * with it.
-     * 
+     *
      * @return the answer without prompt, line ends normalized to \r. Empty on no answer at all.
      */
     private fun sendAndWaitForPrompt(command: String?, timeout: Int): String {
@@ -461,7 +471,7 @@ class ELM327 @JvmOverloads constructor(
                         return readBuffer.toString()
                     }
                     if (ch == '\n') ch = '\r'
-                    if (ch.code == 0) continue  // some clones send NUL bytes
+                    if (ch.code == 0) continue // some clones send NUL bytes
 
                     readBuffer.append(ch)
                     if (readBuffer.length > 1000) break // babbling, give up
@@ -489,7 +499,7 @@ class ELM327 @JvmOverloads constructor(
      * Send a command (or nothing if command is null) and read answerLinesCount non empty lines.
      * Empty lines, echoed commands and stale prompts are skipped, spaces are removed. A prompt
      * after data means the ELM is done, so we stop even if we got less lines than expected.
-     * 
+     *
      * @return the lines, each terminated by \r. Empty on timeout.
      */
     private fun sendAndWaitForAnswer(command: String?, answerLinesCount: Int): String {
@@ -700,9 +710,13 @@ class ELM327 @JvmOverloads constructor(
         // frames to isotp frames.
         // if (!initCommandExpectOk("atar")) someThingWrong |= true;
         hexData = hexData.trim { it <= ' ' }
-        if (hexData.isEmpty()) return Message(frame, "-E-data empty", true)
-        else if (!isHex(hexData)) return Message(frame, "-E-unexpected answer:" + hexData, true)
-        else return Message(frame, hexData, false)
+        if (hexData.isEmpty()) {
+            return Message(frame, "-E-data empty", true)
+        } else if (!isHex(hexData)) {
+            return Message(frame, "-E-unexpected answer:" + hexData, true)
+        } else {
+            return Message(frame, hexData, false)
+        }
     }
 
     @Synchronized
@@ -742,8 +756,11 @@ class ELM327 @JvmOverloads constructor(
                     // set prio using AT CP
                     if (cpSupported) {
                         val result = sendAt("atcp" + frame.toIdHexMSB)
-                        if (result == AT_UNSUPPORTED) cpSupported = false
-                        else if (result != AT_OK) return Message(frame, "-E-Problem sending atcp command", true)
+                        if (result == AT_UNSUPPORTED) {
+                            cpSupported = false
+                        } else if (result != AT_OK) {
+                            return Message(frame, "-E-Problem sending atcp command", true)
+                        }
                     }
                 }
             } else {
@@ -809,8 +826,11 @@ class ELM327 @JvmOverloads constructor(
                 if (startIndex > outgoingLength) startIndex = outgoingLength
                 endIndex += 14
                 if (endIndex > outgoingLength) endIndex = outgoingLength
-                if (next == 15) next = 0
-                else next++
+                if (next == 15) {
+                    next = 0
+                } else {
+                    next++
+                }
             }
         }
 
@@ -874,8 +894,11 @@ class ELM327 @JvmOverloads constructor(
                         } else {
                             return Message(frame, "-E-ISOTP rx out of sequence:" + hexDataLine, true)
                         }
-                        if (next == 15) next = 0
-                        else next++
+                        if (next == 15) {
+                            next = 0
+                        } else {
+                            next++
+                        }
                     }
                 }
             }
@@ -886,7 +909,6 @@ class ELM327 @JvmOverloads constructor(
             }
         }
 
-
         // There was spurious error here, that immediately sending another command STOPPED the still not entirely finished ISO-TP command.
         // It was probably still sending "OK>" or just ">". So, the next command files and if it was i.e. an atcra f a free frame capture,
         // the following ATMA immediately overwhelmed the ELM as no filter was set.
@@ -896,10 +918,20 @@ class ELM327 @JvmOverloads constructor(
 
         // Having less data than specified in length is actually an error, but at least we do not need so substr it
         // if there is more data than specified in length, that is OK (filler bytes in the last frame), so cut those away
-        hexData = if (hexData.length <= len) hexData.trim { it <= ' ' }.lowercase(Locale.getDefault()) else hexData.substring(0, len).trim { it <= ' ' }.lowercase(Locale.getDefault())
+        hexData =
+            if (hexData.length <=
+                len
+            ) {
+                hexData.trim { it <= ' ' }.lowercase(Locale.getDefault())
+            } else {
+                hexData.substring(0, len).trim { it <= ' ' }.lowercase(Locale.getDefault())
+            }
 
-        if (hexData.isEmpty()) return Message(frame, "-E-ISOTP rx data empty", true)
-        else return Message(frame, hexData.lowercase(Locale.getDefault()), false)
+        if (hexData.isEmpty()) {
+            return Message(frame, "-E-ISOTP rx data empty", true)
+        } else {
+            return Message(frame, hexData.lowercase(Locale.getDefault()), false)
+        }
     }
 
     override fun stopAndJoin() {
@@ -951,16 +983,12 @@ class ELM327 @JvmOverloads constructor(
             directConnectionListener = listener
         }
 
-        private fun isEcho(content: String, command: String?): Boolean {
-            return command != null && content.equals(command.replace(" ", ""), ignoreCase = true)
-        }
+        private fun isEcho(content: String, command: String?): Boolean = command != null && content.equals(command.replace(" ", ""), ignoreCase = true)
 
-        private fun printable(s: String): String {
-            return s.replace("\r", "<cr>").replace(" ", "<sp>")
-        }
+        private fun printable(s: String): String = s.replace("\r", "<cr>").replace(" ", "<sp>")
 
         /* ----------------------------------------------------------------
-     * Diagnostics
+         * Diagnostics
      \ -------------------------------------------------------------- */
         private const val DIAG_REQUEST_TIMEOUT = 3000
         private const val DIAG_MONITOR_TIME = 2000

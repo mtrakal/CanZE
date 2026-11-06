@@ -36,14 +36,14 @@ import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
 /**
- * 
+ *
  * @author robertfisch
  */
 open class Plotter : Drawable {
     protected var values: ArrayList<Double?> = ArrayList<Double?>()
 
-    //protected ArrayList<Double> minValues = new ArrayList<>();
-    //protected ArrayList<Double> maxValues = new ArrayList<>();
+    // protected ArrayList<Double> minValues = new ArrayList<>();
+    // protected ArrayList<Double> maxValues = new ArrayList<>();
     // own list (shadowed Drawable.sids in Java): the order is the index into values
     protected var plotSids: ArrayList<String?> = ArrayList<String?>()
 
@@ -77,11 +77,10 @@ open class Plotter : Drawable {
         }
     }
 
-
     override fun draw(g: Graphics) {
         // black border
-        //g.setColor(Color.BLACK);
-        //g.drawRect(x, y, width, height);
+        // g.setColor(Color.BLACK);
+        // g.drawRect(x, y, width, height);
 
         // background
 
@@ -91,7 +90,6 @@ open class Plotter : Drawable {
         // black border
         g.setColor(foreground)
         g.drawRect(x, y, width, height)
-
 
         // calculate fill height
         val fillHeight = ((value - min) / (max - min).toDouble() * (height - 1)).toInt()
@@ -172,7 +170,7 @@ open class Plotter : Drawable {
         {
             g.drawLine(x, 1, x, graphHeight + 5);
         }
-        */
+         */
 
         /*
         AppLog.d("Values "+values.size());
@@ -235,9 +233,9 @@ open class Plotter : Drawable {
                 lastY=my;
             }
         }
-        */
+         */
         // values
-        //AppLog.d("PLOTTER SIZE: "+values.size());
+        // AppLog.d("PLOTTER SIZE: "+values.size());
         if (values.size > 0) {
             val w = barWidth.toDouble() / values.size
             val h = height.toDouble() / (max - min)
@@ -257,8 +255,8 @@ open class Plotter : Drawable {
                 if (values.get(i)!! > max) max = values.get(i)!!
 
                 try {
-                    //AppLog.d("Value "+i+": "+values.get(i));
-                    //AppLog.d("Value "+i+": "+values.get(i)+" Max: "+getMax()+" Min: "+getMin()+" height: "+getHeight()+" h: "+h);
+                    // AppLog.d("Value "+i+": "+values.get(i));
+                    // AppLog.d("Value "+i+": "+values.get(i)+" Max: "+getMax()+" Min: "+getMin()+" height: "+getHeight()+" h: "+h);
                     val mx = w / 2 + i * w
                     val my = height - (values.get(i)!! - min) * h
                     val rayon = 2
@@ -268,7 +266,7 @@ open class Plotter : Drawable {
                             x + width - barWidth + lastX.toInt(),
                             y + lastY.toInt(),
                             x + width - barWidth + mx.toInt(),
-                            y + my.toInt()
+                            y + my.toInt(),
                         )
                     }
                     lastX = mx
@@ -313,23 +311,25 @@ open class Plotter : Drawable {
 
     override fun onFieldUpdateEvent(field: Field) {
         // only take data fofr valid cars
-        //AppLog.d("Plotter: "+field.getSID()+" --> "+field.getValue());
-        //AppLog.d("Car = "+MainActivity.car+" / "+field.getCar()+" / "+field.isCar(MainActivity.car));
+        // AppLog.d("Plotter: "+field.getSID()+" --> "+field.getValue());
+        // AppLog.d("Car = "+MainActivity.car+" / "+field.getCar()+" / "+field.isCar(MainActivity.car));
 
         if (field.isCar(MainActivity.car)) {
             val sid = field.sID
 
-            //AppLog.d("!! Plotter: "+sid+" --> "+field.getValue());
+            // AppLog.d("!! Plotter: "+sid+" --> "+field.getValue());
             val index = plotSids.indexOf(sid)
             if (index == -1) {
                 values.add(field.getValue())
                 plotSids.add(sid)
 
-                //minValues.add(CanzeDataSource.getInstance().getMin(sid));
-                //maxValues.add(CanzeDataSource.getInstance().getMax(sid));
-            } else setValue(index, field.getValue())
+                // minValues.add(CanzeDataSource.getInstance().getMin(sid));
+                // maxValues.add(CanzeDataSource.getInstance().getMax(sid));
+            } else {
+                setValue(index, field.getValue())
+            }
             // only repaint if the last field has been updated
-            //if(index==plotSids.size()-1)
+            // if(index==plotSids.size()-1)
             super.onFieldUpdateEvent(field)
         }
     }
@@ -344,13 +344,13 @@ open class Plotter : Drawable {
         // to synchronize "values"
         synchronized(values) {
             values.clear()
-            //maxValues.clear();
-            //minValues.clear();
+            // maxValues.clear();
+            // minValues.clear();
             for (s in plotSids.indices) {
                 val sid = plotSids.get(s)
                 values.add((CanzeDataSource.instance?.getLast(sid) ?: Double.NaN))
-                //maxValues.add(CanzeDataSource.getInstance().getMax(sid));
-                //minValues.add(CanzeDataSource.getInstance().getMin(sid));
+                // maxValues.add(CanzeDataSource.getInstance().getMax(sid));
+                // minValues.add(CanzeDataSource.getInstance().getMin(sid));
             }
         }
     }
@@ -359,8 +359,8 @@ open class Plotter : Drawable {
         val gson = Gson()
         val data = ArrayList<ArrayList<Double?>?>()
         data.add(values.clone() as ArrayList<Double?>)
-        //data.add((ArrayList<Double>) minValues.clone());
-        //data.add((ArrayList<Double>) maxValues.clone());
+        // data.add((ArrayList<Double>) minValues.clone());
+        // data.add((ArrayList<Double>) maxValues.clone());
         return gson.toJson(data)
     }
 
@@ -370,11 +370,11 @@ open class Plotter : Drawable {
 
         val data = gson.fromJson<ArrayList<ArrayList<Double?>>>(json, fooType)
         values = data.get(0)
-        //minValues=data.get(1);
-        //maxValues=data.get(2);
-    } //unused and faulty anyway as the size of plotSids and values may now divert
-    //public void setValues(ArrayList<Double> values)
-    //{
+        // minValues=data.get(1);
+        // maxValues=data.get(2);
+    } // unused and faulty anyway as the size of plotSids and values may now divert
+    // public void setValues(ArrayList<Double> values)
+    // {
     //    this.values     = values;
-    //}
+    // }
 }

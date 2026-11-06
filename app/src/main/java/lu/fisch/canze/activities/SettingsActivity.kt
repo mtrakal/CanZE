@@ -36,7 +36,6 @@ import android.graphics.Point
 import android.hardware.usb.UsbManager
 import android.os.Build
 import android.os.Bundle
-import androidx.activity.OnBackPressedCallback
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
@@ -45,6 +44,7 @@ import android.text.Html
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.ArrayAdapter
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
@@ -88,13 +88,16 @@ class SettingsActivity : AppCompatActivity() {
             actionBar.setDisplayHomeAsUpEnabled(true)
         }
         // targetSdk 36 does not call onBackPressed (predictive back): save on the back gesture here
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                settingsFragment?.saveSettings()
-                MainActivity.getInstance().handleDarkMode()
-                finish()
-            }
-        })
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    settingsFragment?.saveSettings()
+                    MainActivity.getInstance().handleDarkMode()
+                    finish()
+                }
+            },
+        )
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
@@ -176,7 +179,7 @@ class SettingsActivity : AppCompatActivity() {
                     super.onDetach();
                     // saveSettings();
                 }
-        */
+         */
         private fun bindSettingsEvents() {
             // On BT device choice
             findPreference<Preference>(SETTING_DEVICE_CHOICE)?.onPreferenceChangeListener = object : Preference.OnPreferenceChangeListener {
@@ -220,7 +223,7 @@ class SettingsActivity : AppCompatActivity() {
                         val size = Point()
                         display.getSize(size)
                         var width = size.x.toFloat()
-                        //int height = size.y;
+                        // int height = size.y;
                         width = width / resources.displayMetrics.density * resources.displayMetrics.scaledDensity
                         if (width <= 480) {
                             yes = MainActivity.getStringSingle(string.default_Yes)
@@ -237,14 +240,17 @@ class SettingsActivity : AppCompatActivity() {
                         alertDialogBuilder
                             .setMessage(MainActivity.getStringSingle(string.prompt_WarningDriving))
                             .setCancelable(true)
-                            .setPositiveButton(yes, object : DialogInterface.OnClickListener {
-                                override fun onClick(dialog: DialogInterface, id: Int) {
-                                    // if this button is clicked, close
-                                    // current activity
-                                    setSwitchPreferenceStatus(preference, SETTING_SECURITY_SAFE_MODE, false)
-                                    dialog.cancel()
-                                }
-                            })
+                            .setPositiveButton(
+                                yes,
+                                object : DialogInterface.OnClickListener {
+                                    override fun onClick(dialog: DialogInterface, id: Int) {
+                                        // if this button is clicked, close
+                                        // current activity
+                                        setSwitchPreferenceStatus(preference, SETTING_SECURITY_SAFE_MODE, false)
+                                        dialog.cancel()
+                                    }
+                                },
+                            )
                             .setNegativeButton(
                                 no,
                                 object : DialogInterface.OnClickListener {
@@ -254,7 +260,8 @@ class SettingsActivity : AppCompatActivity() {
                                         setSwitchPreferenceStatus(preference, SETTING_SECURITY_SAFE_MODE, true)
                                         dialog.cancel()
                                     }
-                                })
+                                },
+                            )
 
                         // create alert dialog
                         val alertDialog = alertDialogBuilder.create()
@@ -282,7 +289,7 @@ class SettingsActivity : AppCompatActivity() {
                         val size = Point()
                         display.getSize(size)
                         var width = size.x.toFloat()
-                        //int height = size.y;
+                        // int height = size.y;
                         width = width / resources.displayMetrics.scaledDensity
                         if (width <= 480) {
                             yes = MainActivity.getStringSingle(string.default_Yes)
@@ -299,14 +306,17 @@ class SettingsActivity : AppCompatActivity() {
                         alertDialogBuilder
                             .setMessage(Html.fromHtml(MainActivity.getStringSingle(string.prompt_BluetoothOn)))
                             .setCancelable(true)
-                            .setPositiveButton(yes, object : DialogInterface.OnClickListener {
-                                override fun onClick(dialog: DialogInterface, id: Int) {
-                                    // if this button is clicked, close
-                                    // current activity
-                                    setSwitchPreferenceStatus(preference, SETTING_DEVICE_USE_BACKGROUND_MODE, true)
-                                    dialog.cancel()
-                                }
-                            })
+                            .setPositiveButton(
+                                yes,
+                                object : DialogInterface.OnClickListener {
+                                    override fun onClick(dialog: DialogInterface, id: Int) {
+                                        // if this button is clicked, close
+                                        // current activity
+                                        setSwitchPreferenceStatus(preference, SETTING_DEVICE_USE_BACKGROUND_MODE, true)
+                                        dialog.cancel()
+                                    }
+                                },
+                            )
                             .setNegativeButton(
                                 no,
                                 object : DialogInterface.OnClickListener {
@@ -316,7 +326,8 @@ class SettingsActivity : AppCompatActivity() {
                                         setSwitchPreferenceStatus(preference, SETTING_DEVICE_USE_BACKGROUND_MODE, false)
                                         dialog.cancel()
                                     }
-                                })
+                                },
+                            )
 
                         // create alert dialog
                         val alertDialog = alertDialogBuilder.create()
@@ -387,14 +398,17 @@ class SettingsActivity : AppCompatActivity() {
                         alertDialogBuilder
                             .setMessage(Html.fromHtml(MainActivity.getStringSingle(string.prompt_NoSd)))
                             .setCancelable(true)
-                            .setPositiveButton("OK", object : DialogInterface.OnClickListener {
-                                override fun onClick(dialog: DialogInterface, id: Int) {
-                                    // if this button is clicked, close
-                                    // current activity
-                                    setSwitchPreferenceStatus(((preference as SwitchPreference?)!!), SETTING_LOGGING_DEBUG_LOG, false)
-                                    dialog.cancel()
-                                }
-                            })
+                            .setPositiveButton(
+                                "OK",
+                                object : DialogInterface.OnClickListener {
+                                    override fun onClick(dialog: DialogInterface, id: Int) {
+                                        // if this button is clicked, close
+                                        // current activity
+                                        setSwitchPreferenceStatus(((preference as SwitchPreference?)!!), SETTING_LOGGING_DEBUG_LOG, false)
+                                        dialog.cancel()
+                                    }
+                                },
+                            )
 
                         // create alert dialog
                         val alertDialog = alertDialogBuilder.create()
@@ -425,14 +439,17 @@ class SettingsActivity : AppCompatActivity() {
                         alertDialogBuilder
                             .setMessage(Html.fromHtml(MainActivity.getStringSingle(string.prompt_NoSd)))
                             .setCancelable(true)
-                            .setPositiveButton("OK", object : DialogInterface.OnClickListener {
-                                override fun onClick(dialog: DialogInterface, id: Int) {
-                                    // if this button is clicked, close
-                                    // current activity
-                                    setSwitchPreferenceStatus(((preference as SwitchPreference?)!!), SETTING_LOGGING_FIELDS_LOG, false)
-                                    dialog.cancel()
-                                }
-                            })
+                            .setPositiveButton(
+                                "OK",
+                                object : DialogInterface.OnClickListener {
+                                    override fun onClick(dialog: DialogInterface, id: Int) {
+                                        // if this button is clicked, close
+                                        // current activity
+                                        setSwitchPreferenceStatus(((preference as SwitchPreference?)!!), SETTING_LOGGING_FIELDS_LOG, false)
+                                        dialog.cancel()
+                                    }
+                                },
+                            )
 
                         // create alert dialog
                         val alertDialog = alertDialogBuilder.create()
@@ -474,7 +491,7 @@ class SettingsActivity : AppCompatActivity() {
 
             if (deviceNameValue.lowercase(Locale.getDefault()).startsWith(DEVICE_NAME_HTTP_GATEWAY)) {
                 devicesList?.setValue(DEVICE_TYPE_HTTP_GATEWAY)
-                //deviceAddressValue = settings.getString(SETTING_DEVICE_HTTP_GATEWAY, "");
+                // deviceAddressValue = settings.getString(SETTING_DEVICE_HTTP_GATEWAY, "");
             } else if (deviceTypeValue == DEVICE_TYPE_ELM_WIFI || deviceAddressValue.startsWith(WifiTransport.ADDRESS_PREFIX)) {
                 devicesList?.setValue(DEVICE_VALUE_WIFI)
             } else if (deviceTypeValue == DEVICE_TYPE_USB || deviceAddressValue.startsWith("USB:")) {
@@ -490,7 +507,7 @@ class SettingsActivity : AppCompatActivity() {
             applyDeviceSettings(
                 settings.getString(SETTING_DEVICE_NAME, "") ?: "",
                 deviceAddressValue,
-                false
+                false,
             )
         }
 
@@ -532,16 +549,18 @@ class SettingsActivity : AppCompatActivity() {
             try {
                 // Gradle reuses the configured TIMESTAMP across local builds, so for debug builds
                 // the install time tells better which build is running
-                val buildTime = if (BuildConfig.DEBUG)
+                val buildTime = if (BuildConfig.DEBUG) {
                     requireContext().packageManager.getPackageInfo(requireContext().packageName, 0).lastUpdateTime
-                else
+                } else {
                     BuildConfig.TIMESTAMP
+                }
                 val buildDate = Date(buildTime)
                 val sdf = SimpleDateFormat(MainActivity.getStringSingle(string.format_YMDHM), Locale.getDefault())
                 val version: String =
-                    MainActivity.getStringSingle(string.version) + BuildConfig.VERSION_NAME + " (" + BuildConfig.BUILD_TYPE + "-" + BuildConfig.BRANCH + ") " + MainActivity.getStringSingle(
-                        string.build
-                    ) + sdf.format(buildDate)
+                    MainActivity.getStringSingle(string.version) + BuildConfig.VERSION_NAME + " (" + BuildConfig.BUILD_TYPE + "-" + BuildConfig.BRANCH + ") " +
+                        MainActivity.getStringSingle(
+                            string.build,
+                        ) + sdf.format(buildDate)
                 versionInfo?.title = version
             } catch (e: Exception) {
                 Crashlytics.logException(e)
@@ -675,8 +694,8 @@ class SettingsActivity : AppCompatActivity() {
                 // Set device type and disable field
                 deviceType?.setValue(DEVICE_TYPE_HTTP_GATEWAY)
                 deviceType?.isEnabled = false
-            } else if (choiceValue.startsWith(WifiTransport.ADDRESS_PREFIX)
-                || (!isUserSelection && DEVICE_TYPE_ELM_WIFI == settings.getString(SETTING_DEVICE_TYPE, ""))
+            } else if (choiceValue.startsWith(WifiTransport.ADDRESS_PREFIX) ||
+                (!isUserSelection && DEVICE_TYPE_ELM_WIFI == settings.getString(SETTING_DEVICE_TYPE, ""))
             ) {
                 // WiFi dongle selected. Keep an address the user has entered before
                 val storedAddress: String = settings.getString(SETTING_DEVICE_ADDRESS, "") ?: ""
@@ -768,11 +787,10 @@ class SettingsActivity : AppCompatActivity() {
             fillDeviceList() // if no BT, still allow the http devices
         }
 
-        private fun bleScanPermissions(): Array<String> {
-            return if (Build.VERSION.SDK_INT > Build.VERSION_CODES.R)
-                arrayOf<String>(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
-            else
-                arrayOf<String>(Manifest.permission.ACCESS_FINE_LOCATION)
+        private fun bleScanPermissions(): Array<String> = if (Build.VERSION.SDK_INT > Build.VERSION_CODES.R) {
+            arrayOf<String>(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+        } else {
+            arrayOf<String>(Manifest.permission.ACCESS_FINE_LOCATION)
         }
 
         @Suppress("deprecation")
@@ -821,25 +839,27 @@ class SettingsActivity : AppCompatActivity() {
 
             val callback: ScanCallback = object : ScanCallback() {
                 override fun onScanResult(callbackType: Int, result: ScanResult) {
-                    handler.post(Runnable {
-                        val address = BleTransport.ADDRESS_PREFIX + result.device.address
-                        if (addresses.contains(address)) return@Runnable
-                        var name = result.scanRecord?.deviceName
-                        if (name == null) {
-                            try {
-                                name = result.device.name
-                            } catch (e: SecurityException) {
-                                // keep it null
+                    handler.post(
+                        Runnable {
+                            val address = BleTransport.ADDRESS_PREFIX + result.device.address
+                            if (addresses.contains(address)) return@Runnable
+                            var name = result.scanRecord?.deviceName
+                            if (name == null) {
+                                try {
+                                    name = result.device.name
+                                } catch (e: SecurityException) {
+                                    // keep it null
+                                }
                             }
-                        }
-                        if (name == null || name.trim { it <= ' ' }.isEmpty()) return@Runnable  // OBD dongles always advertise a name
+                            if (name == null || name.trim { it <= ' ' }.isEmpty()) return@Runnable // OBD dongles always advertise a name
 
-                        val label = name.trim { it <= ' ' } + " (BLE)\n" + result.device.address
-                        val position = if (looksLikeObdDongle(name)) 0 else labels.size
-                        labels.add(position, label)
-                        addresses.add(position, address)
-                        listAdapter.notifyDataSetChanged()
-                    })
+                            val label = name.trim { it <= ' ' } + " (BLE)\n" + result.device.address
+                            val position = if (looksLikeObdDongle(name)) 0 else labels.size
+                            labels.add(position, label)
+                            addresses.add(position, address)
+                            listAdapter.notifyDataSetChanged()
+                        },
+                    )
                 }
 
                 override fun onScanFailed(errorCode: Int) {
@@ -861,20 +881,26 @@ class SettingsActivity : AppCompatActivity() {
 
             val dialog = AlertDialog.Builder(context)
                 .setTitle("Searching BLE dongles…")
-                .setAdapter(listAdapter, DialogInterface.OnClickListener { d: DialogInterface?, which: Int ->
-                    stopScan.run()
-                    selectBleDongle(labels.get(which)!!, addresses.get(which)!!)
-                })
+                .setAdapter(
+                    listAdapter,
+                    DialogInterface.OnClickListener { d: DialogInterface?, which: Int ->
+                        stopScan.run()
+                        selectBleDongle(labels.get(which)!!, addresses.get(which)!!)
+                    },
+                )
                 .setNegativeButton(android.R.string.cancel, null)
                 .setOnDismissListener(DialogInterface.OnDismissListener { d: DialogInterface? -> stopScan.run() })
                 .create()
             dialog.show()
 
             scanner.startScan(callback)
-            handler.postDelayed(Runnable {
-                stopScan.run()
-                if (dialog.isShowing) dialog.setTitle("BLE dongles found: " + labels.size)
-            }, BLE_SCAN_DURATION)
+            handler.postDelayed(
+                Runnable {
+                    stopScan.run()
+                    if (dialog.isShowing) dialog.setTitle("BLE dongles found: " + labels.size)
+                },
+                BLE_SCAN_DURATION,
+            )
         }
 
         private fun selectBleDongle(label: String, address: String) {
@@ -897,7 +923,7 @@ class SettingsActivity : AppCompatActivity() {
 
             val selectedIndex = -1
 
-            //int i = 0; // activateing the selection is now done in loadDeviceSettings
+            // int i = 0; // activateing the selection is now done in loadDeviceSettings
 
             // Get the bluetooth adapter
             val bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
@@ -918,9 +944,9 @@ class SettingsActivity : AppCompatActivity() {
                             // this will lint warning as getAliasName has @hide set.
                             val method = device.javaClass.getMethod("getAliasName")
                             // getMethod is supposed never to return null, but raise an exception instead
-                            //if (method != null) {
+                            // if (method != null) {
                             deviceAlias = method.invoke(device) as String?
-                            //}
+                            // }
                         } catch (e: Exception) {
                             // do nothing. Trapping here is no problem, as we already have the name
                         }
@@ -930,10 +956,10 @@ class SettingsActivity : AppCompatActivity() {
 
                         // Set selected index if the device equals the one in the settings
                         if (deviceAlias != null && deviceAlias == deviceName) {
-                            //selectedIndex = i; // plus one as HTTP is always first in list
-                            //MainActivity.debug("SELECT: found = "+i+" ("+deviceAlias+")");
+                            // selectedIndex = i; // plus one as HTTP is always first in list
+                            // MainActivity.debug("SELECT: found = "+i+" ("+deviceAlias+")");
                         }
-                        //i++;
+                        // i++;
                     }
                 }
             }
@@ -975,7 +1001,7 @@ class SettingsActivity : AppCompatActivity() {
                                 "USB: 0x%04x/0x%04x (Port %d)",
                                 device.vendorId,
                                 device.productId,
-                                port.portNumber
+                                port.portNumber,
                             )
                             val usbDeviceValue = "USB:" + device.deviceId + ":" + port.portNumber
 
@@ -988,7 +1014,7 @@ class SettingsActivity : AppCompatActivity() {
                 MainActivity.debug("Failed to enumerate USB devices: " + e.message)
             }
 
-            //if ("HTTP Gateway".equals(deviceName))
+            // if ("HTTP Gateway".equals(deviceName))
             //    selectedIndex = i;
 
             // Map the labels/values to the list
@@ -997,7 +1023,7 @@ class SettingsActivity : AppCompatActivity() {
             devicesList?.entryValues = listValues.toTypedArray<CharSequence?>()
 
             // Select the actual device
-            //devicesList.setValueIndex(selectedIndex == -1 ? i : selectedIndex);
+            // devicesList.setValueIndex(selectedIndex == -1 ? i : selectedIndex);
         }
 
         fun fillStartupActivityList() {
@@ -1087,7 +1113,7 @@ class SettingsActivity : AppCompatActivity() {
 
         private fun setSwitchPreferenceStatus(
             preference: SwitchPreference, setting: String?,
-            status: Boolean
+            status: Boolean,
         ) {
             val editor = settings.edit()
             preference.setChecked(status)
@@ -1179,7 +1205,7 @@ class SettingsActivity : AppCompatActivity() {
             "ZOE Ph2 R110/R135 (ZE50)",
             "DACIA SPRING",
             "TWINGO 3 Ph2 (unsupported)",
-            "TWIZY (unsupported)"
+            "TWIZY (unsupported)",
         )
         val CAR_MODELS_VALUES: Array<CharSequence?> = arrayOf<CharSequence?>(
             MainActivity.CAR_ZOE_Q210.toInt().toString(),
@@ -1189,7 +1215,7 @@ class SettingsActivity : AppCompatActivity() {
             MainActivity.CAR_X10PH2.toInt().toString(),
             MainActivity.CAR_SPRING.toInt().toString(),
             MainActivity.CAR_TWINGO.toInt().toString(),
-            MainActivity.CAR_TWIZY.toInt().toString()
+            MainActivity.CAR_TWIZY.toInt().toString(),
         )
 
         // Display contrast modes

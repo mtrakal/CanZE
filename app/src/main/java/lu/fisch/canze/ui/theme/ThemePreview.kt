@@ -33,8 +33,13 @@ internal fun TokenSheet() {
                 .forEach { Swatch(it) }
         }
         listOf(
-            CanzeTheme.text.tiny, CanzeTheme.text.small, CanzeTheme.text.body, CanzeTheme.text.medium,
-            CanzeTheme.text.large, CanzeTheme.text.value, CanzeTheme.text.valueHuge,
+            CanzeTheme.text.tiny,
+            CanzeTheme.text.small,
+            CanzeTheme.text.body,
+            CanzeTheme.text.medium,
+            CanzeTheme.text.large,
+            CanzeTheme.text.value,
+            CanzeTheme.text.valueHuge,
         ).forEach { Text("${it.fontSize}", color = c.onBackground, style = it) }
     }
 }

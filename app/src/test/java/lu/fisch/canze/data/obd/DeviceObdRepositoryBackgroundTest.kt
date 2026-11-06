@@ -1,5 +1,6 @@
 package lu.fisch.canze.data.obd
 
+import java.util.Collections
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,7 +15,6 @@ import lu.fisch.canze.domain.logging.RecordingLogger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import java.util.Collections
 
 /** Android Auto: application fields, and flows that follow a new device. */
 class DeviceObdRepositoryBackgroundTest {

@@ -35,11 +35,7 @@ import lu.fisch.canze.domain.settings.SettingsRepository
  * [settings] are read on first use, so a container without an Android context (unit tests) works
  * as long as nobody asks for them.
  */
-class AppContainer(
-    settingsProvider: () -> SharedPreferences,
-    val logger: Logger = AppLog,
-    val messages: UserMessages = AppMessages,
-) {
+class AppContainer(settingsProvider: () -> SharedPreferences, val logger: Logger = AppLog, val messages: UserMessages = AppMessages) {
     val fields: Fields
         get() = Fields.instance
 

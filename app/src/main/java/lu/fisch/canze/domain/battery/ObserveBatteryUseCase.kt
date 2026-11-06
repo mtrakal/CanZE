@@ -14,10 +14,7 @@ import lu.fisch.canze.domain.obd.ObdRepository
  * Pattern for the other screens: the use case knows which fields a screen needs and turns the
  * values into a domain model; the screen never sees `Field`s.
  */
-class ObserveBatteryUseCase(
-    private val obd: ObdRepository,
-    private val car: () -> Car,
-) {
+class ObserveBatteryUseCase(private val obd: ObdRepository, private val car: () -> Car) {
     operator fun invoke(): Flow<BatteryStatus> {
         val car = car()
         val cells = cellVoltageSids(car)

@@ -60,10 +60,10 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
 
     fun insert(field: Field) {
         if (!java.lang.Double.isNaN(field.getValue())) {
-            //AppLog.d("CanzeDataSource: inserting "+field.getValue()+" for "+field.getSID());
+            // AppLog.d("CanzeDataSource: inserting "+field.getValue()+" for "+field.getSID());
             val values = ContentValues()
             values.put("sid", field.sID)
-            //values.put("moment", Calendar.getInstance().getTimeInMillis());
+            // values.put("moment", Calendar.getInstance().getTimeInMillis());
             var iTime = Calendar.getInstance().timeInMillis
             // with the new dongle, fields may come in too fast, so let's
             // make sure we do not get an overflow >> very slow app reaction
@@ -73,11 +73,12 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
             values.put("value", field.getValue())
 
             // if this is really a new point, insert it
-            //if(getLastTime(field.getSID())!=iTime)
+            // if(getLastTime(field.getSID())!=iTime)
             val lastTP = lasts.get(field.sID)
             try {
-                if (lastTP == null || lastTP.date != iTime) database!!.insert("data", null, values)
-                else if (lastTP.value < field.getValue()) {
+                if (lastTP == null || lastTP.date != iTime) {
+                    database!!.insert("data", null, values)
+                } else if (lastTP.value < field.getValue()) {
                     // delete the value from the DB
                     delete(field.sID, iTime)
                     // insert a new value into the DB
@@ -103,7 +104,7 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
     fun clear() {
         try {
             dbHelper.reinit(database)
-            //database.rawQuery("DELETE FROM data",null);
+            // database.rawQuery("DELETE FROM data",null);
         } catch (e: Exception) {
             // do nothing
         }
@@ -123,11 +124,11 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
 
         try {
             val c = database!!.rawQuery("SELECT * FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null)
-            //AppLog.d("CanzeDataSource: getting last for "+sid);
+            // AppLog.d("CanzeDataSource: getting last for "+sid);
             c.moveToFirst()
             if (!c.isAfterLast) {
                 data = c.getDouble(c.getColumnIndexOrThrow("value"))
-                //AppLog.d("CanzeDataSource: got value "+data);
+                // AppLog.d("CanzeDataSource: got value "+data);
             }
             // make sure to close the cursor
             c.close()
@@ -143,11 +144,11 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
 
         try {
             val c = database!!.rawQuery("SELECT * FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null)
-            //AppLog.d("CanzeDataSource: getting last for "+sid);
+            // AppLog.d("CanzeDataSource: getting last for "+sid);
             c.moveToFirst()
             if (!c.isAfterLast) {
                 data = c.getLong(c.getColumnIndexOrThrow("moment"))
-                //AppLog.d("CanzeDataSource: got value "+data);
+                // AppLog.d("CanzeDataSource: got value "+data);
             }
             // make sure to close the cursor
             c.close()
@@ -163,11 +164,11 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
 
         try {
             val c = database!!.rawQuery("SELECT MAX(value) FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null)
-            //AppLog.d("CanzeDataSource: getting last for "+sid);
+            // AppLog.d("CanzeDataSource: getting last for "+sid);
             c.moveToFirst()
             if (!c.isAfterLast) {
                 data = c.getDouble(0)
-                //AppLog.d("CanzeDataSource: got value "+data);
+                // AppLog.d("CanzeDataSource: got value "+data);
             }
             // make sure to close the cursor
             c.close()
@@ -183,18 +184,17 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
 
         try {
             val c = database!!.rawQuery("SELECT MIN(value) FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null)
-            //AppLog.d("CanzeDataSource: getting last for "+sid);
+            // AppLog.d("CanzeDataSource: getting last for "+sid);
             c.moveToFirst()
             if (!c.isAfterLast) {
                 data = c.getDouble(0)
-                //AppLog.d("CanzeDataSource: got value "+data);
+                // AppLog.d("CanzeDataSource: got value "+data);
             }
             // make sure to close the cursor
             c.close()
         } catch (e: Exception) {
             // do nothing
         }
-
 
         return data
     }
@@ -208,7 +208,7 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
             while (!c.isAfterLast) {
                 val b = TimePoint(
                     c.getLong(c.getColumnIndexOrThrow("moment")),
-                    c.getDouble(c.getColumnIndexOrThrow("value"))
+                    c.getDouble(c.getColumnIndexOrThrow("value")),
                 )
                 data.add(b)
                 c.moveToNext()
@@ -230,21 +230,18 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
     }
 
     companion object {
-        private val LIMIT = (60 * 60 * 1000 // 1 h
-                ).toLong()
+        private val LIMIT = (60 * 60 * 1000).toLong() // 1 h
 
         // let it crash on the caller to see where it comes from
         // if (instance == null) throw new Error("Must call at least once with given context!");
         /*
-             * Singleton stuff
-             */
+         * Singleton stuff
+         */
         @JvmStatic
         var instance: CanzeDataSource? = null
             private set
 
         @JvmStatic
-        fun getInstance(context: Context?): CanzeDataSource {
-            return instance ?: CanzeDataSource(context).also { instance = it }
-        }
+        fun getInstance(context: Context?): CanzeDataSource = instance ?: CanzeDataSource(context).also { instance = it }
     }
 }

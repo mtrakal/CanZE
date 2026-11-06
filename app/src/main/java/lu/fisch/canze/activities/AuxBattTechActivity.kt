@@ -31,13 +31,17 @@ import lu.fisch.canze.interfaces.FieldListener
 
 // If you want to monitor changes, you must add a FieldListener to the fields.
 // For the simple activity, the easiest way is to implement it in the actitviy itself.
-class AuxBattTechActivity : CanzeActivity(), FieldListener, DebugListener {
-    //private final String[] charging_Status = MainActivity.getStringList(R.array.list_ChargingStatus2);
+class AuxBattTechActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
+    // private final String[] charging_Status = MainActivity.getStringList(R.array.list_ChargingStatus2);
     private val vehicle_Status: Array<String?>? = MainActivity.getStringList(
-        if (MainActivity.isPh2 || MainActivity.isSpring)
+        if (MainActivity.isPh2 || MainActivity.isSpring) {
             R.array.list_VehicleStatePh2
-        else
+        } else {
             R.array.list_VehicleState
+        },
     )
     private val aux_Status: Array<String?>? = MainActivity.getStringList(R.array.list_AuxStatus)
 
@@ -53,11 +57,10 @@ class AuxBattTechActivity : CanzeActivity(), FieldListener, DebugListener {
         addField(Sid.DcLoad, 1000)
         addField(Sid.AuxStatus, 1000)
         addField(Sid.VehicleState)
-        //addField(Sid.ChargingStatusDisplay, 1000);
+        // addField(Sid.ChargingStatusDisplay, 1000);
         addField(Sid.VoltageUnderLoad, 6000)
         addField(Sid.CurrentUnderLoad, 6000)
     }
-
 
     // This is the event fired as soon as this the registered fields are
     // getting updated by the corresponding reader class.
@@ -73,8 +76,11 @@ class AuxBattTechActivity : CanzeActivity(), FieldListener, DebugListener {
                 // get the text field
                 when (fieldId) {
                     Sid.Aux12V -> tv = findViewById<TextView?>(R.id.text12V)
+
                     Sid.Aux12A -> tv = findViewById<TextView?>(R.id.text12A)
+
                     Sid.DcLoad -> tv = findViewById<TextView?>(R.id.textDcLoad)
+
                     Sid.AuxStatus -> {
                         tv = findViewById<TextView?>(R.id.textAuxStatus)
                         value = field.getValue().toInt()
@@ -90,6 +96,7 @@ class AuxBattTechActivity : CanzeActivity(), FieldListener, DebugListener {
                     }
 
                     Sid.VoltageUnderLoad -> tv = findViewById<TextView?>(R.id.textVoltageLoad)
+
                     Sid.CurrentUnderLoad -> tv = findViewById<TextView?>(R.id.textCurrentLoad)
                 }
                 // set regular new content, all exeptions handled above

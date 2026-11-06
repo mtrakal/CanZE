@@ -37,19 +37,24 @@ import lu.fisch.canze.interfaces.FieldListener
 
 // If you want to monitor changes, you must add a FieldListener to the fields.
 // For the simple activity, the easiest way is to implement it in the actitviy itself.
-class ClimaTechActivity : CanzeActivity(), FieldListener, DebugListener {
+class ClimaTechActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     private val cooling_Status: Array<String?>? = MainActivity.getStringList(R.array.list_CoolingStatus)
     private val conditioning_Status: Array<String?>? = MainActivity.getStringList(
-        if (MainActivity.isPh2)
+        if (MainActivity.isPh2) {
             R.array.list_ConditioningStatusPh2
-        else
+        } else {
             R.array.list_ConditioningStatus
+        },
     )
     private val climate_Status: Array<String?>? = MainActivity.getStringList(
-        if (MainActivity.isPh2)
+        if (MainActivity.isPh2) {
             R.array.list_ClimateStatusPh2
-        else
+        } else {
             R.array.list_ClimateStatus
+        },
     )
     private val ptc_Relay: Array<String?>? = MainActivity.getStringList(R.array.list_PtcRelay)
 
@@ -66,7 +71,7 @@ class ClimaTechActivity : CanzeActivity(), FieldListener, DebugListener {
             initSpringListeners()
             return
         }
-        //if (MainActivity.isZOE()) {
+        // if (MainActivity.isZOE()) {
         addField(Sid.EngineFanSpeed, 0)
         // addListener(Sid.ChargingPower);
         addField(Sid.HvCoolingState, 0)
@@ -75,10 +80,10 @@ class ClimaTechActivity : CanzeActivity(), FieldListener, DebugListener {
         addField(Sid.BatteryConditioningMode, 0)
         addField(Sid.ClimaLoopMode, 0)
 
-        //addField(Sid.PtcRelay1, 1000);
-        //addField(Sid.PtcRelay2, 1000);
-        //addField(Sid.PtcRelay3, 1000);
-        //}
+        // addField(Sid.PtcRelay1, 1000);
+        // addField(Sid.PtcRelay2, 1000);
+        // addField(Sid.PtcRelay3, 1000);
+        // }
         val tv = findViewById<TextView>(R.id.textLabel_climatePower)
         if (MainActivity.isPh2) {
             addField(Sid.ThermalComfortPower, 0)
@@ -133,7 +138,6 @@ class ClimaTechActivity : CanzeActivity(), FieldListener, DebugListener {
         }
     }
 
-
     // This is the event fired as soon as this the registered fields are
     // getting updated by the corresponding reader class.
     override fun onFieldUpdateEvent(field: Field) {
@@ -152,7 +156,9 @@ class ClimaTechActivity : CanzeActivity(), FieldListener, DebugListener {
                 // get the text field
                 when (fieldId) {
                     Sid.EngineFanSpeed -> tv = findViewById<TextView?>(R.id.text_EFS)
+
                     Sid.DcPowerOut -> tv = findViewById<TextView?>(R.id.text_ClimatePower)
+
                     Sid.HvCoolingState -> {
                         value = field.getValue().toInt()
                         tv = findViewById<TextView?>(R.id.text_HCS)
@@ -161,7 +167,9 @@ class ClimaTechActivity : CanzeActivity(), FieldListener, DebugListener {
                     }
 
                     Sid.HvEvaporationTemp -> tv = findViewById<TextView?>(R.id.text_HET)
+
                     Sid.Pressure -> tv = findViewById<TextView?>(R.id.text_PRE)
+
                     Sid.BatteryConditioningMode -> {
                         value = field.getValue().toInt()
                         tv = findViewById<TextView?>(R.id.text_HCM)
@@ -183,8 +191,8 @@ class ClimaTechActivity : CanzeActivity(), FieldListener, DebugListener {
                     tv.text = String.format(Locale.getDefault(), "%.1f", field.getValue())
                 }
 
-                //tv = (TextView) findViewById(R.id.textDebug);
-                //tv.setText(fieldId);
+                // tv = (TextView) findViewById(R.id.textDebug);
+                // tv.setText(fieldId);
             }
         })
     }

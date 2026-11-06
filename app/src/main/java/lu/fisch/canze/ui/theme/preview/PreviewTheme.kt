@@ -30,7 +30,6 @@ internal fun PreviewTheme(
     }
 }
 
-
 @Composable
 internal fun Background(
     modifier: Modifier = Modifier,

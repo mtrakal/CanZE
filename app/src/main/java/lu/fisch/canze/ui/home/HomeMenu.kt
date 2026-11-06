@@ -45,12 +45,7 @@ sealed interface Label {
  * One button of the main menu. [activity] is the screen it opens (Compose or old activity, see
  * `ScreenIntents`); an invisible button keeps its place in the grid, as `View.INVISIBLE` did.
  */
-data class HomeButton(
-    val label: Label,
-    @DrawableRes val icon: Int,
-    val activity: Class<*>?,
-    val visible: Boolean = true,
-)
+data class HomeButton(val label: Label, @DrawableRes val icon: Int, val activity: Class<*>?, val visible: Boolean = true)
 
 /** One tab of the main menu (was a fragment): two buttons per row, the hint bar at the bottom. */
 data class HomePage(
@@ -124,8 +119,11 @@ object HomeMenu {
         icon = null,
         buttons = (0 until CUSTOM_BUTTONS).map { i ->
             val a = selected.getOrNull(i)
-            if (a == null) HomeButton(Label.Text(""), R.drawable.button_test, null, visible = false)
-            else HomeButton(Label.Text(a.title), a.drawable, a.classOf)
+            if (a == null) {
+                HomeButton(Label.Text(""), R.drawable.button_test, null, visible = false)
+            } else {
+                HomeButton(Label.Text(a.title), a.drawable, a.classOf)
+            }
         },
     )
 

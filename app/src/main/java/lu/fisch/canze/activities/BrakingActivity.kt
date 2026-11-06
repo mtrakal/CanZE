@@ -32,7 +32,10 @@ import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 
-class BrakingActivity : CanzeActivity(), FieldListener, DebugListener {
+class BrakingActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     private var frictionTorque = 0.0
     private var elecBrakeTorque = 0.0
 
@@ -76,7 +79,12 @@ class BrakingActivity : CanzeActivity(), FieldListener, DebugListener {
                         pb = findViewById<ProgressBar?>(R.id.pb_driver_torque_request)
                         pb?.progress = (frictionTorque + elecBrakeTorque).toInt()
                         tv = findViewById<TextView?>(R.id.text_driver_torque_request)
-                        if (tv != null) tv.text = String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), frictionTorque + elecBrakeTorque)
+                        if (tv !=
+                            null
+                        ) {
+                            tv.text =
+                                String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), frictionTorque + elecBrakeTorque)
+                        }
                     }
 
                     Sid.ElecBrakeTorque -> {
@@ -88,7 +96,12 @@ class BrakingActivity : CanzeActivity(), FieldListener, DebugListener {
                         pb = findViewById<ProgressBar?>(R.id.pb_driver_torque_request)
                         pb?.progress = (frictionTorque + elecBrakeTorque).toInt()
                         tv = findViewById<TextView?>(R.id.text_driver_torque_request)
-                        if (tv != null) tv.text = String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), frictionTorque + elecBrakeTorque)
+                        if (tv !=
+                            null
+                        ) {
+                            tv.text =
+                                String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), frictionTorque + elecBrakeTorque)
+                        }
                     }
                 }
             }

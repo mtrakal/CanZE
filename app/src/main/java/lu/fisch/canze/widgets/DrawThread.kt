@@ -30,13 +30,13 @@ import android.view.SurfaceHolder
 import lu.fisch.awt.Graphics
 
 class DrawThread // get handles to some important objects
-    (
+(
     /** Handle to the surface manager object we interact with  */
     private val mSurfaceHolder: SurfaceHolder,
     /** Handle to the application context, used to e.g. fetch Drawables.  */
     private val mContext: Context?,
     /** Message handler used by thread to interact with TextView  */
-    private val mHandler: Handler?
+    private val mHandler: Handler?,
 ) : Thread() {
     // indicates weather we are running or not
     var isRunning: Boolean = false
@@ -48,12 +48,10 @@ class DrawThread // get handles to some important objects
         this.drawable = item
     }
 
-
     private fun draw(c: Canvas) {
         if (this.isRunning) {
             // enable anti-aliasing
             c.drawFilter = PaintFlagsDrawFilter(1, Paint.ANTI_ALIAS_FLAG)
-
 
             // clean background
             val paint = Paint()

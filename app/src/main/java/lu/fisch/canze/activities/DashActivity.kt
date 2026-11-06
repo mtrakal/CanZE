@@ -30,7 +30,7 @@ import lu.fisch.canze.classes.Sid
 class DashActivity : CanzeActivity() {
     public override fun initListeners() {
         addField(Sid.TotalPotentialResistiveWheelsTorque, 7200)
-        //addField(Sid.Instant_Consumption, 0);
+        // addField(Sid.Instant_Consumption, 0);
         addField(Sid.TotalPositiveTorque, 0)
         addField(Sid.TotalNegativeTorque, 0)
     }

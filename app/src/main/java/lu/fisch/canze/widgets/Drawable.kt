@@ -35,12 +35,12 @@ import lu.fisch.canze.interfaces.DrawSurfaceInterface
 import lu.fisch.canze.interfaces.FieldListener
 
 /**
- * 
+ *
  * @author robertfisch
  */
 abstract class Drawable : FieldListener {
     /* --------------------------------
-      * Getters & setters
+     * Getters & setters
       \ ------------------------------ */
     var x: Int = 0
     var y: Int = 0
@@ -78,7 +78,6 @@ abstract class Drawable : FieldListener {
     var intervals: Intervals? = Intervals()
     var options: Options = Options()
 
-
     abstract fun draw(g: Graphics)
 
     fun isInside(p: Point): Boolean {
@@ -86,9 +85,7 @@ abstract class Drawable : FieldListener {
         return rect.contains(p)
     }
 
-    protected fun mkRad(degree: Double): Double {
-        return degree / 180.0 * Math.PI
-    }
+    protected fun mkRad(degree: Double): Double = degree / 180.0 * Math.PI
 
     override fun onFieldUpdateEvent(field: Field) {
         this.field = field
@@ -115,11 +112,9 @@ abstract class Drawable : FieldListener {
         // empty
     }
 
-
     open fun addField(sid: String?) {
         if (!sids.contains(sid)) {
             sids.add(sid)
         }
     }
-
 }

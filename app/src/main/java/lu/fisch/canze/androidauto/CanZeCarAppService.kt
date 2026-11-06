@@ -31,12 +31,8 @@ import androidx.car.app.validation.HostValidator
  * Displays EV data directly on the Android Auto screen.
  */
 class CanZeCarAppService : CarAppService() {
-    override fun onCreateSession(): Session {
-        return object : Session() {
-            override fun onCreateScreen(intent: Intent): Screen {
-                return CanZeCarScreen(carContext)
-            }
-        }
+    override fun onCreateSession(): Session = object : Session() {
+        override fun onCreateScreen(intent: Intent): Screen = CanZeCarScreen(carContext)
     }
 
     override fun createHostValidator(): HostValidator {

@@ -69,8 +69,11 @@ object AssetEcuDefinitions : EcuDefinitions {
 
     override fun hasFrame(frame: FrameId): Boolean {
         val responseId = frame.responseId
-        return if (responseId == null) Frames.instance.getById(frame.canId) != null
-        else Frames.instance.getById(frame.canId, responseId) != null
+        return if (responseId == null) {
+            Frames.instance.getById(frame.canId) != null
+        } else {
+            Frames.instance.getById(frame.canId, responseId) != null
+        }
     }
 
     override fun describe(code: String, flags: Int): Dtc = Dtc(

@@ -36,7 +36,10 @@ import lu.fisch.canze.interfaces.FieldListener
 
 // If you want to monitor changes, you must add a FieldListener to the fields.
 // For the simple activity, the easiest way is to implement it in the actitviy itself.
-class ChargingHistActivity : CanzeActivity(), FieldListener, DebugListener {
+class ChargingHistActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     private val charging_HistEnd: Array<String?>? = MainActivity.getStringList(R.array.list_ChargingHistEnd)
     private val charging_HistTyp: Array<String?>? = MainActivity.getStringList(R.array.list_ChargingHistTyp)
 
@@ -89,6 +92,7 @@ class ChargingHistActivity : CanzeActivity(), FieldListener, DebugListener {
                 // get the text column, select the row through the bit position
                 when (sidPreamble) {
                     Sid.Preamble_KM -> tv = findViewById<TextView?>(resources.getIdentifier("textKM" + ((264 - startBit.toInt()) / 24), "id", packageName))
+
                     Sid.Preamble_END -> {
                         tv = findViewById<TextView?>(resources.getIdentifier("textEND" + ((104 - startBit.toInt()) / 8), "id", packageName))
                         value = `val`.toInt()
@@ -116,15 +120,17 @@ class ChargingHistActivity : CanzeActivity(), FieldListener, DebugListener {
                     }
 
                     Sid.Preamble_SOC -> tv = findViewById<TextView?>(resources.getIdentifier("textSOC" + ((184 - startBit.toInt()) / 16), "id", packageName))
+
                     Sid.Preamble_TMP -> tv = findViewById<TextView?>(resources.getIdentifier("textTMP" + ((104 - startBit.toInt()) / 8), "id", packageName))
+
                     Sid.Preamble_DUR -> tv = findViewById<TextView?>(resources.getIdentifier("textDUR" + ((184 - startBit.toInt()) / 16), "id", packageName))
+
                     else -> when (field.sID) {
                         Sid.Total_kWh -> tv = findViewById<TextView?>(R.id.textTotKwh)
                         Sid.Total_Regen_kWh, Sid.Total_Spring_Regen_kWh -> tv = findViewById<TextView?>(R.id.textTotKwhRegen)
                         Sid.Counter_Full -> tv = findViewById<TextView?>(R.id.textCountFull)
                         Sid.Counter_Partial -> tv = findViewById<TextView?>(R.id.textCountPartial)
                     }
-
                 }
                 // set regular new content, all exeptions handled above
                 if (tv != null) {

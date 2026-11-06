@@ -62,7 +62,11 @@ class DeviceObdRepositoryTest {
     private val device = FakeDevice()
     private val frames = mapOf(FrameId(0x7ec, "622002") to frame)
     private val repository = DeviceObdRepository(
-        { device }, { fields[it.lowercase()] }, RecordingLogger(), { frames[it] }, Dispatchers.Unconfined,
+        { device },
+        { fields[it.lowercase()] },
+        RecordingLogger(),
+        { frames[it] },
+        Dispatchers.Unconfined,
     )
 
     private fun field(sid: String, responseId: String) =

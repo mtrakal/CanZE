@@ -71,7 +71,7 @@ class ColorRanges {
         }
         return result;
     }
-    */
+     */
     fun getColors(sid: String?): IntArray {
         val colors = ArrayList<Int?>()
         for (i in colorRanges.indices) {
@@ -79,13 +79,13 @@ class ColorRanges {
             if (colorRange.sid == sid) colors.add(decode(colorRange.color!!).androidColor)
         }
         val result = IntArray(colors.size)
-        //String debug = "Colors: ";
+        // String debug = "Colors: ";
         for (i in colors.indices) {
-            //debug+=", "+colors.get(i).toString();
+            // debug+=", "+colors.get(i).toString();
             result[i] = colors.get(i)!!
         }
-        //AppLog.d(debug);
-        //AppLog.d("Colors "+result.length);
+        // AppLog.d(debug);
+        // AppLog.d("Colors "+result.length);
         return result
     }
 
@@ -122,10 +122,10 @@ class ColorRanges {
         //AppLog.d(spacings);
         return result;
     }
-    */
+     */
     fun getSpacings(sid: String?, min: Int, max: Int): FloatArray {
         val values = ArrayList<Float?>()
-        //values.add(min+0f);
+        // values.add(min+0f);
         for (i in colorRanges.indices) {
             val colorRange = colorRanges.get(i)
             if (colorRange.sid == sid) {
@@ -144,18 +144,17 @@ class ColorRanges {
         // replace the last one with max
         if (values.size > 0) values.set(values.size - 1, max + 0f)
 
-        //values.add(max+0f);
+        // values.add(max+0f);
         val result = FloatArray(values.size)
-        //String debug = "Spacings: ";
+        // String debug = "Spacings: ";
         for (i in values.indices) {
             result[i] = (values.get(i)!! - min) / (max - min)
-            //debug+=", "+values.get(i);
+            // debug+=", "+values.get(i);
         }
-        //AppLog.d(debug);
-        //AppLog.d("Spacings "+result.length);
+        // AppLog.d(debug);
+        // AppLog.d("Spacings "+result.length);
         return result
     }
-
 
     val json: String
         get() = (Gson()).toJson(colorRanges.clone())

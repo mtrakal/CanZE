@@ -43,8 +43,8 @@ import lu.fisch.canze.domain.messages.UserMessages
  * This class defines an abstract device. It has to manage the device related
  * decoding of the incoming data as well as the data flow to the device or
  * whatever is needed to "talk" to it.
- * 
- * 
+ *
+ *
  * Created by robertfisch on 07.09.2015.
  */
 // the logger is injected; subclasses pass theirs on (default: AppLog)
@@ -61,6 +61,7 @@ abstract class Device(
     /* ----------------------------------------------------------------
      * Attributes
      \ -------------------------------------------------------------- */
+
     /**
      * A device will "monitor" or "request" a given number of fields from
      * the connected CAN-device, so this is the list of all fields that
@@ -84,7 +85,7 @@ abstract class Device(
      * The index of the actual field to query.
      * Loops over ther "fields" array
      */
-    //protected int fieldIndex = 0;
+    // protected int fieldIndex = 0;
     private var activityFieldIndex = 0
 
     internal var isPollerActive = false
@@ -102,12 +103,11 @@ abstract class Device(
      * Connection. By default a device talks through the BluetoothManager. Devices with their
      * own transport (USB, WiFi) override these.
      \ -------------------------------------------------------------- */
+
     /**
      * @return true if the connection is set up and torn down by the BluetoothManager
      */
-    open fun usesBluetoothManager(): Boolean {
-        return true
-    }
+    open fun usesBluetoothManager(): Boolean = true
 
     open val isConnected: Boolean
         get() = BluetoothManager.instance.isConnected
@@ -116,9 +116,7 @@ abstract class Device(
      * Open a connection that is not managed by the BluetoothManager. Blocking, never call this
      * from the UI thread.
      */
-    open fun connect(): Boolean {
-        return this.isConnected
-    }
+    open fun connect(): Boolean = this.isConnected
 
     open fun disconnect() {
         BluetoothManager.instance.disconnect()
@@ -127,6 +125,7 @@ abstract class Device(
     /* ----------------------------------------------------------------
      * Abstract methods (to be implemented in each "real" device)
      \ -------------------------------------------------------------- */
+
     /**
      * A device may need some initialisation before data can be requested.
      */
@@ -151,13 +150,16 @@ abstract class Device(
                                 deviceIsInitialized = true
                                 while (this@Device.isPollerActive) {
                                     // logger.i("Device: inside poller thread");
-                                    if (applicationFields.size + activityFieldsScheduled.size + activityFieldsAsFastAsPossible.size == 0
-                                        || !this@Device.isConnected
+                                    if (applicationFields.size + activityFieldsScheduled.size + activityFieldsAsFastAsPossible.size == 0 ||
+                                        !this@Device.isConnected
                                     ) {
                                         // logger.i("Device.poller: no work");
                                         try {
-                                            if (this@Device.isPollerActive) Thread.sleep(1000)
-                                            else return
+                                            if (this@Device.isPollerActive) {
+                                                Thread.sleep(1000)
+                                            } else {
+                                                return
+                                            }
                                         } catch (e: Exception) {
                                             // ignore a sleep exception
                                         }
@@ -165,7 +167,9 @@ abstract class Device(
                                         if (this@Device.isPollerActive) {
                                             logger.d("Device.poller: Doing next query")
                                             queryNextFilter()
-                                        } else return
+                                        } else {
+                                            return
+                                        }
                                     }
                                 }
                                 // dereference the poller thread (it i stopped now anyway!)
@@ -178,12 +182,14 @@ abstract class Device(
                                 if (this@Device.isPollerActive) {
                                     logger.i("Device.poller: restarting Bluetooth")
                                     // drop the connection (keeping the registered fields) and try again
-                                    (Thread(object : Runnable {
-                                        override fun run() {
-                                            connectionRestart.restart()
-                                            pollerThread = null // but we are still quitting the poller thread
-                                        }
-                                    })).start()
+                                    (
+                                        Thread(object : Runnable {
+                                            override fun run() {
+                                                connectionRestart.restart()
+                                                pollerThread = null // but we are still quitting the poller thread
+                                            }
+                                        })
+                                        ).start()
                                 }
                             }
                         }
@@ -207,7 +213,6 @@ abstract class Device(
         }
     }
 
-
     fun injectRequest(sid: String): Message? {
         val field = Fields.instance.getBySID(sid)
         if (field == null) return null
@@ -230,10 +235,7 @@ abstract class Device(
     }
 
     // stop the poller and request multiple frames (new!)
-    fun injectRequests(frames: Array<Frame?>): Message? {
-        return injectRequests(frames, false, false)
-    }
-
+    fun injectRequests(frames: Array<Frame?>): Message? = injectRequests(frames, false, false)
 
     // stop the poller and request multiple frames (new!)
     // this variant will be very useful for ie LoadAllData
@@ -346,7 +348,7 @@ abstract class Device(
 
                     // return it's index in the global registered field array
                     if (field.isDue(referenceTime)) {
-                        //logger.d(Calendar.getInstance().getTimeInMillis()/1000.+" > Chosing: "+field.getSID());
+                        // logger.d(Calendar.getInstance().getTimeInMillis()/1000.+" > Chosing: "+field.getSID());
                         logger.d("Device.getNextField (" + pollerThread?.id + "): applicationFields, " + field.sID)
                         return field
                     }
@@ -355,15 +357,16 @@ abstract class Device(
                 if (activityFieldsScheduled.size > 0) {
                     // get the first field (the one with the smallest lastRequest time
                     val field =
-                        Collections.min<Field>(activityFieldsScheduled, object : Comparator<Field> {
-                            override fun compare(lhs: Field, rhs: Field): Int {
-                                return (lhs.lastRequest + lhs.getInterval() - (rhs.lastRequest + rhs.getInterval())).toInt()
-                            }
-                        })
+                        Collections.min<Field>(
+                            activityFieldsScheduled,
+                            object : Comparator<Field> {
+                                override fun compare(lhs: Field, rhs: Field): Int = (lhs.lastRequest + lhs.getInterval() - (rhs.lastRequest + rhs.getInterval())).toInt()
+                            },
+                        )
 
                     // return it's index in the global registered field array
                     if (field.isDue(referenceTime)) {
-                        //logger.d(Calendar.getInstance().getTimeInMillis()/1000.+" > Chosing: "+field.getSID());
+                        // logger.d(Calendar.getInstance().getTimeInMillis()/1000.+" > Chosing: "+field.getSID());
                         logger.d("Device.getNextField (" + pollerThread?.id + "): activityFieldsScheduled, " + field.sID)
                         return field
                     }
@@ -376,7 +379,10 @@ abstract class Device(
                     return field
                 }
 
-                logger.d("Device.getNextField (" + pollerThread?.id + "): empty:" + applicationFields.size + " / " + activityFieldsScheduled.size + " / " + activityFieldsAsFastAsPossible.size)
+                logger.d(
+                    "Device.getNextField (" + pollerThread?.id + "): empty:" + applicationFields.size + " / " + activityFieldsScheduled.size + " / " +
+                        activityFieldsAsFastAsPossible.size,
+                )
                 return null
             }
         }
@@ -386,10 +392,10 @@ abstract class Device(
         pollerThread?.join()
     }
 
-
     /* ----------------------------------------------------------------
      * Methods (that will be inherited by any "real" device)
      \ -------------------------------------------------------------- */
+
     /**
      * This method clears the list of monitored fields,
      * but only the custom ones ...
@@ -409,7 +415,7 @@ abstract class Device(
      * any field with the same ID and the same responseID will be updated.
      * For this reason we don't need to query these fields multiple times
      * in one turn.
-     * 
+     *
      * @param _field the field to be tested
      * @return boolean  true if field's frame is already monitored
      */
@@ -448,7 +454,7 @@ abstract class Device(
     /**
      * Method to add a field to the list of monitored field.
      * The field is also immediately registered onto the device.
-     * 
+     *
      * @param field the field to be added
      */
     private fun addActivityField(field: Field) {
@@ -495,10 +501,10 @@ abstract class Device(
                 which has no known interval rate
         interval == INTERVAL_ONCE) (-2) is add, but remove after one successful execution (in the poller thread). This is very
                 useful for i.e. tester present messages
-        */
+         */
 
         var interval = interval
-        if (field.isSelfPropelled) { //if self propelled, do not add to queue
+        if (field.isSelfPropelled) { // if self propelled, do not add to queue
             return
         } else if (interval > INTERVAL_ASAP) { // interval is a ms value. Continue
             // Nothing
@@ -550,8 +556,8 @@ abstract class Device(
         synchronized(fields) {
             // only remove from the custom fields
             if (activityFieldsScheduled.remove(field)) {
-                //field.setInterval(Integer.MAX_VALUE);
-                //return; /*
+                // field.setInterval(Integer.MAX_VALUE);
+                // return; /*
                 // remove it from the database if it is not on the other list
                 if (!containsApplicationField(field) && !containsActivityFieldAsFastAsPossible(field)) {
                     fields.remove(field)
@@ -603,12 +609,11 @@ abstract class Device(
 
         // remove depenand fields
         // ATTENTION; remove the field, despite if it is used by some other VF or not!
-        //if(field.isVirtual())
-        //{
+        // if(field.isVirtual())
+        // {
         // may break something, so please do it manually if really needed!
-        //}
+        // }
     }
-
 
     /* ----------------------------------------------------------------
      * Methods (that will be inherited by any "real" device)
@@ -621,7 +626,9 @@ abstract class Device(
             // clean all filters (just to make sure)
             clearFields()
             logger.i("Device.init: done, reset")
-        } else logger.i("Device.init: done, noreset")
+        } else {
+            logger.i("Device.init: done, noreset")
+        }
     }
 
     /**
@@ -635,7 +642,9 @@ abstract class Device(
                 logger.i("Device.stopAndJoin: poller informed. Joining thread")
                 pollerThread?.join()
                 pollerThread = null
-            } else logger.i("Device.stopAndJoin: pollerThread is null")
+            } else {
+                logger.i("Device.stopAndJoin: pollerThread is null")
+            }
         } catch (e: Exception) {
             e.printStackTrace()
         }
@@ -645,7 +654,7 @@ abstract class Device(
     /**
      * Request a field from the device depending on the
      * type of field.
-     * 
+     *
      * @param frame the field to be requested
      * @return Message  containing the response or an error
      */
@@ -687,7 +696,7 @@ abstract class Device(
 
     /**
      * Request a free-frame type field from the device
-     * 
+     *
      * @param frame The frame requested
      * @return Message
      */
@@ -695,7 +704,7 @@ abstract class Device(
 
     /**
      * Request an ISO-TP frame type from the device
-     * 
+     *
      * @param frame The frame requested
      * @return Message
      */
@@ -711,7 +720,6 @@ abstract class Device(
 
         @JvmField
         val INTERVAL_ONCE: Int = -2 // one shot
-
 
         const val TOUGHNESS_HARD: Int = 0 // hardest reset possible (ie atz)
         const val TOUGHNESS_MEDIUM: Int = 1 // medium reset (i.e. atws)

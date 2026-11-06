@@ -1,6 +1,7 @@
 package lu.fisch.canze
 
 import android.content.SharedPreferences
+import java.lang.reflect.Proxy
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
@@ -9,7 +10,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
-import java.lang.reflect.Proxy
 
 class AppContainerTest {
 
@@ -17,7 +17,10 @@ class AppContainerTest {
     fun settingsAreReadOnFirstUseAndOnlyOnce() {
         var reads = 0
         val prefs = fakePreferences()
-        val container = AppContainer({ reads++; prefs })
+        val container = AppContainer({
+            reads++
+            prefs
+        })
 
         assertEquals(0, reads)
         assertSame(prefs, container.settings)

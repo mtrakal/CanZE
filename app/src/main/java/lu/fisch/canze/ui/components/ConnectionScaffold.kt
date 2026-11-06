@@ -101,7 +101,9 @@ private fun CanzeAppBar(title: String, connection: ConnectionState, onBack: () -
 private fun BluetoothStateIcon(connection: ConnectionState, onClick: () -> Unit) {
     val frame = when (connection) {
         ConnectionState.DISCONNECTED -> R.drawable.bluetooth_none
+
         ConnectionState.CONNECTED -> R.drawable.bluetooth_3
+
         ConnectionState.CONNECTING -> {
             // animation_bluetooth: 0 1 2 3 2 1, 200 ms each
             var index by remember { mutableIntStateOf(0) }
@@ -127,6 +129,10 @@ private fun BluetoothStateIcon(connection: ConnectionState, onClick: () -> Unit)
 }
 
 private val CONNECTING_FRAMES = intArrayOf(
-    R.drawable.bluetooth_0, R.drawable.bluetooth_1, R.drawable.bluetooth_2,
-    R.drawable.bluetooth_3, R.drawable.bluetooth_2, R.drawable.bluetooth_1,
+    R.drawable.bluetooth_0,
+    R.drawable.bluetooth_1,
+    R.drawable.bluetooth_2,
+    R.drawable.bluetooth_3,
+    R.drawable.bluetooth_2,
+    R.drawable.bluetooth_1,
 )

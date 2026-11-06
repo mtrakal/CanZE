@@ -8,13 +8,13 @@ import lu.fisch.canze.interfaces.VirtualFieldAction
  */
 // Fields.addVirtualFieldCommon only creates virtual fields once frame 0x800 exists
 class VirtualField(responseId: String?, dependantFields: HashMap<String?, Field?>, decimals: Int, unit: String?, virtualFieldAction: VirtualFieldAction?) :
-    Field("", Frames.instance.getById(0x800)!!, 24.toShort(), 31.toShort(), 1.0, 0, 0, unit ?: "", responseId, 0.toShort(), null, null), FieldListener {
+    Field("", Frames.instance.getById(0x800)!!, 24.toShort(), 31.toShort(), 1.0, 0, 0, unit ?: "", responseId, 0.toShort(), null, null),
+    FieldListener {
     // the list of fields this field depends on
     private val dependantFields: HashMap<String?, Field?>
 
     // the method to be executed for the calculation of this field
     private val virtualFieldAction: VirtualFieldAction?
-
 
     init {
         // virtual frame added in the initialization block

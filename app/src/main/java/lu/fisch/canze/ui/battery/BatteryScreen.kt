@@ -70,15 +70,21 @@ fun BatteryScreen(state: BatteryState, onIntent: (BatteryIntent) -> Unit, debugT
     val soc = listOf(ObserveBatteryUseCase.REAL_SOC, ObserveBatteryUseCase.USER_SOC)
     val soh = listOf(ObserveBatteryUseCase.STATE_OF_HEALTH)
 
-    Column(Modifier
-        .fillMaxSize()
-        .padding(spacing.screen)) {
-        Column(Modifier
-            .fillMaxWidth()
-            .weight(1f)) {
-            Row(Modifier
+    Column(
+        Modifier
+            .fillMaxSize()
+            .padding(spacing.screen),
+    ) {
+        Column(
+            Modifier
                 .fillMaxWidth()
-                .weight(1f)) {
+                .weight(1f),
+        ) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            ) {
                 LegacyWidget(
                     WidgetSpec(
                         widget = "Label", fieldSID = fields(soh), text = stringResource(R.string.graph_SOH),
@@ -111,9 +117,11 @@ fun BatteryScreen(state: BatteryState, onIntent: (BatteryIntent) -> Unit, debugT
                     .fillMaxWidth()
                     .padding(vertical = spacing.tiny),
             )
-            Row(Modifier
-                .fillMaxWidth()
-                .weight(1f)) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+            ) {
                 LegacyWidget(
                     WidgetSpec(
                         widget = "Plotter", fieldSID = fields(cells), text = stringResource(R.string.graph_CellVoltages),

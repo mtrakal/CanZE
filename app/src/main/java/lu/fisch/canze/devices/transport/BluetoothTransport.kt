@@ -28,9 +28,7 @@ import lu.fisch.canze.bluetooth.BluetoothManager
  * BluetoothManager singleton (connect / retry logic lives there).
  */
 class BluetoothTransport : ElmTransport {
-    override fun connect(): Boolean {
-        return isConnected
-    }
+    override fun connect(): Boolean = isConnected
 
     override fun disconnect() {
         BluetoothManager.instance.disconnect()
@@ -40,14 +38,10 @@ class BluetoothTransport : ElmTransport {
         get() = BluetoothManager.instance.isConnected
 
     @Throws(IOException::class)
-    override fun available(): Int {
-        return BluetoothManager.instance.available()
-    }
+    override fun available(): Int = BluetoothManager.instance.available()
 
     @Throws(IOException::class)
-    override fun read(): Int {
-        return BluetoothManager.instance.read()
-    }
+    override fun read(): Int = BluetoothManager.instance.read()
 
     override fun write(message: String) {
         BluetoothManager.instance.write(message)

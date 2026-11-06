@@ -24,7 +24,9 @@ import lu.fisch.canze.widgets.WidgetHost
  * goes to the background (unless Bluetooth background mode or Android Auto keep it), reconnect
  * when it comes back. The fields a screen needs are polled while its flows are collected.
  */
-class ComposeMainActivity : AppCompatActivity(), WidgetHost {
+class ComposeMainActivity :
+    AppCompatActivity(),
+    WidgetHost {
     private val connection get() = CanZeApplication.container.connectionManager
 
     /** Back left the activity (not the home button or another app). */

@@ -58,7 +58,6 @@ class Frame(fromId: Int, interval: Int, sendingEcu: Ecu?, responseId: String?, c
     var lastRequest: Long = 0
         private set
 
-
     init {
         this.fromId = fromId
         this.interval = interval
@@ -74,13 +73,11 @@ class Frame(fromId: Int, interval: Int, sendingEcu: Ecu?, responseId: String?, c
         lastRequest = Calendar.getInstance().timeInMillis
     }
 
-    fun isDue(referenceTime: Long): Boolean {
-        return lastRequest + interval < referenceTime
-    }
+    fun isDue(referenceTime: Long): Boolean = lastRequest + interval < referenceTime
 
     val isIsoTp: Boolean
-        get() =//if (this.responseId == null) return false;
-            //return !responseId.trim().isEmpty();
+        get() = // if (this.responseId == null) return false;
+            // return !responseId.trim().isEmpty();
             (fromId >= 0x700 && fromId != 0x801) // All 29 bits and the VFC is considered ISOTP too
 
     val fromIdHex: String
@@ -100,7 +97,6 @@ class Frame(fromId: Int, interval: Int, sendingEcu: Ecu?, responseId: String?, c
             }
         }
 
-
     private val toId: Int
         get() {
             val ecu: Ecu? = Ecus.instance.getByFromId(fromId)
@@ -116,14 +112,13 @@ class Frame(fromId: Int, interval: Int, sendingEcu: Ecu?, responseId: String?, c
     val toIdHexMSB: String
         get() = String.format("%02x", (this.toId and 0x1f000000) shr 24)
 
-
     val isExtended: Boolean
-        get() =// 0-6ff = free frame
-        // 700-7ff = 11 bits ISOTP
-        // 800 = VFC
-        // 801 = FFC
-        // 802-FFF = reserved
-        // 1000-1FFFFFFF = 29 bits ISOTP
+        get() = // 0-6ff = free frame
+            // 700-7ff = 11 bits ISOTP
+            // 800 = VFC
+            // 801 = FFC
+            // 802-FFF = reserved
+            // 1000-1FFFFFFF = 29 bits ISOTP
             // We are ignoring the possibility for sub 1000 29 bits for now
             (fromId >= 0x1000)
 

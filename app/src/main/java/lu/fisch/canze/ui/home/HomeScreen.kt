@@ -84,7 +84,7 @@ fun HomePageContent(page: HomePage, news: News?, busy: Boolean, onOpen: (HomeBut
 }
 
 @Composable
-private fun MenuButton(button: HomeButton, onOpen: (HomeButton) -> Unit, modifier: Modifier) {
+private fun MenuButton(button: HomeButton, onOpen: (HomeButton) -> Unit, modifier: Modifier = Modifier) {
     val text = when (val label = button.label) {
         is Label.Res -> stringResource(label.id)
         is Label.Text -> label.text
