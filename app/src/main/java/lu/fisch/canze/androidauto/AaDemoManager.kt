@@ -107,7 +107,7 @@ class AaDemoManager private constructor() {
         if (activeSids.isNullOrEmpty()) {
             activeSids = arrayOf<String>( //                    SID_USER_SOC, SID_REAL_SOC, SID_RANGE_ESTIMATE,
                 //                    SID_DC_POWER_IN, SID_HV_TEMP, SID_SPEED,
-                SID_SOH
+                SID_SOH,
             )
         }
     }
@@ -128,7 +128,9 @@ class AaDemoManager private constructor() {
      */
     private fun randomValueForSid(sid: String): Double {
         when (sid) {
-            Sid.UserSoC, Sid.RealSoC, Sid.SOH -> return 50 + random.nextDouble() * 50 // 50-100%
+            Sid.UserSoC, Sid.RealSoC, Sid.SOH -> return 50 + random.nextDouble() * 50
+
+            // 50-100%
 
             Sid.RealSpeed -> return random.nextDouble() * 130
 
@@ -148,13 +150,16 @@ class AaDemoManager private constructor() {
 
             Sid.TractionBatteryCurrent -> return -200 + random.nextDouble() * 400
 
-            Sid.MaxCharge, Sid.ACPilot, Sid.AvailableChargingPower, Sid.Phase1currentRMS, Sid.Phase2CurrentRMS, Sid.Phase3CurrentRMS -> return random.nextDouble() * 32
+            Sid.MaxCharge, Sid.ACPilot, Sid.AvailableChargingPower, Sid.Phase1currentRMS, Sid.Phase2CurrentRMS, Sid.Phase3CurrentRMS -> return random.nextDouble() *
+                32
 
             Sid.AvailableEnergy -> return random.nextDouble() * 40
 
             Sid.Instant_Consumption, Sid.AverageConsumption, Sid.WorstAverageConsumption, Sid.BestAverageConsumption -> return 5 + random.nextDouble() * 25
 
-            Sid.TotalPositiveTorque, Sid.TotalNegativeTorque, Sid.TotalPotentialResistiveWheelsTorque, Sid.FrictionTorque, Sid.ElecBrakeTorque -> return -200 + random.nextDouble() * 400
+            Sid.TotalPositiveTorque, Sid.TotalNegativeTorque, Sid.TotalPotentialResistiveWheelsTorque, Sid.FrictionTorque, Sid.ElecBrakeTorque ->
+                return -200 +
+                    random.nextDouble() * 400
 
             Sid.EVC_Odometer -> return random.nextDouble() * 200000
 
@@ -169,10 +174,12 @@ class AaDemoManager private constructor() {
             Sid.TireFLPressure, Sid.TireFRPressure, Sid.TireRLPressure, Sid.TireRRPressure -> return 200 + random.nextDouble() * 100
 
             Sid.TireFLState, Sid.TireFRState, Sid.TireRLState, Sid.TireRRState, Sid.AuxStatus, Sid.VehicleState, Sid.PlugConnected, Sid.BatteryConditioningMode, Sid.HvCoolingState -> return random.nextInt(
-                4
+                4,
             ).toDouble()
 
-            Sid.PhaseVoltage1, Sid.PhaseVoltage2, Sid.PhaseVoltage3, Sid.InterPhaseVoltage12, Sid.InterPhaseVoltage23, Sid.InterPhaseVoltage31 -> return 200 + random.nextDouble() * 40
+            Sid.PhaseVoltage1, Sid.PhaseVoltage2, Sid.PhaseVoltage3, Sid.InterPhaseVoltage12, Sid.InterPhaseVoltage23, Sid.InterPhaseVoltage31 ->
+                return 200 +
+                    random.nextDouble() * 40
 
             Sid.Pressure -> return random.nextDouble() * 30
 

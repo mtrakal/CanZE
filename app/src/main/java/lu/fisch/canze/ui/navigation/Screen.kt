@@ -7,6 +7,7 @@ import lu.fisch.canze.R
 import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.BrakingActivity
 import lu.fisch.canze.activities.DrivingActivity
+import lu.fisch.canze.activities.SettingsCustomActivity
 import lu.fisch.canze.activities.SpeedcontrolActivity
 
 /**
@@ -19,9 +20,19 @@ sealed interface Screen : NavKey {
     @get:StringRes
     val title: Int
 
+    /** Measurement screens connect the dongle when they open; settings screens must not. */
+    val needsConnection: Boolean get() = true
+
     @Serializable
     data object Battery : Screen {
         override val title: Int get() = R.string.title_activity_battery
+    }
+
+    /** "Configure custom fragment" (was `SettingsCustomActivity`). */
+    @Serializable
+    data object SettingsCustom : Screen {
+        override val title: Int get() = R.string.title_activity_settingscustom
+        override val needsConnection: Boolean get() = false
     }
 
     /** The design tokens; a debug screen to check the theme. */
@@ -48,11 +59,19 @@ sealed interface Screen : NavKey {
 
 object Screens {
     /** Every screen, to find one by [id] (intent extras carry the id). */
-    val all: List<Screen> = listOf(Screen.Battery, Screen.ThemeTokens, Screen.Braking, Screen.Driving, Screen.Speedcontrol)
+    val all: List<Screen> = listOf(
+        Screen.Battery,
+        Screen.SettingsCustom,
+        Screen.ThemeTokens,
+        Screen.Braking,
+        Screen.Driving,
+        Screen.Speedcontrol,
+    )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
     val byActivity: Map<Class<*>, Screen> = mapOf(
         BatteryActivity::class.java to Screen.Battery,
+        SettingsCustomActivity::class.java to Screen.SettingsCustom,
         BrakingActivity::class.java to Screen.Braking,
         DrivingActivity::class.java to Screen.Driving,
         SpeedcontrolActivity::class.java to Screen.Speedcontrol,

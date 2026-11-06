@@ -39,21 +39,21 @@ class Ecus private constructor() {
     fun fillOneLine(line: String) {
         var line = line
         if (line.contains("#")) line = line.substring(0, line.indexOf('#'))
-        //Get all tokens available in line
+        // Get all tokens available in line
         val tokens: Array<String?> = line.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
         if (tokens.size == 10) {
-            //Create a new field object and fill his  data
+            // Create a new field object and fill his  data
             val ecu = Ecu(
-                tokens[0]!!.trim { it <= ' ' },  // name
-                tokens[1]!!.trim { it <= ' ' }.toInt(),  // Renault ID
-                tokens[2]!!.trim { it <= ' ' },  // Network
-                tokens[3]!!.trim { it <= ' ' }.toInt(16),  // From ID
-                tokens[4]!!.trim { it <= ' ' }.toInt(16),  // To ID
-                tokens[5]!!.trim { it <= ' ' },  // Mnemonic
-                tokens[6]!!.trim { it <= ' ' },  // Aliases, semicolon separated
-                tokens[7]!!.trim { it <= ' ' },  // GetDtc responseIDs, semicolon separated
-                tokens[8]!!.trim { it <= ' ' },  // start Diagnotic sessioncommand
-                tokens[9]!!.trim { it <= ' ' }.compareTo("1") == 0 // Session required
+                tokens[0]!!.trim { it <= ' ' }, // name
+                tokens[1]!!.trim { it <= ' ' }.toInt(), // Renault ID
+                tokens[2]!!.trim { it <= ' ' }, // Network
+                tokens[3]!!.trim { it <= ' ' }.toInt(16), // From ID
+                tokens[4]!!.trim { it <= ' ' }.toInt(16), // To ID
+                tokens[5]!!.trim { it <= ' ' }, // Mnemonic
+                tokens[6]!!.trim { it <= ' ' }, // Aliases, semicolon separated
+                tokens[7]!!.trim { it <= ' ' }, // GetDtc responseIDs, semicolon separated
+                tokens[8]!!.trim { it <= ' ' }, // start Diagnotic sessioncommand
+                tokens[9]!!.trim { it <= ' ' }.compareTo("1") == 0, // Session required
             )
             // add the field to the list of available fields
             add(ecu)
@@ -61,9 +61,8 @@ class Ecus private constructor() {
         }
     }
 
-
     private fun fillFromAsset(assetName: String?) {
-        //Read text from asset
+        // Read text from asset
         val bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName)
         if (bufferedReader == null) {
             MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Can't access asset " + assetName)
@@ -87,7 +86,6 @@ class Ecus private constructor() {
             fillFromAsset(assetName)
         }
     }
-
 
     fun add(ecu: Ecu?) {
         allEcus.add(ecu!!)

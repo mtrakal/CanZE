@@ -53,7 +53,7 @@ import lu.fisch.canze.interfaces.VirtualFieldAction
 /**
  * @author robertfisch test
  */
-class Fields  //private int car = CAR_ANY;
+class Fields // private int car = CAR_ANY;
 private constructor() {
     val allFields: ArrayList<Field> = ArrayList()
     private val fieldsBySid = HashMap<String?, Field?>()
@@ -68,7 +68,7 @@ private constructor() {
         addVirtualFieldUsage()
         addVirtualFieldUsageLpf()
         addVirtualFieldFrictionTorque()
-        //addVirtualFieldFrictionPower();
+        // addVirtualFieldFrictionPower();
         addVirtualFieldElecBrakeTorque()
         addVirtualFieldTotalPositiveTorque()
         addVirtualFieldTotalNegativeTorque()
@@ -107,7 +107,6 @@ private constructor() {
         }
     }
 
-
     private fun addVirtualFieldUsage() {
         // It would be easier use SID_Consumption = "1fd.48" (dash kWh) instead of V*A
         addVirtualFieldCommon(
@@ -131,25 +130,40 @@ private constructor() {
                 // power in kW
                 val dcPwr = dcVolt * dcCur / 1000.0
                 val usage = -(Math.round(1000.0 * dcPwr / realSpeed) / 10.0)
-                if (usage < -150) return@VirtualFieldAction -150.0
-                else if (usage > 150) return@VirtualFieldAction 150.0
-                else return@VirtualFieldAction usage
-            })
+                if (usage < -150) {
+                    return@VirtualFieldAction -150.0
+                } else if (usage > 150) {
+                    return@VirtualFieldAction 150.0
+                } else {
+                    return@VirtualFieldAction usage
+                }
+            },
+        )
     }
 
     private fun addVirtualFieldFrictionTorque() {
         if ((MainActivity.altFieldsMode || MainActivity.isPh2) && !MainActivity.isSpring) {
-            addVirtualFieldCommon("6101", "Nm", Sid.HydraulicTorqueRequest, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-                val privateField: Field?
-                if ((dependantFields.get(Sid.HydraulicTorqueRequest).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                -privateField!!.getValue()
-            })
+            addVirtualFieldCommon(
+                "6101",
+                "Nm",
+                Sid.HydraulicTorqueRequest,
+                VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                    val privateField: Field?
+                    if ((dependantFields.get(Sid.HydraulicTorqueRequest).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    -privateField!!.getValue()
+                },
+            )
         } else if (MainActivity.isSpring) {
-            addVirtualFieldCommon("6101", "Nm", Sid.MeanEffectiveTorque, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-                val privateField: Field?
-                if ((dependantFields.get(Sid.MeanEffectiveTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                -privateField!!.getValue()
-            })
+            addVirtualFieldCommon(
+                "6101",
+                "Nm",
+                Sid.MeanEffectiveTorque,
+                VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                    val privateField: Field?
+                    if ((dependantFields.get(Sid.MeanEffectiveTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    -privateField!!.getValue()
+                },
+            )
         } else {
             addVirtualFieldCommon(
                 "6101",
@@ -164,74 +178,111 @@ private constructor() {
                     if ((dependantFields.get(Sid.Coasting_Torque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
                     val coastingTorque = privateField!!.getValue()
                     requestedTorque - electricTorque - coastingTorque
-                })
+                },
+            )
         }
     }
 
     private fun addVirtualFieldElecBrakeTorque() {
         if (MainActivity.altFieldsMode || MainActivity.isPh2 || MainActivity.isSpring) {
-            addVirtualFieldCommon("610a", "Nm", Sid.PEBTorque, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-                val privateField: Field?
-                if ((dependantFields.get(Sid.PEBTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                val electricTorque = privateField!!.getValue() * MainActivity.reduction
-                if (electricTorque <= 0) -electricTorque else 0.0
-            })
+            addVirtualFieldCommon(
+                "610a",
+                "Nm",
+                Sid.PEBTorque,
+                VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                    val privateField: Field?
+                    if ((dependantFields.get(Sid.PEBTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    val electricTorque = privateField!!.getValue() * MainActivity.reduction
+                    if (electricTorque <= 0) -electricTorque else 0.0
+                },
+            )
         } else {
-            addVirtualFieldCommon("610a", "Nm", Sid.ElecBrakeWheelsTorqueApplied + ";" + Sid.Coasting_Torque, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-                var privateField: Field?
-                if ((dependantFields.get(Sid.ElecBrakeWheelsTorqueApplied).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                val electricTorque = privateField!!.getValue()
-                if ((dependantFields.get(Sid.Coasting_Torque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                electricTorque + (privateField!!.getValue() * MainActivity.reduction)
-            })
+            addVirtualFieldCommon(
+                "610a",
+                "Nm",
+                Sid.ElecBrakeWheelsTorqueApplied + ";" + Sid.Coasting_Torque,
+                VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                    var privateField: Field?
+                    if ((dependantFields.get(Sid.ElecBrakeWheelsTorqueApplied).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    val electricTorque = privateField!!.getValue()
+                    if ((dependantFields.get(Sid.Coasting_Torque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    electricTorque + (privateField!!.getValue() * MainActivity.reduction)
+                },
+            )
         }
     }
 
-
     private fun addVirtualFieldTotalPositiveTorque() {
         if (MainActivity.altFieldsMode || MainActivity.isPh2 || MainActivity.isSpring) {
-            addVirtualFieldCommon("610b", "Nm", Sid.PEBTorque, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-                val privateField: Field?
-                if ((dependantFields.get(Sid.PEBTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                val pebTorque = privateField!!.getValue()
-                if (pebTorque >= 0) pebTorque * MainActivity.reduction else 0.0
-            })
-        } else addVirtualFieldCommon("610b", "Nm", Sid.MeanEffectiveTorque, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-            val privateField: Field?
-            if ((dependantFields.get(Sid.MeanEffectiveTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-            privateField!!.getValue() * MainActivity.reduction
-        })
+            addVirtualFieldCommon(
+                "610b",
+                "Nm",
+                Sid.PEBTorque,
+                VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                    val privateField: Field?
+                    if ((dependantFields.get(Sid.PEBTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    val pebTorque = privateField!!.getValue()
+                    if (pebTorque >= 0) pebTorque * MainActivity.reduction else 0.0
+                },
+            )
+        } else {
+            addVirtualFieldCommon(
+                "610b",
+                "Nm",
+                Sid.MeanEffectiveTorque,
+                VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                    val privateField: Field?
+                    if ((dependantFields.get(Sid.MeanEffectiveTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    privateField!!.getValue() * MainActivity.reduction
+                },
+            )
+        }
     }
 
     private fun addVirtualFieldTotalNegativeTorque() {
         if ((MainActivity.altFieldsMode || MainActivity.isPh2) && !MainActivity.isSpring) {
-            addVirtualFieldCommon("610c", "Nm", Sid.PEBTorque + ";" + Sid.HydraulicTorqueRequest, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-                var privateField: Field?
-                if ((dependantFields.get(Sid.HydraulicTorqueRequest).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                val hydraulicTorqueRequest = privateField!!.getValue()
-                if ((dependantFields.get(Sid.PEBTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                val pebTorque = privateField!!.getValue()
-                if (pebTorque <= 0) -hydraulicTorqueRequest - pebTorque * MainActivity.reduction else -hydraulicTorqueRequest
-            })
+            addVirtualFieldCommon(
+                "610c",
+                "Nm",
+                Sid.PEBTorque + ";" + Sid.HydraulicTorqueRequest,
+                VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                    var privateField: Field?
+                    if ((dependantFields.get(Sid.HydraulicTorqueRequest).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    val hydraulicTorqueRequest = privateField!!.getValue()
+                    if ((dependantFields.get(Sid.PEBTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    val pebTorque = privateField!!.getValue()
+                    if (pebTorque <= 0) -hydraulicTorqueRequest - pebTorque * MainActivity.reduction else -hydraulicTorqueRequest
+                },
+            )
         } else if (MainActivity.isSpring) {
             // Spring has no hydraulic torque request, the EVC's final torque request stands in
-            addVirtualFieldCommon("610c", "Nm", Sid.PEBTorque + ";" + Sid.MeanEffectiveTorque, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-                var privateField: Field?
-                if ((dependantFields.get(Sid.MeanEffectiveTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                val torqueRequest = privateField!!.getValue()
-                if ((dependantFields.get(Sid.PEBTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                val pebTorque = privateField!!.getValue()
-                if (pebTorque <= 0) -torqueRequest - pebTorque * MainActivity.reduction else -torqueRequest
-            })
+            addVirtualFieldCommon(
+                "610c",
+                "Nm",
+                Sid.PEBTorque + ";" + Sid.MeanEffectiveTorque,
+                VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                    var privateField: Field?
+                    if ((dependantFields.get(Sid.MeanEffectiveTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    val torqueRequest = privateField!!.getValue()
+                    if ((dependantFields.get(Sid.PEBTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    val pebTorque = privateField!!.getValue()
+                    if (pebTorque <= 0) -torqueRequest - pebTorque * MainActivity.reduction else -torqueRequest
+                },
+            )
         } else {
-            addVirtualFieldCommon("610c", "Nm", Sid.DriverBrakeWheel_Torque_Request + ";" + Sid.Coasting_Torque, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-                var privateField: Field?
-                if ((dependantFields.get(Sid.DriverBrakeWheel_Torque_Request).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                val DriverBrakeWheel_Torque_Request = privateField!!.getValue()
-                if ((dependantFields.get(Sid.Coasting_Torque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                val Coasting_Torque = privateField!!.getValue() * MainActivity.reduction
-                DriverBrakeWheel_Torque_Request + Coasting_Torque
-            })
+            addVirtualFieldCommon(
+                "610c",
+                "Nm",
+                Sid.DriverBrakeWheel_Torque_Request + ";" + Sid.Coasting_Torque,
+                VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                    var privateField: Field?
+                    if ((dependantFields.get(Sid.DriverBrakeWheel_Torque_Request).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    val DriverBrakeWheel_Torque_Request = privateField!!.getValue()
+                    if ((dependantFields.get(Sid.Coasting_Torque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    val Coasting_Torque = privateField!!.getValue() * MainActivity.reduction
+                    DriverBrakeWheel_Torque_Request + Coasting_Torque
+                },
+            )
         }
     }
 
@@ -258,26 +309,35 @@ private constructor() {
 */
     private fun addVirtualFieldDcPowerIn() {
         // positive = charging, negative = discharging. Unusable for consumption graphs
-        addVirtualFieldCommon("6103", "kW", Sid.TractionBatteryVoltage + ";" + Sid.TractionBatteryCurrent, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-            var privateField: Field?
-            if ((dependantFields.get(Sid.TractionBatteryVoltage).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-            val voltage = privateField!!.getValue()
-            if ((dependantFields.get(Sid.TractionBatteryCurrent).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-            (voltage * privateField!!.getValue() / 1000.0)
-        })
+        addVirtualFieldCommon(
+            "6103",
+            "kW",
+            Sid.TractionBatteryVoltage + ";" + Sid.TractionBatteryCurrent,
+            VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                var privateField: Field?
+                if ((dependantFields.get(Sid.TractionBatteryVoltage).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                val voltage = privateField!!.getValue()
+                if ((dependantFields.get(Sid.TractionBatteryCurrent).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                (voltage * privateField!!.getValue() / 1000.0)
+            },
+        )
     }
 
     private fun addVirtualFieldDcPowerOut() {
         // positive = discharging, negative = charging. Unusable for charging graphs
 
-
-        addVirtualFieldCommon("6109", "kW", Sid.TractionBatteryVoltage + ";" + Sid.TractionBatteryCurrent, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-            var privateField: Field?
-            if ((dependantFields.get(Sid.TractionBatteryVoltage).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-            val voltage = privateField!!.getValue()
-            if ((dependantFields.get(Sid.TractionBatteryCurrent).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-            (voltage * privateField!!.getValue() / -1000.0)
-        })
+        addVirtualFieldCommon(
+            "6109",
+            "kW",
+            Sid.TractionBatteryVoltage + ";" + Sid.TractionBatteryCurrent,
+            VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                var privateField: Field?
+                if ((dependantFields.get(Sid.TractionBatteryVoltage).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                val voltage = privateField!!.getValue()
+                if ((dependantFields.get(Sid.TractionBatteryCurrent).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                (voltage * privateField!!.getValue() / -1000.0)
+            },
+        )
     }
 
     private fun addVirtualFieldUsageLpf() {
@@ -285,101 +345,125 @@ private constructor() {
         // need to use real timer. Now the averaging is dependant on dongle speed
         val SID_VirtualUsage = "800.6100.24"
 
-        addVirtualFieldCommon("6104", "kWh/100km", SID_VirtualUsage, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-            val privateField: Field?
-            if ((dependantFields.get(SID_VirtualUsage).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-            val value = privateField!!.getValue()
-            if (!java.lang.Double.isNaN(value)) {
-                val now = Calendar.getInstance().timeInMillis
-                var since: Long = now - start
-                if (since > 1000) since = 1000 // use a maximum of 1 second
+        addVirtualFieldCommon(
+            "6104",
+            "kWh/100km",
+            SID_VirtualUsage,
+            VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                val privateField: Field?
+                if ((dependantFields.get(SID_VirtualUsage).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                val value = privateField!!.getValue()
+                if (!java.lang.Double.isNaN(value)) {
+                    val now = Calendar.getInstance().timeInMillis
+                    var since: Long = now - start
+                    if (since > 1000) since = 1000 // use a maximum of 1 second
 
-                start = now
+                    start = now
 
-                val factor = since * 0.00005 // 0.05 per second
-                runningUsage = runningUsage * (1 - factor) + value * factor
-            }
-            runningUsage
-        })
+                    val factor = since * 0.00005 // 0.05 per second
+                    runningUsage = runningUsage * (1 - factor) + value * factor
+                }
+                runningUsage
+            },
+        )
     }
 
     private fun addVirtualFieldHeaterSetpoint() {
         if (MainActivity.isPh2 || MainActivity.isSpring) {
             val sid = if (MainActivity.isSpring) Sid.OHS_ClimTempDisplay else Sid.OH_ClimTempDisplay
-            addVirtualFieldCommon("6105", 1, "°C", sid, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-                val privateField: Field?
-                if ((dependantFields.get(sid).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                val value = privateField!!.getValue()
-                if (value == 0.0) {
-                    return@VirtualFieldAction Double.NaN
-                } else if (value == 4.0) {
-                    return@VirtualFieldAction -10.0
-                } else if (value == 5.0) {
-                    return@VirtualFieldAction 40.0
-                }
-                value
-            })
+            addVirtualFieldCommon(
+                "6105",
+                1,
+                "°C",
+                sid,
+                VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                    val privateField: Field?
+                    if ((dependantFields.get(sid).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    val value = privateField!!.getValue()
+                    if (value == 0.0) {
+                        return@VirtualFieldAction Double.NaN
+                    } else if (value == 4.0) {
+                        return@VirtualFieldAction -10.0
+                    } else if (value == 5.0) {
+                        return@VirtualFieldAction 40.0
+                    }
+                    value
+                },
+            )
         } else if (MainActivity.altFieldsMode) {
-            addVirtualFieldCommon("6105", "°C", Sid.OH_ClimTempDisplay, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-                val privateField: Field?
-                if ((dependantFields.get(Sid.OH_ClimTempDisplay).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                val value = privateField!!.getValue() / 2
-                if (value == 0.0) {
-                    return@VirtualFieldAction Double.NaN
-                } else if (value == 4.0) {
-                    return@VirtualFieldAction -10.0
-                } else if (value == 5.0) {
-                    return@VirtualFieldAction 40.0
-                }
-                value
-            })
+            addVirtualFieldCommon(
+                "6105",
+                "°C",
+                Sid.OH_ClimTempDisplay,
+                VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                    val privateField: Field?
+                    if ((dependantFields.get(Sid.OH_ClimTempDisplay).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    val value = privateField!!.getValue() / 2
+                    if (value == 0.0) {
+                        return@VirtualFieldAction Double.NaN
+                    } else if (value == 4.0) {
+                        return@VirtualFieldAction -10.0
+                    } else if (value == 5.0) {
+                        return@VirtualFieldAction 40.0
+                    }
+                    value
+                },
+            )
         } else {
-            addVirtualFieldCommon("6105", "°C", Sid.HeaterSetpoint, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-                val privateField: Field?
-                if ((dependantFields.get(Sid.HeaterSetpoint).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                val value = privateField!!.getValue()
-                if (value == 0.0) {
-                    return@VirtualFieldAction Double.NaN
-                } else if (value == 4.0) {
-                    return@VirtualFieldAction -10.0
-                } else if (value == 5.0) {
-                    return@VirtualFieldAction 40.0
-                }
-                value
-            })
+            addVirtualFieldCommon(
+                "6105",
+                "°C",
+                Sid.HeaterSetpoint,
+                VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                    val privateField: Field?
+                    if ((dependantFields.get(Sid.HeaterSetpoint).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    val value = privateField!!.getValue()
+                    if (value == 0.0) {
+                        return@VirtualFieldAction Double.NaN
+                    } else if (value == 4.0) {
+                        return@VirtualFieldAction -10.0
+                    } else if (value == 5.0) {
+                        return@VirtualFieldAction 40.0
+                    }
+                    value
+                },
+            )
         }
     }
 
     private fun addVirtualFieldRealRange() {
         if (java.lang.Double.isNaN(realRangeReference)) realRangeReference = (CanzeDataSource.instance?.getLast(Sid.RangeEstimate) ?: Double.NaN)
 
-        addVirtualFieldCommon("6106", "km", Sid.EVC_Odometer + ";" + Sid.RangeEstimate, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-            var privateField: Field?
-            if ((dependantFields.get(Sid.EVC_Odometer).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-            val odo = privateField!!.getValue()
-            if ((dependantFields.get(Sid.RangeEstimate).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-            val gom = privateField!!.getValue()
+        addVirtualFieldCommon(
+            "6106",
+            "km",
+            Sid.EVC_Odometer + ";" + Sid.RangeEstimate,
+            VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                var privateField: Field?
+                if ((dependantFields.get(Sid.EVC_Odometer).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                val odo = privateField!!.getValue()
+                if ((dependantFields.get(Sid.RangeEstimate).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                val gom = privateField!!.getValue()
 
-            // timestamp of last inserted dot in MILLISECONDS
-            val lastInsertedTime = (CanzeDataSource.instance?.getLastTime(Sid.RangeEstimate) ?: 0L)
-            if ( // timeout of 15 minutes
-                (Calendar.getInstance().timeInMillis - lastInsertedTime > 15 * 60 * 1000)
-                ||
-                java.lang.Double.isNaN(realRangeReference)
-            ) {
-                if (!java.lang.Double.isNaN(gom) && !java.lang.Double.isNaN(odo)) {
-                    realRangeReference = odo + gom
-                    realRangeReference2 = odo + gom
+                // timestamp of last inserted dot in MILLISECONDS
+                val lastInsertedTime = (CanzeDataSource.instance?.getLastTime(Sid.RangeEstimate) ?: 0L)
+                if ( // timeout of 15 minutes
+                    (Calendar.getInstance().timeInMillis - lastInsertedTime > 15 * 60 * 1000) ||
+                    java.lang.Double.isNaN(realRangeReference)
+                ) {
+                    if (!java.lang.Double.isNaN(gom) && !java.lang.Double.isNaN(odo)) {
+                        realRangeReference = odo + gom
+                        realRangeReference2 = odo + gom
+                    }
                 }
-            }
 
-            if (java.lang.Double.isNaN(realRangeReference)) {
-                return@VirtualFieldAction Double.NaN
-            }
-            realRangeReference - odo
-        })
+                if (java.lang.Double.isNaN(realRangeReference)) {
+                    return@VirtualFieldAction Double.NaN
+                }
+                realRangeReference - odo
+            },
+        )
     }
-
 
     private fun addVirtualFieldRealDelta() {
         // get last value for realRange from internal database
@@ -387,37 +471,41 @@ private constructor() {
             realRangeReference = (CanzeDataSource.instance?.getLast(Sid.RangeEstimate) ?: Double.NaN)
         }
 
-        addVirtualFieldCommon("6107", "km", Sid.EVC_Odometer + ";" + Sid.RangeEstimate, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-            var privateField: Field?
-            if ((dependantFields.get(Sid.EVC_Odometer).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-            val odo = privateField!!.getValue()
-            if ((dependantFields.get(Sid.RangeEstimate).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-            val gom = privateField!!.getValue()
+        addVirtualFieldCommon(
+            "6107",
+            "km",
+            Sid.EVC_Odometer + ";" + Sid.RangeEstimate,
+            VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                var privateField: Field?
+                if ((dependantFields.get(Sid.EVC_Odometer).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                val odo = privateField!!.getValue()
+                if ((dependantFields.get(Sid.RangeEstimate).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                val gom = privateField!!.getValue()
 
-            //AppLog.d("realRange ODO: "+odo);
-            //AppLog.d("realRange GOM: "+gom);
+                // AppLog.d("realRange ODO: "+odo);
+                // AppLog.d("realRange GOM: "+gom);
 
-            // timestamp of last inserted dot in MILLISECONDS
-            val lastInsertedTime = (CanzeDataSource.instance?.getLastTime(Sid.RangeEstimate) ?: 0L)
-            if ( // timeout of 15 minutes
-                (Calendar.getInstance().timeInMillis - lastInsertedTime > 15 * 60 * 1000)
-                ||
-                java.lang.Double.isNaN(realRangeReference)
-            ) {
-                if (!java.lang.Double.isNaN(gom) && !java.lang.Double.isNaN(odo)) {
-                    realRangeReference = odo + gom
+                // timestamp of last inserted dot in MILLISECONDS
+                val lastInsertedTime = (CanzeDataSource.instance?.getLastTime(Sid.RangeEstimate) ?: 0L)
+                if ( // timeout of 15 minutes
+                    (Calendar.getInstance().timeInMillis - lastInsertedTime > 15 * 60 * 1000) ||
+                    java.lang.Double.isNaN(realRangeReference)
+                ) {
+                    if (!java.lang.Double.isNaN(gom) && !java.lang.Double.isNaN(odo)) {
+                        realRangeReference = odo + gom
+                    }
                 }
-            }
-            if (java.lang.Double.isNaN(realRangeReference)) {
-                return@VirtualFieldAction Double.NaN
-            }
-            var delta = realRangeReference - odo - gom
-            if (delta > 12.0 || delta < -12.0) {
-                realRangeReference = odo + gom
-                delta = 0.0
-            }
-            delta
-        })
+                if (java.lang.Double.isNaN(realRangeReference)) {
+                    return@VirtualFieldAction Double.NaN
+                }
+                var delta = realRangeReference - odo - gom
+                if (delta > 12.0 || delta < -12.0) {
+                    realRangeReference = odo + gom
+                    delta = 0.0
+                }
+                delta
+            },
+        )
     }
 
     private fun addVirtualFieldRealDeltaNoReset() {
@@ -426,62 +514,75 @@ private constructor() {
             realRangeReference2 = (CanzeDataSource.instance?.getLast(Sid.RangeEstimate) ?: Double.NaN)
         }
 
-        addVirtualFieldCommon("6108", "km", Sid.EVC_Odometer + ";" + Sid.RangeEstimate, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-            var privateField: Field?
-            if ((dependantFields.get(Sid.EVC_Odometer).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-            val odo = privateField!!.getValue()
-            if ((dependantFields.get(Sid.RangeEstimate).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-            val gom = privateField!!.getValue()
+        addVirtualFieldCommon(
+            "6108",
+            "km",
+            Sid.EVC_Odometer + ";" + Sid.RangeEstimate,
+            VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                var privateField: Field?
+                if ((dependantFields.get(Sid.EVC_Odometer).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                val odo = privateField!!.getValue()
+                if ((dependantFields.get(Sid.RangeEstimate).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                val gom = privateField!!.getValue()
 
-            //AppLog.d("realRange ODO: "+odo);
-            //AppLog.d("realRange GOM: "+gom);
+                // AppLog.d("realRange ODO: "+odo);
+                // AppLog.d("realRange GOM: "+gom);
 
-            // timestamp of last inserted dot in MILLISECONDS
-            val lastInsertedTime = (CanzeDataSource.instance?.getLastTime(Sid.RangeEstimate) ?: 0L)
-            if ( // timeout of 15 minutes
-                (Calendar.getInstance().timeInMillis - lastInsertedTime > 15 * 60 * 1000)
-                ||
-                java.lang.Double.isNaN(realRangeReference2)
-            ) {
-                if (!java.lang.Double.isNaN(gom) && !java.lang.Double.isNaN(odo)) {
-                    realRangeReference2 = odo + gom
+                // timestamp of last inserted dot in MILLISECONDS
+                val lastInsertedTime = (CanzeDataSource.instance?.getLastTime(Sid.RangeEstimate) ?: 0L)
+                if ( // timeout of 15 minutes
+                    (Calendar.getInstance().timeInMillis - lastInsertedTime > 15 * 60 * 1000) ||
+                    java.lang.Double.isNaN(realRangeReference2)
+                ) {
+                    if (!java.lang.Double.isNaN(gom) && !java.lang.Double.isNaN(odo)) {
+                        realRangeReference2 = odo + gom
+                    }
                 }
-            }
-            if (java.lang.Double.isNaN(realRangeReference2)) {
-                return@VirtualFieldAction Double.NaN
-            }
-            var delta = realRangeReference2 - odo - gom
-            if (delta > 500.0 || delta < -500.0) {
-                realRangeReference2 = odo + gom
-                delta = 0.0
-            }
-            delta
-        })
+                if (java.lang.Double.isNaN(realRangeReference2)) {
+                    return@VirtualFieldAction Double.NaN
+                }
+                var delta = realRangeReference2 - odo - gom
+                if (delta > 500.0 || delta < -500.0) {
+                    realRangeReference2 = odo + gom
+                    delta = 0.0
+                }
+                delta
+            },
+        )
     }
-
 
     private fun addVirtualFieldPilotAmp() {
         if (MainActivity.altFieldsMode || MainActivity.isPh2 || MainActivity.isSpring) {
             // Spring reads the pilot duty cycle from the DCDC, the others from the BCB
             val sid = if (MainActivity.isSpring) Sid.ACSPilotDutyCycle else Sid.ACPilotDutyCycle
-            addVirtualFieldCommon("610d", "A", sid, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-                val privateField: Field?
-                if ((dependantFields.get(sid).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                val dutyCycle = privateField!!.getValue()
-                if (dutyCycle < 80.0) dutyCycle * 0.6 else (dutyCycle - 64.0) * 2.5
-            })
+            addVirtualFieldCommon(
+                "610d",
+                "A",
+                sid,
+                VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                    val privateField: Field?
+                    if ((dependantFields.get(sid).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    val dutyCycle = privateField!!.getValue()
+                    if (dutyCycle < 80.0) dutyCycle * 0.6 else (dutyCycle - 64.0) * 2.5
+                },
+            )
         } else {
-            addVirtualFieldCommon("610d", "A", Sid.ACPilotAmps, VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
-                val privateField: Field?
-                if ((dependantFields.get(Sid.ACPilotAmps).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                privateField!!.getValue()
-            })
+            addVirtualFieldCommon(
+                "610d",
+                "A",
+                Sid.ACPilotAmps,
+                VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
+                    val privateField: Field?
+                    if ((dependantFields.get(Sid.ACPilotAmps).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
+                    privateField!!.getValue()
+                },
+            )
         }
     }
 
-
     private inner class MyLocationListener : LocationListener {
-        /*---------- Listener class to get coordinates ------------- */ // https://stackoverflow.com/questions/1513485/how-do-i-get-the-current-gps-location-programmatically-in-android
+        /*---------- Listener class to get coordinates ------------- */
+        // https://stackoverflow.com/questions/1513485/how-do-i-get-the-current-gps-location-programmatically-in-android
         override fun onLocationChanged(loc: Location) {
             val gpsField = getBySID("800.610e.24")
             if (gpsField != null) {
@@ -541,12 +642,15 @@ private constructor() {
             if (field != null) {
                 if (field.responseId != "999999") {
                     dependantFields.put(sid, field)
-                } else { //else not ok, but no error toast display. This is a temporary hack to avoid toast overload while fixing _FieldsPh2
+                } else { // else not ok, but no error toast display. This is a temporary hack to avoid toast overload while fixing _FieldsPh2
                     allOk = false
                 }
             } else {
                 allOk = false
-                MainActivity.toast(MainActivity.TOAST_NONE.toInt(), String.format(Locale.getDefault(), MainActivity.getStringSingle(R.string.format_NoSid), "Fields", sid))
+                MainActivity.toast(
+                    MainActivity.TOAST_NONE.toInt(),
+                    String.format(Locale.getDefault(), MainActivity.getStringSingle(R.string.format_NoSid), "Fields", sid),
+                )
             }
         }
         if (allOk) {
@@ -584,10 +688,14 @@ private constructor() {
                 if (frameId < 0x800 || frameId > 0x8ff) {
                     val options = tokens[FIELD_OPTIONS].trim { it <= ' ' }.toShort(16)
                     // ensure this field matches the selected car
-                    if ((options.toInt() and MainActivity.car) != 0 && (!tokens[FIELD_RESPONSE_ID].trim { it <= ' ' }.startsWith("7") || tokens[FIELD_RESPONSE_ID].trim { it <= ' ' }
-                            .lowercase(Locale.getDefault()).startsWith("7e"))) {
-                        //Create a new field object and fill his  data
-                        //AppLog.d(tokens[FIELD_SID] + " " + tokens[FIELD_ID] + "." + tokens[FIELD_FROM] + "." + tokens[FIELD_RESPONSE_ID]);
+                    if ((options.toInt() and MainActivity.car) != 0 &&
+                        (
+                            !tokens[FIELD_RESPONSE_ID].trim { it <= ' ' }.startsWith("7") || tokens[FIELD_RESPONSE_ID].trim { it <= ' ' }
+                                .lowercase(Locale.getDefault()).startsWith("7e")
+                            )
+                    ) {
+                        // Create a new field object and fill his  data
+                        // AppLog.d(tokens[FIELD_SID] + " " + tokens[FIELD_ID] + "." + tokens[FIELD_FROM] + "." + tokens[FIELD_RESPONSE_ID]);
                         try {
                             val field = Field(
                                 tokens[FIELD_SID].trim { it <= ' ' },
@@ -601,7 +709,7 @@ private constructor() {
                                 tokens[FIELD_RESPONSE_ID].trim { it <= ' ' },
                                 options,
                                 if (tokens.size > FIELD_NAME) tokens[FIELD_NAME] else "",
-                                if (tokens.size > FIELD_LIST) tokens[FIELD_LIST] else ""
+                                if (tokens.size > FIELD_LIST) tokens[FIELD_LIST] else "",
                             )
 
                             // we are maintaining a list of all fields in a frame so we can very
@@ -640,10 +748,10 @@ private constructor() {
         try {
             val bufferedReader = BufferedReader(FileReader(filename))
             // removed checking for non null bufferedReader, as file not found will thow an Exception
-            //if (bufferedReader == null) {
+            // if (bufferedReader == null) {
             //    MainActivity.toast(MainActivity.TOAST_NONE, "Can't access file " + filename);
             //    return;
-            //}
+            // }
             var line: String?
             while ((bufferedReader.readLine().also { line = it }) != null) fillOneLine(line!!)
             bufferedReader.close()
@@ -653,7 +761,7 @@ private constructor() {
     }
 
     private fun fillFromAsset(assetName: String?) {
-        //Read text from asset
+        // Read text from asset
         val bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName)
         if (bufferedReader == null) {
             MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Can't access asset " + assetName)
@@ -685,22 +793,19 @@ private constructor() {
             fillFromFile(assetName)
         } else {
             fillFromAsset(assetName)
-            //if (assetName.startsWith("VFC")) {
+            // if (assetName.startsWith("VFC")) {
             //    addVirtualFields();
-            //}
+            // }
         }
         MainActivity.getInstance().registerApplicationFields() // this registers i.e. speed for save driving mode
     }
-
 
     fun getBySID(sid: String?): Field? {
         if (sid == null) return null
         return fieldsBySid.get(sid.lowercase(Locale.getDefault()))
     }
 
-    fun size(): Int {
-        return allFields.size
-    }
+    fun size(): Int = allFields.size
 
     fun get(index: Int): Field? {
         if (index < 0 || index >= allFields.size) return null
@@ -716,7 +821,7 @@ private constructor() {
     fun add(field: Field) {
         allFields.add(field)
         fieldsBySid.put(field.sID, field)
-        //fieldsBySid.put(field.getCar()+"."+field.getSID(),field);
+        // fieldsBySid.put(field.getCar()+"."+field.getSID(),field);
     }
 
     fun clearAllFields() {

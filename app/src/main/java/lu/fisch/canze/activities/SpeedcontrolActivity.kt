@@ -16,7 +16,10 @@ import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 
-class SpeedcontrolActivity : CanzeActivity(), FieldListener, DebugListener {
+class SpeedcontrolActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     private var timeStart: Long = 0
     private var timeLast: Long = 0
     private var distanceStart = 0.0
@@ -58,9 +61,9 @@ class SpeedcontrolActivity : CanzeActivity(), FieldListener, DebugListener {
         }
 
         // allow to click on any
-        //findViewById(R.id.speed).setOnClickListener(oc);
-        //findViewById(R.id.title).setOnClickListener(oc);
-        //findViewById(R.id.unit).setOnClickListener(oc);
+        // findViewById(R.id.speed).setOnClickListener(oc);
+        // findViewById(R.id.title).setOnClickListener(oc);
+        // findViewById(R.id.unit).setOnClickListener(oc);
         findViewById<View>(R.id.screen)?.setOnClickListener(oc)
     }
 
@@ -79,6 +82,7 @@ class SpeedcontrolActivity : CanzeActivity(), FieldListener, DebugListener {
 
                 when (fieldId) {
                     Sid.RealSpeed -> speed = field.getValue()
+
                     Sid.TripMeterB -> {
                         distanceEnd = field.getValue()
                         val timeEnd = System.currentTimeMillis()
@@ -97,8 +101,7 @@ class SpeedcontrolActivity : CanzeActivity(), FieldListener, DebugListener {
                                     // show it
                                     tv = findViewById<TextView?>(R.id.speed)
                                     if (tv != null) tv.text = String.format(Locale.getDefault(), speedformat, avgSpeed)
-                                } else  // interpolate distance using the speed
-                                {
+                                } else { // interpolate distance using the speed
                                     // get difference in distance
                                     val distanceDelta = speed * (timeEnd - timeLast) / 3600000.0
                                     // add it to the last interpolated distance
@@ -125,7 +128,7 @@ class SpeedcontrolActivity : CanzeActivity(), FieldListener, DebugListener {
                                         timeToStr(timeStart), timeToStr(timeEnd), timeToStr(timeEnd - timeStart),
                                         speed, if (MainActivity.milesMode) mih else kmh,
                                         speedCalc, if (MainActivity.milesMode) mih else kmh,
-                                        Build.VERSION.SDK_INT
+                                        Build.VERSION.SDK_INT,
                                     )
                                 } else {
                                     // added to remove "waiting for second value" when on master branch

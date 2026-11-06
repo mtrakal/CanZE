@@ -39,7 +39,5 @@ class TimePoint : Serializable {
         this.value = value
     }
 
-    override fun toString(): String {
-        return date.toString() + "," + value
-    }
+    override fun toString(): String = date.toString() + "," + value
 }

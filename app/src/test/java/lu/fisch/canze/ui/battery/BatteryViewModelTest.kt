@@ -1,5 +1,7 @@
 package lu.fisch.canze.ui.battery
 
+import io.kotest.core.spec.style.ShouldSpec
+import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -12,68 +14,59 @@ import lu.fisch.canze.domain.battery.BatterySerial
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.obd.FakeObdRepository
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Before
-import org.junit.Test
 
-/** The template for ViewModel tests: a fake repository behind the real use case. */
+/** The template for ViewModel tests: Kotest `ShouldSpec`, a fake repository behind the real use case. */
 @OptIn(ExperimentalCoroutinesApi::class)
-class BatteryViewModelTest {
-    private val obd = FakeObdRepository()
+class BatteryViewModelTest :
+    ShouldSpec({
+        beforeTest { Dispatchers.setMain(UnconfinedTestDispatcher()) }
+        afterTest { Dispatchers.resetMain() }
 
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-    }
+        fun viewModel(obd: FakeObdRepository, car: Car) = BatteryViewModel(ObserveBatteryUseCase(obd) { car }, car)
 
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
+        should("follow the values") {
+            runTest {
+                val obd = FakeObdRepository().apply {
+                    emit(mapOf(ObserveBatteryUseCase.STATE_OF_HEALTH to 93.0, ObserveBatteryUseCase.SERIAL to 0x2B3C.toDouble()))
+                }
 
-    private fun viewModel(car: Car) = BatteryViewModel(ObserveBatteryUseCase(obd) { car }, car)
+                val state = viewModel(obd, Car.ZOE_R90).state.first { it.status != null }
 
-    @Test
-    fun theStateFollowsTheValues() = runTest {
-        obd.emit(mapOf(ObserveBatteryUseCase.STATE_OF_HEALTH to 93.0, ObserveBatteryUseCase.SERIAL to 0x2B3C.toDouble()))
-        val viewModel = viewModel(Car.ZOE_R90)
+                state.status?.stateOfHealth shouldBe 93.0
+                state.serial shouldBe "Serial: 2B3C"
+                state.car shouldBe Car.ZOE_R90
+            }
+        }
 
-        val state = viewModel.state.first { it.status != null }
+        should("show the text serial of a Spring") {
+            runTest {
+                val obd = FakeObdRepository().apply {
+                    emit(emptyMap())
+                    emitText(mapOf(ObserveBatteryUseCase.SERIAL to "VF1SPRING"))
+                }
 
-        assertEquals(93.0, state.status!!.stateOfHealth, 0.0)
-        assertEquals("Serial: 2B3C", state.serial)
-        assertEquals(Car.ZOE_R90, state.car)
-    }
+                viewModel(obd, Car.SPRING).state.first { it.status != null }.serial shouldBe "VF1SPRING"
+            }
+        }
 
-    @Test
-    fun aSpringShowsItsTextSerial() = runTest {
-        obd.emit(emptyMap())
-        obd.emitText(mapOf(ObserveBatteryUseCase.SERIAL to "VF1SPRING"))
+        should("open the URI of a tapped link") {
+            runTest {
+                val viewModel = viewModel(FakeObdRepository(), Car.ZOE_R90)
+                val effects = mutableListOf<BatteryEffect>()
+                val collecting = launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.collect { effects += it } }
 
-        val state = viewModel(Car.SPRING).state.first { it.status != null }
+                viewModel.onIntent(BatteryIntent.OpenLink("http://canze.fisch.lu/qa/"))
 
-        assertEquals("VF1SPRING", state.serial)
-    }
+                effects shouldBe listOf(BatteryEffect.OpenUri("http://canze.fisch.lu/qa/"))
+                collecting.cancel()
+            }
+        }
 
-    @Test
-    fun aLinkIntentOpensTheUri() = runTest {
-        val viewModel = viewModel(Car.ZOE_R90)
-        val effects = mutableListOf<BatteryEffect>()
-        val collecting = launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.effects.collect { effects += it } }
-
-        viewModel.onIntent(BatteryIntent.OpenLink("http://canze.fisch.lu/qa/"))
-
-        assertEquals(listOf<BatteryEffect>(BatteryEffect.OpenUri("http://canze.fisch.lu/qa/")), effects)
-        collecting.cancel()
-    }
-
-    @Test
-    fun serialText_asBatteryActivity() {
-        assertEquals("", BatteryViewModel.serialText(null))
-        assertEquals("Serial: 0", BatteryViewModel.serialText(BatterySerial.Number(0)))
-        // the old quirk: a serial starting with 26 shows an F instead
-        assertEquals("Serial:F1234", BatteryViewModel.serialText(BatterySerial.Number(0x261234)))
-        assertEquals("VIN", BatteryViewModel.serialText(BatterySerial.Text("VIN")))
-    }
-}
+        should("format the serial as BatteryActivity") {
+            BatteryViewModel.serialText(null) shouldBe ""
+            BatteryViewModel.serialText(BatterySerial.Number(0)) shouldBe "Serial: 0"
+            // the old quirk: a serial starting with 26 shows an F instead
+            BatteryViewModel.serialText(BatterySerial.Number(0x261234)) shouldBe "Serial:F1234"
+            BatteryViewModel.serialText(BatterySerial.Text("VIN")) shouldBe "VIN"
+        }
+    })

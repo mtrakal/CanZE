@@ -35,10 +35,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /**
  * A screen with today's app bar (`CanzeActivity` + `menu_empty`): back arrow, title, Bluetooth
@@ -50,11 +53,13 @@ fun ConnectionScaffold(
     @StringRes title: Int,
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    connectionState: StateFlow<ConnectionState> = CanZeApplication.container.connectionManager.state,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    val state by CanZeApplication.container.connectionManager.state.collectAsStateWithLifecycle()
-    ConnectionScaffold(stringResource(title), state, onBack, onBluetoothClick, actions, content)
+    val state by connectionState.collectAsStateWithLifecycle()
+    ConnectionScaffold(stringResource(title), state, onBack, onBluetoothClick, modifier, actions, content)
 }
 
 /** Stateless variant (previews, screenshot tests). */
@@ -64,10 +69,11 @@ fun ConnectionScaffold(
     connection: ConnectionState,
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
+    modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
     content: @Composable () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().background(CanzeTheme.colors.background)) {
+    Column(modifier.fillMaxSize().background(CanzeTheme.colors.background)) {
         CanzeAppBar(title, connection, onBack, onBluetoothClick, actions)
         Box(Modifier.fillMaxWidth().weight(1f)) { content() }
     }
@@ -114,13 +120,15 @@ private fun CanzeAppBar(
 private fun BluetoothStateIcon(connection: ConnectionState, onClick: () -> Unit) {
     val frame = when (connection) {
         ConnectionState.DISCONNECTED -> R.drawable.bluetooth_none
+
         ConnectionState.CONNECTED -> R.drawable.bluetooth_3
+
         ConnectionState.CONNECTING -> {
             // animation_bluetooth: 0 1 2 3 2 1, 200 ms each
             var index by remember { mutableIntStateOf(0) }
             LaunchedEffect(Unit) {
                 while (true) {
-                    delay(200)
+                    delay(BLUETOOTH_FRAME_MS)
                     index = (index + 1) % CONNECTING_FRAMES.size
                 }
             }
@@ -140,23 +148,29 @@ private fun BluetoothStateIcon(connection: ConnectionState, onClick: () -> Unit)
 }
 
 private val CONNECTING_FRAMES = intArrayOf(
-    R.drawable.bluetooth_0, R.drawable.bluetooth_1, R.drawable.bluetooth_2,
-    R.drawable.bluetooth_3, R.drawable.bluetooth_2, R.drawable.bluetooth_1,
+    R.drawable.bluetooth_0,
+    R.drawable.bluetooth_1,
+    R.drawable.bluetooth_2,
+    R.drawable.bluetooth_3,
+    R.drawable.bluetooth_2,
+    R.drawable.bluetooth_1,
 )
+
+private const val BLUETOOTH_FRAME_MS = 200L
 
 /** An item of the app bar's overflow menu. */
 data class OverflowItem(val title: String, val onClick: () -> Unit)
 
 /**
- * The overflow ("⋮") button of an activity menu with `showAsAction="never"` items, for the
- * `actions` of [ConnectionScaffold]: 36dp wide, 4dp from the end, a drop-down with [items].
+ * The overflow button of an activity menu with `showAsAction="never"` items, for the `actions` of
+ * [ConnectionScaffold]: 36dp wide, 4dp from the end, a drop-down with [items].
  */
 @Composable
-fun RowScope.OverflowMenu(items: List<OverflowItem>) {
+fun OverflowMenu(items: List<OverflowItem>, modifier: Modifier = Modifier) {
     val dimens = CanzeTheme.dimens
     var expanded by remember { mutableStateOf(false) }
     Box(
-        Modifier
+        modifier
             .padding(end = dimens.overflowButtonEnd)
             .width(dimens.overflowButtonWidth)
             .fillMaxHeight()
@@ -180,4 +194,28 @@ fun RowScope.OverflowMenu(items: List<OverflowItem>) {
             }
         }
     }
+}
+
+@PreviewAll
+@Composable
+private fun ConnectionScaffoldConnectedPreview() = CanzePreview(showWholeScreen = true) {
+    ConnectionScaffold("Battery", ConnectionState.CONNECTED, onBack = {}, onBluetoothClick = {}) {}
+}
+
+@PreviewAll
+@Composable
+private fun ConnectionScaffoldDisconnectedPreview() = CanzePreview(showWholeScreen = true) {
+    ConnectionScaffold("Diagnostic Trouble Codes", ConnectionState.DISCONNECTED, onBack = {}, onBluetoothClick = {}) {}
+}
+
+@PreviewAll
+@Composable
+private fun ConnectionScaffoldActionsPreview() = CanzePreview(showWholeScreen = true) {
+    ConnectionScaffold(
+        "Driving info",
+        ConnectionState.CONNECTED,
+        onBack = {},
+        onBluetoothClick = {},
+        actions = { OverflowMenu(listOf(OverflowItem("Distance to destination") {})) },
+    ) {}
 }

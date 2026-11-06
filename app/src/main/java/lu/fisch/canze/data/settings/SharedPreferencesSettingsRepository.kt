@@ -13,7 +13,7 @@ class SharedPreferencesSettingsRepository(private val prefs: SharedPreferences) 
     override fun migrateOldSettings() = SettingsActivity.convertOldSettings(prefs)
 
     override var appVersion: String
-        get() = prefs.getString(SettingsActivity.SETTING_APP_VERSION, "") ?: ""
+        get() = prefs.getString(SettingsActivity.SETTING_APP_VERSION, "").orEmpty()
         set(value) {
             prefs.edit().putString(SettingsActivity.SETTING_APP_VERSION, value).apply()
         }
@@ -22,7 +22,7 @@ class SharedPreferencesSettingsRepository(private val prefs: SharedPreferences) 
         deviceName = prefs.getString(SettingsActivity.SETTING_DEVICE_NAME, null),
         deviceAddress = prefs.getString(SettingsActivity.SETTING_DEVICE_ADDRESS, null),
         httpGatewayUrl = prefs.getString(SettingsActivity.SETTING_DEVICE_HTTP_GATEWAY, null),
-        deviceType = prefs.getString(SettingsActivity.SETTING_DEVICE_TYPE, "Arduino") ?: "",
+        deviceType = prefs.getString(SettingsActivity.SETTING_DEVICE_TYPE, "Arduino").orEmpty(),
         safeDrivingMode = prefs.getBoolean(SettingsActivity.SETTING_SECURITY_SAFE_MODE, true),
         backgroundMode = prefs.getBoolean(SettingsActivity.SETTING_DEVICE_USE_BACKGROUND_MODE, false),
         milesMode = prefs.getBoolean(SettingsActivity.SETTING_CAR_USE_MILES, false),

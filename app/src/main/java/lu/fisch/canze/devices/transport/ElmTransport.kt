@@ -55,7 +55,5 @@ interface ElmTransport {
      * Extra time (ms) to wait for the first byte of an answer on slow links, on top of the
      * protocol timeout.
      */
-    fun extraLatency(): Int {
-        return 0
-    }
+    fun extraLatency(): Int = 0
 }

@@ -46,12 +46,14 @@ import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 
-class ResearchActivity : CanzeActivity(), FieldListener, DebugListener {
+class ResearchActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     var fields: ArrayList<Field> = ArrayList()
     private val viewsBySid = HashMap<String?, TextView?>()
     private val savedFieldLogMode: Boolean = MainActivity.fieldLogMode
     private var firstEmptyRow = 0
-
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -114,7 +116,22 @@ class ResearchActivity : CanzeActivity(), FieldListener, DebugListener {
                 // we only display the first 20, but note if there are more, they are logged
                 if (firstEmptyRow <= 19) {
                     fillView("textResL" + ("0" + firstEmptyRow).substring(if (firstEmptyRow < 10) 0 else 1), field.name + " (" + field.getUnit() + ")")
-                    tv = findViewById<TextView?>(resources.getIdentifier("textResV" + ("0" + firstEmptyRow).substring(if (firstEmptyRow < 10) 0 else 1), "id", packageName))
+                    tv =
+                        findViewById<TextView?>(
+                            resources.getIdentifier(
+                                "textResV" + ("0" + firstEmptyRow).substring(
+                                    if (firstEmptyRow <
+                                        10
+                                    ) {
+                                        0
+                                    } else {
+                                        1
+                                    },
+                                ),
+                                "id",
+                                packageName,
+                            ),
+                        )
                     fillView(tv, "-")
                     viewsBySid.put(field.sID, tv)
                 }
@@ -159,7 +176,22 @@ class ResearchActivity : CanzeActivity(), FieldListener, DebugListener {
         // frames were not cleared, but should not happen anymore
         if (tv == null && firstEmptyRow <= 19) {
             fillView("textResL" + ("0" + firstEmptyRow).substring(if (firstEmptyRow < 10) 0 else 1), field.name + "(" + field.getUnit() + ")")
-            tv = findViewById<TextView?>(resources.getIdentifier("textResV" + ("0" + firstEmptyRow).substring(if (firstEmptyRow < 10) 0 else 1), "id", packageName))
+            tv =
+                findViewById<TextView?>(
+                    resources.getIdentifier(
+                        "textResV" + ("0" + firstEmptyRow).substring(
+                            if (firstEmptyRow <
+                                10
+                            ) {
+                                0
+                            } else {
+                                1
+                            },
+                        ),
+                        "id",
+                        packageName,
+                    ),
+                )
             viewsBySid.put(field.sID, tv)
             firstEmptyRow++
         }

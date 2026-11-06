@@ -46,7 +46,10 @@ import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 
-class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
+class DrivingActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     private var odo = 0f
     private var destOdo = 0f // have to init from save file
     private var tripBdistance = -1f
@@ -81,7 +84,7 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
             tv = findViewById<TextView>(R.id.textSpeedUnit)
             tv.text = MainActivity.getStringSingle(string.unit_SpeedMi)
             tv = findViewById<TextView>(R.id.textConsumptionUnit)
-            //tv.setText(MainActivity.getStringSingle(R.string.unit_ConsumptionMi));
+            // tv.setText(MainActivity.getStringSingle(R.string.unit_ConsumptionMi));
             tv.text = MainActivity.getStringSingle(string.unit_ConsumptionMiAlt)
         }
     }
@@ -94,9 +97,9 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
         MainActivity.getInstance().setDebugListener(this)
         addField(Sid.DcPowerOut, 0)
         addField(Sid.Pedal, 0)
-        //addField(Sid.DriverBrakeWheel_Torque_Request, 0);
-        //addField(Sid.ElecBrakeWheelsTorqueApplied, 0);
-        //addField(Sid.Coasting_Torque, 0);
+        // addField(Sid.DriverBrakeWheel_Torque_Request, 0);
+        // addField(Sid.ElecBrakeWheelsTorqueApplied, 0);
+        // addField(Sid.Coasting_Torque, 0);
         addField(Sid.TotalPositiveTorque, 0)
         addField(Sid.TotalNegativeTorque, 0)
         addField(Sid.TotalPotentialResistiveWheelsTorque, 0)
@@ -114,6 +117,7 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
         val context: Context = this@DrivingActivity
         val alertDialogBuilder = AlertDialog.Builder(context)
         val inflater = layoutInflater
+
         // we allow this SuppressLint as this is a pop up Dialog
         @SuppressLint("InflateParams") val distToDestView = inflater.inflate(R.layout.alert_dist_to_dest, null)
 
@@ -122,45 +126,53 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
             .setView(distToDestView)
             .setTitle(string.prompt_Distance)
             .setMessage(MainActivity.getStringSingle(string.prompt_SetDistance))
-
             .setCancelable(true)
-            .setPositiveButton(string.default_Ok, object : DialogInterface.OnClickListener {
-                override fun onClick(dialog: DialogInterface, id: Int) {
-                    val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager?
-                    if (imm != null) imm.toggleSoftInput(InputMethodManager.SHOW_IMPLICIT, 0)
-                    val dialogDistToDest = distToDestView.findViewById<EditText?>(R.id.dialog_dist_to_dest)
-                    if (dialogDistToDest != null) {
-                        try {
-                            saveDestOdo(odo + dialogDistToDest.text.toString().toInt())
-                        } catch (e: NumberFormatException) {
-                            /* do nothing if nonsense is entered */
+            .setPositiveButton(
+                string.default_Ok,
+                object : DialogInterface.OnClickListener {
+                    override fun onClick(dialog: DialogInterface, id: Int) {
+                        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager?
+                        if (imm != null) imm.toggleSoftInput(InputMethodManager.SHOW_IMPLICIT, 0)
+                        val dialogDistToDest = distToDestView.findViewById<EditText?>(R.id.dialog_dist_to_dest)
+                        if (dialogDistToDest != null) {
+                            try {
+                                saveDestOdo(odo + dialogDistToDest.text.toString().toInt())
+                            } catch (e: NumberFormatException) {
+                                /* do nothing if nonsense is entered */
+                            }
                         }
+                        dialog.cancel()
                     }
-                    dialog.cancel()
-                }
-            })
-            .setNeutralButton(string.button_Double, object : DialogInterface.OnClickListener {
-                override fun onClick(dialog: DialogInterface, id: Int) {
-                    val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager?
-                    if (imm != null) imm.toggleSoftInput(InputMethodManager.SHOW_IMPLICIT, 0)
-                    val dialogDistToDest = distToDestView.findViewById<EditText?>(R.id.dialog_dist_to_dest)
-                    if (dialogDistToDest != null) {
-                        try {
-                            saveDestOdo(odo + 2 * dialogDistToDest.text.toString().toInt())
-                        } catch (e: NumberFormatException) {
-                            /* do nothing if nonsense is entered */
+                },
+            )
+            .setNeutralButton(
+                string.button_Double,
+                object : DialogInterface.OnClickListener {
+                    override fun onClick(dialog: DialogInterface, id: Int) {
+                        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager?
+                        if (imm != null) imm.toggleSoftInput(InputMethodManager.SHOW_IMPLICIT, 0)
+                        val dialogDistToDest = distToDestView.findViewById<EditText?>(R.id.dialog_dist_to_dest)
+                        if (dialogDistToDest != null) {
+                            try {
+                                saveDestOdo(odo + 2 * dialogDistToDest.text.toString().toInt())
+                            } catch (e: NumberFormatException) {
+                                /* do nothing if nonsense is entered */
+                            }
                         }
+                        dialog.cancel()
                     }
-                    dialog.cancel()
-                }
-            })
-            .setNegativeButton(string.default_Cancel, object : DialogInterface.OnClickListener {
-                override fun onClick(dialog: DialogInterface, id: Int) {
-                    val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager?
-                    if (imm != null) imm.toggleSoftInput(InputMethodManager.SHOW_IMPLICIT, 0)
-                    dialog.cancel()
-                }
-            })
+                },
+            )
+            .setNegativeButton(
+                string.default_Cancel,
+                object : DialogInterface.OnClickListener {
+                    override fun onClick(dialog: DialogInterface, id: Int) {
+                        val imm = getSystemService(INPUT_METHOD_SERVICE) as InputMethodManager?
+                        if (imm != null) imm.toggleSoftInput(InputMethodManager.SHOW_IMPLICIT, 0)
+                        dialog.cancel()
+                    }
+                },
+            )
 
         // create alert dialog
         val alertDialog = alertDialogBuilder.create()
@@ -171,7 +183,6 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
         // show it
         alertDialog.show()
     }
-
 
     private fun saveDestOdo(d: Float) {
         if (!java.lang.Float.isNaN(d)) {
@@ -213,7 +224,9 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
     }
 
     private fun setSavedTripStart() {
-        if (!java.lang.Float.isNaN(odo) && odo != 0f && !java.lang.Float.isNaN(tripBdistance) && tripBdistance != -1f && !java.lang.Float.isNaN(tripBenergy) && tripBenergy != -1f) {
+        if (!java.lang.Float.isNaN(odo) && odo != 0f && !java.lang.Float.isNaN(tripBdistance) && tripBdistance != -1f && !java.lang.Float.isNaN(tripBenergy) &&
+            tripBenergy != -1f
+        ) {
             savedTripStart = odo - tripBdistance
             startBdistance = tripBdistance
             startBenergy = tripBenergy
@@ -224,7 +237,7 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
             editor.putFloat("startBenergy", startBenergy)
             editor.apply()
             displayTripData()
-            //} else {
+            // } else {
             //    MainActivity.toast(MainActivity.TOAST_NONE, "Could not reset Trip Consumption yet");
         }
     }
@@ -255,14 +268,25 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
             tv = findViewById<TextView>(R.id.textTripEnergy)
             tv.text = "..."
         } else {
-            tv.text = String.format(Locale.getDefault(), "%.1f", if (MainActivity.milesMode) (tripDistance / tripEnergy).toDouble() else (tripEnergy * 100.0 / tripDistance))
+            tv.text =
+                String.format(
+                    Locale.getDefault(),
+                    "%.1f",
+                    if (MainActivity.milesMode) {
+                        (tripDistance / tripEnergy).toDouble()
+                    } else {
+                        (
+                            tripEnergy * 100.0 /
+                                tripDistance
+                            )
+                    },
+                )
             tv = findViewById<TextView>(R.id.textTripDistance)
             tv.text = String.format(Locale.getDefault(), "%.1f", tripDistance)
             tv = findViewById<TextView>(R.id.textTripEnergy)
             tv.text = String.format(Locale.getDefault(), "%.1f", tripEnergy)
         }
     }
-
 
     // This is the event fired as soon as this the registered fields are
     // getting updated by the corresponding reader class.
@@ -278,6 +302,7 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
                 // get the text field
                 when (fieldId) {
                     Sid.SoC -> tv = findViewById<TextView?>(R.id.textSOC)
+
                     Sid.Pedal -> {
                         pb = findViewById<ProgressBar?>(R.id.pedalBar)
                         pb?.progress = field.getValue().toInt()
@@ -308,6 +333,7 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
                     }
 
                     Sid.MaxCharge -> tv = findViewById<TextView?>(R.id.text_max_charge)
+
                     Sid.RealSpeed -> {
                         realSpeed = field.getValue()
                         tv = findViewById<TextView?>(R.id.textRealSpeed)
@@ -328,7 +354,7 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
                     }
 
                     Sid.RangeEstimate -> {
-                        //int rangeInBat = (int) Utils.kmOrMiles(field.getValue());
+                        // int rangeInBat = (int) Utils.kmOrMiles(field.getValue());
                         val rangeInBat = field.getValue().toInt()
                         if (rangeInBat > 0 && odo > 0 && destOdo > 0) { // we update only if there are no weird values
                             if (destOdo > odo) {

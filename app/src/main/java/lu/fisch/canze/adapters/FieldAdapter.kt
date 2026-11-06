@@ -14,8 +14,9 @@ import lu.fisch.canze.classes.LoggingLogger.Companion.instance
  * Created by robert.fisch on 16.03.17.
  */
 class FieldAdapter(
-    private val context: Context, private val layoutResourceId: Int, // the list will hold a reference to the entire data structure
-    private val data: ArrayList<LoggerField>
+    private val context: Context,
+    private val layoutResourceId: Int, // the list will hold a reference to the entire data structure
+    private val data: ArrayList<LoggerField>,
 ) : ArrayAdapter<Any?>(context, layoutResourceId, data) {
     override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
         var row = convertView

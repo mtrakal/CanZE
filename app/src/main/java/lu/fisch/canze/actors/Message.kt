@@ -27,9 +27,8 @@ import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.FieldLogger
 import lu.fisch.canze.domain.logging.AppLog
 
-
 /**
- * 
+ *
  * @author robertfisch
  */
 class Message(frame: Frame, data: String, error: Boolean) {
@@ -72,19 +71,15 @@ class Message(frame: Frame, data: String, error: Boolean) {
     /* --------------------------------
      * Getters & setters
      \ ------------------------------ */
-    fun getData(): String {
-        return if (this.isError || data == null) "" else data
-    }
+    fun getData(): String = if (this.isError || data == null) "" else data
 
-    fun getError(): String? {
-        return if (this.isError) data else ""
-    }
+    fun getError(): String? = if (this.isError) data else ""
 
     fun onMessageIncompleteEvent() {
         // simply update the fields last request datetime to send them to the back end of the queue
         for (field in frame.allFields) {
             field.updateLastRequest()
-            //field.setValue(Double.NaN);
+            // field.setValue(Double.NaN);
         }
     }
 
@@ -139,8 +134,8 @@ class Message(frame: Frame, data: String, error: Boolean) {
                         `val` = ("0" + binString).toLong(2)
                     }
 
-                    //AppLog.d("Value of " + field.getFromIdHex() + "." + field.getResponseId() + "." + field.getFrom()+" = "+val);
-                    //AppLog.d("Fields: onMessageCompleteEvent > "+field.getSID()+" = "+val);
+                    // AppLog.d("Value of " + field.getFromIdHex() + "." + field.getResponseId() + "." + field.getFrom()+" = "+val);
+                    // AppLog.d("Fields: onMessageCompleteEvent > "+field.getSID()+" = "+val);
 
                     // update the value of the field. This triggers updating all of all listeners of that field
                     field.setValue(`val`.toDouble())
@@ -160,10 +155,9 @@ class Message(frame: Frame, data: String, error: Boolean) {
         field.updateLastRequest()
     }
 
-
     private val asBinaryString: String
         /* --------------------------------
-              * Some utilities
+         * Some utilities
               \ ------------------------------ */
         get() {
             val result = StringBuilder()

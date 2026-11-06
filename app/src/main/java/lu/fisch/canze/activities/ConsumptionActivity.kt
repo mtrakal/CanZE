@@ -39,7 +39,10 @@ import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 
-class ConsumptionActivity : CanzeActivity(), FieldListener, DebugListener {
+class ConsumptionActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     private val coasting_Torque = 0
     private val driverBrakeWheel_Torque_Request = 0
     private var posTorque = 0
@@ -62,7 +65,7 @@ class ConsumptionActivity : CanzeActivity(), FieldListener, DebugListener {
         display.getSize(size)
         val width = size.x.toFloat()
         var height = size.y.toFloat()
-        //width = width / getResources().getDisplayMetrics().scaledDensity;
+        // width = width / getResources().getDisplayMetrics().scaledDensity;
         height = height / resources.displayMetrics.scaledDensity
 
         if (height < 480 || width < 480) {
@@ -133,7 +136,13 @@ class ConsumptionActivity : CanzeActivity(), FieldListener, DebugListener {
                                 tv?.text = consumptionInt.toString() + " " + field.getUnit()
                             } else if (consumptionDbl != 0.0) { // consumption is now in kWh/100mi, so rescale progress bar
                                 // display the value in imperial format (100 / consumption, meaning mi/kwh)
-                                tv?.text = String.format(Locale.getDefault(), "%.2f %s", (100.0 / consumptionDbl), MainActivity.getStringSingle(string.unit_ConsumptionMiAlt))
+                                tv?.text =
+                                    String.format(
+                                        Locale.getDefault(),
+                                        "%.2f %s",
+                                        (100.0 / consumptionDbl),
+                                        MainActivity.getStringSingle(string.unit_ConsumptionMiAlt),
+                                    )
                             } else {
                                 tv?.text = "-"
                             }

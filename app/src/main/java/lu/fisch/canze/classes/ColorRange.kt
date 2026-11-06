@@ -37,7 +37,5 @@ class ColorRange {
         this.to = to
     }
 
-    fun isInside(value: Double): Boolean {
-        return (from <= value && value <= to)
-    }
+    fun isInside(value: Double): Boolean = (from <= value && value <= to)
 }

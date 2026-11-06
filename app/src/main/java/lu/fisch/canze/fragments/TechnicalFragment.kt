@@ -45,14 +45,13 @@ import lu.fisch.canze.activities.RangeActivity
 import lu.fisch.canze.activities.TiresActivity
 import lu.fisch.canze.ui.navigation.ScreenIntents
 
-
 /**
  * A simple [Fragment] subclass.
  */
 class TechnicalFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View {
         // Inflate the layout for this fragment
         val view = inflater.inflate(R.layout.fragment_technical, container, false)
