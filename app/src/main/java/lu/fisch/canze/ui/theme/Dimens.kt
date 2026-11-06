@@ -51,6 +51,9 @@ data class CanzeDimens(
     val buttonIconGap: Dp = 8.dp,
     /** One line of a setting. */
     val settingMinHeight: Dp = 56.dp,
+    /** Horizontal progress bars: `android:minHeight="25dp"`; the thin "aim" bars 9dp. */
+    val progressBarHeight: Dp = 25.dp,
+    val progressBarThinHeight: Dp = 9.dp,
     /** Frame line of a widget. */
     val widgetBorder: Dp = 1.dp,
 )

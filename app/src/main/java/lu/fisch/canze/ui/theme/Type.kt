@@ -7,7 +7,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
-import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
 /**
@@ -52,8 +51,8 @@ data class CanzeTextStyles(
     val display: TextStyle = viewText(96.sp),
     /** 100sp. */
     val displayLarge: TextStyle = viewText(100.sp),
-    /** `Widget.AppCompat.Button`: 14sp medium, all caps (callers upper-case the text). */
-    val button: TextStyle = viewText(14.sp, FontWeight.Medium, 0.0892857.em),
+    /** `Widget.AppCompat.Button`: 14sp medium, all caps (callers upper-case the text), no letter spacing. */
+    val button: TextStyle = viewText(14.sp, FontWeight.Medium),
     /** App bar title: `TextAppearance.AppCompat.Widget.ActionBar.Title`, 20sp medium. */
     val appBarTitle: TextStyle = viewText(20.sp, FontWeight.Medium),
     /** Preference title 16sp and summary 14sp (`androidx.preference`). */

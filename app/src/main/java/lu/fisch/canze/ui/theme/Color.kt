@@ -78,6 +78,12 @@ data class ChartColors(
     val renaultBlue: Color = Color(0xFF0BC6D1),
     val renaultGreen: Color = Color(0xFF85C41A),
     val renaultYellow: Color = Color(0xFFFBCF00),
+    /** `progressbar_canze*` gradients: #009900 → #000099 → #990099, deceleration #009999. */
+    val barBlue: Color = Color(0xFF000099),
+    val barPurple: Color = Color(0xFF990099),
+    val barTeal: Color = Color(0xFF009999),
+    /** `circular_progress_bar`: the ring of the loading spinners. */
+    val spinner: Color = Color(0xFF007DD6),
 )
 
 val LightCanzeColors = CanzeColors(
