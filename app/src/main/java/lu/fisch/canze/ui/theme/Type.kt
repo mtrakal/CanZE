@@ -60,6 +60,8 @@ data class CanzeTextStyles(
     val settingSummary: TextStyle = viewText(14.sp),
     /** Settings category title: 14sp medium in the accent colour. */
     val settingCategory: TextStyle = viewText(14.sp, FontWeight.Medium),
+    /** `textStyle="bold"` on a default 14sp `TextView`: section headers (ChargingTech, ChargingHist, …). */
+    val bodyBold: TextStyle = viewText(14.sp, FontWeight.Bold),
 )
 
 /** Material 3 type scale on the View text metrics, for Material components. */

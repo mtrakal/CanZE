@@ -13,6 +13,7 @@ import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.charging.ObserveChargingTechUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
@@ -69,5 +70,14 @@ class AppContainer(
 
     val connectionManager: ConnectionManager by lazy {
         ConnectionManager(device = { device }, messages = messages, logger = logger)
+    }
+
+    val observeChargingTech: ObserveChargingTechUseCase by lazy {
+        ObserveChargingTechUseCase(
+            obdRepository,
+            currentCar,
+            altFieldsMode = { MainActivity.altFieldsMode },
+            setFieldResolution = { sid, resolution -> fields.getBySID(sid)?.resolution = resolution },
+        )
     }
 }

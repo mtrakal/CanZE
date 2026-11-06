@@ -23,6 +23,8 @@ data class CanzeSpacing(
     val medium: Dp = 10.dp,
     /** Preference rows: 16dp start padding (`androidx.preference`). */
     val setting: Dp = 16.dp,
+    /** `layout_marginTop="20dp"` between table rows and the 20dp gap column (`layout_width="20dp"`, Charging). */
+    val large: Dp = 20.dp,
 )
 
 /** Sizes of today's controls. */
