@@ -84,17 +84,13 @@ import lu.fisch.canze.classes.DebugLogger
 import lu.fisch.canze.classes.ForegroundCheckTask
 import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
-import lu.fisch.canze.devices.CanSee
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.devices.ELM327
 import lu.fisch.canze.devices.ELM327.Companion.setDirectConnectionListener
-import lu.fisch.canze.devices.Http
-import lu.fisch.canze.devices.transport.BleTransport
-import lu.fisch.canze.devices.transport.UsbTransport
-import lu.fisch.canze.devices.transport.WifiTransport
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessage
+import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.interfaces.BluetoothEvent
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
@@ -189,22 +185,22 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         debug("MainActivity: loadSettings")
         try {
             // First, migrate old settings if needed
-            SettingsActivity.convertOldSettings(settings)
+            val repository = CanZeApplication.container.settingsRepository
+            repository.migrateOldSettings()
 
-            versionChangeCheck(settings)
-            bluetoothDeviceName = settings.getString(SettingsActivity.SETTING_DEVICE_NAME, null)
-            bluetoothDeviceAddress = settings.getString(SettingsActivity.SETTING_DEVICE_ADDRESS, null)
-            gatewayUrl = settings.getString(SettingsActivity.SETTING_DEVICE_HTTP_GATEWAY, null)
-            // String dataFormat = settings.getString("dataFormat", "crdt");
-            deviceType = settings.getString(SettingsActivity.SETTING_DEVICE_TYPE, "Arduino")
-            safeDrivingMode = settings.getBoolean(SettingsActivity.SETTING_SECURITY_SAFE_MODE, true)
-            bluetoothBackgroundMode = settings.getBoolean(SettingsActivity.SETTING_DEVICE_USE_BACKGROUND_MODE, false)
-            milesMode = settings.getBoolean(SettingsActivity.SETTING_CAR_USE_MILES, false)
-            altFieldsMode = settings.getBoolean(SettingsActivity.SETTING_DEVICE_USE_ISOTP_FIELDS, false)
-            //dataExportMode = settings.getBoolean(SettingsActivity.SETTING_LOGGING_USE_SD_CARD, false);
-            debugLogMode = settings.getBoolean(SettingsActivity.SETTING_LOGGING_DEBUG_LOG, false)
-            fieldLogMode = settings.getBoolean(SettingsActivity.SETTING_LOGGING_FIELDS_LOG, false)
-            toastLevel = settings.getInt(SettingsActivity.SETTING_DISPLAY_TOAST_LEVEL, TOAST_ELM.toInt())
+            versionChangeCheck(repository)
+            val stored = repository.load()
+            bluetoothDeviceName = stored.deviceName
+            bluetoothDeviceAddress = stored.deviceAddress
+            gatewayUrl = stored.httpGatewayUrl
+            deviceType = stored.deviceType
+            safeDrivingMode = stored.safeDrivingMode
+            bluetoothBackgroundMode = stored.backgroundMode
+            milesMode = stored.milesMode
+            altFieldsMode = stored.altFieldsMode
+            debugLogMode = stored.debugLog
+            fieldLogMode = stored.fieldLog
+            toastLevel = stored.toastLevel
 
 
             val btName = bluetoothDeviceName
@@ -212,7 +208,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                 btName.substring(0, 4).compareTo("HTTP") == 0
 
             // Set car model
-            car = settings.getInt(SettingsActivity.SETTING_CAR_MODEL, CAR_NONE.toInt())
+            car = stored.car
 
             // Ph2 and Spring have no altfields
             if (car == CAR_X10PH2.toInt() || car == CAR_SPRING.toInt()) {
@@ -222,24 +218,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             // as the settings may have changed, we need to reload different things
 
             // create a new device
-            if (deviceType == null) deviceType = "" // overdone, but keep lint happy
-
-            when (deviceType) {
-                "Bob Due", "CanSee" -> device = CanSee()
-                "ELM327", "ELM327Wifi", "ELM327Ble", "USB" ->                     // the transport follows from the stored address
-                    if (bluetoothDeviceAddress?.startsWith(BleTransport.ADDRESS_PREFIX) == true) {
-                        device = ELM327(BleTransport(bluetoothDeviceAddress))
-                    } else if (bluetoothDeviceAddress?.startsWith(UsbTransport.ADDRESS_PREFIX) == true) {
-                        device = ELM327(UsbTransport(bluetoothDeviceAddress))
-                    } else if (deviceType == "ELM327Wifi" || (bluetoothDeviceAddress?.startsWith(WifiTransport.ADDRESS_PREFIX) == true)) {
-                        device = ELM327(WifiTransport(bluetoothDeviceAddress))
-                    } else {
-                        device = ELM327()
-                    }
-
-                "ELM327Http", "Http" -> device = Http()
-                else -> device = null
-            }
+            device = CanZeApplication.container.deviceFactory.create(stored)
 
             // since the car type may have changed, reload the ecus (ze50 and non ze50), frame timings and fields
             Ecus.instance.load()
@@ -1090,9 +1069,9 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         }
     }
 
-    private fun versionChangeCheck(settings: SharedPreferences) {
+    private fun versionChangeCheck(repository: SettingsRepository) {
         // get the current and the saved version of the app
-        var previousVersion: String = settings.getString(SettingsActivity.SETTING_APP_VERSION, "") ?: ""
+        var previousVersion: String = repository.appVersion
         var currentVersion: String? = ""
         try {
             val pInfo = packageManager.getPackageInfo(packageName, 0)
@@ -1117,9 +1096,8 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
 
         // if we successfully got the current version of the app, we save it in the preferences
         if (currentVersion != "") {
-            val editor = settings.edit()
-            editor.putString(SettingsActivity.SETTING_APP_VERSION, currentVersion)
-            editor.apply()
+            // a null versionName removed the key before, which reads back as ""
+            repository.appVersion = currentVersion ?: ""
             // finish(); // unclear why I put this here. I see no need to finish the app after a conversion, and finishing in a thread is a pretty bad idea anyway.
         }
     }

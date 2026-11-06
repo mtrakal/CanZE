@@ -125,9 +125,16 @@ data/          Repository (ObdRepository, SettingsRepository, …), implementace
       (`@Volatile`), `settings` (líně, `SharedPreferences` ze `PREFERENCES_FILE`), `logger` a
       `messages` (zatím `AppLog`/`AppMessages`). Bez `Application` (JVM testy) vznikne container bez
       nastavení. `MainActivity.device`/`fields`/`settings` delegují do containeru, volající beze změny.
-- [ ] **2.5** `SettingsRepository` (zatím nad `SharedPreferences`, klíče ze `SettingsActivity`);
+- [x] **2.5** `SettingsRepository` (zatím nad `SharedPreferences`, klíče ze `SettingsActivity`);
       `MainActivity.loadSettings` čte z něj. Výběr zařízení/transportu přesunout do
       `DeviceFactory.create(settings)`.
+      Hotovo: `domain.settings` – `AppSettings` (data class s hodnotami, které čte `loadSettings`)
+      a rozhraní `SettingsRepository` (`load()`, `migrateOldSettings()`, `appVersion`);
+      `data.settings.SharedPreferencesSettingsRepository` se stejnými klíči a výchozími hodnotami.
+      `data.device.DeviceFactory` – `kindOf(settings)` (čistá volba zařízení/transportu, testovaná)
+      a `create(settings)`; logger a `UserMessages` předává z containeru. Obojí drží `AppContainer`.
+      Ostatní čtení nastavení (disclaimer, `SettingsActivity`, `DrivingActivity`, …) zůstává zatím
+      přímo nad `SharedPreferences`.
 - [ ] **2.6** `ConnectionManager` (data vrstva): `connect()/disconnect()/state: StateFlow<ConnectionState>`
       – obal nad `BluetoothManager` a `Device.connect()`. Nahradí `reloadBluetooth/stopBluetooth`
       v `MainActivity`, `CanzeActivity`, `ElmTestActivity`.

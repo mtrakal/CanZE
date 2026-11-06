@@ -3,11 +3,14 @@ package lu.fisch.canze
 import android.content.SharedPreferences
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
+import lu.fisch.canze.data.device.DeviceFactory
+import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessages
+import lu.fisch.canze.domain.settings.SettingsRepository
 
 /**
  * The app-wide objects in one place (composition root), created by [CanZeApplication].
@@ -33,4 +36,8 @@ class AppContainer(
     var device: Device? = null
 
     val settings: SharedPreferences by lazy(settingsProvider)
+
+    val settingsRepository: SettingsRepository by lazy { SharedPreferencesSettingsRepository(settings) }
+
+    val deviceFactory: DeviceFactory by lazy { DeviceFactory(logger, messages) }
 }
