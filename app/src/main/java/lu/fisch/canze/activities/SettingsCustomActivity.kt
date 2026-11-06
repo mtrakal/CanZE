@@ -1,6 +1,7 @@
 package lu.fisch.canze.activities
 
 import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -29,6 +30,14 @@ class SettingsCustomActivity : AppCompatActivity() {
 
         setContentView(R.layout.activity_settings_custom)
         SystemUiCompat.applySafeSystemBars(this)
+        // targetSdk 36 does not call onBackPressed (predictive back): save on the back gesture here
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                saveSettings()
+                MainActivity.getInstance().handleDarkMode()
+                finish()
+            }
+        })
 
         all = findViewById<View?>(R.id.lstAll) as ListView
         all?.choiceMode = ListView.CHOICE_MODE_SINGLE
@@ -126,13 +135,6 @@ class SettingsCustomActivity : AppCompatActivity() {
             else editor.putInt("buttonC" + i, -1)
         }
         editor.apply()
-    }
-
-    override fun onBackPressed() {
-        // MainActivity.toast(MainActivity.TOAST_NONE, R.string.toast_PleaseUseTop);
-        saveSettings()
-        MainActivity.getInstance().handleDarkMode()
-        super.onBackPressed()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

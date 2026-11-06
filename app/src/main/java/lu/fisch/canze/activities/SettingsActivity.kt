@@ -36,6 +36,7 @@ import android.graphics.Point
 import android.hardware.usb.UsbManager
 import android.os.Build
 import android.os.Bundle
+import androidx.activity.OnBackPressedCallback
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
@@ -86,12 +87,14 @@ class SettingsActivity : AppCompatActivity() {
         if (actionBar != null) {
             actionBar.setDisplayHomeAsUpEnabled(true)
         }
-    }
-
-    override fun onBackPressed() {
-        settingsFragment?.saveSettings()
-        MainActivity.getInstance().handleDarkMode()
-        super.onBackPressed()
+        // targetSdk 36 does not call onBackPressed (predictive back): save on the back gesture here
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                settingsFragment?.saveSettings()
+                MainActivity.getInstance().handleDarkMode()
+                finish()
+            }
+        })
     }
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
