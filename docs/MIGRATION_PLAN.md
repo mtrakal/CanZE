@@ -198,7 +198,7 @@ Obrazovky se do Compose převádějí **se stejným vzhledem** jako dnešní XML
 barvy, velikosti písma, ikony). Redesign je samostatná pozdější fáze 7. Aby redesign pak znamenal
 hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma ani rozměry – jen tokeny z 4.0.
 
-- [ ] **4.0 [vzor] Design tokeny – téma podle dnešního vzhledu** (před 4.1, žádné obrazovky):
+- [x] **4.0 [vzor] Design tokeny – téma podle dnešního vzhledu** (před 4.1, žádné obrazovky):
   - `CanzeTheme` (Material 3): `ColorScheme` světlý + tmavý přesně z dnešních `res/values*/colors.xml`
     a stylů (vč. barev grafů a rozsahů z widgetů), `Typography` (typeface, velikosti a tloušťky
     podle dnešních `textSize`/stylů), `Shapes`, rozestupy (`CanzeSpacing`) a rozměry prvků
@@ -207,6 +207,32 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
     písmo jen z `MaterialTheme.typography`, rozměry jen z tokenů. Kontrola v review: žádné `Color(0x…)`,
     `.sp`/`.dp` literály mimo soubory s tokeny.
   - Výstup: `ui/theme/*` + krátký popis tokenů v tomto souboru (mapování XML → token).
+  - **Hotovo.** Compose v buildu už od 4.0 (BOM 2026.09.00, `kotlin.plugin.compose`, material3,
+    activity-compose; lifecycle 2.11.0). `ui/theme`: `CanzeTheme(darkTheme)` + `CanzeTheme.colors /
+    text / spacing / dimens`, Material 3 `ColorScheme`/`Typography`/`Shapes` odvozené z nich.
+    Mapování (hodnoty změřené v `docs/screenshots/xml`, výchozí barvy `Theme.AppCompat.DayNight`):
+
+    | XML | Token |
+    |---|---|
+    | `?android:colorBackground` #FAFAFA / #303030 | `colors.background` |
+    | `?colorPrimary` (app bar) #F5F5F5 / #212121 | `colors.appBar`, text `onAppBar` |
+    | `?colorButtonNormal` #D6D7D7 / #5A595B (tlačítka menu, info lišty) | `colors.button`, `onButton` |
+    | `?colorAccent` #009688 / #80CBC4 (odkazy, přepínače) | `colors.accent` = M3 `primary` |
+    | `?android:textColorPrimary` / `Secondary` | `colors.onBackground`, `textSecondary` |
+    | pozadí / popředí widgetu #F7FBF7 / #313031, `?android:colorForeground` | `colors.widgetBackground`, `widgetForeground`, `widgetGrid` |
+    | `res/values/colors.xml`, `lu.fisch.awt.Color` | `colors.chart.*` (stejné v obou tématech) |
+    | `textSize` 10/12/14/18/20/22/24/36/40/48/96/100sp | `text.tiny / small / body / medium / large / appearanceLarge / value / valueLarge / valueLarger / valueHuge / display / displayLarge` |
+    | `Widget.AppCompat.Button` 14sp medium caps, titul app baru 20sp medium, preference 16/14sp | `text.button`, `appBarTitle`, `settingTitle` / `settingSummary` / `settingCategory` |
+    | margin 2/4dp, `activity_*_margin` 8dp, 10dp | `spacing.tiny / small / screen / medium` |
+    | action bar 56dp, tlačítko min 48×88dp, inset 4/6dp, padding 8/4dp, roh 2dp | `dimens.*`, `MaterialTheme.shapes` |
+
+    Text styly napodobují `TextView` (bez letter spacing, `includeFontPadding`), ne výchozí M3.
+  - **Screenshoty:** `docs/screenshots/xml` = stav před migrací (světlé + tmavé, emulátor 1080×2400
+    420 dpi, Dacia Spring, `tools/screenshots`); `docs/screenshots/compose` = Compose obrazovky
+    z Roborazzi testů (Robolectric, bez zařízení, `ui/ScreenshotRule.kt`, stejná geometrie `PHONE`).
+    Každá převedená obrazovka má screenshot test (světlý + tmavý) a porovná se s XML obrázkem.
+    Nahrát: `./gradlew :app:recordRoborazziFdroidDebug`. (`android preview render` nejde – umí jen
+    variantu `debug`, projekt má flavory.)
 - [ ] **4.1 [vzor]** Kostra: Compose do buildu (BOM, `kotlin.plugin.compose`), téma z 4.0,
       `ComposeMainActivity` s Navigation 3 hostem (skill `navigation-3`), `CanzeActivity`-ekvivalent
       jako `ConnectionScaffold` (top bar s BT ikonou). Navigace zůstává jako dnes (záložky Hlavní /

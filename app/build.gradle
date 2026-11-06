@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.compose.compiler)
+    alias(libs.plugins.roborazzi)
 }
 apply plugin: 'com.android.application'
 //apply plugin: 'com.google.gms.google-services'
@@ -57,10 +59,13 @@ android {
     }
     buildFeatures {
         buildConfig true
+        compose true
     }
     testOptions {
         // android.* stubs (Log, ...) return defaults instead of throwing in JVM unit tests
         unitTests.returnDefaultValues = true
+        // Robolectric (screenshot tests) needs the merged resources, assets and manifest
+        unitTests.includeAndroidResources = true
     }
     // Java and Kotlin must target the same JVM version (Kotlin's JVM target validation)
     compileOptions {
@@ -84,6 +89,21 @@ dependencies {
     implementation libs.androidx.core.ktx
     implementation libs.androidx.lifecycle.runtime.ktx
     implementation libs.kotlinx.coroutines.android
+
+    // Compose (phase 4)
+    implementation platform(libs.compose.bom)
+    implementation libs.compose.ui
+    implementation libs.compose.material3
+    implementation libs.compose.ui.tooling.preview
+    implementation libs.androidx.activity.compose
+    debugImplementation libs.compose.ui.tooling
+    debugImplementation libs.compose.ui.test.manifest
+    testImplementation platform(libs.compose.bom)
+    testImplementation libs.compose.ui.test.junit4
+    testImplementation libs.robolectric
+    testImplementation libs.roborazzi
+    testImplementation libs.roborazzi.compose
+    testImplementation libs.roborazzi.junit.rule
 
     // BoM for the Firebase platform
     playstoreImplementation platform(libs.firebase.bom)

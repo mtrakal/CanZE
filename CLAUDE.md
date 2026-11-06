@@ -18,6 +18,8 @@ The migration is planned in `docs/MIGRATION_PLAN.md`. When asked to do task `X.Y
   `python tools/serial_tcp_bridge.py COM6` + `ELM_ADDRESS=127.0.0.1:35001 ./gradlew
   :app:testFdroidDebugUnitTest --tests '*RealDongleTest'` runs the real `ELM327` driver against it
   (traffic is logged by the bridge). Without a car only AT commands can be checked.
+- Screenshots of Compose screens (Roborazzi, no device): `./gradlew :app:recordRoborazziFdroidDebug`
+  writes `docs/screenshots/compose/*.png`; compare with the View baselines in `docs/screenshots/xml`.
 - Two flavors: `playstore` (Firebase) and `fdroid`. Code in `src/playstore` and `src/fdroid`
   must expose the same API.
 

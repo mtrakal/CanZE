@@ -776,7 +776,7 @@ class SettingsActivity : AppCompatActivity() {
         }
 
         @Suppress("deprecation")
-        override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String?>, grantResults: IntArray) {
+        override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
             super.onRequestPermissionsResult(requestCode, permissions, grantResults)
             if (requestCode != REQUEST_BLE_SCAN_PERMISSIONS) return
             for (result in grantResults) {

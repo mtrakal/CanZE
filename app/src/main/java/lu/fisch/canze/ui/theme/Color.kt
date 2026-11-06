@@ -1,0 +1,137 @@
+package lu.fisch.canze.ui.theme
+
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Immutable
+import androidx.compose.ui.graphics.Color
+
+/**
+ * All colours of the app. Screens use only these (via [CanzeTheme.colors]) or
+ * `MaterialTheme.colorScheme`, never `Color(0x…)`: a redesign then only swaps the two palettes
+ * below.
+ *
+ * The values are today's look (`Theme.AppCompat.DayNight` with its default colours,
+ * `res/values/colors.xml`, the widget colours of `lu.fisch.awt.Color`), measured in
+ * `docs/screenshots/xml`.
+ */
+@Immutable
+data class CanzeColors(
+    /** Window background (`?android:colorBackground`). */
+    val background: Color,
+    /** Primary text (`?android:textColorPrimary`). */
+    val onBackground: Color,
+    /** Secondary text, summaries, hints (`?android:textColorSecondary`). */
+    val textSecondary: Color,
+    /** App bar (`?colorPrimary`). */
+    val appBar: Color,
+    val onAppBar: Color,
+    /** Accent: links, switches, category titles (`?colorAccent`). */
+    val accent: Color,
+    /** Menu buttons and the info bars below/among the widgets (`?colorButtonNormal`). */
+    val button: Color,
+    val onButton: Color,
+    /** Dialogs and popup menus (`?colorBackgroundFloating`). */
+    val floating: Color,
+    /** Divider lines in lists and settings. */
+    val divider: Color,
+    /** Background of a drawn widget (graph, tacho, label). */
+    val widgetBackground: Color,
+    /** Lines, ticks and texts of a widget (`?android:colorForeground`). */
+    val widgetForeground: Color,
+    /** Widget frame and grid. */
+    val widgetGrid: Color,
+    /** Chart series and value ranges; the same in both themes (as today). */
+    val chart: ChartColors,
+)
+
+/** Fixed colours of graphs, bars and value ranges (`res/values/colors.xml`, `lu.fisch.awt.Color`). */
+@Immutable
+data class ChartColors(
+    val red: Color = Color(0xFFFF0000),
+    val blue: Color = Color(0xFF0000FF),
+    val green: Color = Color(0xFF00FF00),
+    val greenDark: Color = Color(0xFF008000),
+    val yellow: Color = Color(0xFFFFFF80),
+    val gray: Color = Color(0xFF8A8A8A),
+    val grayLight: Color = Color(0xFFCCCCCC),
+    val grayDark: Color = Color(0xFF505050),
+    /** `@color/Navy`: aim bar. */
+    val navy: Color = Color(0xFF000080),
+    /** `@color/Lime` / `@color/Green`: green bar. */
+    val lime: Color = Color(0xFF00FF00),
+    val barGreen: Color = Color(0xFF009900),
+    /** `@color/Red` / `@color/DarkRed`: red bar. */
+    val barRed: Color = Color(0xFFFF0000),
+    val darkRed: Color = Color(0xFF8B0000),
+    /** `@color/DodgerBlue` / `@color/DarkViolet`: acceleration bar. */
+    val dodgerBlue: Color = Color(0xFF1E90FF),
+    val darkViolet: Color = Color(0xFF9400D3),
+    /** `@color/transGreen` / `@color/transRed`: delta bar graph. */
+    val deltaGreen: Color = Color(0xFF30FF30),
+    val deltaRed: Color = Color(0xFFFF3030),
+    /** `@color/second`: second series. */
+    val second: Color = Color(0xFFE0A000),
+    /** `@color/grey`. */
+    val grey: Color = Color(0xFF808080),
+    val renaultRed: Color = Color(0xFFFA2404),
+    val renaultBlue: Color = Color(0xFF0BC6D1),
+    val renaultGreen: Color = Color(0xFF85C41A),
+    val renaultYellow: Color = Color(0xFFFBCF00),
+)
+
+val LightCanzeColors = CanzeColors(
+    background = Color(0xFFFAFAFA),
+    onBackground = Color(0xDE000000),
+    textSecondary = Color(0x8A000000),
+    appBar = Color(0xFFF5F5F5),
+    onAppBar = Color(0xDE000000),
+    accent = Color(0xFF009688),
+    button = Color(0xFFD6D7D7),
+    onButton = Color(0xDE000000),
+    floating = Color(0xFFFFFFFF),
+    divider = Color(0x1F000000),
+    widgetBackground = Color(0xFFF7FBF7),
+    widgetForeground = Color(0xFF000000),
+    widgetGrid = Color(0xFFBDC3BD),
+    chart = ChartColors(),
+)
+
+val DarkCanzeColors = CanzeColors(
+    background = Color(0xFF303030),
+    onBackground = Color(0xFFFFFFFF),
+    textSecondary = Color(0xB3FFFFFF),
+    appBar = Color(0xFF212121),
+    onAppBar = Color(0xFFFFFFFF),
+    accent = Color(0xFF80CBC4),
+    button = Color(0xFF5A595B),
+    onButton = Color(0xFFFFFFFF),
+    floating = Color(0xFF424242),
+    divider = Color(0x1FFFFFFF),
+    widgetBackground = Color(0xFF313031),
+    widgetForeground = Color(0xFFFFFFFF),
+    widgetGrid = Color(0xFF8A8A8A),
+    chart = ChartColors(),
+)
+
+/** The Material 3 roles taken from the CanZE palette, for Material components (switches, dialogs). */
+internal fun CanzeColors.toColorScheme(dark: Boolean): ColorScheme {
+    val base = if (dark) darkColorScheme() else lightColorScheme()
+    return base.copy(
+        primary = accent,
+        onPrimary = background,
+        secondary = accent,
+        onSecondary = background,
+        background = background,
+        onBackground = onBackground,
+        surface = background,
+        onSurface = onBackground,
+        surfaceVariant = button,
+        onSurfaceVariant = textSecondary,
+        surfaceContainer = floating,
+        surfaceContainerHigh = floating,
+        surfaceContainerHighest = floating,
+        outline = divider,
+        outlineVariant = divider,
+    )
+}
