@@ -1,6 +1,6 @@
 # CanZE – notes for agents
 
-Android app (Java, migrating to Kotlin / Compose) that reads Renault ZOE / Twingo / Twizy data
+Android app (Kotlin, migrating to Compose) that reads Renault ZOE / Twingo / Twizy / Dacia Spring data
 through an ELM327 OBD dongle (Bluetooth, BLE, USB, WiFi) or CanSee.
 
 The migration is planned in `docs/MIGRATION_PLAN.md`. When asked to do task `X.Y`, read the
@@ -43,3 +43,19 @@ line endings:
   from CSV files in `assets/<car>/`. Decoding is pinned by `FieldDecodingTest`.
 - Car types: Ph1 ZOE (Q210, R240, Q90, R90/R110 with ZE22/ZE40) use `assets/ZOE`,
   Ph2 (ZE50, `CAR_X10PH2`) uses `assets/ZOE_Ph2` and 29 bit CAN ids.
+
+## Kotlin notes (traps left by the Java → Kotlin conversion)
+
+- A companion member and an instance member must not share a name (J2K turned the static cache
+  `screenOrientation` and `getScreenOrientation()` into two `screenOrientation`s). Unqualified
+  names resolve to the instance member, so removing a `Companion.` prefix can change behaviour.
+- "Getter → property" IDE rewrites (`getX()` → `x`) bind to a local variable or parameter of the
+  same name if there is one. Check the right-hand side after such rewrites.
+- Overloads: `toast(level, message: String)` must stay non-null, otherwise Kotlin picks the vararg
+  format overload and it calls itself (StackOverflowError).
+- targetSdk 36: `onBackPressed()` is not called (predictive back). Use `OnBackPressedCallback`
+  and `isFinishing` in `onPause`.
+- No new `!!`: use `?.` for statements, read mutable properties into a local `val` before using
+  them twice, and give `MainActivity.device` (nullable, no dongle configured) a sensible default.
+- `ELM327.connect()` is single flight; `BleTransport.disconnect()` never blocks (it cancels a
+  pending connect). Keep both properties when touching the device layer.

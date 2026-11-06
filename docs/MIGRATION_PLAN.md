@@ -64,15 +64,16 @@ data/          Repository (ObdRepository, SettingsRepository, …)
 
 ## Fáze 1 – Kotlin (bez změny architektury)
 
-- [ ] **1.1 [vzor]** Zapnout Kotlin (AGP 9 má vestavěnou podporu Kotlinu – ověř skillem
+- [x] **1.1 [vzor]** Zapnout Kotlin (AGP 9 má vestavěnou podporu Kotlinu – ověř skillem
       `agp-9-upgrade`/dokumentací, nepřidávej `kotlin-android` plugin naslepo). Převést jeden
       malý soubor (`devices/transport/ElmTransport.java`) skillem `kotlin-tooling-java-to-kotlin`.
-- [ ] **1.2** Převést `devices/transport/*` (po jednom souboru na commit).
-- [ ] **1.3** Převést `actors/` listové třídy: `Ecu`, `Frame`, `Message`, `Dtc`, `Battery` … (1–3 soubory na úlohu).
-- [ ] **1.4** Převést `classes/` (kromě `ActivityRegistry`), `lu.fisch.awt`.
-- [ ] **1.5** Převést `widgets/` (po jednom).
-- [ ] **1.6** Převést `Device`, `ELM327`, `CanSee`, `Http` – vždy s běžícími testy z fáze 0.
-- Aktivity zatím **nepřevádět** – stejně se přepíšou do Compose (fáze 4), konverze by byla zbytečná práce.
+- [x] **1.2** Převést `devices/transport/*` (po jednom souboru na commit).
+- [x] **1.3** Převést `actors/` listové třídy: `Ecu`, `Frame`, `Message`, `Dtc`, `Battery` … (1–3 soubory na úlohu).
+- [x] **1.4** Převést `classes/` (kromě `ActivityRegistry`), `lu.fisch.awt`.
+- [x] **1.5** Převést `widgets/` (po jednom).
+- [x] **1.6** Převést `Device`, `ELM327`, `CanSee`, `Http` – vždy s běžícími testy z fáze 0.
+- Hotovo 11/2026: převedeno všechno včetně aktivit (commit „Kotlin migration“). Javu už projekt
+  neobsahuje; pasti po J2K jsou popsané v `CLAUDE.md` („Kotlin notes“).
 
 ## Fáze 2 – odstřižení statiky (předpoklad pro vrstvy)
 
@@ -99,37 +100,27 @@ data/          Repository (ObdRepository, SettingsRepository, …)
 - [ ] **3.4** UseCase pro každou obrazovku z tabulky fáze 4 (1 úloha = 1–2 use casy).
 - [ ] **3.5** `DtcRepository` (čtení/mazání DTC z `DtcActivity` logiky).
 
-## Fáze 4 – Compose + Single Activity + MVI
+## Fáze 4 – Compose + Single Activity + MVI (vzhled 1:1, bez redesignu)
 
-Obrazovky se do Compose rovnou přepisují v novém designu (úloha 4.0), ne 1:1 podle starých
-layoutů – jinak by se každá obrazovka přepisovala dvakrát.
+Obrazovky se do Compose převádějí **se stejným vzhledem** jako dnešní XML layouty (rozložení,
+barvy, velikosti písma, ikony). Redesign je samostatná pozdější fáze 7. Aby redesign pak znamenal
+hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma ani rozměry – jen tokeny z 4.0.
 
-- [ ] **4.0 [vzor] Redesign – návrh** (před 4.1, výstup je dokument + Compose téma, žádné obrazovky):
-  - Inspirace: [zoeweb](https://github.com/pjpetrov/zoeweb) (webový klon CanZE nad stejnými
-    `assets/*/*.csv`): celoobrazovkový „HUD“ dashboard – velký budík rychlosti, výkon jako barevná
-    aura (modrá = odběr, zelená = rekuperace), kW pod rychlostí, živé hodnoty kolem; baterie s heatmapou
-    96 článků a teplot modulů; živý graf nabíjení; graf výkonu a rychlosti u spotřeby.
-  - Do auta: velké čitelné hodnoty, landscape, tmavé téma jako výchozí, „keep awake“, otočení o 180°
-    pro držák vzhůru nohama.
-  - Navigace: domovská obrazovka s dlaždicemi skupin (Jízda, Baterie, Nabíjení, Dojezd, Klima,
-    Pneumatiky, Diagnostika/DTC, Expert/All data) místo dnešních záložek s desítkami tlačítek.
-  - Komponenty: karta hodnoty (název, hodnota, jednotka, stav „–“ bez dat), budík, heatmapa, živý graf
-    – jako znovupoužitelné Compose komponenty (náhrada `widgets/` + `lu.fisch.awt`, viz 4.8).
-  - Android Auto: stejné skupiny a pořadí hodnot jako dashboard v telefonu (zdroj pravdy = doménový
-    model, ne `Sid`).
-  - Adaptivní UI od začátku (skill `adaptive`): telefon na výšku i na šířku (v držáku v autě), tablet,
-    skládací telefony, ChromeOS / notebook (okno libovolné velikosti, myš, klávesnice, zkratky).
-    Rozvržení podle velikosti okna (window size classes), ne podle typu zařízení; navigace lišta dole
-    ↔ navigation rail ↔ boční panel; víc panelů vedle sebe na širokém okně (Navigation 3 scenes,
-    např. seznam skupin + detail); dashboard přeskládá karty podle šířky. Stav se nesmí ztratit při
-    otočení, změně velikosti okna ani rozložení skládačky.
-  - Mimo rozsah: zápisy do aut (servisní procedury, zálohy kódování ze zoeweb) – CanZE zůstává jen
-    pro čtení, dokud k tomu nebude samostatné rozhodnutí.
-- [ ] **4.1 [vzor]** Adaptivní kostra podle 4.0 (lišta/rail/panel podle šířky okna, víc panelů na
-      širokém okně) – součást `ComposeMainActivity` níže, každá další obrazovka ji jen používá.
-      Compose do buildu (BOM, `kotlin.plugin.compose`), Material 3 téma
-      z `res/values/colors`, `ComposeMainActivity` s Navigation 3 hostem (skill `navigation-3`),
-      `CanzeActivity`-ekvivalent jako `ConnectionScaffold` (top bar s BT ikonou).
+- [ ] **4.0 [vzor] Design tokeny – téma podle dnešního vzhledu** (před 4.1, žádné obrazovky):
+  - `CanzeTheme` (Material 3): `ColorScheme` světlý + tmavý přesně z dnešních `res/values*/colors.xml`
+    a stylů (vč. barev grafů a rozsahů z widgetů), `Typography` (typeface, velikosti a tloušťky
+    podle dnešních `textSize`/stylů), `Shapes`, rozestupy (`CanzeSpacing`) a rozměry prvků
+    (`CanzeDimens`) jako `CompositionLocal`.
+  - Pravidlo pro všechny další úlohy: barvy jen z `MaterialTheme.colorScheme`/`CanzeColors`,
+    písmo jen z `MaterialTheme.typography`, rozměry jen z tokenů. Kontrola v review: žádné `Color(0x…)`,
+    `.sp`/`.dp` literály mimo soubory s tokeny.
+  - Výstup: `ui/theme/*` + krátký popis tokenů v tomto souboru (mapování XML → token).
+- [ ] **4.1 [vzor]** Kostra: Compose do buildu (BOM, `kotlin.plugin.compose`), téma z 4.0,
+      `ComposeMainActivity` s Navigation 3 hostem (skill `navigation-3`), `CanzeActivity`-ekvivalent
+      jako `ConnectionScaffold` (top bar s BT ikonou). Navigace zůstává jako dnes (záložky Hlavní /
+      Technické / Experimentální / Vlastní). Na šířku a na tabletu se obrazovky musí chovat aspoň jako
+      dnes (stav přežije otočení a změnu velikosti okna); nové rozvržení pro tablety a ChromeOS je
+      součástí redesignu (fáze 7).
 - [ ] **4.2 [vzor]** `AndroidView` wrapper pro stávající `WidgetView` (Tacho, Plotter, …), aby šly
       obrazovky migrovat dřív, než se widgety přepíšou.
 - [ ] **4.3 [vzor]** První obrazovka kompletně: `BatteryActivity` → `BatteryScreen` +
@@ -152,7 +143,7 @@ layoutů – jinak by se každá obrazovka přepisovala dvakrát.
 ## Fáze 5 – úklid
 
 - [ ] **5.1** Smazat staré Activity, layouty, `ActivityRegistry`, manifest položky.
-- [ ] **5.2** Zbývající Java → Kotlin (`MainActivity` zmizí).
+- [x] **5.2** Zbývající Java → Kotlin (hotovo s fází 1; `MainActivity` zmizí s 5.1).
 - [ ] **5.3** Lint, R8 (skill `r8-analyzer`), edge-to-edge kontrola (skill `edge-to-edge`).
 
 ## Fáze 6 – více vozidel (až po fázi 5: aplikace je v Kotlinu, Compose a s doménovou vrstvou)
@@ -180,6 +171,30 @@ Hlavní překážka nejsou kód, ale data (které DID/rámce) a testování (pot
       komunitní (OVMS, EVNotify, profily Car Scanneru) v jiných formátech → převodník do CSV formátu CanZE.
       Odhad: týdny až měsíce na značku.
 - Testování nových aut: ELM testing (diagnostika donglu) + debug log v `Download/CanZE` od majitelů.
+
+## Fáze 7 – redesign (později, až po fázi 4; nezávislá na fázi 6)
+
+- [ ] **7.1** Podklady: snímky všech Compose obrazovek (telefon na výšku a na šířku, tablet, světlé
+      i tmavé téma) + seznam hodnot na obrazovku. Z nich navrhne kompletní redesign Claude Designer.
+- [ ] **7.2** Zapracovat návrh: hlavně výměna tokenů z 4.0 (barvy, typografie, tvary, rozestupy),
+      potom komponenty a rozvržení obrazovek.
+- Náměty pro zadání návrhu (nejsou závazné):
+  - Inspirace: [zoeweb](https://github.com/pjpetrov/zoeweb) (webový klon CanZE nad stejnými
+    `assets/*/*.csv`): celoobrazovkový „HUD“ dashboard – velký budík rychlosti, výkon jako barevná
+    aura (modrá = odběr, zelená = rekuperace), kW pod rychlostí, živé hodnoty kolem; baterie s heatmapou
+    96 článků a teplot modulů; živý graf nabíjení; graf výkonu a rychlosti u spotřeby.
+  - Do auta: velké čitelné hodnoty, landscape, tmavé téma jako výchozí, „keep awake“, otočení o 180°
+    pro držák vzhůru nohama.
+  - Navigace: domovská obrazovka s dlaždicemi skupin (Jízda, Baterie, Nabíjení, Dojezd, Klima,
+    Pneumatiky, Diagnostika/DTC, Expert/All data) místo dnešních záložek s desítkami tlačítek.
+  - Android Auto: stejné skupiny a pořadí hodnot jako dashboard v telefonu (zdroj pravdy = doménový
+    model, ne `Sid`).
+  - Adaptivní UI (skill `adaptive`): telefon na výšku i na šířku (v držáku v autě), tablet, skládací
+    telefony, ChromeOS / notebook (okno libovolné velikosti, myš, klávesnice, zkratky). Rozvržení podle
+    velikosti okna (window size classes); navigace lišta dole ↔ navigation rail ↔ boční panel; víc
+    panelů vedle sebe na širokém okně (Navigation 3 scenes); dashboard přeskládá karty podle šířky.
+  - Mimo rozsah: zápisy do aut (servisní procedury, zálohy kódování ze zoeweb) – CanZE zůstává jen
+    pro čtení, dokud k tomu nebude samostatné rozhodnutí.
 
 ## Samostatné featury (kdykoli po fázi 2)
 
