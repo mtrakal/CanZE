@@ -48,6 +48,7 @@ import lu.fisch.canze.actors.VirtualField
 import lu.fisch.canze.androidauto.AaDemoManager.DemoDataListener
 import lu.fisch.canze.classes.Sid
 import lu.fisch.canze.devices.Device
+import lu.fisch.canze.domain.logging.AppLog
 
 /**
  * Main Android Auto screen for CanZE.
@@ -90,7 +91,7 @@ class CanZeCarScreen(carContext: CarContext) : Screen(carContext), DemoDataListe
             val selectedIds = ActivityFieldMapper.selectedActivityIds
             activeSids = ActivityFieldMapper.getAggregatedSids(selectedIds)
         } catch (e: Exception) {
-            MainActivity.debug("CanZeCarScreen: Error loading custom SIDs: " + e.message)
+            AppLog.w("CanZeCarScreen: Error loading custom SIDs: " + e.message)
             activeSids = null
         }
 
@@ -335,7 +336,7 @@ class CanZeCarScreen(carContext: CarContext) : Screen(carContext), DemoDataListe
                 }
             }
         } catch (e: Exception) {
-            MainActivity.debug("CanZeCarScreen: refresh failed: " + e.message)
+            AppLog.w("CanZeCarScreen: refresh failed: " + e.message)
         }
         invalidateIfChanged()
     }

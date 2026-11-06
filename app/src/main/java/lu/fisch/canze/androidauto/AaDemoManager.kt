@@ -25,6 +25,7 @@ import android.os.Looper
 import java.util.Random
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.Sid
+import lu.fisch.canze.domain.logging.AppLog
 
 /**
  * Manages Android Auto demo mode.
@@ -99,7 +100,7 @@ class AaDemoManager private constructor() {
             val selectedIds = ActivityFieldMapper.selectedActivityIds
             activeSids = ActivityFieldMapper.getAggregatedSids(selectedIds)
         } catch (e: Exception) {
-            MainActivity.debug("AaDemoManager: " + e.message)
+            AppLog.d("AaDemoManager: " + e.message)
             activeSids = null
         }
 

@@ -24,6 +24,7 @@ import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.ActivityRegistry
 import lu.fisch.canze.classes.ActivityRegistry.Companion.instance
 import lu.fisch.canze.classes.Sid
+import lu.fisch.canze.domain.logging.AppLog
 
 /**
  * Maps activity IDs to their field SIDs for Android Auto display.
@@ -340,7 +341,7 @@ internal object ActivityFieldMapper {
                     }
                 }
             } catch (e: Exception) {
-                MainActivity.debug("ActivityFieldMapper: " + e.message)
+                AppLog.d("ActivityFieldMapper: " + e.message)
             }
             return ids
         }
