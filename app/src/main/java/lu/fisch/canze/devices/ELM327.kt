@@ -21,6 +21,8 @@
 package lu.fisch.canze.devices
 
 import java.io.IOException
+import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.logging.Logger
 import java.util.Locale
 import java.util.concurrent.FutureTask
 import java.util.function.Consumer
@@ -41,7 +43,10 @@ import lu.fisch.canze.interfaces.BluetoothEvent
  * Created by robertfisch on 07.09.2015.
  * Main loop fir ELM
  */
-class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = BluetoothTransport()) : Device() {
+class ELM327 @JvmOverloads constructor(
+    private val transport: ElmTransport = BluetoothTransport(),
+    private val logger: Logger = AppLog,
+) : Device() {
     private var generalTimeout: Int = DEFAULT_TIMEOUT
 
     private var deviceIsInitialized = false
@@ -97,7 +102,7 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
                 synchronized(connectGuard) { if (pendingConnect === task) pendingConnect = null }
             }
         } else {
-            MainActivity.debug("ELM327: connect already running, waiting for it")
+            logger.i("ELM327: connect already running, waiting for it")
         }
         return try {
             task.get()
@@ -113,7 +118,7 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
         if (isConnected) return true
         directConnectionListener?.onBeforeConnect()
         val connected = transport.connect()
-        MainActivity.debug("ELM327: connect " + transport.name + " > " + connected)
+        logger.i("ELM327: connect " + transport.name + " > " + connected)
         if (directConnectionListener != null) {
             if (connected) directConnectionListener?.onAfterConnect(null)
             else directConnectionListener?.onAfterDisconnect()
@@ -133,13 +138,13 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
         var retries = retries
         if (initDevice(toughness)) return true
         while (retries-- > 0) {
-            MainActivity.debug("ELM327: flushWithTimeout")
+            logger.d("ELM327: flushWithTimeout")
             flushWithTimeout(500)
-            MainActivity.debug("ELM327: initDevice(" + toughness + "), " + retries + " retries left")
+            logger.d("ELM327: initDevice(" + toughness + "), " + retries + " retries left")
             if (initDevice(toughness)) return true
         }
         MainActivity.toast(MainActivity.TOAST_ELM.toInt(), R.string.message_HardResetFailed)
-        MainActivity.debug("ELM327: Hard reset failed, restarting connection ...")
+        logger.w("ELM327: Hard reset failed, restarting connection ...")
 
         ///----- WE ARE HERE INSIDE THE POLLER THREAD, SO
         ///----- JOINING CAN'T WORK!
@@ -153,10 +158,10 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
             override fun run() {
                 // -- give up and restart the connection
                 // stop the connection without resetting the registered fields
-                MainActivity.debug("ELM327: stopBluetooth (via MainActivity)")
+                logger.i("ELM327: stopBluetooth (via MainActivity)")
                 MainActivity.getInstance().stopBluetooth(false)
                 // restart the connection without reloading all settings
-                MainActivity.debug("ELM327: reloadBluetooth (via MainActivity)")
+                logger.i("ELM327: reloadBluetooth (via MainActivity)")
                 MainActivity.getInstance().reloadBluetooth(false)
             }
         })).start()
@@ -166,7 +171,7 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
 
     @Synchronized
     override fun initDevice(toughness: Int): Boolean {
-        MainActivity.debug("ELM327: initDevice (" + toughness + ") over " + transport.name)
+        logger.i("ELM327: initDevice (" + toughness + ") over " + transport.name)
 
         var response: String?
 
@@ -184,7 +189,7 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
 
         if (!transport.isConnected) {
             lastInitProblem = "Not connected (" + transport.name + ")"
-            MainActivity.debug("ELM327: " + lastInitProblem)
+            logger.w("ELM327: " + lastInitProblem)
             return false
         }
 
@@ -208,7 +213,7 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
             val ati = sendAndWaitForPrompt("ati", AT_TIMEOUT)
             if (!ati.trim { it <= ' ' }.isEmpty()) response = ati
         }
-        MainActivity.debug("ELM327: version: [" + printable(response) + "]")
+        logger.i("ELM327: version: [" + printable(response) + "]")
 
         response = response.trim { it <= ' ' }
         if (response.isEmpty()) {
@@ -263,7 +268,7 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
         // Without custom flow control the ELM uses its default flow control, which works for
         // ECUs that respond on request ID + 8. Only ATCAF0 (raw ISO-TP) and ATSP6 are a must.
         for (command in arrayOf<String>("ate0", "ats0", "ath0", "atl0", "atal")) {
-            if (sendAt(command) != AT_OK) MainActivity.debug("ELM327: optional command " + command + " not supported, continuing")
+            if (sendAt(command) != AT_OK) logger.d("ELM327: optional command " + command + " not supported, continuing")
         }
 
         if (sendAt("atcaf0") != AT_OK) {
@@ -275,7 +280,7 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
         flowControlSupported = sendAt("atfcsh77b") == AT_OK && sendAt("atfcsd300000") == AT_OK && sendAt("atfcsm1") == AT_OK
         if (!flowControlSupported) {
             sendAt("atfcsm0") // back to default flow control, in case only part of it got set
-            MainActivity.debug("ELM327: custom flow control not supported, using ELM default flow control")
+            logger.d("ELM327: custom flow control not supported, using ELM default flow control")
         }
 
         if (sendAt("atsp6") != AT_OK) {
@@ -300,7 +305,7 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
         val upper = response.uppercase(Locale.getDefault())
         val matcher: Matcher = VERSION_PATTERN.matcher(response)
         val elmVersion = if (matcher.find()) matcher.group(1).toInt() * 10 + matcher.group(2).toInt() else 0
-        MainActivity.debug("ELM327: version " + elmVersion + ", flow control " + flowControlSupported)
+        logger.i("ELM327: version " + elmVersion + ", flow control " + flowControlSupported)
 
         if (upper.contains("INNOCAR")) {
             MainActivity.toast(MainActivity.TOAST_ELM.toInt(), R.string.message_ELM8015Ready)
@@ -337,7 +342,7 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
         // the ? anser
         sendNoWait("x\r")
         if (!flushWithTimeoutCore(500, '\u0000')) {
-            MainActivity.debug("ELM327: KillCurrentOperation unable to flush after x")
+            logger.w("ELM327: KillCurrentOperation unable to flush after x")
         }
     }
 
@@ -399,11 +404,11 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
             if (response.contains("OK")) return AT_OK
             // unknown command. Retry once, the ? might have been caused by garbage in the buffer
             if (response.contains("?") && i == 1) {
-                MainActivity.debug("ELM327: [" + command + "] not supported by dongle")
+                logger.d("ELM327: [" + command + "] not supported by dongle")
                 return AT_UNSUPPORTED
             }
         }
-        MainActivity.debug("ELM327.sendAt c:" + command + " res:" + printable(response))
+        logger.d("ELM327.sendAt c:" + command + " res:" + printable(response))
         return if (response.contains("?")) AT_UNSUPPORTED else AT_NO_ANSWER
     }
 
@@ -433,7 +438,7 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
 
         flushWithTimeout(10, '>')
         transport.write(command + "\r")
-        MainActivity.debug("Send > " + command)
+        logger.d("Send > " + command)
 
         val readBuffer = StringBuilder()
         var end = System.currentTimeMillis() + timeout
@@ -448,7 +453,7 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
                         // the ELM always answers something before its prompt, so a prompt
                         // without anything before it is a stale one from the previous command
                         if (readBuffer.toString().trim { it <= ' ' }.isEmpty()) continue
-                        MainActivity.debug("Recv < " + printable(readBuffer.toString()))
+                        logger.d("Recv < " + printable(readBuffer.toString()))
                         return readBuffer.toString()
                     }
                     if (ch == '\n') ch = '\r'
@@ -472,7 +477,7 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
             // ignore
         } catch (e: InterruptedException) {
         }
-        MainActivity.debug("ELM327: no prompt for [" + command + "] [" + printable(readBuffer.toString()) + "]")
+        logger.w("ELM327: no prompt for [" + command + "] [" + printable(readBuffer.toString()) + "]")
         return readBuffer.toString()
     }
 
@@ -494,7 +499,7 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
             transport.write(command + "\r")
         }
 
-        MainActivity.debug("Send > " + command)
+        logger.d("Send > " + command)
 
         var linesToGo = max(1, answerLinesCount)
         val readBuffer = StringBuilder()
@@ -548,11 +553,11 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
         // set the flag that a timeout has occurred. someThingWrong can be inspected anywhere, but we reset the device after a full filter has been run
         if (timedOut) {
             MainActivity.toast(MainActivity.TOAST_ELM.toInt(), "Timeout on [" + command + "] [" + printable(readBuffer.toString() + line.toString()) + "]")
-            MainActivity.debug("ELM327: sendAndWaitForAnswer > timed out on [" + command + "] [" + printable(readBuffer.toString() + line.toString()) + "]")
+            logger.w("ELM327: sendAndWaitForAnswer > timed out on [" + command + "] [" + printable(readBuffer.toString() + line.toString()) + "]")
             return ("")
         }
 
-        MainActivity.debug("Recv < " + readBuffer)
+        logger.d("Recv < " + readBuffer)
         return readBuffer.toString()
     }
 
@@ -642,7 +647,7 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
             val result = sendAt("atcra" + idHex)
             if (result == AT_OK) return true
             if (result != AT_UNSUPPORTED) return false
-            MainActivity.debug("ELM327: ATCRA not supported, falling back to ATCF/ATCM")
+            logger.d("ELM327: ATCRA not supported, falling back to ATCF/ATCM")
             craSupported = false
         }
         val mask = if (idHex.length > 3) "1fffffff" else "7ff"
@@ -664,18 +669,18 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
         // getFromIdHex returns 3 chars for 11 bit id, and 8 bits for a 29 bit id
         val emlFilter = frame.fromIdHex
 
-        MainActivity.debug("ELM327: requestFreeFrame: filter " + emlFilter)
+        logger.d("ELM327: requestFreeFrame: filter " + emlFilter)
         if (!setReceiveFilter(emlFilter)) return Message(frame, "-E-Problem sending atcra command", true)
 
         // atma     (wait for one answer line)
         generalTimeout = (frame.interval * intervalMultiplicator + 50).toInt()
         if (generalTimeout < MINIMUM_TIMEOUT) generalTimeout = MINIMUM_TIMEOUT
-        MainActivity.debug("ELM327: requestFreeFrame > TIMEOUT = " + generalTimeout)
+        logger.d("ELM327: requestFreeFrame > TIMEOUT = " + generalTimeout)
 
         // wait for the first line
         hexData = sendAndWaitForAnswer("atma", 1)
 
-        MainActivity.debug("ELM327: requestFreeFrame > hexData = [" + hexData + "]")
+        logger.d("ELM327: requestFreeFrame > hexData = [" + hexData + "]")
         // the dongle starts babbling now. sendAndWaitForAnswer should stop at the first full line
         // ensure any running operation is stopped
         // sending a return might restart the last command. Bad plan.

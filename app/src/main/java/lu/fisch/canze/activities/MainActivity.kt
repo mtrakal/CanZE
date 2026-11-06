@@ -79,6 +79,7 @@ import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.classes.DataLogger
 import lu.fisch.canze.classes.DebugLogger
 import lu.fisch.canze.classes.ForegroundCheckTask
+import lu.fisch.canze.data.logging.AndroidLogger
 import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.devices.CanSee
@@ -89,6 +90,7 @@ import lu.fisch.canze.devices.Http
 import lu.fisch.canze.devices.transport.BleTransport
 import lu.fisch.canze.devices.transport.UsbTransport
 import lu.fisch.canze.devices.transport.WifiTransport
+import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.BluetoothEvent
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
@@ -1189,6 +1191,12 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     companion object {
         const val TAG: String = "CanZE"
 
+        // Runs when the class is loaded, before any instance: some fields log while they are
+        // created (before onCreate). Moves to CanZeApplication with the AppContainer (task 2.4).
+        init {
+            AppLog.init(AndroidLogger())
+        }
+
         // SPP UUID service
         // private static final UUID MY_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
         const val PREFERENCES_FILE: String = "lu.fisch.canze.settings"
@@ -1292,15 +1300,12 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             return instance!!
         }
 
+        @Deprecated(
+            "Inject a Logger (lu.fisch.canze.domain.logging) or use AppLog until it can be injected",
+            ReplaceWith("AppLog.d(text)", "lu.fisch.canze.domain.logging.AppLog"),
+        )
         fun debug(text: String?) {
-            var text = text
-            if (text == null) text = "null"
-            //if (!BuildConfig.BRANCH.equals("master")) {
-            Log.d(TAG, text)
-            //}
-            if (storageIsAvailable && debugLogMode) {
-                DebugLogger.instance.log(text)
-            }
+            AppLog.d(text)
         }
 
         // ***** Toasts *******

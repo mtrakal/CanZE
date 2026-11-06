@@ -11,6 +11,7 @@ import lu.fisch.canze.actors.Ecu;
 import lu.fisch.canze.actors.Ecus;
 import lu.fisch.canze.actors.Frame;
 import lu.fisch.canze.actors.Message;
+import lu.fisch.canze.domain.logging.RecordingLogger;
 
 public class ELM327Test {
 
@@ -174,12 +175,16 @@ public class ELM327Test {
         dongle.connected = false;
         dongle.connectSucceeds = false;
         dongle.connectDelayMs = 300;
-        ELM327 elm = new ELM327(dongle);
+        RecordingLogger log = new RecordingLogger();
+        ELM327 elm = new ELM327(dongle, log);
 
         boolean[] results = connectInParallel(elm, 3);
 
         assertEquals(1, dongle.connectCalls.get());
         for (boolean result : results) assertFalse(result);
+        // the injected logger gets the device messages, at their level
+        assertTrue(log.contains('I', "ELM327: connect already running"));
+        assertTrue(log.contains('I', "ELM327: connect " + dongle.getName() + " > false"));
     }
 
     @Test

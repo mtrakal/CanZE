@@ -42,10 +42,13 @@ kterou pak Haiku jen kopíruje na další obrazovky. To je hlavní úspora token
 
 ```
 ui/            Compose screen + ViewModel (MVI: State, Intent, Effect)   ← jediná MainActivity
-domain/        UseCase (čisté Kotlin třídy), doménové modely
-data/          Repository (ObdRepository, SettingsRepository, …)
+domain/        UseCase (čisté Kotlin třídy), doménové modely, rozhraní (Logger, repozitáře)
+data/          Repository (ObdRepository, SettingsRepository, …), implementace rozhraní (AndroidLogger)
   datasource/  ElmDataSource (Device + transporty), AssetDataSource (CSV), DataStore
 ```
+
+- Závislosti jen dovnitř: `ui` → `domain` ← `data`. Doména neimportuje `android.*` ani `data.*`;
+  `data` implementuje rozhraní z domény a propojí je `AppContainer`.
 
 - DI: ruční `AppContainer` v `Application` (žádný Hilt – méně magie pro Haiku). Hilt lze doplnit později.
 - Asynchronnost: coroutines + `Flow`. Poller zůstane vlákno uvnitř data vrstvy, ven jde `Flow`.
@@ -77,9 +80,32 @@ data/          Repository (ObdRepository, SettingsRepository, …)
 
 ## Fáze 2 – odstřižení statiky (předpoklad pro vrstvy)
 
-- [ ] **2.1 [vzor]** `Logger` rozhraní + `AndroidLogger`; nahradit `MainActivity.debug(...)`
-      v balíčku `devices/` voláním `Logger`. Statický `MainActivity.debug` zůstane jako delegát.
-- [ ] **2.2** Totéž v `actors/`, `classes/`, `bluetooth/`, `widgets/` (úloha na balíček).
+- [x] **2.1 [vzor]** Logger podle clean architecture – rozhraní v doméně, implementace mimo ni:
+  - `lu.fisch.canze.domain.logging.Logger`: rozhraní v čistém Kotlinu (žádný import `android.*`)
+    s úrovněmi `v/d/i/w/e(message: String?, throwable: Throwable? = null)`.
+  - `domain.logging.NoOpLogger` (`object`, nic nedělá) – výchozí hodnota a pro testy, kterým je log jedno.
+  - `lu.fisch.canze.data.logging.AndroidLogger : Logger` = **dnešní chování** `MainActivity.debug`:
+    `android.util.Log` s tagem `CanZE` a zápis přes stávající `DebugLogger` do souboru, když je zapnutý
+    debug log a úložiště je dostupné. Úroveň jen vybírá `Log.v/d/i/w/e`; do souboru jde text beze
+    změny jako dřív (+ výjimka, je-li). Žádné nové chování (Crashlytics apod.) v této úloze.
+  - Přístup: třídy, které se vytvářejí v kódu (`ELM327`, transporty, `Device`, `BleUart`…), dostanou
+    `Logger` v konstruktoru (parametr s výchozí hodnotou, aby se nemusela měnit všechna volání naráz).
+    Dokud není `AppContainer` (2.4), statický vstup `AppLog` (`object` s `init(logger)`, výchozí
+    `NoOpLogger`) pro místa, kam se zatím injektovat nedá; `MainActivity.debug` na něj jen deleguje a
+    dostane `@Deprecated(ReplaceWith(...))`. `AppLog.init(AndroidLogger())` je v `init` bloku companion
+    objektu `MainActivity` (ne v `onCreate`: některá pole logují už při vytvoření aktivity); ve 2.4 se
+    přesune do `CanZeApplication`.
+  - Vzor hotový na `ELM327` (`Logger` v konstruktoru, výchozí `AppLog`; úrovně podle pravidel z 2.2).
+  - Testy: `RecordingLogger` v `src/test` (ukládá úroveň + zprávu); `ELM327Test` ověří aspoň jednu
+    zprávu (např. „connect already running“) a že bez `init` se nic nevypíše a nespadne.
+  - Zatím balíčky v modulu `app`; do samostatných Gradle modulů (`:core:logger` rozhraní,
+    `:core:logger-android` implementace) až s rozdělením na moduly. Pravidlo už teď: doména neimportuje
+    `android.*` ani `data.*`.
+- [ ] **2.2** Nahradit `MainActivity.debug(...)` loggerem po balících (1 úloha = 1 balík, injekce kde
+      to jde, jinak `AppLog`): `devices/` (~120 volání) · `bluetooth/` · `classes/` · `widgets/` ·
+      `actors/` · `database/` · `androidauto/`. Úroveň: chyby a výjimky `e` (s `throwable`), stav spojení
+      a životní cyklus `i`, protokol a hodnoty `d`. Aktivity (`activities/`, ~100 volání) se nepřevádějí
+      – zmizí s Compose ve fázi 4/5.
 - [ ] **2.3 [vzor]** `UserMessages` (SharedFlow toastů) místo `MainActivity.toast` v `devices/`.
       UI (zatím `MainActivity`) kolektuje a zobrazuje.
 - [ ] **2.4** `CanZeApplication` + `AppContainer` (drží `Fields`, `Ecus`, `Device`, nastavení).
