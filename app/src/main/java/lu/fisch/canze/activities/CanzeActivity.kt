@@ -26,6 +26,7 @@ import android.view.MenuItem
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import java.security.InvalidParameterException
 import java.util.Locale
@@ -63,6 +64,7 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener {
         }*/
 
         super.onCreate(savedInstanceState)
+        onBackPressedDispatcher.addCallback(this, backCallback)
         SystemUiCompat.applySafeSystemBars(this)
 
         // save the local theme do it can be used decoding colors for the graphs
@@ -116,8 +118,8 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener {
             return
         }
 
-        // if we have not pressed the back or home buton
-        if (!back && !widgetClicked) {
+        // if we have not pressed the back or home buton (finishing = leaving back to the main screen)
+        if (!back && !isFinishing && !widgetClicked) {
             MainActivity.debug("CanzeActivity: onPause > stopBluetooth")
             // stop the background process, do NOT clear the queue, disconnect
             MainActivity.getInstance().stopBluetooth(false)
@@ -225,10 +227,14 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener {
         return super.onOptionsItemSelected(item)
     }
 
-    override fun onBackPressed() {
-        if (!MainActivity.isSafe) return
-        super.onBackPressed()
-        back = true
+    // With targetSdk 36 (Android 16) onBackPressed() is no longer called (predictive back), so the
+    // back flag stayed false and every return to the main screen disconnected the dongle.
+    private val backCallback = object : OnBackPressedCallback(true) {
+        override fun handleOnBackPressed() {
+            if (!MainActivity.isSafe) return // no navigation while driving in safe mode
+            back = true
+            finish()
+        }
     }
 
     /** */

@@ -47,11 +47,23 @@ class FakeElmDongle implements ElmTransport {
     }
 
     boolean connected = true;
+    /** like a BLE dongle out of range: connect fails after waiting */
+    volatile boolean connectSucceeds = true;
+    volatile long connectDelayMs = 0;
+    final java.util.concurrent.atomic.AtomicInteger connectCalls = new java.util.concurrent.atomic.AtomicInteger();
 
     @Override
     public boolean connect() {
-        connected = true;
-        return true;
+        connectCalls.incrementAndGet();
+        if (connectDelayMs > 0) {
+            try {
+                Thread.sleep(connectDelayMs);
+            } catch (InterruptedException e) {
+                return false;
+            }
+        }
+        connected = connectSucceeds;
+        return connectSucceeds;
     }
 
     @Override

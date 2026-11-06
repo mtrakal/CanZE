@@ -22,6 +22,7 @@ package lu.fisch.canze.devices
 
 import java.io.IOException
 import java.util.Locale
+import java.util.concurrent.FutureTask
 import java.util.function.Consumer
 import java.util.regex.Matcher
 import java.util.regex.Pattern
@@ -64,9 +65,50 @@ class ELM327 @JvmOverloads constructor(private val transport: ElmTransport = Blu
     override val isConnected: Boolean
         get() = transport.isConnected
 
-    @Synchronized
+    // the connect that is running right now, shared by everyone who asks meanwhile
+    private val connectGuard = Any()
+    private var pendingConnect: FutureTask<Boolean>? = null
+
+    /**
+     * Single flight: screens, the USB permission result and onResume all ask for a connect. A
+     * caller that comes while a connect is running waits for its result instead of starting its
+     * own attempt afterwards (each attempt to an absent BLE dongle takes the full timeout).
+     */
     override fun connect(): Boolean {
         if (usesBluetoothManager()) return isConnected
+        if (isConnected) return true
+        val task: FutureTask<Boolean>
+        val runHere: Boolean
+        synchronized(connectGuard) {
+            val pending = pendingConnect
+            if (pending != null) {
+                task = pending
+                runHere = false
+            } else {
+                task = FutureTask { connectOnce() }
+                pendingConnect = task
+                runHere = true
+            }
+        }
+        if (runHere) {
+            try {
+                task.run()
+            } finally {
+                synchronized(connectGuard) { if (pendingConnect === task) pendingConnect = null }
+            }
+        } else {
+            MainActivity.debug("ELM327: connect already running, waiting for it")
+        }
+        return try {
+            task.get()
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    // one conversation with the dongle at a time: same lock as init, requests and diagnostics
+    @Synchronized
+    private fun connectOnce(): Boolean {
         // e.g. the USB permission result and onResume both connect: init the device only once
         if (isConnected) return true
         directConnectionListener?.onBeforeConnect()

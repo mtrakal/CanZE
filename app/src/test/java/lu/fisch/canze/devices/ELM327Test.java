@@ -145,6 +145,58 @@ public class ELM327Test {
         }
     }
 
+    private static boolean[] connectInParallel(ELM327 elm, int callers) throws InterruptedException {
+        boolean[] results = new boolean[callers];
+        java.util.concurrent.CountDownLatch start = new java.util.concurrent.CountDownLatch(1);
+        Thread[] threads = new Thread[callers];
+        for (int i = 0; i < callers; i++) {
+            final int index = i;
+            threads[i] = new Thread(() -> {
+                try {
+                    start.await();
+                } catch (InterruptedException e) {
+                    return;
+                }
+                results[index] = elm.connect();
+            });
+            threads[i].start();
+        }
+        start.countDown();
+        for (Thread t : threads) t.join(5000);
+        return results;
+    }
+
+    @Test
+    public void connectWhileConnecting_waitsForTheRunningAttempt() throws InterruptedException {
+        // screens, onResume and the USB permission result all ask for a connect: an absent
+        // dongle must cost one timeout, not one per caller
+        FakeElmDongle dongle = FakeElmDongle.genuine();
+        dongle.connected = false;
+        dongle.connectSucceeds = false;
+        dongle.connectDelayMs = 300;
+        ELM327 elm = new ELM327(dongle);
+
+        boolean[] results = connectInParallel(elm, 3);
+
+        assertEquals(1, dongle.connectCalls.get());
+        for (boolean result : results) assertFalse(result);
+    }
+
+    @Test
+    public void connectAfterAFailedAttempt_triesAgain() throws InterruptedException {
+        FakeElmDongle dongle = FakeElmDongle.genuine();
+        dongle.connected = false;
+        dongle.connectSucceeds = false;
+        ELM327 elm = new ELM327(dongle);
+
+        assertFalse(elm.connect());
+        dongle.connectSucceeds = true; // the dongle came into range
+        boolean[] results = connectInParallel(elm, 2);
+
+        assertEquals(2, dongle.connectCalls.get());
+        for (boolean result : results) assertTrue(result);
+    }
+
     @Test
     public void diagnostics_reportBothRequestStylesAndInitAgain() {
         FakeElmDongle dongle = withAnswers(FakeElmDongle.cheapClone());
