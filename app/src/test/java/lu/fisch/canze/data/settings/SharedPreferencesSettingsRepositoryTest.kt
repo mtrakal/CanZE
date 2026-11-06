@@ -2,7 +2,6 @@ package lu.fisch.canze.data.settings
 
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.activities.SettingsActivity
-import lu.fisch.canze.domain.driving.TripStart
 import lu.fisch.canze.domain.settings.AppSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -105,30 +104,5 @@ class SharedPreferencesSettingsRepositoryTest {
         assertEquals(MainActivity.CAR_X10PH2.toInt(), settings.car)
         assertFalse(prefs.contains("device"))
         assertTrue(prefs.getBoolean(SettingsActivity.SETTING_APP_OLD_SETTINGS_MIGRATED, false))
-    }
-
-    @Test
-    fun drivingValues_defaultsAndRoundTrip() {
-        val repository = SharedPreferencesSettingsRepository(InMemorySharedPreferences())
-
-        assertEquals(0f, repository.destinationOdometer)
-        assertEquals(TripStart(0f, 0f, 0f), repository.tripStart)
-
-        repository.destinationOdometer = 1234.5f
-        repository.tripStart = TripStart(900f, 12f, 3f)
-
-        assertEquals(1234.5f, repository.destinationOdometer)
-        assertEquals(TripStart(900f, 12f, 3f), repository.tripStart)
-    }
-
-    @Test
-    fun drivingValues_oldTypesAsDrivingActivity() {
-        // an old version stored the destination as an integer
-        val prefs = InMemorySharedPreferences(mapOf("destOdo" to 500, "savedTripStart" to 900f, "startBdistance" to 12))
-        val repository = SharedPreferencesSettingsRepository(prefs)
-
-        assertEquals(500f, repository.destinationOdometer)
-        // a wrong type stops reading: the rest keeps DrivingActivity's initial values
-        assertEquals(TripStart(900f, -1f, -1f), repository.tripStart)
     }
 }

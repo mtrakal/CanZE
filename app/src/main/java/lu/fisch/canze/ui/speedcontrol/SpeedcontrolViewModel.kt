@@ -93,13 +93,17 @@ class SpeedcontrolViewModel(
     private fun onEvent(event: SpeedcontrolEvent) {
         when (event) {
             is SpeedcontrolEvent.Speed -> meter.onSpeed(event.speed)
+
             is SpeedcontrolEvent.TripMeter -> {
                 val update = meter.onTripMeter(event.distance, now()) ?: return
                 local.update { state ->
                     when (update) {
                         AverageSpeedMeter.Update.GotFirst -> state.copy(details = SpeedDetails.Message(R.string.message_gotfirst))
+
                         AverageSpeedMeter.Update.GotSecond -> state.copy(details = SpeedDetails.Message(R.string.message_gotsecond))
+
                         AverageSpeedMeter.Update.WaitSecond -> state.copy(details = SpeedDetails.Message(R.string.message_waitsecond))
+
                         is AverageSpeedMeter.Update.Measuring -> state.copy(
                             speed = update.averageSpeed?.let { String.format(Locale.getDefault(), SPEED_FORMAT, it) } ?: state.speed,
                             details = SpeedDetails.Text(if (showDetails) detailsText(update) else ""),
@@ -126,11 +130,19 @@ class SpeedcontrolViewModel(
 
         /** As `SpeedcontrolActivity.timeToStr`: ms as hh:mm:ss (hours not wrapped). */
         fun timeToStr(ms: Long): String {
-            val time = ms / 1000
-            val h = time / 3600
-            val m = (time % 3600) / 60
-            val s = time % 60
-            return (if (h < 10) "0" else "") + h + ":" + (if (m < 10) "0" else "") + m + ":" + (if (s < 10) "0" else "") + s
+            val time = ms / MS_PER_SECOND
+            val h = time / SECONDS_PER_HOUR
+            val m = (time % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE
+            val s = time % SECONDS_PER_MINUTE
+            return twoDigits(h) + ":" + twoDigits(m) + ":" + twoDigits(s)
         }
+
+        /** A leading 0 below 10, as `timeToStr` did (more digits stay). */
+        private fun twoDigits(value: Long) = (if (value < TEN) "0" else "") + value
+
+        private const val MS_PER_SECOND = 1000
+        private const val SECONDS_PER_HOUR = 3600
+        private const val SECONDS_PER_MINUTE = 60
+        private const val TEN = 10
     }
 }

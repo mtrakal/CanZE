@@ -1,39 +1,37 @@
 package lu.fisch.canze.domain.braking
 
+import io.kotest.core.spec.style.ShouldSpec
+import io.kotest.matchers.doubles.shouldBeNaN
+import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import lu.fisch.canze.domain.obd.FakeObdRepository
 import lu.fisch.canze.domain.obd.ObdRepository
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Test
 
-class ObserveBrakingUseCaseTest {
-    private val obd = FakeObdRepository()
+class ObserveBrakingUseCaseTest :
+    ShouldSpec({
+        should("map the torques") {
+            val obd = FakeObdRepository().apply {
+                emit(
+                    mapOf(
+                        ObserveBrakingUseCase.TOTAL_POTENTIAL_RESISTIVE_WHEELS_TORQUE to -800.0,
+                        ObserveBrakingUseCase.FRICTION_TORQUE to 120.0,
+                    ),
+                )
+            }
 
-    @Test
-    fun mapsTheTorques() = runBlocking {
-        obd.emit(
-            mapOf(
-                ObserveBrakingUseCase.TOTAL_POTENTIAL_RESISTIVE_WHEELS_TORQUE to -800.0,
-                ObserveBrakingUseCase.FRICTION_TORQUE to 120.0,
-            ),
-        )
+            val torques = ObserveBrakingUseCase(obd)().first()
 
-        val torques = ObserveBrakingUseCase(obd)().first()
+            torques.potentialResistive shouldBe -800.0
+            torques.friction shouldBe 120.0
+            torques.electrical.shouldBeNaN()
+        }
 
-        assertEquals(-800.0, torques.potentialResistive, 0.0)
-        assertEquals(120.0, torques.friction, 0.0)
-        assertTrue("no value yet", torques.electrical.isNaN())
-    }
+        should("poll the fields of the braking screen as often as they come") {
+            val obd = FakeObdRepository().apply { emit(emptyMap()) }
 
-    @Test
-    fun pollsTheFieldsOfTheBrakingScreenAsOftenAsTheyCome() = runBlocking {
-        obd.emit(emptyMap())
+            ObserveBrakingUseCase(obd)().first()
 
-        ObserveBrakingUseCase(obd)().first()
-
-        assertEquals(listOf(listOf("1f8.16", "800.6101.24", "800.610a.24")), obd.observed)
-        assertEquals(listOf(ObdRepository.INTERVAL_FRAME_RATE), obd.intervals)
-    }
-}
+            obd.observed shouldBe listOf(listOf("1f8.16", "800.6101.24", "800.610a.24"))
+            obd.intervals shouldBe listOf(ObdRepository.INTERVAL_FRAME_RATE)
+        }
+    })

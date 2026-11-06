@@ -37,7 +37,7 @@ class SharedPreferencesSettingsRepository(private val prefs: SharedPreferences) 
     override var destinationOdometer: Float
         get() = try {
             prefs.getFloat(KEY_DEST_ODO, 0f)
-        } catch (e: ClassCastException) {
+        } catch (expected: ClassCastException) {
             prefs.getInt(KEY_DEST_ODO, 0).toFloat()
         }
         set(value) {
@@ -52,7 +52,7 @@ class SharedPreferencesSettingsRepository(private val prefs: SharedPreferences) 
                 start = start.copy(savedTripStart = prefs.getFloat(KEY_SAVED_TRIP_START, 0f))
                 start = start.copy(startDistance = prefs.getFloat(KEY_START_DISTANCE, 0f))
                 start = start.copy(startEnergy = prefs.getFloat(KEY_START_ENERGY, 0f))
-            } catch (e: ClassCastException) {
+            } catch (expected: ClassCastException) {
                 // as before: too unimportant to try getInt
             }
             return start

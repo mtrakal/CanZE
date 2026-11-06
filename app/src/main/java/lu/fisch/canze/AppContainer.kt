@@ -18,9 +18,8 @@ import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.braking.ObserveBrakingUseCase
-import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
-import lu.fisch.canze.domain.speedcontrol.ObserveSpeedcontrolUseCase
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
@@ -29,6 +28,7 @@ import lu.fisch.canze.domain.messages.UserMessages
 import lu.fisch.canze.domain.news.NewsRepository
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.settings.SettingsRepository
+import lu.fisch.canze.domain.speedcontrol.ObserveSpeedcontrolUseCase
 
 /**
  * The app-wide objects in one place (composition root), created by [CanZeApplication].

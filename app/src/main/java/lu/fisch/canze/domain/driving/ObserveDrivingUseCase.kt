@@ -27,11 +27,7 @@ data class DrivingValues(
  * Where the trip consumption of the driving screen starts: the odometer at the reset minus trip
  * meter B, and trip meter B distance and energy at the reset (stored in the settings).
  */
-data class TripStart(
-    val savedTripStart: Float = 0f,
-    val startDistance: Float = -1f,
-    val startEnergy: Float = -1f,
-)
+data class TripStart(val savedTripStart: Float = 0f, val startDistance: Float = -1f, val startEnergy: Float = -1f)
 
 /** The fields of `DrivingActivity.initListeners` at its intervals. */
 class ObserveDrivingUseCase(private val obd: ObdRepository) {
@@ -95,7 +91,12 @@ class ObserveDrivingUseCase(private val obd: ObdRepository) {
         const val INTERVAL_TRIP = 6_000
 
         val FAST_FIELDS = listOf(
-            DC_POWER_OUT, PEDAL, TOTAL_POSITIVE_TORQUE, TOTAL_NEGATIVE_TORQUE, TOTAL_POTENTIAL_RESISTIVE_WHEELS_TORQUE, REAL_SPEED,
+            DC_POWER_OUT,
+            PEDAL,
+            TOTAL_POSITIVE_TORQUE,
+            TOTAL_NEGATIVE_TORQUE,
+            TOTAL_POTENTIAL_RESISTIVE_WHEELS_TORQUE,
+            REAL_SPEED,
         )
         val BATTERY_FIELDS = listOf(SOC, RANGE_ESTIMATE)
         val TRIP_FIELDS = listOf(EVC_ODOMETER, TRIP_METER_B, TRIP_ENERGY_B)

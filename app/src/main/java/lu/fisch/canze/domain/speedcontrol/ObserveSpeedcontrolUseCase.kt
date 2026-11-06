@@ -93,13 +93,13 @@ class AverageSpeedMeter {
             // only update if distance changed ...
             if (distanceLast != distanceEnd) {
                 distanceInterpolated = distanceEnd
-                averageSpeed = ((distanceEnd - distanceStart) * 3600000.0) / (timeEnd - timeStart)
+                averageSpeed = ((distanceEnd - distanceStart) * MS_PER_HOUR) / (timeEnd - timeStart)
             } else {
                 // interpolate distance using the speed
-                distanceInterpolated += speed * (timeEnd - timeLast) / 3600000.0
+                distanceInterpolated += speed * (timeEnd - timeLast) / MS_PER_HOUR
                 // at least 100m should have been driven in order to avoid "jumping" values
-                if (distanceEnd - distanceStart > 0.1) {
-                    speedCalc = ((distanceInterpolated - distanceStart) * 3600000.0) / (timeEnd - timeStart)
+                if (distanceEnd - distanceStart > MIN_DISTANCE) {
+                    speedCalc = ((distanceInterpolated - distanceStart) * MS_PER_HOUR) / (timeEnd - timeStart)
                     averageSpeed = speedCalc
                 }
             }
@@ -121,5 +121,12 @@ class AverageSpeedMeter {
         } else {
             Update.WaitSecond
         }
+    }
+
+    private companion object {
+        const val MS_PER_HOUR = 3_600_000.0
+
+        /** Interpolate only after 100 m (km). */
+        const val MIN_DISTANCE = 0.1
     }
 }

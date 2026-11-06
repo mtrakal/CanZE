@@ -1,51 +1,46 @@
 package lu.fisch.canze.domain.driving
 
+import io.kotest.core.spec.style.ShouldSpec
+import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
 import lu.fisch.canze.domain.obd.FakeObdRepository
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
-import org.junit.Test
 
-class ObserveDrivingUseCaseTest {
-    private val obd = FakeObdRepository()
+class ObserveDrivingUseCaseTest :
+    ShouldSpec({
+        should("map the field values") {
+            val obd = FakeObdRepository().apply {
+                emit(
+                    mapOf(
+                        ObserveDrivingUseCase.REAL_SPEED to 87.5,
+                        ObserveDrivingUseCase.DC_POWER_OUT to 14.0,
+                        ObserveDrivingUseCase.SOC to 64.0,
+                        ObserveDrivingUseCase.EVC_ODOMETER to 12345.0,
+                        ObserveDrivingUseCase.TRIP_ENERGY_B to 3.2,
+                    ),
+                )
+            }
 
-    @Test
-    fun mapsTheFieldValues() = runBlocking {
-        obd.emit(
-            mapOf(
-                ObserveDrivingUseCase.REAL_SPEED to 87.5,
-                ObserveDrivingUseCase.DC_POWER_OUT to 14.0,
-                ObserveDrivingUseCase.SOC to 64.0,
-                ObserveDrivingUseCase.EVC_ODOMETER to 12345.0,
-                ObserveDrivingUseCase.TRIP_ENERGY_B to 3.2,
-            ),
-        )
+            val values = ObserveDrivingUseCase(obd)().first()
 
-        val values = ObserveDrivingUseCase(obd)().first()
+            values.realSpeed shouldBe 87.5
+            values.dcPowerOut shouldBe 14.0
+            values.stateOfCharge shouldBe 64.0
+            values.odometer shouldBe 12345.0
+            values.tripEnergyB shouldBe 3.2
+            // no value yet
+            values.tripMeterB shouldBe null
+        }
 
-        assertEquals(87.5, values.realSpeed!!, 0.0)
-        assertEquals(14.0, values.dcPowerOut!!, 0.0)
-        assertEquals(64.0, values.stateOfCharge!!, 0.0)
-        assertEquals(12345.0, values.odometer!!, 0.0)
-        assertEquals(3.2, values.tripEnergyB!!, 0.0)
-        assertNull("no value yet", values.tripMeterB)
-    }
+        should("poll at the intervals of the driving screen") {
+            val obd = FakeObdRepository().apply { emit(emptyMap()) }
 
-    @Test
-    fun pollsAtTheIntervalsOfTheDrivingScreen() = runBlocking {
-        obd.emit(emptyMap())
+            ObserveDrivingUseCase(obd)().first()
 
-        ObserveDrivingUseCase(obd)().first()
-
-        assertEquals(
-            listOf(
+            obd.observed shouldBe listOf(
                 listOf("800.6109.24", "186.40", "800.610b.24", "800.610c.24", "1f8.16", "5d7.0"),
                 listOf("42e.0", "654.42"),
                 listOf("7ec.622006.24", "7ec.6233de.24", "7ec.6233dd.24"),
-            ),
-            obd.observed,
-        )
-        assertEquals(listOf(0, 7_200, 6_000), obd.intervals)
-    }
-}
+            )
+            obd.intervals shouldBe listOf(0, 7_200, 6_000)
+        }
+    })

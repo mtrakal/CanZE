@@ -17,8 +17,8 @@ data class TorqueBar(val progress: Int = 0, val text: String? = null)
 data class BrakingState(
     /** Driver torque request: friction + electrical. */
     val request: TorqueBar = TorqueBar(),
-    /** The thin "aim" bar under the request: the most the motor can brake (layout default 20). */
-    val maxBrakeProgress: Int = 20,
+    /** The thin "aim" bar under the request: the most the motor can brake. */
+    val maxBrakeProgress: Int = BrakingViewModel.MAX_BRAKE_DEFAULT,
     val electrical: TorqueBar = TorqueBar(),
     val friction: TorqueBar = TorqueBar(),
 )
@@ -40,13 +40,19 @@ class BrakingViewModel(observeBraking: ObserveBrakingUseCase) : MviViewModel<Bra
         /** The bars' `android:max`. */
         const val MAX = 2048
 
+        /** `android:progress` of the "aim" bar, also shown for an implausible potential torque. */
+        const val MAX_BRAKE_DEFAULT = 20
+
+        /** A potential torque from here on is implausible. */
+        private const val MAX_BRAKE_LIMIT = 2047
+
         /** As `BrakingActivity.onFieldUpdateEvent`. */
         fun stateOf(torques: BrakingTorques): BrakingState {
             val request = torques.friction + torques.electrical
             val potential = -(torques.potentialResistive.toInt())
             return BrakingState(
                 request = TorqueBar(request.toInt(), torqueText(request)),
-                maxBrakeProgress = if (potential < 2047) potential else 20,
+                maxBrakeProgress = if (potential < MAX_BRAKE_LIMIT) potential else MAX_BRAKE_DEFAULT,
                 electrical = TorqueBar(torques.electrical.toInt(), torqueText(torques.electrical)),
                 friction = TorqueBar(torques.friction.toInt(), torqueText(torques.friction)),
             )

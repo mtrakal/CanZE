@@ -9,10 +9,10 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.braking.BrakingRoute
-import lu.fisch.canze.ui.driving.DrivingRoute
-import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
+import lu.fisch.canze.ui.driving.DrivingRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
+import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
 import lu.fisch.canze.ui.theme.TokenSheet
 
 /**

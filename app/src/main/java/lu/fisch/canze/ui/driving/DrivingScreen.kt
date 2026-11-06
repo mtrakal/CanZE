@@ -5,7 +5,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -22,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -34,6 +34,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
+import lu.fisch.canze.domain.connection.ConnectionState
+import lu.fisch.canze.domain.driving.DrivingValues
+import lu.fisch.canze.domain.driving.TripStart
 import lu.fisch.canze.ui.components.BarStyle
 import lu.fisch.canze.ui.components.CanzeProgressBar
 import lu.fisch.canze.ui.components.ConnectionScaffold
@@ -44,17 +47,26 @@ import lu.fisch.canze.ui.components.ViewText
 import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /** The driving screen (was `DrivingActivity`), with its menu: distance to destination, reset trip. */
 @Composable
-fun DrivingRoute(onBack: () -> Unit, onBluetoothClick: () -> Unit) {
-    val container = CanZeApplication.container
-    val viewModel = viewModel { DrivingViewModel(container.observeDriving, container.settingsRepository, container.milesMode()) }
+fun DrivingRoute(
+    onBack: () -> Unit,
+    onBluetoothClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DrivingViewModel = viewModel {
+        val container = CanZeApplication.container
+        DrivingViewModel(container.observeDriving, container.settingsRepository, container.milesMode())
+    },
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ConnectionScaffold(
         Screen.Driving.title,
         onBack,
         onBluetoothClick,
+        modifier,
         actions = { DrivingMenu(viewModel::onIntent) },
     ) {
         DrivingScreen(state, viewModel::onIntent, rememberDebugText())
@@ -63,12 +75,13 @@ fun DrivingRoute(onBack: () -> Unit, onBluetoothClick: () -> Unit) {
 
 /** `menu_driving`: both items in the overflow. */
 @Composable
-fun RowScope.DrivingMenu(onIntent: (DrivingIntent) -> Unit) {
+fun DrivingMenu(onIntent: (DrivingIntent) -> Unit, modifier: Modifier = Modifier) {
     OverflowMenu(
         listOf(
             OverflowItem(stringResource(R.string.label_DistToDest)) { onIntent(DrivingIntent.SetDistanceToDestination) },
             OverflowItem(stringResource(R.string.label_TripConsumption)) { onIntent(DrivingIntent.ResetTripConsumption) },
         ),
+        modifier,
     )
 }
 
@@ -77,62 +90,22 @@ fun RowScope.DrivingMenu(onIntent: (DrivingIntent) -> Unit) {
  * table, the debug line; the `alert_dist_to_dest` dialog while [DrivingState.distanceDialog].
  */
 @Composable
-fun DrivingScreen(state: DrivingState, onIntent: (DrivingIntent) -> Unit, debugText: String) {
+fun DrivingScreen(state: DrivingState, onIntent: (DrivingIntent) -> Unit, debugText: String, modifier: Modifier = Modifier) {
     val spacing = CanzeTheme.spacing
-    val dimens = CanzeTheme.dimens
-    val text = CanzeTheme.text
-    Column(Modifier.fillMaxSize().padding(spacing.screen)) {
-        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
-            ViewText(stringResource(R.string.label_pedal))
-            CanzeProgressBar(state.pedalProgress, DrivingState.PEDAL_MAX, BarStyle.CANZE)
-            ViewText(stringResource(R.string.label_wheel_torque), Modifier.padding(top = spacing.medium))
-            Row(Modifier.fillMaxWidth()) {
-                Column(Modifier.weight(1f)) {
-                    CanzeProgressBar(state.brakeTorqueProgress, DrivingState.BRAKE_MAX, BarStyle.DECEL)
-                    CanzeProgressBar(
-                        state.maxBrakeProgress,
-                        DrivingState.BRAKE_MAX,
-                        BarStyle.DECEL_AIM,
-                        Modifier.padding(top = spacing.tiny),
-                        height = dimens.progressBarThinHeight - spacing.tiny,
-                    )
-                }
-                CanzeProgressBar(state.accelTorqueProgress, DrivingState.ACCEL_MAX, BarStyle.ACCEL, Modifier.weight(2f))
-            }
-            ValueWithUnit(
-                state.speed,
-                text.display,
-                stringResource(if (state.milesMode) R.string.unit_SpeedMi else R.string.unit_SpeedKm),
-                text.value,
-            )
-            ValueWithUnit(
-                state.consumption,
-                text.valueHuge,
-                stringResource(if (state.milesMode) R.string.unit_ConsumptionMiAlt else R.string.unit_ConsumptionKm),
-                text.small,
-            )
-            TableRow(
-                stringResource(R.string.label_DistToDest),
-                state.distanceToDestination,
-                text.value,
-                onClick = { onIntent(DrivingIntent.SetDistanceToDestination) },
-            )
-            TableRow(stringResource(R.string.label_DistAvailAtDest), state.distanceAvailableAtDestination, text.value)
-            val trip = state.trip
-            TableRow(
-                stringResource(R.string.label_TripConsumption),
-                when (trip) {
-                    TripDisplay.NotYet -> stringResource(R.string.default_Zero)
-                    TripDisplay.Reset -> stringResource(R.string.default_Reset)
-                    TripDisplay.Waiting -> WAITING
-                    is TripDisplay.Values -> trip.consumption
-                },
-                text.value,
-                onClick = { onIntent(DrivingIntent.ResetTripConsumption) },
-            )
-            TableRow(stringResource(R.string.label_TripDistance), tripText(trip) { it.distance }, text.body)
-            TableRow(stringResource(R.string.label_TripEnergy), tripText(trip) { it.energy }, text.body)
-            TableRow(stringResource(R.string.label_UserSOC), state.stateOfCharge, text.body)
+    Column(
+        modifier
+            .fillMaxSize()
+            .padding(spacing.screen),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+        ) {
+            PedalAndTorques(state)
+            SpeedAndConsumption(state)
+            DestinationAndTrip(state, onIntent)
         }
         DebugLine(debugText)
     }
@@ -141,7 +114,89 @@ fun DrivingScreen(state: DrivingState, onIntent: (DrivingIntent) -> Unit, debugT
     }
 }
 
+/** Pedal position, then the wheel torque: braking (with the "aim" bar under it) left, accelerating right. */
+@Composable
+private fun PedalAndTorques(state: DrivingState, modifier: Modifier = Modifier) {
+    val spacing = CanzeTheme.spacing
+    Column(modifier) {
+        ViewText(stringResource(R.string.label_pedal))
+        CanzeProgressBar(state.pedalProgress, DrivingState.PEDAL_MAX, BarStyle.CANZE)
+        ViewText(stringResource(R.string.label_wheel_torque), Modifier.padding(top = spacing.medium))
+        Row(Modifier.fillMaxWidth()) {
+            Column(Modifier.weight(BRAKE_WEIGHT)) {
+                CanzeProgressBar(state.brakeTorqueProgress, DrivingState.BRAKE_MAX, BarStyle.DECEL)
+                CanzeProgressBar(
+                    state.maxBrakeProgress,
+                    DrivingState.BRAKE_MAX,
+                    BarStyle.DECEL_AIM,
+                    Modifier.padding(top = spacing.tiny),
+                    height = CanzeTheme.dimens.progressBarThinHeight - spacing.tiny,
+                )
+            }
+            CanzeProgressBar(state.accelTorqueProgress, DrivingState.ACCEL_MAX, BarStyle.ACCEL, Modifier.weight(ACCEL_WEIGHT))
+        }
+    }
+}
+
+/** The big speed and the momentary consumption, each with its unit. */
+@Composable
+private fun SpeedAndConsumption(state: DrivingState, modifier: Modifier = Modifier) {
+    val text = CanzeTheme.text
+    Column(modifier) {
+        ValueWithUnit(
+            state.speed,
+            text.display,
+            stringResource(if (state.milesMode) R.string.unit_SpeedMi else R.string.unit_SpeedKm),
+            text.value,
+        )
+        ValueWithUnit(
+            state.consumption,
+            text.valueHuge,
+            stringResource(if (state.milesMode) R.string.unit_ConsumptionMiAlt else R.string.unit_ConsumptionKm),
+            text.small,
+        )
+    }
+}
+
+/** The table: destination (tap: set it), trip consumption (tap: reset), trip distance and energy, state of charge. */
+@Composable
+private fun DestinationAndTrip(state: DrivingState, onIntent: (DrivingIntent) -> Unit, modifier: Modifier = Modifier) {
+    val text = CanzeTheme.text
+    val trip = state.trip
+    Column(modifier) {
+        TableRow(
+            stringResource(R.string.label_DistToDest),
+            state.distanceToDestination,
+            text.value,
+            onClick = { onIntent(DrivingIntent.SetDistanceToDestination) },
+        )
+        TableRow(stringResource(R.string.label_DistAvailAtDest), state.distanceAvailableAtDestination, text.value)
+        TableRow(
+            stringResource(R.string.label_TripConsumption),
+            when (trip) {
+                TripDisplay.NotYet -> stringResource(R.string.default_Zero)
+                TripDisplay.Reset -> stringResource(R.string.default_Reset)
+                TripDisplay.Waiting -> WAITING
+                is TripDisplay.Values -> trip.consumption
+            },
+            text.value,
+            onClick = { onIntent(DrivingIntent.ResetTripConsumption) },
+        )
+        TableRow(stringResource(R.string.label_TripDistance), tripText(trip) { it.distance }, text.body)
+        TableRow(stringResource(R.string.label_TripEnergy), tripText(trip) { it.energy }, text.body)
+        TableRow(stringResource(R.string.label_UserSOC), state.stateOfCharge, text.body)
+    }
+}
+
 private const val WAITING = "..."
+
+/** `layout_weight` of the braking and accelerating bars. */
+private const val BRAKE_WEIGHT = 1f
+private const val ACCEL_WEIGHT = 2f
+
+/** `layout_weight` of label and value in a table row. */
+private const val LABEL_WEIGHT = 0.8f
+private const val VALUE_WEIGHT = 0.2f
 
 /** Trip distance / energy: "-" before the first value, "" after a reset, "..." while waiting. */
 private fun tripText(trip: TripDisplay, value: (TripDisplay.Values) -> String): String = when (trip) {
@@ -151,7 +206,7 @@ private fun tripText(trip: TripDisplay, value: (TripDisplay.Values) -> String): 
     is TripDisplay.Values -> value(trip)
 }
 
-/** A big value (`textAppearanceLarge`, primary colour) with its unit on the same baseline, centred. */
+/** A big value (`textAppearanceLarge`: primary colour) with its unit on the same baseline, centred. */
 @Composable
 private fun ValueWithUnit(value: String, valueStyle: TextStyle, unit: String, unitStyle: TextStyle) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
@@ -160,7 +215,7 @@ private fun ValueWithUnit(value: String, valueStyle: TextStyle, unit: String, un
     }
 }
 
-/** A `TableRow` with a label (weight 0.8) and a value at the end (weight 0.2). */
+/** A `TableRow` with a label (weight 0.8, tappable when [onClick] is set) and a value at the end (weight 0.2). */
 @Composable
 private fun TableRow(label: String, value: String, style: TextStyle, onClick: (() -> Unit)? = null) {
     Row(Modifier.fillMaxWidth()) {
@@ -169,8 +224,8 @@ private fun TableRow(label: String, value: String, style: TextStyle, onClick: ((
         } else {
             Modifier
         }
-        ViewText(label, Modifier.weight(0.8f).then(labelModifier), style = style)
-        ViewText(value, Modifier.weight(0.2f), style = style, textAlign = TextAlign.End)
+        ViewText(label, Modifier.weight(LABEL_WEIGHT).then(labelModifier), style = style)
+        ViewText(value, Modifier.weight(VALUE_WEIGHT), style = style, textAlign = TextAlign.End)
     }
 }
 
@@ -188,7 +243,10 @@ private fun DistanceDialog(onIntent: (DrivingIntent) -> Unit) {
                 TextField(
                     distance,
                     onValueChange = { distance = it },
-                    Modifier.fillMaxWidth().padding(top = CanzeTheme.spacing.setting).focusRequester(focus),
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = CanzeTheme.spacing.setting)
+                        .focusRequester(focus),
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 )
@@ -210,6 +268,39 @@ private fun DistanceDialog(onIntent: (DrivingIntent) -> Unit) {
             }
         },
     )
-    // the old dialog forced the keyboard open
-    LaunchedEffect(Unit) { focus.requestFocus() }
+    // the old dialog forced the keyboard open; the field is attached after the dialog's first frame
+    LaunchedEffect(focus) {
+        withFrameNanos { }
+        focus.requestFocus()
+    }
+}
+
+private val previewValues = DrivingValues(
+    dcPowerOut = 12.0,
+    pedal = 40.0,
+    totalPositiveTorque = 700.0,
+    totalNegativeTorque = 0.0,
+    totalPotentialResistiveWheelsTorque = -600.0,
+    realSpeed = 80.0,
+    stateOfCharge = 64.5,
+    rangeEstimate = 150.0,
+    odometer = 12_000.0,
+    tripMeterB = 120.0,
+    tripEnergyB = 18.0,
+)
+
+@PreviewAll
+@Composable
+private fun DrivingScreenPreview() = CanzePreview {
+    DrivingScreen(
+        state = DrivingViewModel.stateOf(previewValues, destinationOdometer = 12_060f, tripStart = TripStart(11_900f, 20f, 3f), milesMode = false),
+        onIntent = {},
+        debugText = "#Debug",
+    )
+}
+
+@PreviewAll
+@Composable
+private fun DrivingMenuPreview() = CanzePreview(showWholeScreen = true) {
+    ConnectionScaffold("Driving info", ConnectionState.CONNECTED, onBack = {}, onBluetoothClick = {}, actions = { DrivingMenu(onIntent = {}) }) {}
 }

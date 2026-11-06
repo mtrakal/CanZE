@@ -17,6 +17,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
+import lu.fisch.canze.domain.braking.BrakingTorques
 import lu.fisch.canze.ui.components.BarStyle
 import lu.fisch.canze.ui.components.CanzeProgressBar
 import lu.fisch.canze.ui.components.ConnectionScaffold
@@ -25,14 +26,19 @@ import lu.fisch.canze.ui.components.ViewText
 import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /** The braking screen (was `BrakingActivity`). */
 @Composable
-fun BrakingRoute(onBack: () -> Unit, onBluetoothClick: () -> Unit) {
-    val container = CanZeApplication.container
-    val viewModel = viewModel { BrakingViewModel(container.observeBraking) }
+fun BrakingRoute(
+    onBack: () -> Unit,
+    onBluetoothClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: BrakingViewModel = viewModel { BrakingViewModel(CanZeApplication.container.observeBraking) },
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    ConnectionScaffold(Screen.Braking.title, onBack, onBluetoothClick) {
+    ConnectionScaffold(Screen.Braking.title, onBack, onBluetoothClick, modifier) {
         BrakingScreen(state, rememberDebugText())
     }
 }
@@ -42,10 +48,19 @@ fun BrakingRoute(onBack: () -> Unit, onBluetoothClick: () -> Unit) {
  * electrical and friction torque, the info text, the debug line.
  */
 @Composable
-fun BrakingScreen(state: BrakingState, debugText: String) {
+fun BrakingScreen(state: BrakingState, debugText: String, modifier: Modifier = Modifier) {
     val spacing = CanzeTheme.spacing
-    Column(Modifier.fillMaxSize().padding(spacing.screen)) {
-        Column(Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState())) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .padding(spacing.screen),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState()),
+        ) {
             ViewText(stringResource(R.string.label_driver_torque_request), Modifier.padding(top = spacing.medium))
             TorqueBarWithText(state.request, BarStyle.CANZE)
             CanzeProgressBar(
@@ -61,7 +76,9 @@ fun BrakingScreen(state: BrakingState, debugText: String) {
             TorqueBarWithText(state.friction, BarStyle.RED)
             ViewText(
                 stringResource(R.string.help_AllTorques),
-                Modifier.padding(top = spacing.large).background(CanzeTheme.colors.button),
+                Modifier
+                    .padding(top = spacing.large)
+                    .background(CanzeTheme.colors.button),
             )
         }
         DebugLine(debugText)
@@ -70,9 +87,18 @@ fun BrakingScreen(state: BrakingState, debugText: String) {
 
 /** A `RelativeLayout` with a progress bar and its value centred on it. */
 @Composable
-private fun TorqueBarWithText(bar: TorqueBar, style: BarStyle) {
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+private fun TorqueBarWithText(bar: TorqueBar, style: BarStyle, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         CanzeProgressBar(bar.progress, BrakingViewModel.MAX, style)
         ViewText(bar.text?.let { it + stringResource(R.string.unit_Nm) } ?: stringResource(R.string.default_ZeroNm))
     }
+}
+
+@PreviewAll
+@Composable
+private fun BrakingScreenPreview() = CanzePreview {
+    BrakingScreen(
+        state = BrakingViewModel.stateOf(BrakingTorques(potentialResistive = -900.0, friction = 150.0, electrical = 600.0)),
+        debugText = "#Debug",
+    )
 }
