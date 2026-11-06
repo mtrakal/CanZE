@@ -67,16 +67,10 @@ class DeviceObdRepository(
         trySend(synchronized(values) { LinkedHashMap(values) })
         val poller = device()
         val fields = requested.values.distinct()
-        for (field in fields) {
-            field.addListener(listener)
-            register(poller, field, intervalMs)
-        }
+        for (field in fields) register(poller, field, intervalMs, listener)
 
         awaitClose {
-            for (field in fields) {
-                field.removeListener(listener)
-                unregister(poller, field)
-            }
+            for (field in fields) unregister(poller, field, listener)
         }
     }.conflate()
 
@@ -96,13 +90,19 @@ class DeviceObdRepository(
             }
         }
 
-    private fun register(poller: Device?, field: Field, intervalMs: Int) {
-        synchronized(registrations) { registrations[field] = (registrations[field] ?: 0) + 1 }
+    // Field keeps its listeners in a plain list: flows collected on different threads must not
+    // add or remove at the same time, hence one lock for the listeners and the counts
+    private fun register(poller: Device?, field: Field, intervalMs: Int, listener: FieldListener) {
+        synchronized(registrations) {
+            field.addListener(listener)
+            registrations[field] = (registrations[field] ?: 0) + 1
+        }
         poller?.addActivityField(field, intervalMs)
     }
 
-    private fun unregister(poller: Device?, field: Field) {
+    private fun unregister(poller: Device?, field: Field, listener: FieldListener) {
         val last = synchronized(registrations) {
+            field.removeListener(listener)
             val count = (registrations[field] ?: 1) - 1
             if (count <= 0) registrations.remove(field) else registrations[field] = count
             count <= 0
