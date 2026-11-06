@@ -18,6 +18,9 @@ toastcompat = "1.1.0"
 usbSerialForAndroid = "3.9.0"
 kotlin = "2.4.21"
 coreKtx = "1.19.1"
+# already in the build transitively at these versions; declared because the code uses them directly
+coroutines = "1.9.0"
+lifecycle = "2.10.0"
 
 [libraries]
 androidx-app = { group = "androidx.car.app", name = "app", version.ref = "app" }
@@ -40,5 +43,7 @@ junit = { group = "junit", name = "junit", version.ref = "junit" }
 toastcompat = { group = "me.drakeet.support", name = "toastcompat", version.ref = "toastcompat" }
 usb-serial-for1-android = { group = "com.github.mik3y", name = "usb-serial-for-android", version.ref = "usbSerialForAndroid" }
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
+androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
+kotlinx-coroutines-android = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-android", version.ref = "coroutines" }
 [plugins]
 kotlin-android = { id = "org.jetbrains.kotlin.android", version = "2.4.21" }

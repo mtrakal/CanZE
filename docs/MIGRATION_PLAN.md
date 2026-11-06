@@ -109,8 +109,15 @@ data/          Repository (ObdRepository, SettingsRepository, …), implementace
       (`activities/`, ~100 volání) se nepřevádějí – zmizí s Compose ve fázi 4/5.
       Hotovo: `devices/` s injekcí (`Device(logger)`, transporty), ostatní balíky přes `AppLog`;
       `BluetoothManager` si drží prefix „BluetoothManager: “ přes `logD/logI/logW`.
-- [ ] **2.3 [vzor]** `UserMessages` (SharedFlow toastů) místo `MainActivity.toast` v `devices/`.
+- [x] **2.3 [vzor]** `UserMessages` (SharedFlow toastů) místo `MainActivity.toast` v `devices/`.
       UI (zatím `MainActivity`) kolektuje a zobrazuje.
+      Hotovo: `domain.messages` – `UserMessage` (`Text` / `Resource` + `MessageLevel` = dřívější
+      `TOAST_NONE/ELM/ELMCAR`), rozhraní `UserMessages`, `UserMessageBus` (`MutableSharedFlow`, bez
+      odběratele zahodí, při zahlcení drží nejnovější) a `AppMessages` do doby `AppContainer`.
+      `Device(logger, messages)` – injekce jako u loggeru. `MainActivity` sbírá v `lifecycleScope` po
+      celou dobu života (ne jen ve stavu STARTED: toasty se ukazují i nad ostatními obrazovkami)
+      a zobrazuje přes stávající `toast()` – stejný filtr „úroveň toastů“. Toasty v aktivitách
+      zůstávají `MainActivity.toast` (zmizí s Compose).
 - [ ] **2.4** `CanZeApplication` + `AppContainer` (drží `Fields`, `Ecus`, `Device`, nastavení).
       `MainActivity.device`/`fields` se stanou gettery do containeru.
 - [ ] **2.5** `SettingsRepository` (zatím nad `SharedPreferences`, klíče ze `SettingsActivity`);

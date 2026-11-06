@@ -37,6 +37,10 @@ import lu.fisch.canze.actors.Message
 import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.devices.transport.BluetoothTransport
 import lu.fisch.canze.devices.transport.ElmTransport
+import lu.fisch.canze.domain.messages.AppMessages
+import lu.fisch.canze.domain.messages.MessageLevel
+import lu.fisch.canze.domain.messages.UserMessage
+import lu.fisch.canze.domain.messages.UserMessages
 import lu.fisch.canze.interfaces.BluetoothEvent
 
 /**
@@ -46,7 +50,8 @@ import lu.fisch.canze.interfaces.BluetoothEvent
 class ELM327 @JvmOverloads constructor(
     private val transport: ElmTransport = BluetoothTransport(),
     logger: Logger = AppLog,
-) : Device(logger) {
+    messages: UserMessages = AppMessages,
+) : Device(logger, messages) {
     private var generalTimeout: Int = DEFAULT_TIMEOUT
 
     private var deviceIsInitialized = false
@@ -143,7 +148,7 @@ class ELM327 @JvmOverloads constructor(
             logger.d("ELM327: initDevice(" + toughness + "), " + retries + " retries left")
             if (initDevice(toughness)) return true
         }
-        MainActivity.toast(MainActivity.TOAST_ELM.toInt(), R.string.message_HardResetFailed)
+        messages.show(UserMessage.Resource(R.string.message_HardResetFailed, MessageLevel.DONGLE))
         logger.w("ELM327: Hard reset failed, restarting connection ...")
 
         ///----- WE ARE HERE INSIDE THE POLLER THREAD, SO
@@ -218,7 +223,7 @@ class ELM327 @JvmOverloads constructor(
         response = response.trim { it <= ' ' }
         if (response.isEmpty()) {
             lastInitProblem = "ELM is not responding (toughness = " + toughness + ", " + transport.name + ")"
-            MainActivity.toast(MainActivity.TOAST_ELM.toInt(), lastInitProblem)
+            messages.show(UserMessage.Text(lastInitProblem, MessageLevel.DONGLE))
             return false
         }
 
@@ -273,7 +278,7 @@ class ELM327 @JvmOverloads constructor(
 
         if (sendAt("atcaf0") != AT_OK) {
             lastInitProblem = "atcaf0 command problem (dongle does not support raw CAN frames)"
-            MainActivity.toast(MainActivity.TOAST_ELM.toInt(), lastInitProblem)
+            messages.show(UserMessage.Text(lastInitProblem, MessageLevel.DONGLE))
             return false
         }
 
@@ -285,7 +290,7 @@ class ELM327 @JvmOverloads constructor(
 
         if (sendAt("atsp6") != AT_OK) {
             lastInitProblem = "atsp6 command problem"
-            MainActivity.toast(MainActivity.TOAST_ELM.toInt(), lastInitProblem)
+            messages.show(UserMessage.Text(lastInitProblem, MessageLevel.DONGLE))
             return false
         }
 
@@ -308,20 +313,20 @@ class ELM327 @JvmOverloads constructor(
         logger.i("ELM327: version " + elmVersion + ", flow control " + flowControlSupported)
 
         if (upper.contains("INNOCAR")) {
-            MainActivity.toast(MainActivity.TOAST_ELM.toInt(), R.string.message_ELM8015Ready)
+            messages.show(UserMessage.Resource(R.string.message_ELM8015Ready, MessageLevel.DONGLE))
         } else if (elmVersion == 13) {
-            MainActivity.toast(MainActivity.TOAST_ELM.toInt(), R.string.message_ELM13Ready)
+            messages.show(UserMessage.Resource(R.string.message_ELM13Ready, MessageLevel.DONGLE))
         } else if (elmVersion == 14) {
-            MainActivity.toast(MainActivity.TOAST_ELM.toInt(), R.string.message_ELM14Ready)
+            messages.show(UserMessage.Resource(R.string.message_ELM14Ready, MessageLevel.DONGLE))
         } else if (elmVersion == 15 && flowControlSupported) {
-            MainActivity.toast(MainActivity.TOAST_ELM.toInt(), R.string.message_ELMReady)
+            messages.show(UserMessage.Resource(R.string.message_ELMReady, MessageLevel.DONGLE))
         } else if (flowControlSupported) {
             // a v2.x or unknown version that passed initialisation: most likely a clone, but it
             // does the job. Do not set lastInitProblem, as it did work
-            MainActivity.toast(MainActivity.TOAST_ELM.toInt(), MainActivity.getStringSingle(R.string.message_ELMReady) + " [" + response.replace("\r", " ").trim { it <= ' ' } + "]")
+            messages.show(UserMessage.Text(MainActivity.getStringSingle(R.string.message_ELMReady) + " [" + response.replace("\r", " ").trim { it <= ' ' } + "]", MessageLevel.DONGLE))
         } else {
             lastInitProblem = MainActivity.getStringSingle(R.string.message_ELMUnknown)
-            MainActivity.toast(MainActivity.TOAST_ELM.toInt(), lastInitProblem + " (no custom flow control)")
+            messages.show(UserMessage.Text(lastInitProblem + " (no custom flow control)", MessageLevel.DONGLE))
         }
     }
 
@@ -414,7 +419,7 @@ class ELM327 @JvmOverloads constructor(
 
     private fun initCommandExpectOk(command: String?): Boolean {
         if (sendAt(command) == AT_OK) return true
-        MainActivity.toast(MainActivity.TOAST_ELM.toInt(), "Error [" + command + "]")
+        messages.show(UserMessage.Text("Error [" + command + "]", MessageLevel.DONGLE))
         return false
     }
 
@@ -552,7 +557,7 @@ class ELM327 @JvmOverloads constructor(
 
         // set the flag that a timeout has occurred. someThingWrong can be inspected anywhere, but we reset the device after a full filter has been run
         if (timedOut) {
-            MainActivity.toast(MainActivity.TOAST_ELM.toInt(), "Timeout on [" + command + "] [" + printable(readBuffer.toString() + line.toString()) + "]")
+            messages.show(UserMessage.Text("Timeout on [" + command + "] [" + printable(readBuffer.toString() + line.toString()) + "]", MessageLevel.DONGLE))
             logger.w("ELM327: sendAndWaitForAnswer > timed out on [" + command + "] [" + printable(readBuffer.toString() + line.toString()) + "]")
             return ("")
         }

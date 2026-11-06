@@ -59,11 +59,13 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
 import androidx.viewpager.widget.ViewPager
 import androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.ExecutionException
+import kotlinx.coroutines.launch
 import lu.fisch.canze.BuildConfig
 import lu.fisch.canze.R
 import lu.fisch.canze.R.string
@@ -91,6 +93,8 @@ import lu.fisch.canze.devices.transport.BleTransport
 import lu.fisch.canze.devices.transport.UsbTransport
 import lu.fisch.canze.devices.transport.WifiTransport
 import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.messages.AppMessages
+import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.interfaces.BluetoothEvent
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
@@ -457,6 +461,12 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         dataLogger = DataLogger()
 
         debug("MainActivity: onCreate")
+
+        // Messages from the device layer are toasts on whatever screen is open. MainActivity lives
+        // under all other screens, so it collects for its whole lifetime (not only while started).
+        lifecycleScope.launch {
+            AppMessages.messages.collect { showUserMessage(it) }
+        }
 
         //MainActivity.context = getApplicationContext();
         window.requestFeature(Window.FEATURE_ACTION_BAR)
@@ -1113,6 +1123,14 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         }
     }
 
+
+    // same display and level filter ("toast level" setting) as the former MainActivity.toast calls
+    private fun showUserMessage(message: UserMessage) {
+        when (message) {
+            is UserMessage.Text -> toast(message.level.value, message.text)
+            is UserMessage.Resource -> toast(message.level.value, message.resId)
+        }
+    }
 
     fun setDebugListener(debugListener: DebugListener?) {
         this.debugListener = debugListener

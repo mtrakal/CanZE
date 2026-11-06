@@ -32,6 +32,10 @@ import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
+import lu.fisch.canze.domain.messages.AppMessages
+import lu.fisch.canze.domain.messages.MessageLevel
+import lu.fisch.canze.domain.messages.UserMessage
+import lu.fisch.canze.domain.messages.UserMessages
 
 /**
  * This class defines an abstract device. It has to manage the device related
@@ -42,7 +46,10 @@ import lu.fisch.canze.domain.logging.Logger
  * Created by robertfisch on 07.09.2015.
  */
 // the logger is injected; subclasses pass theirs on (default: AppLog)
-abstract class Device(protected val logger: Logger = AppLog) {
+abstract class Device(
+    protected val logger: Logger = AppLog,
+    protected val messages: UserMessages = AppMessages,
+) {
     private val minIntervalMultiplicator = 1.3
     private val maxIntervalMultiplicator = 2.5
     var intervalMultiplicator: Double = minIntervalMultiplicator
@@ -654,10 +661,7 @@ abstract class Device(protected val logger: Logger = AppLog) {
         if (frame.isIsoTp) {
             msg = requestIsoTpFrame(frame)
         } else {
-            if (MainActivity.altFieldsMode) MainActivity.toast(
-                MainActivity.TOAST_NONE.toInt(),
-                "Free frame in ISOTP mode:" + frame.rID
-            ) // logger.d("********* free frame in alt mode ********: " + frame.getRID());
+            if (MainActivity.altFieldsMode) messages.show(UserMessage.Text("Free frame in ISOTP mode:" + frame.rID, MessageLevel.ALWAYS)) // logger.d("********* free frame in alt mode ********: " + frame.getRID());
 
             msg = requestFreeFrame(frame)
         }

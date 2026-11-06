@@ -30,11 +30,16 @@ import lu.fisch.canze.actors.Message
 import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
+import lu.fisch.canze.domain.messages.AppMessages
+import lu.fisch.canze.domain.messages.UserMessages
 
 /**
  * Created by robertfisch on 07.09.2015.
  */
-class CanSee @JvmOverloads constructor(logger: Logger = AppLog) : Device(logger) {
+class CanSee @JvmOverloads constructor(
+    logger: Logger = AppLog,
+    messages: UserMessages = AppMessages,
+) : Device(logger, messages) {
     private var wrongCount = 0
 
     // the actual filter

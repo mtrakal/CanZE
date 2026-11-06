@@ -32,8 +32,13 @@ import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
+import lu.fisch.canze.domain.messages.AppMessages
+import lu.fisch.canze.domain.messages.UserMessages
 
-class Http @JvmOverloads constructor(logger: Logger = AppLog) : Device(logger) {
+class Http @JvmOverloads constructor(
+    logger: Logger = AppLog,
+    messages: UserMessages = AppMessages,
+) : Device(logger, messages) {
     private var urlLeader: String? = null
 
     @Throws(InterruptedException::class)

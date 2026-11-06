@@ -12,6 +12,9 @@ import lu.fisch.canze.actors.Ecus;
 import lu.fisch.canze.actors.Frame;
 import lu.fisch.canze.actors.Message;
 import lu.fisch.canze.domain.logging.RecordingLogger;
+import lu.fisch.canze.domain.messages.MessageLevel;
+import lu.fisch.canze.domain.messages.RecordingUserMessages;
+import lu.fisch.canze.domain.messages.UserMessage;
 
 public class ELM327Test {
 
@@ -36,6 +39,18 @@ public class ELM327Test {
         boolean initialised = elm.initDevice(Device.TOUGHNESS_HARD);
         assertTrue("init failed: " + elm.lastInitProblem + " " + dongle.receivedCommands, initialised);
         return elm;
+    }
+
+    @Test
+    public void successfulInit_tellsTheUserTheDongleIsReady() {
+        RecordingUserMessages messages = new RecordingUserMessages();
+        ELM327 elm = new ELM327(FakeElmDongle.genuine(), new RecordingLogger(), messages);
+
+        assertTrue(elm.initDevice(Device.TOUGHNESS_HARD));
+
+        // a dongle message, shown only when the toast level setting includes the dongle
+        assertTrue(messages.getMessages().toString(), messages.getMessages().contains(
+                new UserMessage.Resource(lu.fisch.canze.R.string.message_ELMReady, MessageLevel.DONGLE)));
     }
 
     @Test

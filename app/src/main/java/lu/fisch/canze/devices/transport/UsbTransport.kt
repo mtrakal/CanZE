@@ -37,6 +37,9 @@ import java.util.ArrayDeque
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
+import lu.fisch.canze.domain.messages.AppMessages
+import lu.fisch.canze.domain.messages.MessageLevel
+import lu.fisch.canze.domain.messages.UserMessage
 
 /**
  * USB serial transport (FTDI, CH340, CP210x, PL2303, CDC-ACM through usb-serial-for-android).
@@ -283,7 +286,7 @@ class UsbTransport @JvmOverloads constructor(
                     val granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
                     AppLog.i("USB: permission " + (if (granted) "granted" else "denied")) // static receiver: no instance logger
                     if (!granted) {
-                        MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "USB permission denied. CanZE can't use the dongle.")
+                        AppMessages.show(UserMessage.Text("USB permission denied. CanZE can't use the dongle.", MessageLevel.ALWAYS))
                         return
                     }
                     val device = MainActivity.device
