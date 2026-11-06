@@ -14,6 +14,7 @@ import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.charging.ObserveChargingGraphUseCase
+import lu.fisch.canze.domain.dash.ObserveDashUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.leakcurrents.ObserveLeakCurrentsUseCase
 import lu.fisch.canze.domain.logging.AppLog
@@ -75,4 +76,5 @@ class AppContainer(
 
     val observeChargingGraph: ObserveChargingGraphUseCase by lazy { ObserveChargingGraphUseCase(obdRepository) }
     val observeLeakCurrents: ObserveLeakCurrentsUseCase by lazy { ObserveLeakCurrentsUseCase(obdRepository) }
+    val observeDash: ObserveDashUseCase by lazy { ObserveDashUseCase(obdRepository) }
 }
