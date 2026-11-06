@@ -15,9 +15,10 @@ interface DtcRepository {
     /** Stops the poller; false if no dongle is connected. */
     suspend fun startDiagnostics(): Boolean
 
-    suspend fun read(ecuMnemonic: String): DtcReadResult
+    /** [progress] gets each step as it happens (on the IO thread), for a screen that shows a log. */
+    suspend fun read(ecuMnemonic: String, progress: (DtcProgress) -> Unit = {}): DtcReadResult
 
-    suspend fun clear(ecuMnemonic: String): DtcClearResult
+    suspend fun clear(ecuMnemonic: String, progress: (DtcProgress) -> Unit = {}): DtcClearResult
 
     /** Loads the car's definitions again and restarts the poller. */
     suspend fun endDiagnostics()

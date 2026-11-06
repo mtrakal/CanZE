@@ -43,6 +43,8 @@ data class CanzeColors(
     val widgetGrid: Color,
     /** Chart series and value ranges; the same in both themes (as today). */
     val chart: ChartColors,
+    /** The dropdown triangle of a `Spinner` (`?colorControlNormal` on the caret), #646464 / #C1C1C1 measured. */
+    val spinnerCaret: Color,
 )
 
 /** Fixed colours of graphs, bars and value ranges (`res/values/colors.xml`, `lu.fisch.awt.Color`). */
@@ -101,6 +103,7 @@ val LightCanzeColors = CanzeColors(
     widgetForeground = Color(0xFF000000),
     widgetGrid = Color(0xFFBDC3BD),
     chart = ChartColors(),
+    spinnerCaret = Color(0x99000000),
 )
 
 val DarkCanzeColors = CanzeColors(
@@ -118,6 +121,7 @@ val DarkCanzeColors = CanzeColors(
     widgetForeground = Color(0xFFFFFFFF),
     widgetGrid = Color(0xFF8A8A8A),
     chart = ChartColors(),
+    spinnerCaret = Color(0xB3FFFFFF),
 )
 
 /** The Material 3 roles taken from the CanZE palette, for Material components (switches, dialogs). */

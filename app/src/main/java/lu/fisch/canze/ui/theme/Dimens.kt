@@ -56,6 +56,15 @@ data class CanzeDimens(
     val progressBarThinHeight: Dp = 9.dp,
     /** Frame line of a widget. */
     val widgetBorder: Dp = 1.dp,
+    /** `Spinner` with `simple_list_item_1` items: 16dp item padding (`listPreferredItemPaddingStart/End`). */
+    val spinnerItemPadding: Dp = 16.dp,
+    /** Spinner item height (`listPreferredItemHeightSmall`), also the rows of its dropdown. */
+    val spinnerItemMinHeight: Dp = 48.dp,
+    /** Space for the dropdown triangle at the end of a spinner (padding of the spinner background). */
+    val spinnerCaretSpace: Dp = 48.dp,
+    /** The dropdown triangle: 10dp × 5dp, centred in [spinnerCaretSpace]. */
+    val spinnerCaretWidth: Dp = 10.dp,
+    val spinnerCaretHeight: Dp = 5.dp,
 )
 
 /** Corner radii: AppCompat buttons have 2dp corners (`abc_control_corner_material`). */

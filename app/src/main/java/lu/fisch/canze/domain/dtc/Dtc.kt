@@ -70,3 +70,21 @@ sealed interface DtcClearResult {
 
     data class Failed(val reason: DtcFailure, override val problems: List<DtcProblem>) : DtcClearResult
 }
+
+/** The steps of [DtcRepository.read] / [DtcRepository.clear] in the order they happen. */
+sealed interface DtcProgress {
+    /** The ECU's definitions are loaded (or not, then a [Problem] came first); the dongle is initialised next. */
+    data object Initialising : DtcProgress
+
+    /** The ECU needs a diagnostic session: starting it. */
+    data object SessionStarting : DtcProgress
+
+    /** Sending one DTC request (response id, e.g. "5902ff"). */
+    data class Requesting(val request: String) : DtcProgress
+
+    /** An active DTC in the answer. */
+    data class Found(val dtc: Dtc) : DtcProgress
+
+    /** A problem, also listed in the result. */
+    data class Problem(val problem: DtcProblem) : DtcProgress
+}

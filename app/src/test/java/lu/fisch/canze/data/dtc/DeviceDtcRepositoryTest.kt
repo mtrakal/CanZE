@@ -10,6 +10,7 @@ import lu.fisch.canze.domain.dtc.Dtc
 import lu.fisch.canze.domain.dtc.DtcClearResult
 import lu.fisch.canze.domain.dtc.DtcFailure
 import lu.fisch.canze.domain.dtc.DtcProblem
+import lu.fisch.canze.domain.dtc.DtcProgress
 import lu.fisch.canze.domain.dtc.DtcReadResult
 import lu.fisch.canze.domain.obd.FakeObdRepository
 import lu.fisch.canze.domain.obd.FrameId
@@ -206,5 +207,58 @@ class DeviceDtcRepositoryTest {
 
         assertEquals(listOf("loadCar"), definitions.calls)
         assertEquals(1, applicationFieldsRegistered)
+    }
+
+    @Test
+    fun read_reportsEveryStepInOrder() = runBlocking {
+        definitions.fields -= "7ec.5902aa.16"
+        obd.answers[FrameId(0x7ec, "5902ff")] = ObdResponse.Data("5902ff" + "c1178709" + "c11787zz")
+        val steps = mutableListOf<DtcProgress>()
+
+        repository.read("EVC") { steps += it }
+
+        assertEquals(
+            listOf(
+                DtcProgress.Initialising,
+                DtcProgress.Requesting("5902ff"),
+                DtcProgress.Found(Dtc("c11787", "Pc11787", "description of c11787", 0x09, "flags 9")),
+                DtcProgress.Problem(DtcProblem.Uninterpretable("c11787zz", "For input string: \"zz\" under radix 16")),
+                DtcProgress.Requesting("5902aa"),
+                DtcProgress.Problem(DtcProblem.NoRequestField("5902aa")),
+            ),
+            steps,
+        )
+    }
+
+    @Test
+    fun read_reportsTheSessionStart() = runBlocking {
+        definitions.hasDefinitionFiles = false
+        obd.answers[FrameId(0x793, "5003")] = ObdResponse.Error("-E-timeout")
+        val steps = mutableListOf<DtcProgress>()
+
+        repository.read("BCB") { steps += it }
+
+        assertEquals(
+            listOf(
+                DtcProgress.Problem(DtcProblem.NoEcuDefinitions),
+                DtcProgress.Initialising,
+                DtcProgress.SessionStarting,
+                DtcProgress.Problem(DtcProblem.SessionNotStarted("error result [-E-timeout]")),
+            ),
+            steps,
+        )
+    }
+
+    @Test
+    fun clear_initialisesTwiceAsDtcActivity() = runBlocking {
+        obd.answers[FrameId(0x7ec, "54ffffff")] = ObdResponse.Data("54")
+        val steps = mutableListOf<DtcProgress>()
+
+        repository.clear("EVC") { steps += it }
+        assertEquals(listOf(DtcProgress.Initialising, DtcProgress.Initialising), steps)
+
+        steps.clear()
+        repository.clear("BCB") { steps += it }
+        assertEquals(listOf(DtcProgress.Initialising), steps)
     }
 }

@@ -60,6 +60,8 @@ data class CanzeTextStyles(
     val settingSummary: TextStyle = viewText(14.sp),
     /** Settings category title: 14sp medium in the accent colour. */
     val settingCategory: TextStyle = viewText(14.sp, FontWeight.Medium),
+    /** 16sp: `?android:textAppearanceListItemSmall` (`simple_list_item_1`: spinner items and their dropdown). */
+    val listItem: TextStyle = viewText(16.sp),
 )
 
 /** Material 3 type scale on the View text metrics, for Material components. */
