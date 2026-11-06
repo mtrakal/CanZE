@@ -125,7 +125,8 @@ public class ElmTestActivity extends CanzeActivity {
         appendResult(R.string.message_ExpectedResult);
 
         appendResult(R.string.message_PrepIsoTp);
-        field = Fields.getInstance().getBySID("763.6180.144");
+        // a simple ISO-TP field: TDB (cluster) on the ZOE, EVC on the Spring
+        field = Fields.getInstance().getBySID(MainActivity.isSpring() ? "7ec.6180.144" : "763.6180.144");
         if (field == null) {
             appendResult(R.string.message_FieldNotExists);
             return;

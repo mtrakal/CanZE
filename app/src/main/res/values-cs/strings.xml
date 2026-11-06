@@ -889,4 +889,33 @@
 
     <string name="title_activity_usb_list">USB Zařízení</string>
     <string name="devices_found">Nalezeno %d USB zařízení</string>
+
+    <!-- Dacia Spring – klimatizace -->
+    <string name="label_ClimBlowerSpeed">Otáčky ventilátoru kabiny (%)</string>
+    <string name="label_ClimACConsumption">Příkon kompresoru klimatizace (W)</string>
+    <string name="label_ClimACCompressorState">Stav kompresoru klimatizace</string>
+    <string name="label_ClimACCompressorAuth">Povolení kompresoru klimatizace</string>
+    <string name="label_ClimACCompressorRPM">Otáčky kompresoru klimatizace (ot/min)</string>
+    <string name="label_ClimACCompressorVoltage">Napětí kompresoru klimatizace (V)</string>
+    <string name="label_ClimACCompressorTemp">Teplota modulu kompresoru (°C)</string>
+    <string name="label_ClimACCompressorError">Chyba kompresoru klimatizace</string>
+    <string name="label_ClimACCompressorInterlock">Blokování kompresoru (interlock)</string>
+    <string name="label_FreonPressure">Tlak chladiva (bar)</string>
+    <string name="label_BCBWaterTemp">Teplota vody BCB (°C)</string>
+    <string name="label_BCBInternalTemp">Vnitřní teplota BCB</string>
+    <string name="label_HeatWaterTemp">Teplota vody topení (°C)</string>
+    <string name="label_ClimSetpoint">Nastavená teplota (°C)</string>
+    <string name="label_FanCabinStatus">Stav ventilátoru kabiny</string>
+    <string name="label_ETSState">Stav tepelného systému (ETS)</string>
+    <string name="label_FanActivation">Požadavek na ventilátor chladiče</string>
+    <string name="label_EngineFanSpeedCounter">Počítadlo nízkých otáček ventilátoru chladiče</string>
+
+    <!-- Přehled -->
+    <string name="button_Summary">Přehled</string>
+    <string name="title_activity_summary">Přehled</string>
+    <string name="label_RealSoC">Skutečný stav nabití (%)</string>
+    <string name="label_HVSoC">Stav nabití VN baterie, EVC (%)</string>
+    <string name="label_Speed">Rychlost</string>
+    <string name="label_Odometer">Stav tachometru</string>
+    <string name="label_OutsideTemp">Venkovní teplota (°C)</string>
 </resources>

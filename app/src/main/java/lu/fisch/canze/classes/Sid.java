@@ -133,4 +133,30 @@ public class Sid {
     public static final String CCSEVSEMaxCurrent                    = "18daf1da.62300a.24";
 
     public static final String Total_Regen_kWh                      = "18daf1db.629247.24"; // Ph2 only (for now)
+
+    // Dacia Spring (assets/Spring). Most Spring data is read by ISO-TP from the EVC (7ec)
+    public static final String ACSPilotDutyCycle                    = "776.625026.24";  // DCDC
+    public static final String BCBInternalTemp                      = "7ec.62310a.24";
+    public static final String BCBWaterTemp                         = "7ec.623109.25";
+    public static final String ClimACCompressorAuth                 = "7ec.623435.30";
+    public static final String ClimACCompressorError                = "7ec.623439.30";
+    public static final String ClimACCompressorInterlock            = "7ec.623377.30";
+    public static final String ClimACCompressorRPM                  = "7ec.623436.24";
+    public static final String ClimACCompressorState                = "7ec.62343b.30";
+    public static final String ClimACCompressorTemp                 = "7ec.623438.24";
+    public static final String ClimACCompressorVoltage              = "7ec.623437.24";
+    public static final String ClimACConsumption                    = "7ec.6233a7.24";
+    public static final String ClimBlowerSpeed                      = "7ec.6233a4.24";
+    public static final String ETSState                             = "7ec.62332b.29";
+    public static final String EngineFanSpeedCounter                = "7ec.6233f7.24";
+    public static final String FanActivation                        = "7ec.6233a8.24";
+    public static final String FanCabinStatus                       = "7ec.62332a.31";
+    public static final String FreonPressure                        = "7ec.623376.24";
+    public static final String HeatWaterTemp                        = "7ec.623307.24";
+    public static final String HVSoC                                = "7ec.622002.24";
+    public static final String OHS_ClimTempDisplay                  = "7ec.62352e.24";
+    public static final String ExternalTemp                         = "763.62200c.24";  // TDB
+    public static final String RealOdometer                         = "763.62f0d0.24";  // TDB
+    public static final String SOHAvg                               = "658.33";
+    public static final String Total_Spring_Regen_kWh               = "7bb.629247.24";
 }

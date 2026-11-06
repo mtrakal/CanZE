@@ -110,7 +110,8 @@ public class Fields {
         addVirtualFieldPilotAmp();
     }
 
-    private void addVirtualField(String id) {
+    // package-private for SpringAssetsTest
+    void addVirtualField(String id) {
         switch (id) {
             case "6100": addVirtualFieldUsage();                break;
             case "6104": addVirtualFieldUsageLpf();             break;
@@ -162,10 +163,18 @@ public class Fields {
     }
 
     private void addVirtualFieldFrictionTorque() {
-        if (MainActivity.altFieldsMode || MainActivity.isPh2()) {
+        if ((MainActivity.altFieldsMode || MainActivity.isPh2()) && !MainActivity.isSpring()) {
             addVirtualFieldCommon("6101", "Nm", Sid.HydraulicTorqueRequest, dependantFields -> {
                 Field privateField;
                 if ((privateField = dependantFields.get(Sid.HydraulicTorqueRequest)) == null)
+                    return Double.NaN;
+                return -privateField.getValue();
+            });
+
+        } else if (MainActivity.isSpring()) {
+            addVirtualFieldCommon("6101", "Nm", Sid.MeanEffectiveTorque, dependantFields -> {
+                Field privateField;
+                if ((privateField = dependantFields.get(Sid.MeanEffectiveTorque)) == null)
                     return Double.NaN;
                 return -privateField.getValue();
             });
@@ -190,7 +199,7 @@ public class Fields {
 
     private void addVirtualFieldElecBrakeTorque() {
 
-        if (MainActivity.altFieldsMode || MainActivity.isPh2()) {
+        if (MainActivity.altFieldsMode || MainActivity.isPh2() || MainActivity.isSpring()) {
             addVirtualFieldCommon("610a", "Nm", Sid.PEBTorque, dependantFields -> {
                 Field privateField;
                 if ((privateField = dependantFields.get(Sid.PEBTorque)) == null)
@@ -215,7 +224,7 @@ public class Fields {
 
     private void addVirtualFieldTotalPositiveTorque() {
 
-        if (MainActivity.altFieldsMode || MainActivity.isPh2()) {
+        if (MainActivity.altFieldsMode || MainActivity.isPh2() || MainActivity.isSpring()) {
             addVirtualFieldCommon("610b", "Nm", Sid.PEBTorque, dependantFields -> {
                 Field privateField;
                 if ((privateField = dependantFields.get(Sid.PEBTorque)) == null)
@@ -235,7 +244,7 @@ public class Fields {
 
     private void addVirtualFieldTotalNegativeTorque() {
 
-        if (MainActivity.altFieldsMode || MainActivity.isPh2()) {
+        if ((MainActivity.altFieldsMode || MainActivity.isPh2()) && !MainActivity.isSpring()) {
             addVirtualFieldCommon("610c", "Nm", Sid.PEBTorque + ";" + Sid.HydraulicTorqueRequest, dependantFields -> {
                 Field privateField;
                 if ((privateField = dependantFields.get(Sid.HydraulicTorqueRequest)) == null)
@@ -245,6 +254,19 @@ public class Fields {
                     return Double.NaN;
                 double pebTorque = privateField.getValue();
                 return pebTorque <= 0 ? -hydraulicTorqueRequest - pebTorque * MainActivity.reduction : -hydraulicTorqueRequest;
+            });
+
+        } else if (MainActivity.isSpring()) {
+            // Spring has no hydraulic torque request, the EVC's final torque request stands in
+            addVirtualFieldCommon("610c", "Nm", Sid.PEBTorque + ";" + Sid.MeanEffectiveTorque, dependantFields -> {
+                Field privateField;
+                if ((privateField = dependantFields.get(Sid.MeanEffectiveTorque)) == null)
+                    return Double.NaN;
+                double torqueRequest = privateField.getValue();
+                if ((privateField = dependantFields.get(Sid.PEBTorque)) == null)
+                    return Double.NaN;
+                double pebTorque = privateField.getValue();
+                return pebTorque <= 0 ? -torqueRequest - pebTorque * MainActivity.reduction : -torqueRequest;
             });
 
         } else {
@@ -331,10 +353,11 @@ public class Fields {
     private void addVirtualFieldHeaterSetpoint() {
 
 
-        if (MainActivity.isPh2()) {
-            addVirtualFieldCommon("6105", 1, "°C", Sid.OH_ClimTempDisplay, dependantFields -> {
+        if (MainActivity.isPh2() || MainActivity.isSpring()) {
+            final String sid = MainActivity.isSpring() ? Sid.OHS_ClimTempDisplay : Sid.OH_ClimTempDisplay;
+            addVirtualFieldCommon("6105", 1, "°C", sid, dependantFields -> {
                 Field privateField;
-                if ((privateField = dependantFields.get(Sid.OH_ClimTempDisplay)) == null) return Double.NaN;
+                if ((privateField = dependantFields.get(sid)) == null) return Double.NaN;
                 double value = privateField.getValue();
                 if (value == 0) {
                     return Double.NaN;
@@ -498,10 +521,12 @@ public class Fields {
 
 
     private void addVirtualFieldPilotAmp() {
-        if (MainActivity.altFieldsMode || MainActivity.isPh2()) {
-            addVirtualFieldCommon("610d", "A", Sid.ACPilotDutyCycle, dependantFields -> {
+        if (MainActivity.altFieldsMode || MainActivity.isPh2() || MainActivity.isSpring()) {
+            // Spring reads the pilot duty cycle from the DCDC, the others from the BCB
+            final String sid = MainActivity.isSpring() ? Sid.ACSPilotDutyCycle : Sid.ACPilotDutyCycle;
+            addVirtualFieldCommon("610d", "A", sid, dependantFields -> {
                 Field privateField;
-                if ((privateField = dependantFields.get(Sid.ACPilotDutyCycle)) == null)
+                if ((privateField = dependantFields.get(sid)) == null)
                     return Double.NaN;
                 double dutyCycle = privateField.getValue();
                 return dutyCycle < 80.0 ? dutyCycle * 0.6 : (dutyCycle - 64.0) * 2.5;
@@ -613,7 +638,8 @@ public class Fields {
         }
     }
 
-    private void fillOneLine(String line) {
+    // package-private for SpringAssetsTest
+    void fillOneLine(String line) {
         if (line.contains("#")) line = line.substring(0, line.indexOf('#'));
         String[] tokens = line.split(",");
         if (tokens.length > FIELD_OPTIONS) {

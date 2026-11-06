@@ -1,0 +1,367 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Dacia Spring variant of activity_climatech: the Spring has no HVAC ECU, most values come from the EVC -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:custom="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent" android:fitsSystemWindows="true"
+    android:keepScreenOn="true"
+    android:orientation="vertical"
+    android:paddingLeft="@dimen/activity_horizontal_margin"
+    android:paddingTop="@dimen/activity_vertical_margin"
+    android:paddingRight="@dimen/activity_horizontal_margin"
+    android:paddingBottom="@dimen/activity_vertical_margin"
+    tools:context="lu.fisch.canze.activities.ClimaTechActivity">
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <TableLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <TableRow>
+
+                <TextView
+                    android:id="@+id/textLabel_climatePower"
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_DcPwr" />
+
+                <TextView
+                    android:id="@+id/text_ClimatePower"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_ClimBlowerSpeed" />
+
+                <TextView
+                    android:id="@+id/text_ClimBlowerSpeed"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_ClimACConsumption" />
+
+                <TextView
+                    android:id="@+id/text_ClimACConsumption"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_ClimACCompressorState" />
+
+                <TextView
+                    android:id="@+id/text_ClimACCompressorState"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_ClimACCompressorAuth" />
+
+                <TextView
+                    android:id="@+id/text_ClimACCompressorAuth"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_ClimACCompressorRPM" />
+
+                <TextView
+                    android:id="@+id/text_ClimACCompressorRPM"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_ClimACCompressorVoltage" />
+
+                <TextView
+                    android:id="@+id/text_ClimACCompressorVoltage"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_ClimACCompressorTemp" />
+
+                <TextView
+                    android:id="@+id/text_ClimACCompressorTemp"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_ClimACCompressorError" />
+
+                <TextView
+                    android:id="@+id/text_ClimACCompressorError"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_ClimACCompressorInterlock" />
+
+                <TextView
+                    android:id="@+id/text_ClimACCompressorInterlock"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_FreonPressure" />
+
+                <TextView
+                    android:id="@+id/text_FreonPressure"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_BCBWaterTemp" />
+
+                <TextView
+                    android:id="@+id/text_BCBWaterTemp"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_BCBInternalTemp" />
+
+                <TextView
+                    android:id="@+id/text_BCBInternalTemp"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_HeatWaterTemp" />
+
+                <TextView
+                    android:id="@+id/text_HeatWaterTemp"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_ClimSetpoint" />
+
+                <TextView
+                    android:id="@+id/text_ClimSetpoint"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_FanCabinStatus" />
+
+                <TextView
+                    android:id="@+id/text_FanCabinStatus"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_ETSState" />
+
+                <TextView
+                    android:id="@+id/text_ETSState"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_FanActivation" />
+
+                <TextView
+                    android:id="@+id/text_FanActivation"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+
+            <TableRow>
+
+                <TextView
+                    android:layout_weight="0.7"
+                    android:width="0dp"
+                    android:text="@string/label_EngineFanSpeedCounter" />
+
+                <TextView
+                    android:id="@+id/text_EngineFanSpeedCounter"
+                    android:layout_weight="0.3"
+                    android:width="0dp"
+                    android:gravity="end"
+                    android:text="@string/default_Dash" />
+            </TableRow>
+        </TableLayout>
+    </ScrollView>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:fitsSystemWindows="true"
+        android:layout_marginTop="6dp"
+        android:text="@string/label_Temperatures"
+        android:textStyle="bold" />
+
+    <!-- use widget as filler -->
+
+    <lu.fisch.canze.widgets.WidgetView
+        android:layout_width="fill_parent"
+        android:layout_height="0dip" android:fitsSystemWindows="true"
+        android:layout_marginTop="0dp"
+        android:layout_marginBottom="8dp"
+        android:layout_weight="1"
+        custom:backgroundColor="?android:attr/colorBackground"
+        custom:colorRanges="[
+                    {'sid':'42e.44','color':'#808080','from':-100,'to':100},
+                    {'sid':'764.6121.26','color':'?android:attr/colorForeground','from':-40,'to':100}]"
+        custom:fieldSID="764.6143.110,764.6121.26,800.6105.24,42e.44"
+        custom:foregroundColor="?android:attr/colorForeground"
+        custom:intervals="{
+                                   '764.6143.110':10000,
+                                   '764.6121.26':10000,
+                                   '800.6105.24':2000,
+                                   '42e.44':10000
+                                   }"
+        custom:majorTicks="10"
+        custom:axisMaxY="40"
+        custom:axisMinY="-10"
+        custom:minorTicks="2"
+        custom:text="@string/graph_Climatech"
+        custom:widget="timeplot" />
+
+    <!-- debug line -->
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content" android:fitsSystemWindows="true"
+        android:orientation="horizontal">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:fitsSystemWindows="true"
+            android:text="@string/label_debug" />
+
+        <TextView
+            android:id="@+id/textDebug"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:fitsSystemWindows="true"
+            android:text="@string/default_debug" />
+
+    </LinearLayout>
+
+</LinearLayout>

@@ -54,7 +54,8 @@ public class Frames {
     }
 
 
-    private void fillOneLine(String line) {
+    // package-private for SpringAssetsTest
+    void fillOneLine(String line) {
         if (line.contains("#")) line = line.substring(0, line.indexOf('#'));
         //Get all tokens available in line
         String[] tokens = line.split(",");

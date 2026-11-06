@@ -893,4 +893,33 @@
     <string name="title_activity_usb_list">USB Devices</string>
     <string name="devices_found">%d USB device(s) found</string>
 
+    <!-- Dacia Spring climate screen -->
+    <string name="label_ClimBlowerSpeed">Cabin blower speed (%)</string>
+    <string name="label_ClimACConsumption">AC compressor power (W)</string>
+    <string name="label_ClimACCompressorState">AC compressor state</string>
+    <string name="label_ClimACCompressorAuth">AC compressor authorisation</string>
+    <string name="label_ClimACCompressorRPM">AC compressor speed (rpm)</string>
+    <string name="label_ClimACCompressorVoltage">AC compressor voltage (V)</string>
+    <string name="label_ClimACCompressorTemp">AC compressor module temperature (°C)</string>
+    <string name="label_ClimACCompressorError">AC compressor error</string>
+    <string name="label_ClimACCompressorInterlock">AC compressor interlock</string>
+    <string name="label_FreonPressure">Refrigerant pressure (bar)</string>
+    <string name="label_BCBWaterTemp">BCB water temperature (°C)</string>
+    <string name="label_BCBInternalTemp">BCB internal temperature</string>
+    <string name="label_HeatWaterTemp">Heater water temperature (°C)</string>
+    <string name="label_ClimSetpoint">Climate setpoint (°C)</string>
+    <string name="label_FanCabinStatus">Cabin blower status</string>
+    <string name="label_ETSState">Thermal system (ETS) state</string>
+    <string name="label_FanActivation">Radiator fan request</string>
+    <string name="label_EngineFanSpeedCounter">Radiator fan low speed counter</string>
+
+    <!-- Summary screen -->
+    <string name="button_Summary">Summary</string>
+    <string name="title_activity_summary">Summary</string>
+    <string name="label_RealSoC">Real state of charge (%)</string>
+    <string name="label_HVSoC">HV state of charge, EVC (%)</string>
+    <string name="label_Speed">Speed</string>
+    <string name="label_Odometer">Odometer</string>
+    <string name="label_OutsideTemp">Outside temperature (°C)</string>
+
 </resources>

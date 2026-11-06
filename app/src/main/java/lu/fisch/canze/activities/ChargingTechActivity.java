@@ -107,14 +107,16 @@ public class ChargingTechActivity extends CanzeActivity implements FieldListener
         addField(Sid.Phase1currentRMS);
         addField(Sid.Phase2CurrentRMS);
         addField(Sid.Phase3CurrentRMS);
-        if (!MainActivity.isPh2()) {
+        if (!MainActivity.isPh2() && !MainActivity.isSpring()) {
             addField(Sid.PhaseVoltage1);
             addField(Sid.PhaseVoltage2);
             addField(Sid.PhaseVoltage3);
         }
-        addField(Sid.InterPhaseVoltage12);
-        addField(Sid.InterPhaseVoltage23);
-        addField(Sid.InterPhaseVoltage31);
+        if (!MainActivity.isSpring()) { // the Spring charger reports no phase voltages
+            addField(Sid.InterPhaseVoltage12);
+            addField(Sid.InterPhaseVoltage23);
+            addField(Sid.InterPhaseVoltage31);
+        }
         addField(Sid.MainsActivePower);
         addField(Sid.GroundResistance);
         addField(Sid.SupervisorState);

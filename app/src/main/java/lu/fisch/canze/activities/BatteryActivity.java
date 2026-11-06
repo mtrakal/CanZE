@@ -39,7 +39,7 @@ public class BatteryActivity extends CanzeActivity implements DebugListener {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_battery);
+        setContentView(MainActivity.isSpring() ? R.layout.activity_battery_spring : R.layout.activity_battery);
 
         TextView textView = findViewById(R.id.link);
         textView.setText(Html.fromHtml(MainActivity.getStringSingle(R.string.help_QA)));
@@ -66,7 +66,13 @@ public class BatteryActivity extends CanzeActivity implements DebugListener {
                     // positive torque
                     case Sid.BatterySerial:
                         tv = findViewById(R.id.textBatterySerial);
-                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "Serial: %X", (long)field.getValue()).replace (" 26", "F"));
+                        if (tv == null) break;
+                        if (MainActivity.isSpring()) {
+                            // the Spring LBC gives no serial, the Spring field definitions read the VIN instead
+                            tv.setText(field.getStringValue());
+                        } else {
+                            tv.setText(String.format(Locale.getDefault(), "Serial: %X", (long) field.getValue()).replace(" 26", "F"));
+                        }
                         //tv = null;
                 }
                 // set regular new content, all exceptions handled above

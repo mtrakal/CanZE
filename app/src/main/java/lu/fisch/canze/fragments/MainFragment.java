@@ -56,6 +56,7 @@ import lu.fisch.canze.activities.ConsumptionActivity;
 import lu.fisch.canze.activities.DrivingActivity;
 import lu.fisch.canze.activities.MainActivity;
 import lu.fisch.canze.activities.SpeedcontrolActivity;
+import lu.fisch.canze.activities.SummaryActivity;
 
 
 public class MainFragment extends Fragment {
@@ -89,6 +90,7 @@ public class MainFragment extends Fragment {
             activateButton(view, R.id.buttonClimaTech, ClimaTechActivity.class);
             activateButton(view, R.id.buttonBraking, BrakingActivity.class);
 
+            activateButton(view, R.id.buttonSummary, SummaryActivity.class);
             activateButton(view, R.id.buttonSpeed, SpeedcontrolActivity.class);
 
             getNews(view);

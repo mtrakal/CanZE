@@ -139,6 +139,9 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
     public static final short CAR_ZOE_R240 = 0x020;
     public static final short CAR_ZOE_Q90 = 0x040;
     public static final short CAR_ZOE_R90 = 0x080;
+    // Dacia Spring has its own asset folder whose fields are flagged ff/1ff/2ff/4ff, so the
+    // bit overlap with CAR_X10PH2 | CAR_ZOE_R240 does not matter. Same value as CanZE+ uses.
+    public static final short CAR_SPRING = 0x030;
 
     public static final short FIELD_TYPE_MASK = 0x700;
     //public static final short FIELD_TYPE_UNSIGNED = 0x000;
@@ -374,8 +377,8 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
             // Set car model
             car = settings.getInt(SettingsActivity.SETTING_CAR_MODEL, CAR_NONE);
 
-            // Ph2 car has no altfields
-            if (car == CAR_X10PH2) {
+            // Ph2 and Spring have no altfields
+            if (car == CAR_X10PH2 || car == CAR_SPRING) {
                 altFieldsMode = false;
             }
 
@@ -1318,6 +1321,10 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
         return (car == CAR_X10PH2);
     }
 
+    public static boolean isSpring() {
+        return (car == CAR_SPRING);
+    }
+
     public static boolean isTwingo()  {
         return (car == CAR_TWINGO);
     }
@@ -1330,6 +1337,7 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
         if (isPh2()) return "ZOE_Ph2/";
         if (isTwingo()) return "Twingo_3_Ph2/";
         if (isTwizy()) return "Twizy/";
+        if (isSpring()) return "Spring/";
         return "ZOE/";
     }
 

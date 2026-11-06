@@ -24,7 +24,9 @@ package lu.fisch.canze.activities;
 import android.os.Bundle;
 import android.widget.TextView;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import lu.fisch.canze.R;
 import lu.fisch.canze.classes.Sid;
@@ -43,14 +45,22 @@ public class ClimaTechActivity extends CanzeActivity implements FieldListener, D
                                                                                             : R.array.list_ClimateStatus);
     private final String[] ptc_Relay = MainActivity.getStringList(R.array.list_PtcRelay);
 
+    // Dacia Spring: field -> text view. Status fields carry their value list in the CSV.
+    private static final String SPRING_SETPOINT = "800.6105.24";
+    private final Map<String, Integer> springViews = new HashMap<>();
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_climatech);
+        setContentView(MainActivity.isSpring() ? R.layout.activity_climatech_spring : R.layout.activity_climatech);
     }
 
     protected void initListeners() {
         MainActivity.getInstance().setDebugListener(this);
+        if (MainActivity.isSpring()) {
+            initSpringListeners();
+            return;
+        }
         //if (MainActivity.isZOE()) {
             addField(Sid.EngineFanSpeed, 0);
             // addListener(Sid.ChargingPower);
@@ -74,6 +84,50 @@ public class ClimaTechActivity extends CanzeActivity implements FieldListener, D
         }
     }
 
+    private void initSpringListeners() {
+        springViews.clear();
+        springViews.put(Sid.DcPowerOut, R.id.text_ClimatePower);
+        springViews.put(Sid.ClimBlowerSpeed, R.id.text_ClimBlowerSpeed);
+        springViews.put(Sid.ClimACConsumption, R.id.text_ClimACConsumption);
+        springViews.put(Sid.ClimACCompressorState, R.id.text_ClimACCompressorState);
+        springViews.put(Sid.ClimACCompressorAuth, R.id.text_ClimACCompressorAuth);
+        springViews.put(Sid.ClimACCompressorRPM, R.id.text_ClimACCompressorRPM);
+        springViews.put(Sid.ClimACCompressorVoltage, R.id.text_ClimACCompressorVoltage);
+        springViews.put(Sid.ClimACCompressorTemp, R.id.text_ClimACCompressorTemp);
+        springViews.put(Sid.ClimACCompressorError, R.id.text_ClimACCompressorError);
+        springViews.put(Sid.ClimACCompressorInterlock, R.id.text_ClimACCompressorInterlock);
+        springViews.put(Sid.FreonPressure, R.id.text_FreonPressure);
+        springViews.put(Sid.BCBWaterTemp, R.id.text_BCBWaterTemp);
+        springViews.put(Sid.BCBInternalTemp, R.id.text_BCBInternalTemp);
+        springViews.put(Sid.HeatWaterTemp, R.id.text_HeatWaterTemp);
+        springViews.put(SPRING_SETPOINT, R.id.text_ClimSetpoint);
+        springViews.put(Sid.FanCabinStatus, R.id.text_FanCabinStatus);
+        springViews.put(Sid.ETSState, R.id.text_ETSState);
+        springViews.put(Sid.FanActivation, R.id.text_FanActivation);
+        springViews.put(Sid.EngineFanSpeedCounter, R.id.text_EngineFanSpeedCounter);
+        for (String sid : springViews.keySet()) {
+            addField(sid, 2000);
+        }
+    }
+
+    private void showSpringField(Field field) {
+        Integer viewId = springViews.get(field.getSID());
+        if (viewId == null) return;
+        TextView tv = findViewById(viewId);
+        if (tv == null) return;
+        double value = field.getValue();
+        if (Double.isNaN(value)) {
+            tv.setText(R.string.default_Dash);
+        } else if (field.isList()) {
+            // list entries look like "1:Enable"
+            String text = field.getListValue();
+            int colon = text.indexOf(':');
+            tv.setText(colon >= 0 ? text.substring(colon + 1) : text);
+        } else {
+            tv.setText(String.format(Locale.getDefault(), "%." + field.getDecimals() + "f", value));
+        }
+    }
+
 
     // This is the event fired as soon as this the registered fields are
     // getting updated by the corresponding reader class.
@@ -84,6 +138,10 @@ public class ClimaTechActivity extends CanzeActivity implements FieldListener, D
         runOnUiThread(new Runnable() {
             @Override
             public void run() {
+                if (MainActivity.isSpring()) {
+                    showSpringField(field);
+                    return;
+                }
                 String fieldId = field.getSID();
                 TextView tv = null;
                 int value;

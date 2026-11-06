@@ -68,6 +68,8 @@ public class ChargingHistActivity extends CanzeActivity implements FieldListener
 
         if (MainActivity.isPh2()) {
             addField(Sid.Total_Regen_kWh);
+        } else if (MainActivity.isSpring()) {
+            addField(Sid.Total_Spring_Regen_kWh);
         }
     }
 
@@ -131,6 +133,7 @@ public class ChargingHistActivity extends CanzeActivity implements FieldListener
                                 tv = findViewById(R.id.textTotKwh);
                                 break;
                             case Sid.Total_Regen_kWh:
+                            case Sid.Total_Spring_Regen_kWh:
                                 tv = findViewById(R.id.textTotKwhRegen);
                                 break;
                             case Sid.Counter_Full:
