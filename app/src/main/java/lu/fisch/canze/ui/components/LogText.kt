@@ -9,6 +9,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.LineBreak
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /**
  * A `ScrollView` with one `TextView` the screen appends to (the logs of the diagnostics screens):
@@ -24,3 +26,9 @@ fun LogText(text: String, modifier: Modifier = Modifier, style: TextStyle = Canz
 
 /** `TextView`'s default `breakStrategy` (high quality), no line break style, no hyphenation. */
 private val TEXT_VIEW_LINE_BREAK = LineBreak(LineBreak.Strategy.HighQuality, LineBreak.Strictness.Default, LineBreak.WordBreak.Default)
+
+@PreviewAll
+@Composable
+private fun LogTextPreview() = CanzePreview {
+    LogText("\nSending initialisation sequence\nReceived expected result\n==========\n")
+}

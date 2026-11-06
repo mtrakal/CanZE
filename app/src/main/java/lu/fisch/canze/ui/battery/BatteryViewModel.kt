@@ -34,8 +34,7 @@ sealed interface BatteryEffect {
  * The template for the screen ViewModels: [state] comes from the use case while the screen is
  * visible, intents map to new state or effects.
  */
-class BatteryViewModel(observeBattery: ObserveBatteryUseCase, car: Car) :
-    MviViewModel<BatteryState, BatteryIntent, BatteryEffect>() {
+class BatteryViewModel(observeBattery: ObserveBatteryUseCase, car: Car) : MviViewModel<BatteryState, BatteryIntent, BatteryEffect>() {
 
     override val state: StateFlow<BatteryState> = observeBattery()
         .map { BatteryState(car = car, serial = serialText(it.serial), status = it) }

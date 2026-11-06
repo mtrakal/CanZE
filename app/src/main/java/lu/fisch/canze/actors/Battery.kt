@@ -22,12 +22,12 @@ package lu.fisch.canze.actors
 
 /**
  * Battery
- * 
+ *
  * This class represents a mathematical representation of the battery and it's charging behavior.
  * Please note that this class has no relation with the real battery in the car. It is ONLY used
  * for prediction and it's SOC, or any parameter, or any calculation is an approximation. For non
  * predictive functions, always use the paramters as they are supplied by the car's LBC.
- * 
+ *
  */
 class Battery {
     private var temperature = 10.0
@@ -130,12 +130,11 @@ class Battery {
         this.stateOfChargeKw = this.stateOfChargeKw
     }
 
-
     fun setBatteryType(batteryType: Int) {
         when (batteryType) {
             22 -> {
                 setRawCapacity(22.0)
-                //setCoefficients (19.00,  3.600, -0.026, -0.34000);
+                // setCoefficients (19.00,  3.600, -0.026, -0.34000);
                 setCoefficients(19.00, 3.600, -0.340, -0.02600)
             }
 
@@ -151,7 +150,6 @@ class Battery {
         }
     }
 
-
     /*
      * Getters and setters
      */
@@ -162,9 +160,7 @@ class Battery {
         this.tempxsocy = tempxsocy
     }
 
-    fun getTemperature(): Double {
-        return temperature
-    }
+    fun getTemperature(): Double = temperature
 
     fun setTemperature(temperature: Double) {
         this.temperature = temperature
@@ -184,9 +180,7 @@ class Battery {
             this.stateOfChargeKw = stateOfCharge * this.capacity / 100
         }
 
-    fun getChargerPower(): Double {
-        return chargerPower
-    }
+    fun getChargerPower(): Double = chargerPower
 
     fun setChargerPower(chargerPower: Double) {
         this.chargerPower = chargerPower
@@ -202,9 +196,7 @@ class Battery {
         return dcPower
     }
 
-    fun getRawCapacity(): Double {
-        return rawCapacity
-    }
+    fun getRawCapacity(): Double = rawCapacity
 
     fun setRawCapacity(rawCapacity: Double) {
         this.rawCapacity = rawCapacity

@@ -23,6 +23,8 @@ import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /**
  * The grey info bar with an HTML text and links (`TextView` with `?attr/colorButtonNormal`
@@ -73,11 +75,23 @@ fun rememberDebugText(): String {
             }
 
             override fun appendDebugMessage(msg: String?) {
-                text = (text ?: "") + (msg ?: "")
+                text = text.orEmpty() + msg.orEmpty()
             }
         }
         MainActivity.getInstance().setDebugListener(listener)
         onDispose { MainActivity.getInstance().setDebugListener(null) }
     }
     return text ?: stringResource(R.string.default_debug)
+}
+
+@PreviewAll
+@Composable
+private fun HtmlInfoBarPreview() = CanzePreview {
+    HtmlInfoBar(R.string.help_QA, onLink = {})
+}
+
+@PreviewAll
+@Composable
+private fun DebugLinePreview() = CanzePreview {
+    DebugLine("7ec.623203.24 ... fail")
 }

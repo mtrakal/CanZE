@@ -1,5 +1,7 @@
 package lu.fisch.canze.data.dtc
 
+import java.util.Locale
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
@@ -17,8 +19,6 @@ import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.obd.FrameId
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.obd.ObdResponse
-import java.util.Locale
-import kotlin.coroutines.coroutineContext
 
 /**
  * [DtcRepository] with the logic of `DtcActivity`: the requests go through [obd] with the poller
@@ -53,44 +53,57 @@ class DeviceDtcRepository(
         progress(DtcProgress.Initialising)
 
         val current = device() ?: return@withContext DtcReadResult.Failed(DtcFailure.NoConnection, problems.toList())
-        if (!current.initDevice(1) || !startSession(ecu, problems, progress)) {
+        if (!current.initDevice(1) || !startSession(ecu, problems)) {
             return@withContext DtcReadResult.Failed(DtcFailure.InitFailed, problems.toList())
         }
 
         val dtcs = mutableListOf<Dtc>()
-        val filter = Integer.toHexString(ecu.fromId)
         for (request in ecu.getDtcs.split(";")) {
             keepSessionAlive(ecu)
             progress(DtcProgress.Requesting(request))
-            if (!definitions.hasField("$filter.$request.16")) {
-                problems += DtcProblem.NoRequestField(request)
-                continue
-            }
-            when (val answer = obd.request(FrameId(ecu.fromId, request), pausePoller = false)) {
-                is ObdResponse.Error -> problems += DtcProblem.UnexpectedAnswer(request, answer.reason)
-                is ObdResponse.Data ->
-                    if (!answer.hex.startsWith(DtcResponse.POSITIVE_READ)) {
-                        problems += DtcProblem.UnexpectedAnswer(request, answer.hex)
-                    } else {
-                        for (block in DtcResponse.blocks(answer.hex)) {
-                            coroutineContext.ensureActive()
-                            val flags = block.flags
-                            if (flags == null) {
-                                problems += DtcProblem.Uninterpretable(block.raw, block.error ?: "")
-                            } else if (!DtcResponse.isNeverTested(flags)) {
-                                try {
-                                    val dtc = definitions.describe(block.code, flags)
-                                    dtcs += dtc
-                                    progress(DtcProgress.Found(dtc))
-                                } catch (e: Exception) {
-                                    problems += DtcProblem.Uninterpretable(block.raw, e.message ?: e.toString())
-                                }
-                            }
-                        }
-                    }
-            }
+            readRequest(ecu, request, dtcs, problems)
         }
         DtcReadResult.Read(dtcs, problems.toList())
+    }
+
+    /** One "read DTC information" request of the ECU: its codes to [dtcs], anything odd to [problems]. */
+    private suspend fun readRequest(ecu: Ecu, request: String, dtcs: MutableList<Dtc>, problems: Problems) {
+        val filter = Integer.toHexString(ecu.fromId)
+        if (!definitions.hasField("$filter.$request.16")) {
+            problems += DtcProblem.NoRequestField(request)
+            return
+        }
+        when (val answer = obd.request(FrameId(ecu.fromId, request), pausePoller = false)) {
+            is ObdResponse.Error -> problems += DtcProblem.UnexpectedAnswer(request, answer.reason)
+
+            is ObdResponse.Data ->
+                if (answer.hex.startsWith(DtcResponse.POSITIVE_READ)) {
+                    decodeBlocks(answer.hex, dtcs, problems)
+                } else {
+                    problems += DtcProblem.UnexpectedAnswer(request, answer.hex)
+                }
+        }
+    }
+
+    /** The tested DTCs of an answer; blocks that cannot be decoded are problems. */
+    // as DtcActivity: anything going wrong while describing a block makes it uninterpretable
+    @Suppress("TooGenericExceptionCaught")
+    private suspend fun decodeBlocks(hex: String, dtcs: MutableList<Dtc>, problems: Problems) {
+        for (block in DtcResponse.blocks(hex)) {
+            coroutineContext.ensureActive()
+            val flags = block.flags
+            if (flags == null) {
+                problems += DtcProblem.Uninterpretable(block.raw, block.error.orEmpty())
+            } else if (!DtcResponse.isNeverTested(flags)) {
+                try {
+                    val dtc = definitions.describe(block.code, flags)
+                    dtcs += dtc
+                    problems.progress(DtcProgress.Found(dtc))
+                } catch (e: Exception) {
+                    problems += DtcProblem.Uninterpretable(block.raw, e.message ?: e.toString())
+                }
+            }
+        }
     }
 
     override suspend fun clear(ecuMnemonic: String, progress: (DtcProgress) -> Unit): DtcClearResult = withContext(io) {
@@ -108,14 +121,18 @@ class DeviceDtcRepository(
         if (device()?.initDevice(1) != true) return@withContext DtcClearResult.Failed(DtcFailure.InitFailed, problems.toList())
 
         // as DtcActivity: clear even if the session did not start
-        startSession(ecu, problems, progress)
+        startSession(ecu, problems)
         keepaliveDue = now()
 
         when (val answer = obd.request(FrameId(ecu.fromId, CLEAR_ALL), pausePoller = false)) {
             is ObdResponse.Error -> DtcClearResult.Failed(DtcFailure.RequestFailed(answer.reason), problems.toList())
+
             is ObdResponse.Data ->
-                if (answer.hex.startsWith(DtcResponse.POSITIVE_CLEAR)) DtcClearResult.Cleared(problems.toList())
-                else DtcClearResult.Failed(DtcFailure.UnexpectedAnswer(answer.hex), problems.toList())
+                if (answer.hex.startsWith(DtcResponse.POSITIVE_CLEAR)) {
+                    DtcClearResult.Cleared(problems.toList())
+                } else {
+                    DtcClearResult.Failed(DtcFailure.UnexpectedAnswer(answer.hex), problems.toList())
+                }
         }
     }
 
@@ -129,25 +146,40 @@ class DeviceDtcRepository(
     }
 
     /** Opens the diagnostic session if the ECU needs one; true when it is open (or not needed). */
-    private suspend fun startSession(ecu: Ecu, problems: MutableList<DtcProblem>, progress: (DtcProgress) -> Unit): Boolean {
-        if (!ecu.sessionRequired) return true
-        progress(DtcProgress.SessionStarting)
-        val filter = Integer.toHexString(ecu.fromId)
-        if (!definitions.hasField(filter + "." + ecu.startDiag + ".0")) {
+    private suspend fun startSession(ecu: Ecu, problems: Problems): Boolean = when {
+        !ecu.sessionRequired -> true
+
+        else -> {
+            problems.progress(DtcProgress.SessionStarting)
+            startRequiredSession(ecu, problems)
+        }
+    }
+
+    /** The ECU needs a session: open it if it has the field. */
+    private suspend fun startRequiredSession(ecu: Ecu, problems: Problems): Boolean = when {
+        !definitions.hasField(Integer.toHexString(ecu.fromId) + "." + ecu.startDiag + ".0") -> {
             problems += DtcProblem.NoSessionField
-            return false
+            false
         }
-        when (val answer = obd.request(FrameId(ecu.fromId, ecu.startDiag), pausePoller = false)) {
-            is ObdResponse.Error -> problems += DtcProblem.SessionNotStarted("error result [" + answer.reason + "]")
-            is ObdResponse.Data ->
-                if (answer.hex.lowercase(Locale.getDefault()).startsWith(ecu.startDiag)) {
-                    keepaliveDue = now()
-                    return true
-                } else {
-                    problems += DtcProblem.SessionNotStarted("unexpected result [" + answer.hex + "]")
-                }
+
+        else -> openSession(ecu, problems)
+    }
+
+    /** Sends the session request; true when the ECU answered positively. */
+    private suspend fun openSession(ecu: Ecu, problems: MutableList<DtcProblem>): Boolean {
+        val answer = obd.request(FrameId(ecu.fromId, ecu.startDiag), pausePoller = false)
+        val started = answer is ObdResponse.Data && answer.hex.lowercase(Locale.getDefault()).startsWith(ecu.startDiag)
+        if (started) {
+            keepaliveDue = now()
+        } else {
+            problems += DtcProblem.SessionNotStarted(
+                when (answer) {
+                    is ObdResponse.Error -> "error result [" + answer.reason + "]"
+                    is ObdResponse.Data -> "unexpected result [" + answer.hex + "]"
+                },
+            )
         }
-        return false
+        return started
     }
 
     /** Refreshes the diagnostic session every 3 s (ECUs that need one, all ECUs of a phase 2). */
@@ -160,8 +192,8 @@ class DeviceDtcRepository(
         keepaliveDue += KEEPALIVE_MS
     }
 
-    /** The problems so far; each one is also reported as progress when it is added. */
-    private class Problems(private val progress: (DtcProgress) -> Unit) : ArrayList<DtcProblem>() {
+    /** The problems so far; each one is also reported as [progress] when it is added. */
+    private class Problems(val progress: (DtcProgress) -> Unit) : ArrayList<DtcProblem>() {
         override fun add(element: DtcProblem): Boolean {
             progress(DtcProgress.Problem(element))
             return super.add(element)

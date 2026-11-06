@@ -22,6 +22,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.semantics.Role
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /**
  * An AppCompat `Spinner` in dropdown mode with `simple_list_item_1` items: the selected item
@@ -54,7 +56,7 @@ fun CanzeSpinner(
                 for (item in measuredItems(items, selectedIndex)) {
                     SpinnerItemText(item, Modifier.alpha(0f))
                 }
-                SpinnerItemText(items.getOrNull(selectedIndex) ?: "")
+                SpinnerItemText(items.getOrNull(selectedIndex).orEmpty())
             }
             Box(Modifier.width(dimens.spinnerCaretSpace), contentAlignment = Alignment.Center) {
                 Caret()
@@ -114,3 +116,9 @@ internal fun measuredItems(items: List<String>, selected: Int): List<String> {
 }
 
 private const val MAX_ITEMS_MEASURED = 15
+
+@PreviewAll
+@Composable
+private fun CanzeSpinnerPreview() = CanzePreview {
+    CanzeSpinner(listOf("AIRBAG", "TDB", "EVC"), selectedIndex = 0, onSelect = {})
+}

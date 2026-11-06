@@ -29,7 +29,7 @@ import android.graphics.RectF
 import android.graphics.Shader
 
 class Graphics
-    (val canvas: Canvas) {
+(val canvas: Canvas) {
     private var color = Color.BLACK
     val paint: Paint = Paint()
     private var textSize = 12f
@@ -134,9 +134,7 @@ class Graphics
         this.color = color
     }
 
-    fun getColor(color: Color?): Color? {
-        return color
-    }
+    fun getColor(color: Color?): Color? = color
 
     fun drawPolygon(p: Polygon) {
         paint.color = color.androidColor
@@ -166,10 +164,13 @@ class Graphics
 
     fun setGradient(x1: Int, y1: Int, x2: Int, y2: Int, colors: IntArray, spacings: FloatArray?) {
         val lg = LinearGradient(
-            x1.toFloat(), y1.toFloat(), x2.toFloat(), y2.toFloat(),
+            x1.toFloat(),
+            y1.toFloat(),
+            x2.toFloat(),
+            y2.toFloat(),
             colors,
             spacings,
-            Shader.TileMode.REPEAT
+            Shader.TileMode.REPEAT,
         )
         paint.shader = lg
     }
@@ -177,7 +178,6 @@ class Graphics
     fun clearGradient() {
         paint.setShader(null)
     }
-
 
     /*public void fillPolygon(Polygon p, int x1, int y1, int x2, int y2, int[] colors, float[] spacings)
 	{
@@ -206,16 +206,14 @@ class Graphics
     }
 
     /* *********************************
-	 * String things ...
-	 * *********************************/
+     * String things ...
+     * *********************************/
     fun setTextSize(textSize: Float) {
         this.textSize = textSize
         paint.textSize = textSize
     }
 
-    fun getTextSize(): Float {
-        return paint.textSize
-    }
+    fun getTextSize(): Float = paint.textSize
 
     fun stringWidth(_string: String): Int {
         val bounds = Rect()
@@ -223,9 +221,8 @@ class Graphics
         textPaint.textSize = textSize
         textPaint.getTextBounds(_string, 0, _string.length, bounds)
         return bounds.width()
-        //return (int) textPaint.measureText(_string);
+        // return (int) textPaint.measureText(_string);
     }
-
 
     fun stringHeight(_string: String): Int {
         var _string = _string

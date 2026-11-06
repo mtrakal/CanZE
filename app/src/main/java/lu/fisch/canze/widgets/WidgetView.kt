@@ -43,7 +43,11 @@ import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
-class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, OnTouchListener {
+class WidgetView :
+    SurfaceView,
+    DrawSurfaceInterface,
+    SurfaceHolder.Callback,
+    OnTouchListener {
     // a reference to the drawing thread
     private var drawThread: DrawThread? = null
 
@@ -62,17 +66,14 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
 
     private var host: WidgetHost? = null
 
-
     fun setDrawable(drawable: Drawable) {
         this.drawable = drawable
-        //if(drawable.getDrawSurface()==null)
+        // if(drawable.getDrawSurface()==null)
         drawable.drawSurface = this
         repaint()
     }
 
-    fun getDrawable(): Drawable? {
-        return drawable
-    }
+    fun getDrawable(): Drawable? = drawable
 
     constructor(context: Context) : super(context) {
         init(context, null)
@@ -132,7 +133,7 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
 				repaint();
 			}
 		}, 100, 100);
-		*/
+         */
     }
 
     private var motionDown = false
@@ -181,7 +182,6 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
             MotionEvent.ACTION_CANCEL -> {}
         }
 
-
         invalidate()
 
         return true
@@ -192,12 +192,14 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
 
     override fun surfaceCreated(arg0: SurfaceHolder) {
         // load data from the database
-        (Thread(object : Runnable {
-            override fun run() {
-                drawable?.loadValuesFromDatabase()
-                repaint()
-            }
-        })).start()
+        (
+            Thread(object : Runnable {
+                override fun run() {
+                    drawable?.loadValuesFromDatabase()
+                    repaint()
+                }
+            })
+            ).start()
     }
 
     // DIRECT repaint method
@@ -237,10 +239,14 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
             this.post(object : Runnable {
                 override fun run() {
                     // create a new drawThread
-                    drawThread = DrawThread(holder, context, object : Handler() {
-                        override fun handleMessage(m: Message) {
-                        }
-                    })
+                    drawThread = DrawThread(
+                        holder,
+                        context,
+                        object : Handler() {
+                            override fun handleMessage(m: Message) {
+                            }
+                        },
+                    )
                     // call the setter for the pointer to the model
                     if (drawable != null) {
                         drawable?.width = width
@@ -271,13 +277,11 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
         // set it to null, so that a new one can be created in case of a resume
         drawThread = null
         // set parent
-        //if(canzeActivity!=null)
+        // if(canzeActivity!=null)
         //    canzeActivity.setWidgetClicked(false);
     }
 
-    override fun isClickable(): Boolean {
-        return clickable
-    }
+    override fun isClickable(): Boolean = clickable
 
     override fun setClickable(clickable: Boolean) {
         this.clickable = clickable

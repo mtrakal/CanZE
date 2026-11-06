@@ -12,8 +12,8 @@ import lu.fisch.canze.interfaces.FieldListener
  */
 class LoggingLogger private constructor() : FieldListener {
     /* ****************************
-         * fields to register
-         * ****************************/
+     * fields to register
+     * ****************************/
     val loggingFields: ArrayList<LoggerField> = ArrayList()
 
     init {
@@ -21,7 +21,7 @@ class LoggingLogger private constructor() : FieldListener {
     }
 
     /**
-     * 
+     *
      * @param field     field to add to the logger
      * @param interval  in secondes!!
      */
@@ -34,17 +34,11 @@ class LoggingLogger private constructor() : FieldListener {
         }
     }
 
-    fun getField(index: Int): Field {
-        return loggingFields.get(index).field
-    }
+    fun getField(index: Int): Field = loggingFields.get(index).field
 
-    fun getIntnerval(index: Int): Int {
-        return loggingFields.get(index).interval
-    }
+    fun getIntnerval(index: Int): Int = loggingFields.get(index).interval
 
-    fun size(): Int {
-        return loggingFields.size
-    }
+    fun size(): Int = loggingFields.size
 
     fun remove(index: Int) {
         loggingFields.removeAt(index)
@@ -112,7 +106,9 @@ class LoggingLogger private constructor() : FieldListener {
                 val field = Fields.instance.getBySID(fieldArray[i]) ?: continue // SID no longer known
                 add(field, intervalArray[i]!!.toInt())
             }
-        } else AppLog.d("LoggingLogger: list of SID's (" + fieldArray.size + ") has different size than list of intervals (" + intervalArray.size + ").")
+        } else {
+            AppLog.d("LoggingLogger: list of SID's (" + fieldArray.size + ") has different size than list of intervals (" + intervalArray.size + ").")
+        }
     }
 
     /* ****************************
@@ -123,8 +119,8 @@ class LoggingLogger private constructor() : FieldListener {
 
     companion object {
         /* ****************************
-     * Singleton stuff
-     * ****************************/
+         * Singleton stuff
+         * ****************************/
         private var loggingLogger: LoggingLogger? = null
 
         @JvmStatic

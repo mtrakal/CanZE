@@ -57,8 +57,8 @@ class Label : Drawable {
 
     override fun draw(g: Graphics) {
         // black border
-        //g.setColor(Color.BLACK);
-        //g.drawRect(x, y, width, height);
+        // g.setColor(Color.BLACK);
+        // g.drawRect(x, y, width, height);
 
         // background
 
@@ -69,7 +69,6 @@ class Label : Drawable {
         g.setColor(foreground)
         g.drawRect(x, y, width, height)
 
-
         // draw the value
         if (isShowValue) {
             if (field != null) {
@@ -78,7 +77,7 @@ class Label : Drawable {
 
                 var th: Int
                 var tw: Int
-                //if(textSize==-1) {
+                // if(textSize==-1) {
                 // init
                 textSize = 10
                 // find out what the biggest text size could be
@@ -90,14 +89,14 @@ class Label : Drawable {
                 } while (th < height * 0.9 && tw < width * 0.9)
 
                 textSize--
-                //}
+                // }
                 g.setTextSize(textSize.toFloat())
                 tw = g.stringWidth(text)
                 th = g.stringHeight(text)
 
                 val tx = x + width / 2 - tw / 2
                 val ty = y + height / 2 + th / 2
-                //g.setColor(Color.GREEN_DARK);
+                // g.setColor(Color.GREEN_DARK);
                 g.setColor(foreground)
                 g.drawString(text, tx, ty)
             }
@@ -116,9 +115,7 @@ class Label : Drawable {
     /* --------------------------------
      * Serialization
      \ ------------------------------ */
-    override fun dataToJson(): String {
-        return ""
-    }
+    override fun dataToJson(): String = ""
 
     override fun dataFromJson(json: String?) {
     }

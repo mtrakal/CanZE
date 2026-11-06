@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.dtc.DiagnosticEcu
+import lu.fisch.canze.domain.dtc.Dtc
 import lu.fisch.canze.domain.dtc.DtcClearResult
 import lu.fisch.canze.domain.dtc.DtcFailure
 import lu.fisch.canze.domain.dtc.DtcProblem
@@ -135,10 +136,12 @@ class DtcViewModel(
             DtcProgress.Initialising -> text(R.string.message_SendingInit)
             DtcProgress.SessionStarting -> text(R.string.message_StartTestSession) + " (testerInit)\n"
             is DtcProgress.Requesting -> text(R.string.message_GetDtcs) + step.request + "]\n"
-            is DtcProgress.Found -> "\n*** DTC" + step.dtc.code + " (" + step.dtc.displayCode + ") ***\n" +
-                step.dtc.description + "\nFlags:" + step.dtc.flagDescription
+            is DtcProgress.Found -> dtcText(step.dtc)
             is DtcProgress.Problem -> problemText(step.problem, text)
         }
+
+        fun dtcText(dtc: Dtc): String =
+            "\n*** DTC" + dtc.code + " (" + dtc.displayCode + ") ***\n" + dtc.description + "\nFlags:" + dtc.flagDescription
 
         fun problemText(problem: DtcProblem, text: (Int) -> String): String = when (problem) {
             DtcProblem.NoEcuDefinitions -> text(R.string.message_NoEcuDefinition)
@@ -149,12 +152,12 @@ class DtcViewModel(
             is DtcProblem.Uninterpretable -> "\n*** DTC uninterpretable;" + problem.raw + ") ***\n" + problem.reason
         }
 
+        /** Why a query or clear stopped; a failed clear request shows its error without a line break, as before. */
         fun failureText(failure: DtcFailure, text: (Int) -> String): String = when (failure) {
             DtcFailure.UnknownEcu -> NO_ECU
             DtcFailure.NoConnection -> text(R.string.message_NoConnection)
             DtcFailure.InitFailed -> text(R.string.message_InitFailed)
             DtcFailure.NoClearField -> text(R.string.message_NoClearDtcField)
-            // as DtcActivity: the error text without a line break
             is DtcFailure.RequestFailed -> failure.error
             is DtcFailure.UnexpectedAnswer -> text(R.string.message_UnexpectedResult) + failure.answer + "]\n"
         }

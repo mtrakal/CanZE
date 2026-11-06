@@ -27,7 +27,9 @@ import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.interfaces.DebugListener
 
-class LeakCurrentsActivity : CanzeActivity(), DebugListener {
+class LeakCurrentsActivity :
+    CanzeActivity(),
+    DebugListener {
     // Bcbtesterinit and -awake are hardcoded here, but shoud of course be optionally taken from
     // the ECU getSessionRequired and getStartDiag. However, since the BCB fields are aliassed in
     // Ph2 to the 11 bits address, we leave it like this for now

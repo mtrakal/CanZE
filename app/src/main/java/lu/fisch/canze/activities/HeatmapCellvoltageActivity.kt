@@ -36,7 +36,10 @@ import lu.fisch.canze.interfaces.FieldListener
 /**
  * Heatmap by jeroen on 27-10-15.
  */
-class HeatmapCellvoltageActivity : CanzeActivity(), FieldListener, DebugListener {
+class HeatmapCellvoltageActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     private var mean = 0.0
     private var lowest = 0.0
     private var highest = 0.0
@@ -138,7 +141,7 @@ class HeatmapCellvoltageActivity : CanzeActivity(), FieldListener, DebugListener
         4.0,
         4.0,
         4.0,
-        4.0
+        4.0,
     )
     private val balancingBits = BooleanArray(97)
 
@@ -258,11 +261,14 @@ class HeatmapCellvoltageActivity : CanzeActivity(), FieldListener, DebugListener
         }
     }
 
-
     @ColorInt
     private fun makeColor(delta: Int): Int {
         var delta = delta
-        if (delta > 62) delta = 62 else if (delta < -62) delta = -62
+        if (delta > 62) {
+            delta = 62
+        } else if (delta < -62) {
+            delta = -62
+        }
         if (dark) {
             if (delta > 0) {
                 return baseColor + (delta * 0x010000) // one tick is one red

@@ -16,7 +16,5 @@ class Activity(val id: Int, titleId: Int, @JvmField val drawable: Int, @JvmField
         this.title = MainActivity.getStringSingle(titleId).uppercase(Locale.getDefault())
     }
 
-    override fun toString(): String {
-        return title
-    }
+    override fun toString(): String = title
 }

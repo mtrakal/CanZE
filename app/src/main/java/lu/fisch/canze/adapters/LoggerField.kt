@@ -12,11 +12,9 @@ class LoggerField(val field: Field, val interval: Int) {
 
         val that = o
 
-        //if (interval != that.interval) return false;
+        // if (interval != that.interval) return false;
         return if (field != null) (field == that.field) else that.field == null
     }
 
-    override fun hashCode(): Int {
-        return if (field != null) field.hashCode() else 0
-    }
+    override fun hashCode(): Int = if (field != null) field.hashCode() else 0
 }

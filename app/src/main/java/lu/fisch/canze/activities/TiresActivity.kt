@@ -54,7 +54,10 @@ import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 
-class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
+class TiresActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     @ColorInt
     private var baseColor = 0
 
@@ -81,22 +84,26 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
         var button = findViewById<Button>(R.id.button_TiresRead)
         button.setOnClickListener(object : View.OnClickListener {
             override fun onClick(v: View?) {
-                (Thread(object : Runnable {
-                    override fun run() {
-                        buttonRead()
-                    }
-                })).start()
+                (
+                    Thread(object : Runnable {
+                        override fun run() {
+                            buttonRead()
+                        }
+                    })
+                    ).start()
             }
         })
 
         button = findViewById<Button>(R.id.button_TiresWrite)
         button.setOnClickListener(object : View.OnClickListener {
             override fun onClick(v: View?) {
-                (Thread(object : Runnable {
-                    override fun run() {
-                        buttonWrite()
-                    }
-                })).start()
+                (
+                    Thread(object : Runnable {
+                        override fun run() {
+                            buttonWrite()
+                        }
+                    })
+                    ).start()
             }
         })
 
@@ -271,11 +278,13 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
         if (state == 0) {
             if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Your car has no TPMS system")
         } else if (state == 1) {
-            (Thread(object : Runnable {
-                override fun run() {
-                    buttonRead()
-                }
-            })).start()
+            (
+                Thread(object : Runnable {
+                    override fun run() {
+                        buttonRead()
+                    }
+                })
+                ).start()
         }
     }
 
@@ -323,7 +332,9 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
         ensureFolderThere()
         try {
             val line =
-                simpleStringParse(R.id.text_TireFLId) + "," + simpleStringParse(R.id.text_TireFRId) + "," + simpleStringParse(R.id.text_TireRRId) + "," + simpleStringParse(R.id.text_TireRLId) + "\n"
+                simpleStringParse(R.id.text_TireFLId) + "," + simpleStringParse(R.id.text_TireFRId) + "," + simpleStringParse(R.id.text_TireRRId) + "," +
+                    simpleStringParse(R.id.text_TireRLId) +
+                    "\n"
             val bufferedWriter = BufferedWriter(FileWriter(filename, false))
             bufferedWriter.append(line)
             bufferedWriter.close()
@@ -355,7 +366,7 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
             MainActivity.debug("frame does not exist:" + ecu.hexFromId + ".6171")
             return
         }
-        if (MainActivity.device == null) return  // this should not happen as the fragment checks the device property, but it does
+        if (MainActivity.device == null) return // this should not happen as the fragment checks the device property, but it does
 
         val message: Message? = MainActivity.device?.injectRequest(frame) // return result message of last request (get TPMS ids)
         if (message == null) {
@@ -382,7 +393,6 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
         }
         bit23on(idsRead)
     }
-
 
     private fun buttonRead() {
         val idsRead = IntArray(4)
@@ -414,7 +424,6 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
             return "-1"
         }
     }
-
 
     private fun compareTpms(idsRead: IntArray, idsWrite: IntArray): Boolean {
         for (i in idsRead.indices) {
@@ -451,7 +460,7 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
             for (i in idsWrite.indices) {
                 if (idsWrite[i] != 0) {
                     val frame = Frame(ecuFromId, 0, ecu, String.format("7b5e%02x%06x", i + 1, idsWrite[i]), null)
-                    if (MainActivity.device == null) return  // this should not happen as the fragment checks the device property, but it does
+                    if (MainActivity.device == null) return // this should not happen as the fragment checks the device property, but it does
 
                     val message: Message? = MainActivity.device?.injectRequest(frame)
                     if (message == null) {
@@ -509,7 +518,8 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
     }
 
     companion object {
-        private val val_TireSpdPresMisadaption = arrayOf<String?>(MainActivity.getStringSingle(string.default_Ok), MainActivity.getStringSingle(string.default_NotOk))
+        private val val_TireSpdPresMisadaption =
+            arrayOf<String?>(MainActivity.getStringSingle(string.default_Ok), MainActivity.getStringSingle(string.default_NotOk))
         private val val_TireState: Array<String?>? = MainActivity.getStringList(R.array.list_TireStatus)
         private val val_Unavailable: String = MainActivity.getStringSingle(string.default_Dash)
         var previousState: Int = -2 // uninitialized

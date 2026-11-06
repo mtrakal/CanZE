@@ -1,6 +1,7 @@
 package lu.fisch.canze.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -9,6 +10,7 @@ import androidx.navigation3.ui.NavDisplay
 import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.dtc.DtcRoute
+import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.theme.TokenSheet
 
 /**
@@ -19,7 +21,13 @@ import lu.fisch.canze.ui.theme.TokenSheet
  * [onExit] runs when back is pressed on the first screen.
  */
 @Composable
-fun CanzeNavigation(start: Screen, canNavigate: () -> Boolean, onExit: () -> Unit, onBluetoothClick: () -> Unit) {
+fun CanzeNavigation(
+    start: Screen,
+    canNavigate: () -> Boolean,
+    onExit: () -> Unit,
+    onBluetoothClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val backStack = rememberNavBackStack(start)
     val back: () -> Unit = {
         if (canNavigate()) {
@@ -28,6 +36,7 @@ fun CanzeNavigation(start: Screen, canNavigate: () -> Boolean, onExit: () -> Uni
     }
     NavDisplay(
         backStack = backStack,
+        modifier = modifier,
         onBack = back,
         entryDecorators = listOf(
             rememberSaveableStateHolderNavEntryDecorator(),
@@ -46,6 +55,7 @@ fun CanzeNavigation(start: Screen, canNavigate: () -> Boolean, onExit: () -> Uni
 private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
     when (screen) {
         Screen.Battery -> BatteryRoute(onBack, onBluetoothClick)
+        Screen.SettingsCustom -> CustomButtonsRoute(onClose = onBack)
         Screen.ThemeTokens -> ConnectionScaffold(screen.title, onBack, onBluetoothClick) { TokenSheet() }
         Screen.Dtc -> DtcRoute(onBack, onBluetoothClick)
     }

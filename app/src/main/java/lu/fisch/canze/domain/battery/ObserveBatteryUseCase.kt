@@ -14,16 +14,13 @@ import lu.fisch.canze.domain.obd.ObdRepository
  * Pattern for the other screens: the use case knows which fields a screen needs and turns the
  * values into a domain model; the screen never sees `Field`s.
  */
-class ObserveBatteryUseCase(
-    private val obd: ObdRepository,
-    private val car: () -> Car,
-) {
+class ObserveBatteryUseCase(private val obd: ObdRepository, private val car: () -> Car) {
     operator fun invoke(): Flow<BatteryStatus> {
         val car = car()
         val cells = cellVoltageSids(car)
         val serial: Flow<BatterySerial> = if (car == Car.SPRING) {
             // the Spring LBC gives no serial, the Spring field definitions read the VIN instead
-            obd.observeText(listOf(SERIAL), INTERVAL_SERIAL).map { BatterySerial.Text(it[SERIAL] ?: "") }
+            obd.observeText(listOf(SERIAL), INTERVAL_SERIAL).map { BatterySerial.Text(it[SERIAL].orEmpty()) }
         } else {
             // as BatteryActivity: no value yet (NaN) shows as 0
             obd.observe(listOf(SERIAL), INTERVAL_SERIAL).map { BatterySerial.Number((it[SERIAL] ?: Double.NaN).toLong()) }
@@ -58,14 +55,26 @@ class ObserveBatteryUseCase(
         const val INTERVAL_SERIAL = 60_000
 
         /** 12 modules, 24 bits apart. */
-        val MODULE_TEMPERATURES: List<String> = (0 until 12).map { "7bb.6104.${32 + 24 * it}" }
+        val MODULE_TEMPERATURES: List<String> = (0 until MODULES).map { "7bb.6104.${MODULE_START + MODULE_BITS * it}" }
 
         /** 62 cells in frame 6141, the rest in 6142 (16 bits each): 96 on a ZOE, 72 on a Spring. */
         fun cellVoltageSids(car: Car): List<String> {
-            val cellCount = if (car == Car.SPRING) 72 else 96
+            val cellCount = if (car == Car.SPRING) CELLS_SPRING else CELLS_ZOE
             return (0 until cellCount).map { cell ->
-                if (cell < 62) "7bb.6141.${16 * (cell + 1)}" else "7bb.6142.${16 * (cell - 61)}"
+                if (cell < CELLS_IN_6141) {
+                    "7bb.6141.${CELL_BITS * (cell + 1)}"
+                } else {
+                    "7bb.6142.${CELL_BITS * (cell - CELLS_IN_6141 + 1)}"
+                }
             }
         }
+
+        private const val MODULES = 12
+        private const val MODULE_START = 32
+        private const val MODULE_BITS = 24
+        private const val CELLS_ZOE = 96
+        private const val CELLS_SPRING = 72
+        private const val CELLS_IN_6141 = 62
+        private const val CELL_BITS = 16
     }
 }

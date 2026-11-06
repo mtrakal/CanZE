@@ -5,6 +5,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
 import kotlin.math.roundToInt
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /**
  * A horizontal `LinearLayout` / `TableRow` whose children have `wrap_content` widths and
@@ -43,5 +45,14 @@ fun WeightedRow(weights: List<Float>, modifier: Modifier = Modifier, content: @C
                 x += placeable.width
             }
         }
+    }
+}
+
+@PreviewAll
+@Composable
+private fun WeightedRowPreview() = CanzePreview {
+    WeightedRow(listOf(1f, 1f)) {
+        ViewText("A longer text")
+        CanzeButton("Go", onClick = {})
     }
 }

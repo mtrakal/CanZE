@@ -46,7 +46,10 @@ import lu.fisch.canze.widgets.WidgetView
 /**
  * Created by robertfisch on 30.09.2015.
  */
-abstract class CanzeActivity : AppCompatActivity(), FieldListener, WidgetHost {
+abstract class CanzeActivity :
+    AppCompatActivity(),
+    FieldListener,
+    WidgetHost {
     private var iLeftMyOwn = false
     private var back = false
 
@@ -79,26 +82,27 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener, WidgetHost {
         // reconnect device if needed (Bluetooth or USB)
         val device = MainActivity.device
         if (device != null) {
-
             if (!device.isConnected) {
                 MainActivity.debug("CanzeActivity: restarting connection (" + MainActivity.deviceType + ")")
-                (Thread(object : Runnable {
-                    override fun run() {
-                        try {
-                            if (!device.usesBluetoothManager()) {
-                                // USB / WiFi connect directly
-                                if (!device.connect()) {
-                                    if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.message_CantConnect)
+                (
+                    Thread(object : Runnable {
+                        override fun run() {
+                            try {
+                                if (!device.usesBluetoothManager()) {
+                                    // USB / WiFi connect directly
+                                    if (!device.connect()) {
+                                        if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.message_CantConnect)
+                                    }
+                                } else {
+                                    // For Bluetooth
+                                    BluetoothManager.instance.connect()
                                 }
-                            } else {
-                                // For Bluetooth
-                                BluetoothManager.instance.connect()
+                            } catch (e: InvalidParameterException) {
+                                if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.message_CantConnect)
                             }
-                        } catch (e: InvalidParameterException) {
-                            if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.message_CantConnect)
                         }
-                    }
-                })).start()
+                    })
+                    ).start()
             }
         }
         MainActivity.debug("CanzeActivity: onCreate (" + this.javaClass.simpleName + ")")
@@ -189,7 +193,7 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener, WidgetHost {
                 MainActivity.debug("CanzeActivity: onDestroy (finishing)")
                 // clear filters
                 MainActivity.device?.clearFields()
-                //MainActivity.registerFields();
+                // MainActivity.registerFields();
             }
         }
         super.onDestroy()
@@ -242,7 +246,8 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener, WidgetHost {
     /** */
     private fun initWidgets() {
         val widgets = getWidgetViewArrayList(findViewById<View?>(android.R.id.content) as ViewGroup?)
-        if (!widgets.isEmpty())  // MainActivity.toast(R.string.toast_InitWidgets);
+        if (!widgets.isEmpty()) {
+            // MainActivity.toast(R.string.toast_InitWidgets);
             Thread(object : Runnable {
                 override fun run() {
                     // connect the widgets to the respective fields
@@ -258,6 +263,7 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener, WidgetHost {
                     }
                 }
             }).start()
+        }
     }
 
     private fun freeWidgetListeners() {
@@ -277,7 +283,6 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener, WidgetHost {
             }
         }
     }
-
 
     private fun getWidgetViewArrayList(viewGroup: ViewGroup?): ArrayList<WidgetView> {
         val result = ArrayList<WidgetView>()
@@ -305,10 +310,12 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener, WidgetHost {
             }
         } else {
             MainActivity.debug(this.javaClass.simpleName + " (CanzeActivity): SID " + sid + " does not exist in class Fields")
-            if (!isFinishing) MainActivity.toast(
-                MainActivity.TOAST_NONE.toInt(),
-                String.format(Locale.getDefault(), MainActivity.getStringSingle(string.format_NoSid), this.javaClass.simpleName, sid)
-            )
+            if (!isFinishing) {
+                MainActivity.toast(
+                    MainActivity.TOAST_NONE.toInt(),
+                    String.format(Locale.getDefault(), MainActivity.getStringSingle(string.format_NoSid), this.javaClass.simpleName, sid),
+                )
+            }
         }
     }
 

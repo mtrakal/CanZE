@@ -44,14 +44,11 @@ import lu.fisch.canze.domain.messages.UserMessage
 /**
  * USB serial transport (FTDI, CH340, CP210x, PL2303, CDC-ACM through usb-serial-for-android).
  * Address format: "USB:deviceId:portNumber".
- * 
+ *
  * ELM327 clones do not agree on a baud rate (38400 is the ELM default, but 9600, 57600,
  * 115200 and others are common), so the rate is detected by probing for the ELM prompt.
  */
-class UsbTransport @JvmOverloads constructor(
-    private val address: String?,
-    private val logger: Logger = AppLog,
-) : ElmTransport {
+class UsbTransport @JvmOverloads constructor(private val address: String?, private val logger: Logger = AppLog) : ElmTransport {
     private var usbPort: UsbSerialPort? = null
     private var connection: UsbDeviceConnection? = null
     private var ioManager: SerialInputOutputManager? = null
@@ -115,8 +112,10 @@ class UsbTransport @JvmOverloads constructor(
                     // mutable, so the system can add EXTRA_PERMISSION_GRANTED
                     val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
                     val permissionIntent = PendingIntent.getBroadcast(
-                        context, 0,
-                        Intent(ACTION_USB_PERMISSION).setPackage(context.packageName), flags
+                        context,
+                        0,
+                        Intent(ACTION_USB_PERMISSION).setPackage(context.packageName),
+                        flags,
                     )
                     usbManager.requestPermission(usbDevice, permissionIntent)
                 } else {
@@ -144,18 +143,21 @@ class UsbTransport @JvmOverloads constructor(
                 logger.w("USB: DTR/RTS not supported: " + e.message)
             }
 
-            ioManager = SerialInputOutputManager(usbPort, object : SerialInputOutputManager.Listener {
-                override fun onNewData(data: ByteArray) {
-                    synchronized(rxQueue) {
-                        for (b in data) rxQueue.add(b)
+            ioManager = SerialInputOutputManager(
+                usbPort,
+                object : SerialInputOutputManager.Listener {
+                    override fun onNewData(data: ByteArray) {
+                        synchronized(rxQueue) {
+                            for (b in data) rxQueue.add(b)
+                        }
                     }
-                }
 
-                override fun onRunError(e: Exception) {
-                    logger.w("USB: IO error: " + e.message)
-                    disconnect()
-                }
-            })
+                    override fun onRunError(e: Exception) {
+                        logger.w("USB: IO error: " + e.message)
+                        disconnect()
+                    }
+                },
+            )
             ioManager?.start()
 
             detectBaudRate()
@@ -281,20 +283,25 @@ class UsbTransport @JvmOverloads constructor(
         private fun registerPermissionReceiver(context: Context) {
             if (permissionReceiverRegistered) return
             permissionReceiverRegistered = true
-            ContextCompat.registerReceiver(context.applicationContext, object : BroadcastReceiver() {
-                override fun onReceive(ctx: Context?, intent: Intent) {
-                    val granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
-                    AppLog.i("USB: permission " + (if (granted) "granted" else "denied")) // static receiver: no instance logger
-                    if (!granted) {
-                        AppMessages.show(UserMessage.Text("USB permission denied. CanZE can't use the dongle.", MessageLevel.ALWAYS))
-                        return
+            ContextCompat.registerReceiver(
+                context.applicationContext,
+                object : BroadcastReceiver() {
+                    override fun onReceive(ctx: Context?, intent: Intent) {
+                        val granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
+                        AppLog.i("USB: permission " + (if (granted) "granted" else "denied")) // static receiver: no instance logger
+                        if (!granted) {
+                            AppMessages.show(UserMessage.Text("USB permission denied. CanZE can't use the dongle.", MessageLevel.ALWAYS))
+                            return
+                        }
+                        val device = MainActivity.device
+                        if (device != null && !device.usesBluetoothManager() && !device.isConnected) {
+                            Thread(Runnable { device.connect() }).start()
+                        }
                     }
-                    val device = MainActivity.device
-                    if (device != null && !device.usesBluetoothManager() && !device.isConnected) {
-                        Thread(Runnable { device.connect() }).start()
-                    }
-                }
-            }, IntentFilter(ACTION_USB_PERMISSION), ContextCompat.RECEIVER_NOT_EXPORTED)
+                },
+                IntentFilter(ACTION_USB_PERMISSION),
+                ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
         }
     }
 }

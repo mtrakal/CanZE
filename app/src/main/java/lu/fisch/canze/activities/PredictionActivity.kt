@@ -11,7 +11,10 @@ import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 
-class PredictionActivity : CanzeActivity(), FieldListener, DebugListener {
+class PredictionActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     private val battery = Battery()
 
     private var car_soc = 5.0
@@ -46,12 +49,12 @@ class PredictionActivity : CanzeActivity(), FieldListener, DebugListener {
 
     override fun initListeners() {
         MainActivity.getInstance().setDebugListener(this)
-        addField(Sid.RangeEstimate, 10000) //0x08
-        addField(Sid.AvailableChargingPower, 10000) //0x01
-        addField(Sid.UserSoC, 10000) //0x02
-        //addField(Sid.ChargingStatusDisplay, 10000);
-        addField(Sid.AverageBatteryTemperature, 10000) //0x04
-        addField(Sid.SOH, 10000) //0x20
+        addField(Sid.RangeEstimate, 10000) // 0x08
+        addField(Sid.AvailableChargingPower, 10000) // 0x01
+        addField(Sid.UserSoC, 10000) // 0x02
+        // addField(Sid.ChargingStatusDisplay, 10000);
+        addField(Sid.AverageBatteryTemperature, 10000) // 0x04
+        addField(Sid.SOH, 10000) // 0x20
     }
 
     // This is the event fired as soon as this the registered fields are
@@ -96,13 +99,13 @@ class PredictionActivity : CanzeActivity(), FieldListener, DebugListener {
         }
         // display the debug values
         if (car_status == 0x3f) {
-            //dropDebugMessage2 (String.format(Locale.getDefault(), "go %02X", car_status));
+            // dropDebugMessage2 (String.format(Locale.getDefault(), "go %02X", car_status));
             runPrediction()
             car_status = 0
-        } //else {
+        } // else {
 
-        //dropDebugMessage2 (String.format(Locale.getDefault(), ".. %02X", car_status));
-        //}
+        // dropDebugMessage2 (String.format(Locale.getDefault(), ".. %02X", car_status));
+        // }
     }
 
     private fun runPrediction() {
@@ -162,7 +165,7 @@ class PredictionActivity : CanzeActivity(), FieldListener, DebugListener {
         } else if (iter_at_99 > 50) {
             // if we were full after half the table size
             // do nothing
-            //seconds_per_tick *= 1;
+            // seconds_per_tick *= 1;
         } else if (iter_at_99 > 25 && seconds_per_tick > 18) {
             // if we were full after a quarter of the table size
             // and over half an hour, half the tick step
@@ -194,9 +197,7 @@ class PredictionActivity : CanzeActivity(), FieldListener, DebugListener {
         return "" + format2Digit(t / 60) + ":" + format2Digit(t % 60)
     }
 
-    private fun format2Digit(t: Int): String {
-        return ("00" + t).substring(if (t > 9) 2 else 1)
-    } /*
+    private fun format2Digit(t: Int): String = ("00" + t).substring(if (t > 9) 2 else 1) /*
     public void dropDebugMessage (final String msg) {}
 
     public void dropDebugMessage2 (final String msg) {

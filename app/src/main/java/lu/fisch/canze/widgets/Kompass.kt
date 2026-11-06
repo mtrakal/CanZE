@@ -10,7 +10,7 @@ import lu.fisch.awt.Polygon
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
 /**
- * 
+ *
  * @author robertfisch
  */
 class Kompass : Tacho {
@@ -46,8 +46,11 @@ class Kompass : Tacho {
 
         // determine the rayon to be used
         var rayon = 0.0
-        if (angle >= 180) rayon = min(width / 2.0, height / (1 + sin(mkRad(90 - alpha)))) - padding
-        else rayon = min((width / 2) / cos(mkRad(90 - angle / 2)), height.toDouble()) - padding
+        if (angle >= 180) {
+            rayon = min(width / 2.0, height / (1 + sin(mkRad(90 - alpha)))) - padding
+        } else {
+            rayon = min((width / 2) / cos(mkRad(90 - angle / 2)), height.toDouble()) - padding
+        }
         // determine center point
         val center = Point(x + (width / 2), y + (rayon + padding).toInt())
 
@@ -62,7 +65,7 @@ class Kompass : Tacho {
         // draw right arm
         ax = center.x + rayon * cos(mkRad(-90 + alpha))
         ay = center.y - rayon * sin(mkRad(-90 + alpha))
-        //g.drawLine(center.x,center.y,(int)ax,(int)ay);
+        // g.drawLine(center.x,center.y,(int)ax,(int)ay);
         // draw arc
         var i = -90 + alpha
         while (i <= 360 - 90 - alpha) {
@@ -76,7 +79,7 @@ class Kompass : Tacho {
         // draw left arm
         ax = center.x + rayon * cos(mkRad(-90 - alpha))
         ay = center.y - rayon * sin(mkRad(-90 - alpha))
-        //g.drawLine(center.x,center.y,(int)ax,(int)ay);
+        // g.drawLine(center.x,center.y,(int)ax,(int)ay);
         // draw last chunk of arc
         g.drawLine(ax.toInt(), ay.toInt(), bx.toInt(), by.toInt())
         // draw the labels
@@ -129,7 +132,7 @@ class Kompass : Tacho {
             // 0 --> max
             actual = 0
             sum = 0
-            //for(double i=-90+alpha+dist/2; i<=360-90-alpha; i+=accel)
+            // for(double i=-90+alpha+dist/2; i<=360-90-alpha; i+=accel)
             var i = -90 + alpha + dist / 2
             while (i >= -90 + alpha) {
                 if (minorTicks > 0) {
@@ -174,19 +177,19 @@ class Kompass : Tacho {
         val angleDiff = 5.0
         p.addPoint(
             center.x,
-            center.y
+            center.y,
         )
         p.addPoint(
             (center.x + (needleLength - pointerLength) * cos(mkRad(rota + angleDiff))).toInt(),
-            (center.y + (needleLength - pointerLength) * sin(mkRad(rota + angleDiff))).toInt()
+            (center.y + (needleLength - pointerLength) * sin(mkRad(rota + angleDiff))).toInt(),
         )
         p.addPoint(
             (center.x + needleLength * cos(mkRad(rota))).toInt(),
-            (center.y + needleLength * sin(mkRad(rota))).toInt()
+            (center.y + needleLength * sin(mkRad(rota))).toInt(),
         )
         p.addPoint(
             (center.x + (needleLength - pointerLength) * cos(mkRad(rota - angleDiff))).toInt(),
-            (center.y + (needleLength - pointerLength) * sin(mkRad(rota - angleDiff))).toInt()
+            (center.y + (needleLength - pointerLength) * sin(mkRad(rota - angleDiff))).toInt(),
         )
         g.fillPolygon(p)
         // draw the value
@@ -200,8 +203,8 @@ class Kompass : Tacho {
                 val ty = center.y + th
                 g.setColor(Color.WHITE)
                 g.fillRect(tx - 1, ty - th, tw + 7, th + 5)
-                //g.setColor(Color.BLACK);
-                //g.drawRect(tx - 1, ty - th, tw + 7, th +5);
+                // g.setColor(Color.BLACK);
+                // g.drawRect(tx - 1, ty - th, tw + 7, th +5);
                 g.setColor(Color.GREEN_DARK)
                 g.drawString(text, tx, ty)
             }
@@ -211,7 +214,7 @@ class Kompass : Tacho {
             g.setColor(titleColor)
             g.setTextSize(20f)
             val tw = g.stringWidth(title)
-            //int th = g.stringHeight(title);
+            // int th = g.stringHeight(title);
             val tx = x + width / 2 - tw / 2
             val ty = y + height - 8
             g.drawString(title, tx, ty)
@@ -221,9 +224,7 @@ class Kompass : Tacho {
     /* --------------------------------
      * Serialization
      \ ------------------------------ */
-    override fun dataToJson(): String {
-        return ""
-    }
+    override fun dataToJson(): String = ""
 
     override fun dataFromJson(json: String?) {
     }
