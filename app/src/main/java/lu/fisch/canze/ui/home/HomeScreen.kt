@@ -31,10 +31,13 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextDecoration
+import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.news.News
 import lu.fisch.canze.ui.components.CanzeButton
 import lu.fisch.canze.ui.components.ViewText
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /**
  * The main menu (was the `ViewPager` of `MainActivity` with four fragments): swipe between the
@@ -48,17 +51,25 @@ fun HomeScreen(
     busyPage: Int?,
     onOpen: (HomeButton) -> Unit,
     onLink: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
-    HorizontalPager(pagerState, Modifier.fillMaxSize().background(CanzeTheme.colors.background), beyondViewportPageCount = 1) { index ->
+    HorizontalPager(pagerState, modifier.fillMaxSize().background(CanzeTheme.colors.background), beyondViewportPageCount = 1) { index ->
         HomePageContent(pages[index], if (pages[index].showNews) news else null, busy = busyPage == index, onOpen, onLink)
     }
 }
 
 /** One tab: the button grid (scrolling), the news line, the spinner, the hint bar. */
 @Composable
-fun HomePageContent(page: HomePage, news: News?, busy: Boolean, onOpen: (HomeButton) -> Unit, onLink: (String) -> Unit) {
+fun HomePageContent(
+    page: HomePage,
+    news: News?,
+    busy: Boolean,
+    onOpen: (HomeButton) -> Unit,
+    onLink: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val spacing = CanzeTheme.spacing
-    Column(Modifier.fillMaxSize()) {
+    Column(modifier.fillMaxSize()) {
         Box(Modifier.fillMaxWidth().weight(1f)) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
                 for (row in page.buttons.chunked(2)) {
@@ -101,26 +112,38 @@ private fun MenuButton(button: HomeButton, onOpen: (HomeButton) -> Unit, modifie
 
 /** `textNews`: grey, full width, 10dp side and 5dp bottom padding; HTML news with links. */
 @Composable
-private fun NewsLine(news: News, onLink: (String) -> Unit) {
+private fun NewsLine(news: News, onLink: (String) -> Unit, modifier: Modifier = Modifier) {
     val colors = CanzeTheme.colors
     val spacing = CanzeTheme.spacing
-    val modifier = Modifier.fillMaxWidth().background(colors.button)
+    val lineModifier = modifier.fillMaxWidth().background(colors.button)
         .padding(start = spacing.medium, end = spacing.medium, bottom = spacing.infoBarBottom)
     if (news.isHtml) {
         val linkStyle = TextLinkStyles(SpanStyle(color = colors.accent, textDecoration = TextDecoration.Underline))
         val text = remember(news, linkStyle) {
             AnnotatedString.fromHtml(news.text, linkStyle) { link -> (link as? LinkAnnotation.Url)?.let { onLink(it.url) } }
         }
-        Text(text, modifier, color = colors.textSecondary, style = CanzeTheme.text.body)
+        Text(text, lineModifier, color = colors.textSecondary, style = CanzeTheme.text.body)
     } else {
-        ViewText(news.text, modifier)
+        ViewText(news.text, lineModifier)
     }
 }
 
 /** The grey bar at the bottom of a tab: one centred text, 10dp side padding. */
 @Composable
-private fun HintBar(text: String) {
-    Box(Modifier.fillMaxWidth().background(CanzeTheme.colors.button), contentAlignment = Alignment.Center) {
+private fun HintBar(text: String, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxWidth().background(CanzeTheme.colors.button), contentAlignment = Alignment.Center) {
         ViewText(text, Modifier.padding(horizontal = CanzeTheme.spacing.medium))
     }
+}
+
+@PreviewAll
+@Composable
+private fun HomeMainPagePreview() = CanzePreview(showWholeScreen = true) {
+    HomePageContent(HomeMenu.main(), News("Now ZE50 enabled!", isHtml = false), busy = false, onOpen = {}, onLink = {})
+}
+
+@PreviewAll
+@Composable
+private fun HomeTechnicalPagePreview() = CanzePreview(showWholeScreen = true) {
+    HomePageContent(HomeMenu.technical(Car.ZOE_R90), news = null, busy = true, onOpen = {}, onLink = {})
 }

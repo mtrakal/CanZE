@@ -38,6 +38,9 @@ class ComposeMainActivity :
     /** A widget was opened full screen: keep the connection (as `CanzeActivity`). */
     override var widgetClicked: Boolean = false
 
+    /** Settings screens leave the connection alone (Settings stopped it). */
+    private var handlesConnection = true
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val start = Screens.byId(intent.getStringExtra(EXTRA_SCREEN))
@@ -49,7 +52,8 @@ class ComposeMainActivity :
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // the old widgets resolve theme colours with the theme of the screen on top
         MainActivity.getInstance().localTheme = theme
-        connection.ensureConnected()
+        handlesConnection = start.needsConnection
+        if (handlesConnection) connection.ensureConnected()
 
         setContent {
             CanzeTheme {
@@ -69,7 +73,7 @@ class ComposeMainActivity :
     override fun onResume() {
         super.onResume()
         MainActivity.getInstance().localTheme = theme
-        if (leftOnItsOwn && !widgetClicked) {
+        if (handlesConnection && leftOnItsOwn && !widgetClicked) {
             Thread { connection.connect() }.start()
             leftOnItsOwn = false
         }
@@ -79,14 +83,14 @@ class ComposeMainActivity :
     override fun onPause() {
         super.onPause()
         // stop here if the connection should stay up (also while Android Auto shows CanZE)
-        if (MainActivity.bluetoothBackgroundMode || CanZeCarScreen.isActive) return
+        if (!handlesConnection || MainActivity.bluetoothBackgroundMode || CanZeCarScreen.isActive) return
         if (!back && !isFinishing && !widgetClicked) connection.disconnect(reset = false)
         if (!widgetClicked) leftOnItsOwn = true
     }
 
     override fun onDestroy() {
         // leaving the screens: the main menu polls only the application fields again
-        if (isFinishing) MainActivity.device?.clearFields()
+        if (handlesConnection && isFinishing) MainActivity.device?.clearFields()
         super.onDestroy()
     }
 

@@ -38,9 +38,14 @@ import lu.fisch.canze.widgets.WidgetSpec
  * converted screen: a `…Route` wires the ViewModel, a stateless `…Screen` draws the state.
  */
 @Composable
-fun BatteryRoute(onBack: () -> Unit, onBluetoothClick: () -> Unit) {
-    val container = CanZeApplication.container
-    val viewModel = viewModel { BatteryViewModel(container.observeBattery, container.currentCar()) }
+fun BatteryRoute(
+    onBack: () -> Unit,
+    onBluetoothClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: BatteryViewModel = viewModel {
+        BatteryViewModel(CanZeApplication.container.observeBattery, CanZeApplication.container.currentCar())
+    },
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val uriHandler = LocalUriHandler.current
     LaunchedEffect(viewModel) {
@@ -50,7 +55,7 @@ fun BatteryRoute(onBack: () -> Unit, onBluetoothClick: () -> Unit) {
             }
         }
     }
-    ConnectionScaffold(Screen.Battery.title, onBack, onBluetoothClick) {
+    ConnectionScaffold(Screen.Battery.title, onBack, onBluetoothClick, modifier) {
         BatteryScreen(state, viewModel::onIntent, rememberDebugText())
     }
 }
@@ -62,16 +67,16 @@ fun BatteryRoute(onBack: () -> Unit, onBluetoothClick: () -> Unit) {
  * [pollFields] false draws the widgets without registering their fields (screenshot tests).
  */
 @Composable
-fun BatteryScreen(state: BatteryState, onIntent: (BatteryIntent) -> Unit, debugText: String, pollFields: Boolean = true) {
+fun BatteryScreen(
+    state: BatteryState,
+    onIntent: (BatteryIntent) -> Unit,
+    debugText: String,
+    modifier: Modifier = Modifier,
+    pollFields: Boolean = true,
+) {
     val spacing = CanzeTheme.spacing
-    val fields = { sids: List<String> -> if (pollFields) sids.joinToString(",") else null }
-    val cells = ObserveBatteryUseCase.cellVoltageSids(state.car)
-    val temperatures = ObserveBatteryUseCase.MODULE_TEMPERATURES
-    val soc = listOf(ObserveBatteryUseCase.REAL_SOC, ObserveBatteryUseCase.USER_SOC)
-    val soh = listOf(ObserveBatteryUseCase.STATE_OF_HEALTH)
-
     Column(
-        Modifier
+        modifier
             .fillMaxSize()
             .padding(spacing.screen),
     ) {
@@ -80,36 +85,12 @@ fun BatteryScreen(state: BatteryState, onIntent: (BatteryIntent) -> Unit, debugT
                 .fillMaxWidth()
                 .weight(1f),
         ) {
-            Row(
+            HealthAndChargeRow(
+                pollFields,
                 Modifier
                     .fillMaxWidth()
                     .weight(1f),
-            ) {
-                LegacyWidget(
-                    WidgetSpec(
-                        widget = "Label", fieldSID = fields(soh), text = stringResource(R.string.graph_SOH),
-                        axisMinY = "0", axisMaxY = "0", majorTicks = "0", minorTicks = "0",
-                        foregroundColor = FOREGROUND, backgroundColor = BACKGROUND, titleColor = FOREGROUND,
-                        intervals = intervals(soh, INTERVAL_SLOW),
-                    ),
-                    Modifier
-                        .weight(1f)
-                        .fillMaxHeight(),
-                )
-                LegacyWidget(
-                    WidgetSpec(
-                        widget = "Timeplot", fieldSID = fields(soc), text = stringResource(R.string.graph_RealIndicatedSoc),
-                        axisMinY = "0", axisMaxY = "120", majorTicks = "10", minorTicks = "5",
-                        foregroundColor = FOREGROUND, backgroundColor = BACKGROUND,
-                        colorRanges = "[{'sid':'${ObserveBatteryUseCase.USER_SOC}','color':'$FOREGROUND','from':-40,'to':100}]",
-                        intervals = intervals(soc, INTERVAL_SOC),
-                    ),
-                    Modifier
-                        .padding(start = spacing.widget)
-                        .weight(1f)
-                        .fillMaxHeight(),
-                )
-            }
+            )
             HtmlInfoBar(
                 R.string.help_QA,
                 onLink = { onIntent(BatteryIntent.OpenLink(it)) },
@@ -117,36 +98,13 @@ fun BatteryScreen(state: BatteryState, onIntent: (BatteryIntent) -> Unit, debugT
                     .fillMaxWidth()
                     .padding(vertical = spacing.tiny),
             )
-            Row(
+            CellsAndTemperaturesRow(
+                ObserveBatteryUseCase.cellVoltageSids(state.car),
+                pollFields,
                 Modifier
                     .fillMaxWidth()
                     .weight(1f),
-            ) {
-                LegacyWidget(
-                    WidgetSpec(
-                        widget = "Plotter", fieldSID = fields(cells), text = stringResource(R.string.graph_CellVoltages),
-                        axisMinY = "3", axisMaxY = "5", majorTicks = "1", minorTicks = "0",
-                        foregroundColor = FOREGROUND, backgroundColor = BACKGROUND, titleColor = FOREGROUND,
-                        intervals = intervals(cells, INTERVAL_SLOW),
-                    ),
-                    Modifier
-                        .padding(bottom = spacing.widget)
-                        .weight(1f)
-                        .fillMaxHeight(),
-                )
-                LegacyWidget(
-                    WidgetSpec(
-                        widget = "Plotter", fieldSID = fields(temperatures), text = stringResource(R.string.graph_ModuleTemperatures),
-                        axisMinY = "0", axisMaxY = "50", majorTicks = "10", minorTicks = "5", showValue = false,
-                        foregroundColor = FOREGROUND, backgroundColor = BACKGROUND, titleColor = FOREGROUND,
-                        intervals = intervals(temperatures, INTERVAL_SLOW),
-                    ),
-                    Modifier
-                        .padding(start = spacing.widget, bottom = spacing.widget)
-                        .weight(1f)
-                        .fillMaxHeight(),
-                )
-            }
+            )
             Text(
                 state.serial,
                 Modifier
@@ -160,6 +118,75 @@ fun BatteryScreen(state: BatteryState, onIntent: (BatteryIntent) -> Unit, debugT
         DebugLine(debugText)
     }
 }
+
+/** The upper row: state of health (label) and real / user state of charge (time plot). */
+@Composable
+private fun HealthAndChargeRow(pollFields: Boolean, modifier: Modifier = Modifier) {
+    val soc = listOf(ObserveBatteryUseCase.REAL_SOC, ObserveBatteryUseCase.USER_SOC)
+    val soh = listOf(ObserveBatteryUseCase.STATE_OF_HEALTH)
+    Row(modifier) {
+        LegacyWidget(
+            WidgetSpec(
+                widget = "Label", fieldSID = fields(soh, pollFields), text = stringResource(R.string.graph_SOH),
+                axisMinY = "0", axisMaxY = "0", majorTicks = "0", minorTicks = "0",
+                foregroundColor = FOREGROUND, backgroundColor = BACKGROUND, titleColor = FOREGROUND,
+                intervals = intervals(soh, INTERVAL_SLOW),
+            ),
+            Modifier
+                .weight(1f)
+                .fillMaxHeight(),
+        )
+        LegacyWidget(
+            WidgetSpec(
+                widget = "Timeplot", fieldSID = fields(soc, pollFields), text = stringResource(R.string.graph_RealIndicatedSoc),
+                axisMinY = "0", axisMaxY = "120", majorTicks = "10", minorTicks = "5",
+                foregroundColor = FOREGROUND, backgroundColor = BACKGROUND,
+                colorRanges = "[{'sid':'${ObserveBatteryUseCase.USER_SOC}','color':'$FOREGROUND','from':-40,'to':100}]",
+                intervals = intervals(soc, INTERVAL_SOC),
+            ),
+            Modifier
+                .padding(start = CanzeTheme.spacing.widget)
+                .weight(1f)
+                .fillMaxHeight(),
+        )
+    }
+}
+
+/** The lower row: cell voltages and module temperatures (plotters). */
+@Composable
+private fun CellsAndTemperaturesRow(cells: List<String>, pollFields: Boolean, modifier: Modifier = Modifier) {
+    val spacing = CanzeTheme.spacing
+    val temperatures = ObserveBatteryUseCase.MODULE_TEMPERATURES
+    Row(modifier) {
+        LegacyWidget(
+            WidgetSpec(
+                widget = "Plotter", fieldSID = fields(cells, pollFields), text = stringResource(R.string.graph_CellVoltages),
+                axisMinY = "3", axisMaxY = "5", majorTicks = "1", minorTicks = "0",
+                foregroundColor = FOREGROUND, backgroundColor = BACKGROUND, titleColor = FOREGROUND,
+                intervals = intervals(cells, INTERVAL_SLOW),
+            ),
+            Modifier
+                .padding(bottom = spacing.widget)
+                .weight(1f)
+                .fillMaxHeight(),
+        )
+        LegacyWidget(
+            WidgetSpec(
+                widget = "Plotter", fieldSID = fields(temperatures, pollFields), text = stringResource(R.string.graph_ModuleTemperatures),
+                axisMinY = "0", axisMaxY = "50", majorTicks = "10", minorTicks = "5", showValue = false,
+                foregroundColor = FOREGROUND, backgroundColor = BACKGROUND, titleColor = FOREGROUND,
+                intervals = intervals(temperatures, INTERVAL_SLOW),
+            ),
+            Modifier
+                .padding(start = spacing.widget, bottom = spacing.widget)
+                .weight(1f)
+                .fillMaxHeight(),
+        )
+    }
+}
+
+/** The `custom:fieldSID` of a widget; null draws it without polling (screenshot tests). */
+private fun fields(sids: List<String>, pollFields: Boolean) = if (pollFields) sids.joinToString(",") else null
 
 private const val FOREGROUND = "?android:attr/colorForeground"
 private const val BACKGROUND = "?android:attr/colorBackground"

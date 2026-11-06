@@ -108,6 +108,7 @@ class ConnectionManager(
                         bluetooth.reconnect()
                     }
                 } catch (e: InvalidParameterException) {
+                    logger.w("ConnectionManager.ensureConnected: no dongle address", e)
                     messages.show(UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS))
                 }
             },
@@ -151,6 +152,7 @@ class ConnectionManager(
         }
 
         override fun onBeforeDisconnect(bluetoothSocket: BluetoothSocket?) {
+            // nothing to do before a disconnect: the state changes after it
         }
 
         override fun onAfterDisconnect() {

@@ -31,10 +31,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.StateFlow
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /**
  * A screen with today's app bar (`CanzeActivity` + `menu_empty`): back arrow, title, Bluetooth
@@ -46,10 +49,12 @@ fun ConnectionScaffold(
     @StringRes title: Int,
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    connectionState: StateFlow<ConnectionState> = CanZeApplication.container.connectionManager.state,
     content: @Composable () -> Unit,
 ) {
-    val state by CanZeApplication.container.connectionManager.state.collectAsStateWithLifecycle()
-    ConnectionScaffold(stringResource(title), state, onBack, onBluetoothClick, content)
+    val state by connectionState.collectAsStateWithLifecycle()
+    ConnectionScaffold(stringResource(title), state, onBack, onBluetoothClick, modifier, content)
 }
 
 /** Stateless variant (previews, screenshot tests). */
@@ -59,9 +64,10 @@ fun ConnectionScaffold(
     connection: ConnectionState,
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
+    modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().background(CanzeTheme.colors.background)) {
+    Column(modifier.fillMaxSize().background(CanzeTheme.colors.background)) {
         CanzeAppBar(title, connection, onBack, onBluetoothClick)
         Box(Modifier.fillMaxWidth().weight(1f)) { content() }
     }
@@ -109,7 +115,7 @@ private fun BluetoothStateIcon(connection: ConnectionState, onClick: () -> Unit)
             var index by remember { mutableIntStateOf(0) }
             LaunchedEffect(Unit) {
                 while (true) {
-                    delay(200)
+                    delay(BLUETOOTH_FRAME_MS)
                     index = (index + 1) % CONNECTING_FRAMES.size
                 }
             }
@@ -136,3 +142,17 @@ private val CONNECTING_FRAMES = intArrayOf(
     R.drawable.bluetooth_2,
     R.drawable.bluetooth_1,
 )
+
+private const val BLUETOOTH_FRAME_MS = 200L
+
+@PreviewAll
+@Composable
+private fun ConnectionScaffoldConnectedPreview() = CanzePreview(showWholeScreen = true) {
+    ConnectionScaffold("Battery", ConnectionState.CONNECTED, onBack = {}, onBluetoothClick = {}) {}
+}
+
+@PreviewAll
+@Composable
+private fun ConnectionScaffoldDisconnectedPreview() = CanzePreview(showWholeScreen = true) {
+    ConnectionScaffold("Diagnostic Trouble Codes", ConnectionState.DISCONNECTED, onBack = {}, onBluetoothClick = {}) {}
+}

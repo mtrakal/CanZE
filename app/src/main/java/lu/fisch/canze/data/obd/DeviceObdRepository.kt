@@ -58,7 +58,7 @@ class DeviceObdRepository(
         onEachDevice { observeFields(it, fieldSids, intervalMs, background = true) { field -> field.getValue() } }
 
     override fun observeText(fieldSids: List<String>, intervalMs: Int): Flow<Map<String, String>> =
-        onEachDevice { observeFields(it, fieldSids, intervalMs, background = false) { field -> field.stringValue ?: "" } }
+        onEachDevice { observeFields(it, fieldSids, intervalMs, background = false) { field -> field.stringValue.orEmpty() } }
 
     private fun <T> onEachDevice(block: (Device?) -> Flow<T>): Flow<T> =
         devices?.flatMapLatest(block) ?: flow { emitAll(block(device())) }
@@ -115,7 +115,7 @@ class DeviceObdRepository(
             when {
                 message == null -> ObdResponse.Error("no answer")
 
-                message.isError -> ObdResponse.Error(message.getError() ?: "")
+                message.isError -> ObdResponse.Error(message.getError().orEmpty())
 
                 else -> {
                     if (updateFields) message.onMessageCompleteEvent()

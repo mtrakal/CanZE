@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.BatteryActivity
+import lu.fisch.canze.activities.SettingsCustomActivity
 
 /**
  * The Compose screens (Navigation 3 keys). A screen converted from an Activity gets a key here,
@@ -16,9 +17,19 @@ sealed interface Screen : NavKey {
     @get:StringRes
     val title: Int
 
+    /** Measurement screens connect the dongle when they open; settings screens must not. */
+    val needsConnection: Boolean get() = true
+
     @Serializable
     data object Battery : Screen {
         override val title: Int get() = R.string.title_activity_battery
+    }
+
+    /** "Configure custom fragment" (was `SettingsCustomActivity`). */
+    @Serializable
+    data object SettingsCustom : Screen {
+        override val title: Int get() = R.string.title_activity_settingscustom
+        override val needsConnection: Boolean get() = false
     }
 
     /** The design tokens; a debug screen to check the theme. */
@@ -30,11 +41,12 @@ sealed interface Screen : NavKey {
 
 object Screens {
     /** Every screen, to find one by [id] (intent extras carry the id). */
-    val all: List<Screen> = listOf(Screen.Battery, Screen.ThemeTokens)
+    val all: List<Screen> = listOf(Screen.Battery, Screen.SettingsCustom, Screen.ThemeTokens)
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
     val byActivity: Map<Class<*>, Screen> = mapOf(
         BatteryActivity::class.java to Screen.Battery,
+        SettingsCustomActivity::class.java to Screen.SettingsCustom,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

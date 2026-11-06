@@ -38,12 +38,14 @@ interface EcuDefinitions {
 object AssetEcuDefinitions : EcuDefinitions {
     override fun diagnosableEcus(): List<Ecu> = Ecus.instance.allEcus.filter { ecu ->
         // only real, known, reachable ECUs; airbag and ESC not in release builds
-        ecu.fromId > 0 && ecu.fromId != 0x800 && ecu.fromId != 0x801 &&
+        ecu.fromId > 0 && ecu.fromId != VIRTUAL_ECU && ecu.fromId != FREE_FRAMES_ECU &&
             (BuildConfig.BRANCH != "master" || (!ecu.aliases.contains("AIRBAG") && !ecu.aliases.contains("ESC")))
     }
 
     override fun findEcu(mnemonic: String): Ecu? = Ecus.instance.getByMnemonic(mnemonic)
 
+    // as DtcActivity: whatever fails while loading the ECU's files, the car's definitions are used
+    @Suppress("TooGenericExceptionCaught", "SwallowedException")
     override fun loadEcu(ecu: Ecu, withDtcs: Boolean): Boolean = try {
         Frames.instance.load(ecu)
         Fields.instance.load(MainActivity.assetPrefix + ecu.mnemonic + "_Fields.csv")
@@ -86,4 +88,8 @@ object AssetEcuDefinitions : EcuDefinitions {
 
     override val isPh2: Boolean
         get() = MainActivity.isPh2
+
+    /** The virtual ECU (computed fields) and the one of the free frames: no diagnostics. */
+    private const val VIRTUAL_ECU = 0x800
+    private const val FREE_FRAMES_ECU = 0x801
 }

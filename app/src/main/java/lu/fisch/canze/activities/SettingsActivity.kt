@@ -68,6 +68,7 @@ import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.devices.transport.BleTransport
 import lu.fisch.canze.devices.transport.WifiTransport
+import lu.fisch.canze.ui.navigation.ScreenIntents
 
 class SettingsActivity : AppCompatActivity() {
     var settingsFragment: SettingsFragment? = null
@@ -670,13 +671,9 @@ class SettingsActivity : AppCompatActivity() {
 
             // Configure custom fragment
             val btnCustomFragment = findPreference<Preference?>(BTN_CUSTOM_FRAGMENT)
-            btnCustomFragment?.onPreferenceClickListener = object : Preference.OnPreferenceClickListener {
-                override fun onPreferenceClick(preference: Preference): Boolean {
-                    val i = Intent(activity, SettingsCustomActivity::class.java)
-                    startActivity(i)
-
-                    return true
-                }
+            btnCustomFragment?.onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                startActivity(ScreenIntents.forActivity(requireContext(), SettingsCustomActivity::class.java))
+                true
             }
         }
 

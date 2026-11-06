@@ -308,7 +308,14 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
 - [ ] **4.6 [vzor]** Settings → Compose obrazovka + DataStore (migrace z `SharedPreferences`
       přes `SharedPreferencesMigration`). Výběr zařízení: BT (spárovaná + skenování),
       USB, WiFi (IP:port), HTTP.
-- [ ] **4.7** `SettingsCustomActivity` → Compose.
+- [x] **4.7** `SettingsCustomActivity` → Compose.
+      Hotovo: `ui/settings/CustomButtonsScreen` + `CustomButtonsViewModel` nad `CustomButtonsStore`
+      (`RegistryCustomButtonsStore` mění výběr `ActivityRegistry` přímo, jako dřív; uložení do
+      `buttonC0…13`). Zpět / šipka uloží, „Cancel“ v menu ne; gesto zpět navíc znovu použije tmavý
+      režim (jako stará aktivita). `SettingsScaffold` = app bar nastavení (šipka, titulek, menu
+      „Cancel“, bez BT ikony); obrazovky nastavení mají `Screen.needsConnection = false`, takže
+      `ComposeMainActivity` u nich spojení nepřipojuje ani neodpojuje. Settings ji otevírá přes
+      `ScreenIntents`. Rozdíl proti XML: řádky seznamu o 2 px nižší (metrika jednořádkového `TextView`).
 - [ ] **4.8** Widgety přepsat do Compose `Canvas` (1 widget = 1 úloha), odstranit `lu.fisch.awt`.
 - [x] **4.9** Android Auto (`androidauto/`) přepojit na `ObdRepository` místo statiky.
       Hotovo: `CanZeCarScreen` sbírá `ObdRepository.observeInBackground` (nová metoda: aplikační
@@ -319,6 +326,22 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
       `fields.load()` v `loadSettings`): při novém zařízení nebo nových definicích polí si všechny
       toky (i obrazovky) pole zaregistrují znovu – dřív to řešila jen AA kontrolou identity objektů.
       `ActivityFieldMapper` (výběr polí podle vlastní záložky) beze změny.
+
+### Kvalita kódu a testy (platí pro všechny další úlohy)
+
+- `./gradlew :app:ktlintCheck :app:detektFdroidDebug :app:detektFdroidDebugUnitTest` musí projít
+  (ktlint + detekt s Compose rules, konfigurace `.editorconfig`, `config/detekt/detekt.yml`).
+  Starý kód je v baselinech (`config/ktlint/baseline.xml`, `config/detekt/baseline-*.xml`), nový
+  kód musí být čistý. ktlint baseline je podle čísel řádků: po úpravě starého souboru ji obnov
+  (`./gradlew :app:ktlintGenerateBaseline`), detekt baseline (podle signatur) jen když jinak nejde.
+  `ktlintFormat` mění CRLF soubory na LF – konce řádků pak vrátit (viz `CLAUDE.md`).
+- Compose: každý veřejný composable má `modifier: Modifier = Modifier` (první volitelný parametr,
+  použitý na kořeni), ViewModel jako výchozí parametr `…Route`, lambdy v efektech přes
+  `rememberUpdatedState`, žádné natvrdo barvy/rozměry. Každá obrazovka a komponenta má preview:
+  `@PreviewAll` + `CanzePreview { … }` (`ui/theme/preview`).
+- Testy: nové testy v Kotest (`ShouldSpec`) + MockK na JUnit Platform; staré JUnit 4 a Robolectric
+  (screenshoty) běží přes vintage engine. Vzory: `ObserveBatteryUseCaseTest`, `BatteryViewModelTest`,
+  `CustomButtonsViewModelTest` (MockK). Pokrytí: `./gradlew :app:koverHtmlReportFdroidDebug`.
 
 ## Fáze 5 – úklid
 

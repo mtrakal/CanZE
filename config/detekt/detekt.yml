@@ -50,6 +50,8 @@ style:
     ignoreAnnotated: [ 'Preview', 'PreviewAll' ]
   MagicNumber:
     ignoreAnnotated: [ 'PreviewAll' ]
+    # the design tokens are literal values by nature
+    excludes: [ '**/test/**', '**/ui/theme/**' ]
 
 # Must be there, copied from: https://mrmans0n.github.io/compose-rules/detekt/#enabling-rules
 Compose:
@@ -65,8 +67,8 @@ Compose:
     # treatAsLambda: MyLambdaType
   CompositionLocalAllowlist:
     active: true
-    # -- You can optionally define a list of CompositionLocals that are allowed here
-    # allowedCompositionLocals: LocalSomething,LocalSomethingElse
+    # the design tokens of CanzeTheme
+    allowedCompositionLocals: LocalCanzeColors,LocalCanzeTextStyles,LocalCanzeSpacing,LocalCanzeDimens
   CompositionLocalNaming:
     active: true
   ContentEmitterReturningValues:

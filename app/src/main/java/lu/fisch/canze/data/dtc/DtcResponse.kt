@@ -13,21 +13,30 @@ internal object DtcResponse {
     /** Positive response to "clear DTC information" (service 0x14). */
     const val POSITIVE_CLEAR = "54"
 
-    /** Status of a DTC that exists but was never tested (or not since the last clear). */
-    fun isNeverTested(flags: Int) = flags == 0x50 || flags == 0x10
+    /** Status flags of a DTC that exists but was never tested (or not since the last clear). */
+    private const val NOT_TESTED = 0x50
+    private const val NOT_TESTED_SINCE_CLEAR = 0x10
+
+    /** Hex characters: the 3 response bytes before the blocks, a block, its DTC and test part. */
+    private const val HEADER = 6
+    private const val BLOCK = 8
+    private const val CODE = 6
+    private const val HEX = 16
+
+    fun isNeverTested(flags: Int) = flags == NOT_TESTED || flags == NOT_TESTED_SINCE_CLEAR
 
     /** The blocks after the 3 response bytes; a trailing incomplete block is ignored. */
     fun blocks(answer: String): List<DtcBlock> {
         val blocks = mutableListOf<DtcBlock>()
-        var i = 6
-        while (i < answer.length - 7) {
-            val raw = answer.substring(i, i + 8)
+        var i = HEADER
+        while (i < answer.length - (BLOCK - 1)) {
+            val raw = answer.substring(i, i + BLOCK)
             blocks += try {
-                DtcBlock(raw.substring(0, 6), raw, raw.substring(6, 8).toInt(16), null)
+                DtcBlock(raw.substring(0, CODE), raw, raw.substring(CODE, BLOCK).toInt(HEX), null)
             } catch (e: NumberFormatException) {
-                DtcBlock(raw.substring(0, 6), raw, null, e.message)
+                DtcBlock(raw.substring(0, CODE), raw, null, e.message)
             }
-            i += 8
+            i += BLOCK
         }
         return blocks
     }
