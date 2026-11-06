@@ -25,6 +25,7 @@ package lu.fisch.canze.actors
 
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.FieldLogger
+import lu.fisch.canze.domain.logging.AppLog
 
 
 /**
@@ -55,7 +56,7 @@ class Message(frame: Frame, data: String, error: Boolean) {
     val isError7f: Boolean
 
     init {
-        MainActivity.debug("Message.new.data:" + data)
+        AppLog.d("Message.new.data:" + data)
         this.frame = frame
         if (frame.isIsoTp && data.startsWith("7f")) {
             this.isError7f = true
@@ -138,8 +139,8 @@ class Message(frame: Frame, data: String, error: Boolean) {
                         `val` = ("0" + binString).toLong(2)
                     }
 
-                    //MainActivity.debug("Value of " + field.getFromIdHex() + "." + field.getResponseId() + "." + field.getFrom()+" = "+val);
-                    //MainActivity.debug("Fields: onMessageCompleteEvent > "+field.getSID()+" = "+val);
+                    //AppLog.d("Value of " + field.getFromIdHex() + "." + field.getResponseId() + "." + field.getFrom()+" = "+val);
+                    //AppLog.d("Fields: onMessageCompleteEvent > "+field.getSID()+" = "+val);
 
                     // update the value of the field. This triggers updating all of all listeners of that field
                     field.setValue(`val`.toDouble())
@@ -150,8 +151,8 @@ class Message(frame: Frame, data: String, error: Boolean) {
                 // do field logging
                 if (MainActivity.fieldLogMode) FieldLogger.instance.log(field.debugValue)
             } catch (e: Exception) {
-                MainActivity.debug("Message.onMessageCompleteEventField: Exception:")
-                MainActivity.debug(e.message)
+                AppLog.w("Message.onMessageCompleteEventField: Exception:")
+                AppLog.d(e.message)
                 // ignore
             }
         }

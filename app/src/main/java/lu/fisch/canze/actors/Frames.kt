@@ -25,6 +25,7 @@ import java.util.Locale
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.Crashlytics
+import lu.fisch.canze.domain.logging.AppLog
 
 /**
  * Frames
@@ -46,7 +47,7 @@ class Frames private constructor() {
             //Create a new field object and fill his  data
             val ecu: Ecu? = Ecus.instance.getByMnemonic(tokens[FRAME_ECU]!!.trim { it <= ' ' })
             if (ecu == null) {
-                MainActivity.debug("Ecu does not exist:'" + tokens[FRAME_ECU]!!.trim { it <= ' ' } + "'")
+                AppLog.d("Ecu does not exist:'" + tokens[FRAME_ECU]!!.trim { it <= ' ' } + "'")
             } else {
                 val frameId = tokens[FRAME_ID]!!.trim { it <= ' ' }.toInt(16)
                 val interval = if (MainActivity.car == MainActivity.CAR_ZOE_Q210.toInt() || MainActivity.car == MainActivity.CAR_ZOE_R240.toInt()) tokens[FRAME_INTERVAL_ZOE]!!.trim { it <= ' ' }

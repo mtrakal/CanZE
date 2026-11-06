@@ -47,6 +47,7 @@ import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.classes.FieldLogger
 import lu.fisch.canze.classes.Sid
 import lu.fisch.canze.database.CanzeDataSource
+import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.VirtualFieldAction
 
 /**
@@ -393,8 +394,8 @@ private constructor() {
             if ((dependantFields.get(Sid.RangeEstimate).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
             val gom = privateField!!.getValue()
 
-            //MainActivity.debug("realRange ODO: "+odo);
-            //MainActivity.debug("realRange GOM: "+gom);
+            //AppLog.d("realRange ODO: "+odo);
+            //AppLog.d("realRange GOM: "+gom);
 
             // timestamp of last inserted dot in MILLISECONDS
             val lastInsertedTime = (CanzeDataSource.instance?.getLastTime(Sid.RangeEstimate) ?: 0L)
@@ -432,8 +433,8 @@ private constructor() {
             if ((dependantFields.get(Sid.RangeEstimate).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
             val gom = privateField!!.getValue()
 
-            //MainActivity.debug("realRange ODO: "+odo);
-            //MainActivity.debug("realRange GOM: "+gom);
+            //AppLog.d("realRange ODO: "+odo);
+            //AppLog.d("realRange GOM: "+gom);
 
             // timestamp of last inserted dot in MILLISECONDS
             val lastInsertedTime = (CanzeDataSource.instance?.getLastTime(Sid.RangeEstimate) ?: 0L)
@@ -552,7 +553,7 @@ private constructor() {
             val frame = Frames.instance.getById(0x800)
             if (frame == null) {
                 MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "rame does not exist:0x800")
-                MainActivity.debug("frame does not exist:0x800")
+                AppLog.d("frame does not exist:0x800")
                 return
             }
             val virtualField = VirtualField(virtualId, dependantFields, decimals, unit, virtualFieldAction)
@@ -578,7 +579,7 @@ private constructor() {
             val frameId = tokens[FIELD_ID].trim { it <= ' ' }.toInt(16)
             val frame: Frame? = Frames.instance.getById(frameId)
             if (frame == null) {
-                MainActivity.debug("frame does not exist:" + tokens[FIELD_ID].trim { it <= ' ' })
+                AppLog.d("frame does not exist:" + tokens[FIELD_ID].trim { it <= ' ' })
             } else {
                 if (frameId < 0x800 || frameId > 0x8ff) {
                     val options = tokens[FIELD_OPTIONS].trim { it <= ' ' }.toShort(16)
@@ -586,7 +587,7 @@ private constructor() {
                     if ((options.toInt() and MainActivity.car) != 0 && (!tokens[FIELD_RESPONSE_ID].trim { it <= ' ' }.startsWith("7") || tokens[FIELD_RESPONSE_ID].trim { it <= ' ' }
                             .lowercase(Locale.getDefault()).startsWith("7e"))) {
                         //Create a new field object and fill his  data
-                        //MainActivity.debug(tokens[FIELD_SID] + " " + tokens[FIELD_ID] + "." + tokens[FIELD_FROM] + "." + tokens[FIELD_RESPONSE_ID]);
+                        //AppLog.d(tokens[FIELD_SID] + " " + tokens[FIELD_ID] + "." + tokens[FIELD_FROM] + "." + tokens[FIELD_RESPONSE_ID]);
                         try {
                             val field = Field(
                                 tokens[FIELD_SID].trim { it <= ' ' },

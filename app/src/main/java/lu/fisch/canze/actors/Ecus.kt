@@ -23,6 +23,7 @@ package lu.fisch.canze.actors
 import java.io.IOException
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.Crashlytics
+import lu.fisch.canze.domain.logging.AppLog
 
 /**
  * Ecus
@@ -56,7 +57,7 @@ class Ecus private constructor() {
             )
             // add the field to the list of available fields
             add(ecu)
-            MainActivity.debug("ecu:" + tokens[5]!!.trim { it <= ' ' })
+            AppLog.d("ecu:" + tokens[5]!!.trim { it <= ' ' })
         }
     }
 
