@@ -13,6 +13,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import lu.fisch.canze.R
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /**
  * The wheel torque bar of the Dash and Consumption screens (the `bar_torque` `RelativeLayout`):
@@ -27,8 +29,8 @@ fun TorqueBar(
     accelTorque: Int,
     torqueText: String,
     modifier: Modifier = Modifier,
-    brakeTorqueMax: Int = 1536,
-    accelTorqueMax: Int = 2048,
+    brakeTorqueMax: Int = BRAKE_TORQUE_MAX,
+    accelTorqueMax: Int = ACCEL_TORQUE_MAX,
 ) {
     val spacing = CanzeTheme.spacing
     val dimens = CanzeTheme.dimens
@@ -38,8 +40,11 @@ fun TorqueBar(
                 CanzeProgressBar(brakeTorque, brakeTorqueMax, BarStyle.DECEL)
                 // layout_height 9dp with paddingTop 2dp
                 CanzeProgressBar(
-                    maxBrakeTorque, brakeTorqueMax, BarStyle.DECEL_AIM,
-                    Modifier.padding(top = spacing.tiny), height = dimens.progressBarThinHeight - spacing.tiny,
+                    maxBrakeTorque,
+                    brakeTorqueMax,
+                    BarStyle.DECEL_AIM,
+                    Modifier.padding(top = spacing.tiny),
+                    height = dimens.progressBarThinHeight - spacing.tiny,
                 )
             }
             CanzeProgressBar(accelTorque, accelTorqueMax, BarStyle.ACCEL, Modifier.weight(2f))
@@ -55,3 +60,19 @@ fun TorqueBar(
         )
     }
 }
+
+/** `android:max` of the braking torque bars. */
+const val BRAKE_TORQUE_MAX = 1536
+
+/** `android:max` of the accelerating torque bar. */
+const val ACCEL_TORQUE_MAX = 2048
+
+@PreviewAll
+@Composable
+private fun TorqueBarPreview() = CanzePreview {
+    TorqueBar(brakeTorque = PREVIEW_BRAKE, maxBrakeTorque = PREVIEW_MAX_BRAKE, accelTorque = PREVIEW_ACCEL, torqueText = "120 Nm")
+}
+
+private const val PREVIEW_BRAKE = 400
+private const val PREVIEW_MAX_BRAKE = 900
+private const val PREVIEW_ACCEL = 1200

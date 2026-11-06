@@ -1,5 +1,7 @@
 package lu.fisch.canze.ui.dash
 
+import io.kotest.core.spec.style.ShouldSpec
+import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -9,43 +11,34 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import lu.fisch.canze.domain.dash.ObserveDashUseCase
 import lu.fisch.canze.domain.obd.FakeObdRepository
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Before
-import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class DashViewModelTest {
-    private val obd = FakeObdRepository()
+class DashViewModelTest :
+    ShouldSpec({
+        beforeTest { Dispatchers.setMain(UnconfinedTestDispatcher()) }
+        afterTest { Dispatchers.resetMain() }
 
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-    }
+        should("show the torques as integers on the bars") {
+            runTest {
+                val obd = FakeObdRepository().apply {
+                    emit(mapOf(ObserveDashUseCase.POSITIVE_TORQUE to 210.7, ObserveDashUseCase.NEGATIVE_TORQUE to 30.2))
+                }
 
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
+                val state = DashViewModel(ObserveDashUseCase(obd)).state.first { it.values != null }
 
-    @Test
-    fun theBarsShowTheTorquesAsIntegers() = runTest {
-        obd.emit(mapOf(ObserveDashUseCase.POSITIVE_TORQUE to 210.7, ObserveDashUseCase.NEGATIVE_TORQUE to 30.2))
+                state.accelTorque shouldBe 210
+                state.brakeTorque shouldBe 30
+            }
+        }
 
-        val state = DashViewModel(ObserveDashUseCase(obd)).state.first { it.values != null }
+        should("leave the bars empty without values, as NaN.toInt() did in DashActivity") {
+            runTest {
+                val obd = FakeObdRepository().apply { emit(emptyMap()) }
 
-        assertEquals(210, state.accelTorque)
-        assertEquals(30, state.brakeTorque)
-    }
+                val state = DashViewModel(ObserveDashUseCase(obd)).state.first { it.values != null }
 
-    @Test
-    fun noValueYet_theBarsAreEmpty() = runTest {
-        obd.emit(emptyMap())
-
-        val state = DashViewModel(ObserveDashUseCase(obd)).state.first { it.values != null }
-
-        // NaN.toInt() is 0, as in DashActivity
-        assertEquals(0, state.accelTorque)
-        assertEquals(0, state.brakeTorque)
-    }
-}
+                state.accelTorque shouldBe 0
+                state.brakeTorque shouldBe 0
+            }
+        }
+    })

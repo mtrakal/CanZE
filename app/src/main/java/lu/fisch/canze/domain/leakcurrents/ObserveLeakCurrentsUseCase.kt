@@ -5,12 +5,7 @@ import kotlinx.coroutines.flow.combine
 import lu.fisch.canze.domain.obd.ObdRepository
 
 /** The leak currents of the charger (BCB), mA. A value is NaN while the car has not sent it yet. */
-data class LeakCurrents(
-    val dc: Double,
-    val lowFrequency: Double,
-    val highFrequency: Double,
-    val extraHighFrequency: Double,
-)
+data class LeakCurrents(val dc: Double, val lowFrequency: Double, val highFrequency: Double, val extraHighFrequency: Double)
 
 /**
  * The leak currents (`activity_leak_currents.xml`, no widget intervals: polled at the frame rate),

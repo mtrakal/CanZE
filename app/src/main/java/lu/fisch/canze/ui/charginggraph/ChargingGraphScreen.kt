@@ -24,16 +24,21 @@ import lu.fisch.canze.ui.components.LegacyWidget
 import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 import lu.fisch.canze.widgets.WidgetSpec
 
 /** The charging graphs (was `ChargingGraphActivity`). */
 @Composable
-fun ChargingGraphRoute(onBack: () -> Unit, onBluetoothClick: () -> Unit) {
-    val container = CanZeApplication.container
-    val viewModel = viewModel { ChargingGraphViewModel(container.observeChargingGraph) }
+fun ChargingGraphRoute(
+    onBack: () -> Unit,
+    onBluetoothClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: ChargingGraphViewModel = viewModel { ChargingGraphViewModel(CanZeApplication.container.observeChargingGraph) },
+) {
     // collected so the fields are polled while the screen is visible
     viewModel.state.collectAsStateWithLifecycle()
-    ConnectionScaffold(Screen.ChargingGraph.title, onBack, onBluetoothClick) {
+    ConnectionScaffold(Screen.ChargingGraph.title, onBack, onBluetoothClick, modifier) {
         ChargingGraphScreen(rememberDebugText())
     }
 }
@@ -45,59 +50,113 @@ fun ChargingGraphRoute(onBack: () -> Unit, onBluetoothClick: () -> Unit) {
  * [pollFields] false draws the widgets without registering their fields (screenshot tests).
  */
 @Composable
-fun ChargingGraphScreen(debugText: String, pollFields: Boolean = true) {
+fun ChargingGraphScreen(debugText: String, modifier: Modifier = Modifier, pollFields: Boolean = true) {
     val spacing = CanzeTheme.spacing
-    val fields = { sids: List<String> -> if (pollFields) sids.joinToString(",") else null }
-    val pilot = listOf(PILOT_CURRENT, CHARGING_POWER)
-    val power = listOf(MAX_CHARGING_POWER, DC_CHARGING_POWER)
-    val energy = listOf(AVAILABLE_ENERGY, BATTERY_TEMPERATURE)
-
-    Column(Modifier.fillMaxSize().padding(spacing.screen)) {
-        Column(Modifier.fillMaxWidth().weight(1f)) {
-            LegacyWidget(
-                WidgetSpec(
-                    widget = "Timeplot", fieldSID = fields(pilot), text = stringResource(R.string.graph_PilotPower),
-                    axisMinY = "0", axisMaxY = "64", axisMinYAlt = "0", axisMaxYAlt = "40", majorTicks = "16", minorTicks = "4",
-                    colorRanges = "[{'sid':'$CHARGING_POWER','color':'$FOREGROUND','from':-40,'to':100}]",
-                    timeScale = 4, intervals = intervals(pilot, INTERVAL), options = "{'$CHARGING_POWER':'alt'}",
-                    backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
-                ),
-                Modifier.fillMaxWidth().weight(1f).padding(top = spacing.widget),
+    Column(
+        modifier
+            .fillMaxSize()
+            .padding(spacing.screen),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f),
+        ) {
+            PilotPowerPlot(
+                pollFields,
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(top = spacing.widget),
             )
-            LegacyWidget(
-                WidgetSpec(
-                    widget = "Timeplot", fieldSID = fields(power), text = stringResource(R.string.graph_MaxRealChPwr),
-                    axisMinY = "0", axisMaxY = "40,16:50,64:40,128:40", axisMinYAlt = "0", axisMaxYAlt = "40,16:50,64:40,128:40",
-                    majorTicks = "10", minorTicks = "5",
-                    colorRanges = "[{'sid':'$DC_CHARGING_POWER','color':'$FOREGROUND','from':-40,'to':100}]",
-                    timeScale = 4, intervals = intervals(power, INTERVAL),
-                    backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
-                ),
-                Modifier.fillMaxWidth().weight(1f).padding(top = spacing.widget),
+            ChargingPowerPlot(
+                pollFields,
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(top = spacing.widget),
             )
-            LegacyWidget(
-                WidgetSpec(
-                    widget = "Timeplot", fieldSID = fields(energy), text = stringResource(R.string.graph_EnergyTemperature),
-                    axisMinY = "0", axisMaxY = "25,16:56,64:45,128:45", axisMinYAlt = "0", axisMaxYAlt = "40",
-                    majorTicks = "5", minorTicks = "1",
-                    colorRanges = "[{'sid':'$AVAILABLE_ENERGY','color':'#3ee9ff','from':0,'to':8}," +
-                        "{'sid':'$AVAILABLE_ENERGY','color':'#008a1d','from':8,'to':17}," +
-                        "{'sid':'$AVAILABLE_ENERGY','color':'#ffaa17','from':17,'to':25}," +
-                        "{'sid':'$BATTERY_TEMPERATURE','color':'$FOREGROUND','from':-40,'to':100}]",
-                    options = "{'$AVAILABLE_ENERGY':'gradient','$BATTERY_TEMPERATURE':'alt'}",
-                    // the temperature has no interval: the widget polls it at the frame rate
-                    timeScale = 4, intervals = intervals(listOf(AVAILABLE_ENERGY), INTERVAL),
-                    backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
-                ),
-                Modifier.fillMaxWidth().weight(1f).padding(vertical = spacing.widget),
+            EnergyPlot(
+                pollFields,
+                Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .padding(vertical = spacing.widget),
             )
         }
         DebugLine(debugText)
     }
 }
 
+/** Pilot current and charging power. */
+@Composable
+private fun PilotPowerPlot(pollFields: Boolean, modifier: Modifier = Modifier) {
+    val sids = listOf(PILOT_CURRENT, CHARGING_POWER)
+    LegacyWidget(
+        WidgetSpec(
+            widget = "Timeplot", fieldSID = fields(sids, pollFields), text = stringResource(R.string.graph_PilotPower),
+            axisMinY = "0", axisMaxY = "64", axisMinYAlt = "0", axisMaxYAlt = "40", majorTicks = "16", minorTicks = "4",
+            colorRanges = "[{'sid':'$CHARGING_POWER','color':'$FOREGROUND','from':-40,'to':100}]",
+            timeScale = TIME_SCALE, intervals = intervals(sids, INTERVAL), options = "{'$CHARGING_POWER':'alt'}",
+            backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
+        ),
+        modifier,
+    )
+}
+
+/** Maximum battery charging power and DC charging power. */
+@Composable
+private fun ChargingPowerPlot(pollFields: Boolean, modifier: Modifier = Modifier) {
+    val sids = listOf(MAX_CHARGING_POWER, DC_CHARGING_POWER)
+    LegacyWidget(
+        WidgetSpec(
+            widget = "Timeplot", fieldSID = fields(sids, pollFields), text = stringResource(R.string.graph_MaxRealChPwr),
+            axisMinY = "0", axisMaxY = "40,16:50,64:40,128:40", axisMinYAlt = "0", axisMaxYAlt = "40,16:50,64:40,128:40",
+            majorTicks = "10", minorTicks = "5",
+            colorRanges = "[{'sid':'$DC_CHARGING_POWER','color':'$FOREGROUND','from':-40,'to':100}]",
+            timeScale = TIME_SCALE, intervals = intervals(sids, INTERVAL),
+            backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
+        ),
+        modifier,
+    )
+}
+
+/** Available energy (coloured by level) and battery temperature. */
+@Composable
+private fun EnergyPlot(pollFields: Boolean, modifier: Modifier = Modifier) {
+    val sids = listOf(AVAILABLE_ENERGY, BATTERY_TEMPERATURE)
+    LegacyWidget(
+        WidgetSpec(
+            widget = "Timeplot", fieldSID = fields(sids, pollFields), text = stringResource(R.string.graph_EnergyTemperature),
+            axisMinY = "0", axisMaxY = "25,16:56,64:45,128:45", axisMinYAlt = "0", axisMaxYAlt = "40",
+            majorTicks = "5", minorTicks = "1",
+            colorRanges = "[{'sid':'$AVAILABLE_ENERGY','color':'#3ee9ff','from':0,'to':8}," +
+                "{'sid':'$AVAILABLE_ENERGY','color':'#008a1d','from':8,'to':17}," +
+                "{'sid':'$AVAILABLE_ENERGY','color':'#ffaa17','from':17,'to':25}," +
+                "{'sid':'$BATTERY_TEMPERATURE','color':'$FOREGROUND','from':-40,'to':100}]",
+            options = "{'$AVAILABLE_ENERGY':'gradient','$BATTERY_TEMPERATURE':'alt'}",
+            // the temperature has no interval: the widget polls it at the frame rate
+            timeScale = TIME_SCALE, intervals = intervals(listOf(AVAILABLE_ENERGY), INTERVAL),
+            backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
+        ),
+        modifier,
+    )
+}
+
+/** The `custom:fieldSID` of a widget; null draws it without polling (screenshot tests). */
+private fun fields(sids: List<String>, pollFields: Boolean) = if (pollFields) sids.joinToString(",") else null
+
 private const val FOREGROUND = "?android:attr/colorForeground"
 private const val BACKGROUND = "?android:attr/colorBackground"
 
+/** `custom:timeScale` of the graphs. */
+private const val TIME_SCALE = 4
+
 /** The `custom:intervals` JSON of a widget: every field at [ms]. */
 private fun intervals(sids: List<String>, ms: Int) = sids.joinToString(",", "{", "}") { "'$it':$ms" }
+
+@PreviewAll
+@Composable
+private fun ChargingGraphScreenPreview() = CanzePreview {
+    ChargingGraphScreen(debugText = "#Debug", pollFields = false)
+}

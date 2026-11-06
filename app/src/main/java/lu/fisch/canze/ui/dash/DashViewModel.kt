@@ -11,17 +11,12 @@ import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** Everything the dash draws besides its tachos (they read their fields themselves, 4.8). */
 data class DashState(
-    /** The braking torque bar (of [BRAKE_TORQUE_MAX]). */
+    /** The braking torque bar (of `BRAKE_TORQUE_MAX`). */
     val brakeTorque: Int = 0,
-    /** The accelerating torque bar (of [ACCEL_TORQUE_MAX]). */
+    /** The accelerating torque bar (of `ACCEL_TORQUE_MAX`). */
     val accelTorque: Int = 0,
     val values: DashValues? = null,
-) {
-    companion object {
-        const val BRAKE_TORQUE_MAX = 1536
-        const val ACCEL_TORQUE_MAX = 2048
-    }
-}
+)
 
 /**
  * The dash: no user actions and no effects.

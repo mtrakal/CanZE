@@ -1,5 +1,7 @@
 package lu.fisch.canze.ui.leakcurrents
 
+import io.kotest.core.spec.style.ShouldSpec
+import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -9,31 +11,20 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import lu.fisch.canze.domain.leakcurrents.ObserveLeakCurrentsUseCase
 import lu.fisch.canze.domain.obd.FakeObdRepository
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Before
-import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class LeakCurrentsViewModelTest {
-    private val obd = FakeObdRepository()
+class LeakCurrentsViewModelTest :
+    ShouldSpec({
+        beforeTest { Dispatchers.setMain(UnconfinedTestDispatcher()) }
+        afterTest { Dispatchers.resetMain() }
 
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-    }
+        should("follow the values") {
+            runTest {
+                val obd = FakeObdRepository().apply { emit(mapOf(ObserveLeakCurrentsUseCase.HIGH_FREQUENCY to 250.0)) }
 
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
+                val state = LeakCurrentsViewModel(ObserveLeakCurrentsUseCase(obd)).state.first { it.currents != null }
 
-    @Test
-    fun theStateFollowsTheValues() = runTest {
-        obd.emit(mapOf(ObserveLeakCurrentsUseCase.HIGH_FREQUENCY to 250.0))
-
-        val state = LeakCurrentsViewModel(ObserveLeakCurrentsUseCase(obd)).state.first { it.currents != null }
-
-        assertEquals(250.0, state.currents!!.highFrequency, 0.0)
-    }
-}
+                state.currents?.highFrequency shouldBe 250.0
+            }
+        }
+    })
