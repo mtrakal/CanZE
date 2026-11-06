@@ -23,6 +23,8 @@ data class CanzeSpacing(
     val medium: Dp = 10.dp,
     /** Preference rows: 16dp start padding (`androidx.preference`). */
     val setting: Dp = 16.dp,
+    /** `layout_marginTop="40dp"` (the info text of `activity_braking`). */
+    val large: Dp = 40.dp,
 )
 
 /** Sizes of today's controls. */
