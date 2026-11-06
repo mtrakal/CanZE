@@ -101,11 +101,14 @@ data/          Repository (ObdRepository, SettingsRepository, …), implementace
   - Zatím balíčky v modulu `app`; do samostatných Gradle modulů (`:core:logger` rozhraní,
     `:core:logger-android` implementace) až s rozdělením na moduly. Pravidlo už teď: doména neimportuje
     `android.*` ani `data.*`.
-- [ ] **2.2** Nahradit `MainActivity.debug(...)` loggerem po balících (1 úloha = 1 balík, injekce kde
+- [x] **2.2** Nahradit `MainActivity.debug(...)` loggerem po balících (1 úloha = 1 balík, injekce kde
       to jde, jinak `AppLog`): `devices/` (~120 volání) · `bluetooth/` · `classes/` · `widgets/` ·
-      `actors/` · `database/` · `androidauto/`. Úroveň: chyby a výjimky `e` (s `throwable`), stav spojení
-      a životní cyklus `i`, protokol a hodnoty `d`. Aktivity (`activities/`, ~100 volání) se nepřevádějí
-      – zmizí s Compose ve fázi 4/5.
+      `actors/` · `database/` · `androidauto/`. Úroveň: selhání `w`, stav spojení a životní cyklus `i`,
+      protokol, hodnoty a zprávy u každého dotazu `d`. Texty zpráv beze změny a bez přidaných výjimek
+      (soubor debug logu se nemění); `e` s `throwable` až při skutečné úpravě ošetření chyb. Aktivity
+      (`activities/`, ~100 volání) se nepřevádějí – zmizí s Compose ve fázi 4/5.
+      Hotovo: `devices/` s injekcí (`Device(logger)`, transporty), ostatní balíky přes `AppLog`;
+      `BluetoothManager` si drží prefix „BluetoothManager: “ přes `logD/logI/logW`.
 - [ ] **2.3 [vzor]** `UserMessages` (SharedFlow toastů) místo `MainActivity.toast` v `devices/`.
       UI (zatím `MainActivity`) kolektuje a zobrazuje.
 - [ ] **2.4** `CanZeApplication` + `AppContainer` (drží `Fields`, `Ecus`, `Device`, nastavení).
