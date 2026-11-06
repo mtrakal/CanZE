@@ -18,30 +18,15 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.awt
 
-package lu.fisch.awt;
-
-import android.graphics.Point;
+import android.graphics.Point
 
 /**
  * Created by robertfisch on 14.08.2015.
  */
-public class Rectangle {
-    private int x, y, width, height;
-
-    public Rectangle(int x, int y, int width, int height)
-    {
-        this.x=x;
-        this.y=y;
-        this.width=width;
-        this.height=height;
-    }
-
-    public boolean contains(Point p)
-    {
-        return x<=p.x &&
-               p.x<=x+width &&
-               y<=p.y &&
-               p.y<=y+height;
+class Rectangle(private val x: Int, private val y: Int, private val width: Int, private val height: Int) {
+    fun contains(p: Point): Boolean {
+        return x <= p.x && p.x <= x + width && y <= p.y && p.y <= y + height
     }
 }

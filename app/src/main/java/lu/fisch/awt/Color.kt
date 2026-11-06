@@ -18,123 +18,128 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.awt
 
-package lu.fisch.awt;
+import android.R.attr
+import android.graphics.Color
+import android.util.TypedValue
+import kotlin.Exception
+import kotlin.Int
+import kotlin.NumberFormatException
+import kotlin.String
+import kotlin.Throws
+import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.Crashlytics
 
-import android.content.res.Resources;
-import android.util.TypedValue;
+class Color {
+    var alpha: Int = 0xff
+        private set
+    var red: Int = 0
+        private set
+    var green: Int = 0
+        private set
+    var blue: Int = 0
+        private set
 
-import java.lang.reflect.Field;
-import lu.fisch.canze.activities.MainActivity;
-import lu.fisch.canze.classes.Crashlytics;
+    constructor()
 
-public class Color {
-    private int alpha = 0xff;
-    private int red = 0;
-    private int green = 0;
-    private int blue = 0;
 
-    public static final Color WHITE = new Color(255, 255, 255);
-    public static final Color BLACK = new Color(0, 0, 0);
-    public static final Color RED = new Color(255, 0, 0);
-    public static final Color GREEN = new Color(0, 255, 0);
-    public static final Color GREEN_DARK = new Color(0, 128, 0);
-    public static final Color BLUE = new Color(0, 0, 255);
-    public static final Color GRAY = new Color(138, 138, 138);
-    public static final Color GRAY_LIGHT = new Color(204, 204, 204);
-    public static final Color GRAY_DARK = new Color(80, 80, 80);
-    public static final Color YELLOW = new Color(255, 255, 128);
-
-    public static final Color RENAULT_RED = new Color(250, 36, 4);
-    public static final Color RENAULT_BLUE = new Color(11, 198, 209);
-    public static final Color RENAULT_GREEN = new Color(133, 196, 26);
-    public static final Color RENAULT_YELLOW = new Color(251, 207, 0);
-
-    public Color() {
+    constructor(red: Int, green: Int, blue: Int) {
+        this.alpha = 0xff
+        this.red = red
+        this.green = green
+        this.blue = blue
     }
 
-
-    public Color(int red, int green, int blue) {
-        this.alpha = 0xff;
-        this.red = red;
-        this.green = green;
-        this.blue = blue;
+    constructor(alpha: Int, red: Int, green: Int, blue: Int) {
+        this.alpha = alpha
+        this.red = red
+        this.green = green
+        this.blue = blue
     }
 
-    public Color(int alpha, int red, int green, int blue) {
-        this.alpha = alpha;
-        this.red = red;
-        this.green = green;
-        this.blue = blue;
-    }
+    val androidColor: Int
+        get() = Color.argb(alpha, red, green, blue)
 
-    public int getAndroidColor() {
-        return android.graphics.Color.argb(alpha, red, green, blue);
-    }
+    companion object {
+        @JvmField
+        val WHITE: lu.fisch.awt.Color = Color(255, 255, 255)
+        @JvmField
+        val BLACK: lu.fisch.awt.Color = Color(0, 0, 0)
+        @JvmField
+        val RED: lu.fisch.awt.Color = Color(255, 0, 0)
+        @JvmField
+        val GREEN: lu.fisch.awt.Color = Color(0, 255, 0)
+        @JvmField
+        val GREEN_DARK: lu.fisch.awt.Color = Color(0, 128, 0)
+        @JvmField
+        val BLUE: lu.fisch.awt.Color = Color(0, 0, 255)
+        @JvmField
+        val GRAY: lu.fisch.awt.Color = Color(138, 138, 138)
+        @JvmField
+        val GRAY_LIGHT: lu.fisch.awt.Color = Color(204, 204, 204)
+        @JvmField
+        val GRAY_DARK: lu.fisch.awt.Color = Color(80, 80, 80)
+        @JvmField
+        val YELLOW: lu.fisch.awt.Color = Color(255, 255, 128)
 
-    public static Color decode(String nm) throws NumberFormatException {
-        try {
-            long i;
-            if (nm.startsWith("@")) {
-                // get the id of the color defined in colors.xml. These are static and can be obtained from the Resources
-                int id = MainActivity.getInstance().getResources().getIdentifier(nm, "color", MainActivity.getInstance().getPackageName());
-                // obtain the string assocated with that id and decode it's value
-                i = Long.decode(MainActivity.getStringSingle(id));
-            } else if (nm.startsWith("?")) {
-                // get the id of the theme based color (see getAttrId method below)
-                int id = getAttrId(nm.substring(nm.lastIndexOf('/') + 1));
-                // get the value associated with that id. This is dynamic and based on the theme.
-                // use the theme of the topmost (latest) activity as it is the only one restarted
-                TypedValue value = new TypedValue();
-                Resources.Theme theme = MainActivity.getInstance().getLocalTheme();
-                if (theme != null) {
-                    theme.resolveAttribute(id, value, true);
-                    i = value.data;
+        @JvmField
+        val RENAULT_RED: lu.fisch.awt.Color = Color(250, 36, 4)
+        val RENAULT_BLUE: lu.fisch.awt.Color = Color(11, 198, 209)
+        val RENAULT_GREEN: lu.fisch.awt.Color = Color(133, 196, 26)
+        val RENAULT_YELLOW: lu.fisch.awt.Color = Color(251, 207, 0)
+
+        @JvmStatic
+        @Throws(NumberFormatException::class)
+        fun decode(nm: String): lu.fisch.awt.Color {
+            try {
+                val i: Long
+                if (nm.startsWith("@")) {
+                    // get the id of the color defined in colors.xml. These are static and can be obtained from the Resources
+                    val id = MainActivity.getInstance().getResources().getIdentifier(nm, "color", MainActivity.getInstance().packageName)
+                    // obtain the string assocated with that id and decode it's value
+                    i = java.lang.Long.decode(MainActivity.getStringSingle(id))
+                } else if (nm.startsWith("?")) {
+                    // get the id of the theme based color (see getAttrId method below)
+                    val id: Int = getAttrId(nm.substring(nm.lastIndexOf('/') + 1))
+                    // get the value associated with that id. This is dynamic and based on the theme.
+                    // use the theme of the topmost (latest) activity as it is the only one restarted
+                    val value = TypedValue()
+                    val theme = MainActivity.getInstance().getLocalTheme()
+                    if (theme != null) {
+                        theme.resolveAttribute(id, value, true)
+                        i = value.data.toLong()
+                    } else {
+                        return Color(0xff, 0x0, 0xff)
+                    }
                 } else {
-                    return new Color(0xff, 0x0, 0xff);
+                    i = java.lang.Long.decode(nm)
                 }
-            } else {
-                i = Long.decode(nm);
+                if (i < 0x1000000) return Color(
+                    ((i shr 16) and 0xFFL).toInt(),
+                    ((i shr 8) and 0xFFL).toInt(),
+                    (i and 0xFFL).toInt()
+                )
+                return Color(
+                    ((i shr 24) and 0xFFL).toInt(),
+                    ((i shr 16) and 0xFFL).toInt(),
+                    ((i shr 8) and 0xFFL).toInt(),
+                    (i and 0xFFL).toInt()
+                )
+            } catch (e: NumberFormatException) {
+                return Color(0xff, 0x0, 0xff)
             }
-            if (i < 0x1000000) return new Color(
-                    (int) ((i >> 16) & 0xFF),
-                    (int) ((i >> 8) & 0xFF),
-                    (int) (i & 0xFF));
-            return new Color(
-                    (int) ((i >> 24) & 0xFF),
-                    (int) ((i >> 16) & 0xFF),
-                    (int) ((i >> 8) & 0xFF),
-                    (int) (i & 0xFF));
-        } catch (NumberFormatException e) {
-            return new Color(0xff, 0x0, 0xff);
+        }
+
+        private fun getAttrId(resName: String): Int {
+            // obtain the id of an attribute, using reflection.
+            try {
+                val idField = attr::class.java.getDeclaredField(resName)
+                return idField.getInt(idField)
+            } catch (e: Exception) {
+                Crashlytics.logException(e)
+                return -1
+            }
         }
     }
-
-    public int getAlpha() {
-        return alpha;
-    }
-
-    public int getRed() {
-        return red;
-    }
-
-    public int getGreen() {
-        return green;
-    }
-
-    public int getBlue() {
-        return blue;
-    }
-
-    private static int getAttrId(String resName) {
-        // obtain the id of an attribute, using reflection.
-        try {
-            Field idField = android.R.attr.class.getDeclaredField(resName);
-            return idField.getInt(idField);
-        } catch (Exception e) {
-            Crashlytics.logException(e);
-            return -1;
-        }
-    }
-
 }

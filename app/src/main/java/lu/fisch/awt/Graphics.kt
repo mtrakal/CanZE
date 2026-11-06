@@ -18,203 +18,168 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.awt
 
-package lu.fisch.awt;
+import android.graphics.Canvas
+import android.graphics.LinearGradient
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.Rect
+import android.graphics.RectF
+import android.graphics.Shader
 
-import android.graphics.Canvas;
-import android.graphics.LinearGradient;
-import android.graphics.Paint;
-import android.graphics.Path;
-import android.graphics.Point;
-import android.graphics.RectF;
-import android.graphics.Shader;
-import android.text.style.TextAppearanceSpan;
+class Graphics
+    (val canvas: Canvas) {
+    private var color = Color.BLACK
+    val paint: Paint = Paint()
+    private var textSize = 12f
 
-public class Graphics 
-{
-	private Canvas canvas;
-	private Color color = Color.BLACK;
-	private Paint paint = new Paint();
-	private float textSize = 12;
-	
-	public Graphics(Canvas canvas)
-	{
-		this.canvas=canvas;
-		paint.setAntiAlias(true);
-	}
-	
-	public Canvas getCanvas()
-	{
-		return canvas;
-	}
-	
-	public int getWidth()
-	{
-		return canvas.getWidth();
-	}
-	
-	public int getHeight()
-	{
-		return canvas.getHeight();
-	}
-	
-	public void fillOval(int x, int y, int width, int height)
-	{
-		fillOval((float) x, (float) y, (float) width, (float) height);
-	}
-	
-	public void fillOval(float x, float y, float width, float height)
-	{
-		paint.setColor(color.getAndroidColor());
-		paint.setStyle(Paint.Style.FILL);
-		RectF oval = new RectF(x,y,x+width,y+height);
-		canvas.drawOval(oval, paint);
-	}
-	
-	public void drawOval(int x, int y, int width, int height)
-	{
-		drawOval((float) x, (float) y, (float) width, (float) height);
-	}
-	
-	public void drawOval(float x, float y, float width, float height)
-	{
-		paint.setColor(color.getAndroidColor());
-		paint.setStyle(Paint.Style.STROKE);
-		RectF oval = new RectF(x,y,x+width,y+height);
-		canvas.drawOval(oval, paint);
-	}
-	
-	public void fillRect(int x, int y, int width, int height)
-	{
-		fillRect((float) x, (float) y, (float) width, (float) height);
-	}
-	
-	public void fillRect(float x, float y, float width, float height)
-	{
-		paint.setColor(color.getAndroidColor());
-		paint.setStyle(Paint.Style.FILL);
-		RectF rect = new RectF(x,y,x+width,y+height);
-		canvas.drawRect(rect, paint);
-	}
-	
-	public void drawRect(int x, int y, int width, int height)
-	{
-		drawRect((float) x, (float) y, (float) width, (float) height);
-	}
-	
-	public void drawRect(float x, float y, float width, float height)
-	{
-		paint.setColor(color.getAndroidColor());
-		paint.setStyle(Paint.Style.STROKE);
-		RectF rect = new RectF(x,y,x+width,y+height);
-		canvas.drawRect(rect, paint);
-	}
-	
-	public void drawRoundRect(int x, int y, int width, int height, int rx, int ry)
-	{
-		drawRoundRect((float) x, (float) y, (float) width, (float) height, (float) rx, (float) ry);
-	}
-	
-	public void drawRoundRect(float x, float y, float width, float height, float rx, float ry)
-	{
-		paint.setColor(color.getAndroidColor());
-		paint.setStyle(Paint.Style.STROKE);
-		RectF rect = new RectF(x,y,x+width,y+height);
-		canvas.drawRoundRect(rect, rx, ry, paint);
-	}
-	
-	public void drawLine(int x1, int y1, int x2, int y2)
-	{
-		drawLine((float) x1, (float) y1, (float) x2, (float) y2);
-	}
-	
-	public void drawLine(float x1, float y1, float x2, float y2)
-	{
-		paint.setColor(color.getAndroidColor());
-		paint.setStyle(Paint.Style.STROKE);
-		canvas.drawLine(x1, y1, x2, y2, paint);
-	}
-	
-	public void drawString(String text, int x, int y)
-	{
-		drawString(text, (float) x, (float) y);
-	}
-	
-	public void drawString(String text, float x, float y)
-	{
-		paint.setColor(color.getAndroidColor());
-		paint.setStyle(Paint.Style.FILL);
-		canvas.drawText(text, x, y, paint);
-	}
-	
-	public void drawString(String text, int x, int y, int size)
-	{
-		drawString(text, (float) x, (float) y, (float) size);
-	}
-	
-	public void drawString(String text, float x, float y, float size)
-	{
-		paint.setColor(color.getAndroidColor());
-		paint.setStyle(Paint.Style.FILL);
-		paint.setTextSize(size);
-		canvas.drawText(text, x, y, paint);
-	}
-	
-	public void setColor(Color color)
-	{
-		this.color=color;
-	}
-	
-	public Color getColor(Color color)
-	{
-		return color;
-	}
+    init {
+        paint.setAntiAlias(true)
+    }
 
-	public void drawPolygon(Polygon p)
-	{
-		paint.setColor(color.getAndroidColor());
-		paint.setStyle(Paint.Style.STROKE);
+    val width: Int
+        get() = canvas.getWidth()
 
-		Path path = new Path();
-		path.moveTo(p.get(p.size()-1).x,p.get(p.size()-1).y);
-		for(int i=0; i<p.size(); i++)
-		{
-			Point from = p.get(i);
-			path.lineTo(from.x,from.y);
-		}
-		canvas.drawPath(path,paint);
-	}
+    val height: Int
+        get() = canvas.getHeight()
 
-	public void fillPolygon(Polygon p)
-	{
-		paint.setColor(color.getAndroidColor());
-		paint.setStyle(Paint.Style.FILL_AND_STROKE);
+    fun fillOval(x: Int, y: Int, width: Int, height: Int) {
+        fillOval(x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat())
+    }
 
-		Path path = new Path();
-		path.moveTo(p.get(p.size()-1).x,p.get(p.size()-1).y);
-		for(int i=0; i<p.size(); i++)
-		{
-			Point from = p.get(i);
-			path.lineTo(from.x,from.y);
-		}
-		canvas.drawPath(path, paint);
-	}
+    fun fillOval(x: Float, y: Float, width: Float, height: Float) {
+        paint.setColor(color.androidColor)
+        paint.setStyle(Paint.Style.FILL)
+        val oval = RectF(x, y, x + width, y + height)
+        canvas.drawOval(oval, paint)
+    }
 
-	public void setGradient(int x1, int y1, int x2, int y2, int[] colors, float[] spacings)
-	{
-		LinearGradient lg = new LinearGradient(x1, y1, x2, y2,
-				colors,
-				spacings,
-				Shader.TileMode.REPEAT);
-		paint.setShader(lg);
-	}
+    fun drawOval(x: Int, y: Int, width: Int, height: Int) {
+        drawOval(x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat())
+    }
 
-	public void clearGradient()
-	{
-		paint.setShader(null);
-	}
+    fun drawOval(x: Float, y: Float, width: Float, height: Float) {
+        paint.setColor(color.androidColor)
+        paint.setStyle(Paint.Style.STROKE)
+        val oval = RectF(x, y, x + width, y + height)
+        canvas.drawOval(oval, paint)
+    }
 
-	/*public void fillPolygon(Polygon p, int x1, int y1, int x2, int y2, int[] colors, float[] spacings)
+    fun fillRect(x: Int, y: Int, width: Int, height: Int) {
+        fillRect(x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat())
+    }
+
+    fun fillRect(x: Float, y: Float, width: Float, height: Float) {
+        paint.setColor(color.androidColor)
+        paint.setStyle(Paint.Style.FILL)
+        val rect = RectF(x, y, x + width, y + height)
+        canvas.drawRect(rect, paint)
+    }
+
+    fun drawRect(x: Int, y: Int, width: Int, height: Int) {
+        drawRect(x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat())
+    }
+
+    fun drawRect(x: Float, y: Float, width: Float, height: Float) {
+        paint.setColor(color.androidColor)
+        paint.setStyle(Paint.Style.STROKE)
+        val rect = RectF(x, y, x + width, y + height)
+        canvas.drawRect(rect, paint)
+    }
+
+    fun drawRoundRect(x: Int, y: Int, width: Int, height: Int, rx: Int, ry: Int) {
+        drawRoundRect(x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat(), rx.toFloat(), ry.toFloat())
+    }
+
+    fun drawRoundRect(x: Float, y: Float, width: Float, height: Float, rx: Float, ry: Float) {
+        paint.setColor(color.androidColor)
+        paint.setStyle(Paint.Style.STROKE)
+        val rect = RectF(x, y, x + width, y + height)
+        canvas.drawRoundRect(rect, rx, ry, paint)
+    }
+
+    fun drawLine(x1: Int, y1: Int, x2: Int, y2: Int) {
+        drawLine(x1.toFloat(), y1.toFloat(), x2.toFloat(), y2.toFloat())
+    }
+
+    fun drawLine(x1: Float, y1: Float, x2: Float, y2: Float) {
+        paint.setColor(color.androidColor)
+        paint.setStyle(Paint.Style.STROKE)
+        canvas.drawLine(x1, y1, x2, y2, paint)
+    }
+
+    fun drawString(text: String, x: Int, y: Int) {
+        drawString(text, x.toFloat(), y.toFloat())
+    }
+
+    fun drawString(text: String, x: Float, y: Float) {
+        paint.setColor(color.androidColor)
+        paint.setStyle(Paint.Style.FILL)
+        canvas.drawText(text, x, y, paint)
+    }
+
+    fun drawString(text: String, x: Int, y: Int, size: Int) {
+        drawString(text, x.toFloat(), y.toFloat(), size.toFloat())
+    }
+
+    fun drawString(text: String, x: Float, y: Float, size: Float) {
+        paint.setColor(color.androidColor)
+        paint.setStyle(Paint.Style.FILL)
+        paint.setTextSize(size)
+        canvas.drawText(text, x, y, paint)
+    }
+
+    fun setColor(color: Color) {
+        this.color = color
+    }
+
+    fun getColor(color: Color?): Color? {
+        return color
+    }
+
+    fun drawPolygon(p: Polygon) {
+        paint.setColor(color.androidColor)
+        paint.setStyle(Paint.Style.STROKE)
+
+        val path = Path()
+        path.moveTo(p.get(p.size() - 1).x.toFloat(), p.get(p.size() - 1).y.toFloat())
+        for (i in 0..<p.size()) {
+            val from = p.get(i)
+            path.lineTo(from.x.toFloat(), from.y.toFloat())
+        }
+        canvas.drawPath(path, paint)
+    }
+
+    fun fillPolygon(p: Polygon) {
+        paint.setColor(color.androidColor)
+        paint.setStyle(Paint.Style.FILL_AND_STROKE)
+
+        val path = Path()
+        path.moveTo(p.get(p.size() - 1).x.toFloat(), p.get(p.size() - 1).y.toFloat())
+        for (i in 0..<p.size()) {
+            val from = p.get(i)
+            path.lineTo(from.x.toFloat(), from.y.toFloat())
+        }
+        canvas.drawPath(path, paint)
+    }
+
+    fun setGradient(x1: Int, y1: Int, x2: Int, y2: Int, colors: IntArray, spacings: FloatArray?) {
+        val lg = LinearGradient(
+            x1.toFloat(), y1.toFloat(), x2.toFloat(), y2.toFloat(),
+            colors,
+            spacings,
+            Shader.TileMode.REPEAT
+        )
+        paint.setShader(lg)
+    }
+
+    fun clearGradient() {
+        paint.setShader(null)
+    }
+
+
+    /*public void fillPolygon(Polygon p, int x1, int y1, int x2, int y2, int[] colors, float[] spacings)
 	{
 		paint.setColor(color.getAndroidColor());
 		paint.setStyle(Paint.Style.FILL_AND_STROKE);
@@ -236,50 +201,39 @@ public class Graphics
 
         paint.setShader(null);
 	}*/
-
-
-	public void rotate(float degrees, float cx, float cy)
-    {
-        canvas.rotate(degrees,cx,cy);
+    fun rotate(degrees: Float, cx: Float, cy: Float) {
+        canvas.rotate(degrees, cx, cy)
     }
 
-	/* *********************************
+    /* *********************************
 	 * String things ...
 	 * *********************************/
+    fun setTextSize(textSize: Float) {
+        this.textSize = textSize
+        paint.setTextSize(textSize)
+    }
 
-	public void setTextSize(float textSize)
-	{
-        this.textSize=textSize;
-		paint.setTextSize(textSize);
-	}
+    fun getTextSize(): Float {
+        return paint.getTextSize()
+    }
 
-	public float getTextSize()
-	{
-		return paint.getTextSize();
-	}
-
-	public int stringWidth(String _string)
-	{
-		android.graphics.Rect bounds = new android.graphics.Rect();
-		Paint textPaint = new Paint();
-		textPaint.setTextSize(textSize);
-		textPaint.getTextBounds(_string,0,_string.length(),bounds);
-		return bounds.width();
+    fun stringWidth(_string: String): Int {
+        val bounds = Rect()
+        val textPaint = Paint()
+        textPaint.setTextSize(textSize)
+        textPaint.getTextBounds(_string, 0, _string.length, bounds)
+        return bounds.width()
         //return (int) textPaint.measureText(_string);
-	}
+    }
 
 
-	public int stringHeight(String _string)
-	{
-		if(_string.equals("")) _string="O";
-		android.graphics.Rect bounds = new android.graphics.Rect();
-		Paint textPaint = new Paint();
-		textPaint.setTextSize(textSize);
-		textPaint.getTextBounds(_string, 0, _string.length(),bounds);
-		return bounds.height();
-	}
-
-	public Paint getPaint() {
-		return paint;
-	}
+    fun stringHeight(_string: String): Int {
+        var _string = _string
+        if (_string == "") _string = "O"
+        val bounds = Rect()
+        val textPaint = Paint()
+        textPaint.setTextSize(textSize)
+        textPaint.getTextBounds(_string, 0, _string.length, bounds)
+        return bounds.height()
+    }
 }

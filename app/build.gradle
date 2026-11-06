@@ -1,3 +1,6 @@
+plugins {
+    alias(libs.plugins.kotlin.android)
+}
 apply plugin: 'com.android.application'
 //apply plugin: 'com.google.gms.google-services'
 //apply plugin: 'com.google.firebase.crashlytics'
@@ -11,7 +14,7 @@ android {
             keyPassword 'canze4us!'
         }
     }
-    compileSdk 36
+    compileSdk 37
 
     defaultConfig {
         applicationId "cz.mtrakal.canze"
@@ -59,6 +62,16 @@ android {
         // android.* stubs (Log, ...) return defaults instead of throwing in JVM unit tests
         unitTests.returnDefaultValues = true
     }
+    // Java and Kotlin must target the same JVM version (Kotlin's JVM target validation)
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_21
+        targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+// JDK 21 compiles both Java and Kotlin, whatever JDK runs Gradle
+kotlin {
+    jvmToolchain(21)
 }
 
 //static def getGitRevParseInfo() {
@@ -68,8 +81,10 @@ android {
 //}
 
 dependencies {
+    implementation libs.androidx.core.ktx
+
     // BoM for the Firebase platform
-    playstoreImplementation libs.firebase.bom
+    playstoreImplementation platform(libs.firebase.bom)
 
     // Dependencies for the desired Firebase products without specifying versions
     playstoreImplementation libs.firebase.analytics

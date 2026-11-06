@@ -18,36 +18,29 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.awt
 
-package lu.fisch.awt;
-
-import android.graphics.Point;
-
-import java.util.ArrayList;
+import android.graphics.Point
 
 /**
  * Created by robertfisch on 15.08.2015.
  */
-public class Polygon {
-    private ArrayList<Point> points = new ArrayList<>();
+class Polygon {
+    private val points = ArrayList<Point>()
 
-    public void addPoint(Point p)
-    {
-        points.add(p);
+    fun addPoint(p: Point) {
+        points.add(p)
     }
 
-    public void addPoint(int x, int y)
-    {
-        points.add(new Point(x,y));
+    fun addPoint(x: Int, y: Int) {
+        points.add(Point(x, y))
     }
 
-    public int size()
-    {
-        return points.size();
+    fun size(): Int {
+        return points.size
     }
 
-    public Point get(int index)
-    {
-        return points.get(index);
+    fun get(index: Int): Point {
+        return points.get(index)
     }
 }
