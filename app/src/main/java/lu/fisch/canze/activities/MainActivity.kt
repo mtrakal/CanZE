@@ -683,18 +683,9 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     }
 
     private fun reloadBluetooth() {
-        reloadBluetooth(true)
-    }
-
-    /** Still called by the devices (poller restart); activities use the [ConnectionManager]. */
-    fun reloadBluetooth(reloadSettings: Boolean) {
-        if (reloadSettings) {
-            // re-load the settings. It will do a device.initConnection (start poller if there is a connection)
-            loadSettings()
-            connectionManager.connect(initConnection = false)
-        } else {
-            connectionManager.connect()
-        }
+        // re-load the settings. It will do a device.initConnection (start poller if there is a connection)
+        loadSettings()
+        connectionManager.connect(initConnection = false)
     }
 
     public override fun onPause() {
@@ -719,12 +710,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     }
 
     private fun stopBluetooth() {
-        stopBluetooth(true)
-    }
-
-    /** Still called by the devices (poller restart); activities use the [ConnectionManager]. */
-    fun stopBluetooth(reset: Boolean) {
-        connectionManager.disconnect(reset)
+        connectionManager.disconnect(reset = true)
     }
 
     public override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {

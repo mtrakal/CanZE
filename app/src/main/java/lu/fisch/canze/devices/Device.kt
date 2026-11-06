@@ -29,7 +29,9 @@ import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
 import lu.fisch.canze.actors.VirtualField
 import lu.fisch.canze.bluetooth.BluetoothManager
+import lu.fisch.canze.data.connection.AppConnectionRestart
 import lu.fisch.canze.database.CanzeDataSource
+import lu.fisch.canze.domain.connection.ConnectionRestart
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
@@ -49,6 +51,7 @@ import lu.fisch.canze.domain.messages.UserMessages
 abstract class Device(
     protected val logger: Logger = AppLog,
     protected val messages: UserMessages = AppMessages,
+    protected val connectionRestart: ConnectionRestart = AppConnectionRestart,
 ) {
     private val minIntervalMultiplicator = 1.3
     private val maxIntervalMultiplicator = 2.5
@@ -174,14 +177,10 @@ abstract class Device(
                                 // first check if we have not yet been killed!
                                 if (this@Device.isPollerActive) {
                                     logger.i("Device.poller: restarting Bluetooth")
-                                    // drop the BT connexion and try again
+                                    // drop the connection (keeping the registered fields) and try again
                                     (Thread(object : Runnable {
                                         override fun run() {
-                                            // stop the BT but don't reset the device registered fields
-                                            MainActivity.getInstance().stopBluetooth(false)
-                                            // reload the BT with filter registration
-                                            MainActivity.getInstance().reloadBluetooth(false)
-                                            //BluetoothManager.getInstance().connect();
+                                            connectionRestart.restart()
                                             pollerThread = null // but we are still quitting the poller thread
                                         }
                                     })).start()

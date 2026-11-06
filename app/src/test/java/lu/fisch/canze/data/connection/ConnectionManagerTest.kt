@@ -143,6 +143,17 @@ class ConnectionManagerTest {
     }
 
     @Test
+    fun restart_disconnectsKeepingTheFieldsThenConnects() {
+        val device = FakeDevice(direct = false)
+        val manager = manager(device)
+
+        manager.restart()
+
+        assertEquals(listOf("stopAndJoin"), device.calls)
+        assertEquals(listOf("disconnect", "connect null secure=true"), link.calls)
+    }
+
+    @Test
     fun stateFollowsTheConnectionEvents() {
         val manager = manager(null)
         var connectedCalls = 0

@@ -21,6 +21,8 @@
 package lu.fisch.canze.devices
 
 import java.io.IOException
+import lu.fisch.canze.data.connection.AppConnectionRestart
+import lu.fisch.canze.domain.connection.ConnectionRestart
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import java.util.Locale
@@ -51,7 +53,8 @@ class ELM327 @JvmOverloads constructor(
     private val transport: ElmTransport = BluetoothTransport(),
     logger: Logger = AppLog,
     messages: UserMessages = AppMessages,
-) : Device(logger, messages) {
+    connectionRestart: ConnectionRestart = AppConnectionRestart,
+) : Device(logger, messages, connectionRestart) {
     private var generalTimeout: Int = DEFAULT_TIMEOUT
 
     private var deviceIsInitialized = false
@@ -161,13 +164,9 @@ class ELM327 @JvmOverloads constructor(
 
         (Thread(object : Runnable {
             override fun run() {
-                // -- give up and restart the connection
-                // stop the connection without resetting the registered fields
-                logger.i("ELM327: stopBluetooth (via MainActivity)")
-                MainActivity.getInstance().stopBluetooth(false)
-                // restart the connection without reloading all settings
-                logger.i("ELM327: reloadBluetooth (via MainActivity)")
-                MainActivity.getInstance().reloadBluetooth(false)
+                // -- give up and restart the connection, keeping the registered fields
+                logger.i("ELM327: restarting the connection")
+                connectionRestart.restart()
             }
         })).start()
 

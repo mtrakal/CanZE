@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import lu.fisch.canze.R
 import lu.fisch.canze.devices.Device
+import lu.fisch.canze.domain.connection.ConnectionRestart
 import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
@@ -29,7 +30,7 @@ class ConnectionManager(
     private val messages: UserMessages = AppMessages,
     private val logger: Logger = AppLog,
     private val background: (Runnable) -> Unit = { Thread(it).start() },
-) {
+) : ConnectionRestart {
     private val mutableState = MutableStateFlow(ConnectionState.DISCONNECTED)
     val state: StateFlow<ConnectionState> = mutableState.asStateFlow()
 
@@ -85,6 +86,13 @@ class ConnectionManager(
 
         logger.d("ConnectionManager.disconnect > BT disconnect")
         bluetooth.disconnect()
+    }
+
+    /** Disconnects without clearing the polled fields and connects again. */
+    override fun restart() {
+        logger.i("ConnectionManager.restart")
+        disconnect(reset = false)
+        connect()
     }
 
     /** Stops the poller and waits for it, the connection stays (e.g. while testing the dongle). */

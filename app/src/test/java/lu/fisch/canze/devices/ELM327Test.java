@@ -203,6 +203,21 @@ public class ELM327Test {
     }
 
     @Test
+    public void hardResetFailure_restartsTheConnectionThroughTheInjectedRestart() throws InterruptedException {
+        FakeElmDongle dongle = FakeElmDongle.genuine();
+        dongle.connected = false; // the dongle went away: init fails
+        java.util.concurrent.CountDownLatch restarted = new java.util.concurrent.CountDownLatch(1);
+        RecordingUserMessages messages = new RecordingUserMessages();
+        ELM327 elm = new ELM327(dongle, new RecordingLogger(), messages, restarted::countDown);
+
+        assertFalse(elm.initDevice(Device.TOUGHNESS_HARD, 0));
+
+        assertTrue("no restart", restarted.await(2, java.util.concurrent.TimeUnit.SECONDS));
+        assertTrue(messages.getMessages().toString(), messages.getMessages().contains(
+                new UserMessage.Resource(lu.fisch.canze.R.string.message_HardResetFailed, MessageLevel.DONGLE)));
+    }
+
+    @Test
     public void connectAfterAFailedAttempt_triesAgain() throws InterruptedException {
         FakeElmDongle dongle = FakeElmDongle.genuine();
         dongle.connected = false;

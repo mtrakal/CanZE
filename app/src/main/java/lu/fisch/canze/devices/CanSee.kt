@@ -24,10 +24,11 @@ import java.io.IOException
 import java.util.Calendar
 import java.util.Locale
 import lu.fisch.canze.BuildConfig
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
 import lu.fisch.canze.bluetooth.BluetoothManager
+import lu.fisch.canze.data.connection.AppConnectionRestart
+import lu.fisch.canze.domain.connection.ConnectionRestart
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
@@ -39,7 +40,8 @@ import lu.fisch.canze.domain.messages.UserMessages
 class CanSee @JvmOverloads constructor(
     logger: Logger = AppLog,
     messages: UserMessages = AppMessages,
-) : Device(logger, messages) {
+    connectionRestart: ConnectionRestart = AppConnectionRestart,
+) : Device(logger, messages, connectionRestart) {
     private var wrongCount = 0
 
     // the actual filter
@@ -130,10 +132,7 @@ class CanSee @JvmOverloads constructor(
             //wrongCount++;
             if (wrongCount > WRONG_THRESHOLD) {
                 wrongCount = 0
-                (Thread(Runnable {
-                    MainActivity.getInstance().stopBluetooth(false)
-                    MainActivity.getInstance().reloadBluetooth(false)
-                })).start()
+                (Thread(Runnable { connectionRestart.restart() })).start()
             }
             return Message(frame, "-E-CanSee.rtm.empty", true)
         }

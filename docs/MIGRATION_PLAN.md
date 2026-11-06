@@ -144,10 +144,12 @@ data/          Repository (ObdRepository, SettingsRepository, …), implementace
       `loadSettings`), `connectionEvents { … }` jako `BluetoothEvent` pro `BluetoothManager` i přímé
       dongly a `reportDisconnected()` (ACL broadcast, onResume). Klasický BT přes rozhraní `BluetoothLink`
       (`BluetoothManagerLink`), přímý connect na pozadí, „nelze se připojit“ přes `UserMessages`.
-      `MainActivity` kreslí ikonu z `state` (kolekce po celou dobu života). `reloadBluetooth/stopBluetooth`
-      v `MainActivity` zůstaly jen jako tenké obaly pro `Device`, `ELM327` a `CanSee` (restart pollera)
-      – ty je volají přes `MainActivity.getInstance()`; převést je na injektovaný `ConnectionManager`
-      zbývá (zatím mimo úlohu).
+      `MainActivity` kreslí ikonu z `state` (kolekce po celou dobu života).
+      Restart spojení ze zařízení (`Device` po selhání `initDevice`, `ELM327` po neúspěšném hard resetu,
+      `CanSee` po opakovaných prázdných odpovědích) jde přes `domain.connection.ConnectionRestart`
+      v konstruktoru `Device` (výchozí `AppConnectionRestart`, `DeviceFactory` předává
+      `ConnectionManager.restart()`), ne přes `MainActivity.getInstance()`. `reloadBluetooth/stopBluetooth`
+      zůstaly v `MainActivity` jen jako privátní pomocníci (s načtením nastavení / s resetem polí).
 
 ## Fáze 3 – data/domain vrstva
 

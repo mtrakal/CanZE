@@ -40,7 +40,9 @@ class AppContainer(
 
     val settingsRepository: SettingsRepository by lazy { SharedPreferencesSettingsRepository(settings) }
 
-    val deviceFactory: DeviceFactory by lazy { DeviceFactory(logger, messages) }
+    val deviceFactory: DeviceFactory by lazy {
+        DeviceFactory(logger, messages, connectionRestart = { connectionManager.restart() })
+    }
 
     val connectionManager: ConnectionManager by lazy {
         ConnectionManager(device = { device }, messages = messages, logger = logger)
