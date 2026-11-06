@@ -69,7 +69,7 @@ class BluetoothManager private constructor() {
     val hardwareState: Int
         /**
          * Determine the state of the Bluetooth hardware
-         * 
+         *
          * @return the state of the Bluetooth hardware
          */
         get() {
@@ -107,6 +107,7 @@ class BluetoothManager private constructor() {
     private fun createBluetoothSocket(device: BluetoothDevice, socketType: Int): BluetoothSocket? {
         when (socketType) {
             SOCKET_INSECURE -> return device.createInsecureRfcommSocketToServiceRecord(MY_UUID)
+
             SOCKET_CHANNEL_1 -> {
                 try {
                     val m = device.javaClass.getMethod("createRfcommSocket", Int::class.javaPrimitiveType)
@@ -122,10 +123,11 @@ class BluetoothManager private constructor() {
     }
 
     private fun socketTypeOrder(secure: Boolean): IntArray {
-        val order = if (secure)
+        val order = if (secure) {
             intArrayOf(SOCKET_SECURE, SOCKET_INSECURE, SOCKET_CHANNEL_1)
-        else
+        } else {
             intArrayOf(SOCKET_INSECURE, SOCKET_SECURE, SOCKET_CHANNEL_1)
+        }
         if (lastWorkingSocketType >= 0) {
             // move the last working type to the front
             val reordered = IntArray(order.size)
@@ -242,11 +244,16 @@ class BluetoothManager private constructor() {
             }
             // if we reach this line, something went wrong and no connection has been established
             logW("Something went wrong")
-            if (bluetoothAddress == null || bluetoothAddress.isEmpty()) logW("No device address given")
-            else if (this.hardwareState == STATE_BLUETOOTH_NOT_ACTIVE) logW("Bluetooth not active")
+            if (bluetoothAddress == null || bluetoothAddress.isEmpty()) {
+                logW("No device address given")
+            } else if (this.hardwareState == STATE_BLUETOOTH_NOT_ACTIVE) {
+                logW("Bluetooth not active")
+            }
 
-            if (bluetoothSocket != null)  // try {
+            if (bluetoothSocket != null) {
+                // try {
                 logI("Closing socket again ...")
+            }
             // bluetoothSocket.close();
             closeSocketAndclearFileDescriptor()
 
@@ -269,11 +276,13 @@ class BluetoothManager private constructor() {
                                 } catch (e: Exception) {
                                     // ignore
                                 }
-                                (Thread(object : Runnable {
-                                    override fun run() {
-                                        instance.privateConnect(bluetoothAddress, secure, retries - 1)
-                                    }
-                                })).start()
+                                (
+                                    Thread(object : Runnable {
+                                        override fun run() {
+                                            instance.privateConnect(bluetoothAddress, secure, retries - 1)
+                                        }
+                                    })
+                                    ).start()
                             }
                         })
                         // if STILL something goes wrong, in spite of the synchronize, throw hands in the air and do nothing
@@ -307,8 +316,10 @@ class BluetoothManager private constructor() {
 
             logI("Closing socket")
             // close the socket
-            if (bluetoothSocket != null)  // bluetoothSocket.close();
+            if (bluetoothSocket != null) {
+                // bluetoothSocket.close();
                 closeSocketAndclearFileDescriptor()
+            }
 
             // execute attached event
             bluetoothEvent?.onAfterDisconnect()
@@ -351,8 +362,11 @@ class BluetoothManager private constructor() {
         if (this.isDummyMode || bluetoothSocket == null) return 0
 
         val stream = inputStream
-        if (bluetoothSocket?.isConnected == true && stream != null) return stream.read(buffer)
-        else return 0
+        if (bluetoothSocket?.isConnected == true && stream != null) {
+            return stream.read(buffer)
+        } else {
+            return 0
+        }
     }
 
     @Throws(IOException::class)
@@ -360,8 +374,11 @@ class BluetoothManager private constructor() {
         if (this.isDummyMode || bluetoothSocket == null) return -1
 
         val stream = inputStream
-        if (bluetoothSocket?.isConnected == true && stream != null) return stream.read()
-        else return -1
+        if (bluetoothSocket?.isConnected == true && stream != null) {
+            return stream.read()
+        } else {
+            return -1
+        }
     }
 
     @Throws(IOException::class)
@@ -369,8 +386,11 @@ class BluetoothManager private constructor() {
         if (this.isDummyMode || bluetoothSocket == null) return 0
 
         val stream = inputStream
-        if (bluetoothSocket?.isConnected == true && stream != null) return stream.available()
-        else return 0
+        if (bluetoothSocket?.isConnected == true && stream != null) {
+            return stream.available()
+        } else {
+            return 0
+        }
     }
 
     val isConnected: Boolean
@@ -387,13 +407,12 @@ class BluetoothManager private constructor() {
         this.bluetoothEvent = bluetoothEvent
     }
 
-
     /*
-    * https://codeday.me/jp/qa/20190630/1142774.html (use google translate)
-    * https://stackoverflow.com/questions/21166222/connecting-to-bluetooth-device-fails-in-deep-sleep
-    * lint balks ar getDeclaredField. Ignore that
-    *
-    */
+     * https://codeday.me/jp/qa/20190630/1142774.html (use google translate)
+     * https://stackoverflow.com/questions/21166222/connecting-to-bluetooth-device-fails-in-deep-sleep
+     * lint balks ar getDeclaredField. Ignore that
+     *
+     */
     @Synchronized
     private fun closeSocketAndclearFileDescriptor() {
         if (bluetoothSocket == null) return
@@ -414,8 +433,9 @@ class BluetoothManager private constructor() {
 
     companion object {
         private const val LOG_PREFIX = "BluetoothManager: "
+
         /* --------------------------------
-     * Sigleton stuff
+         * Sigleton stuff
      \ ------------------------------ */
         private var holder: BluetoothManager? = null
 
@@ -424,7 +444,7 @@ class BluetoothManager private constructor() {
             get() = holder ?: BluetoothManager().also { holder = it }
 
         /* --------------------------------
-     * Attributes
+         * Attributes
      \ ------------------------------ */
         // SPP UUID service
         private val MY_UUID: UUID? = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
@@ -433,7 +453,6 @@ class BluetoothManager private constructor() {
         val STATE_BLUETOOTH_NOT_AVAILABLE: Int = -1
         const val STATE_BLUETOOTH_ACTIVE: Int = 1
         const val STATE_BLUETOOTH_NOT_ACTIVE: Int = 0
-
 
         const val RETRIES_NONE: Int = 0
 

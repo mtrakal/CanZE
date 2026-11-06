@@ -13,7 +13,10 @@ import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 
-class RangeActivity : CanzeActivity(), FieldListener, DebugListener {
+class RangeActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     private var distance = 0.0
     private var range = 0.0
     private var rangeWorst = 0.0
@@ -35,8 +38,8 @@ class RangeActivity : CanzeActivity(), FieldListener, DebugListener {
 
         val seekBar = findViewById<SeekBar>(R.id.seekBar)
         seekBar.progress = (loss * 100).toInt() + 50
-        //((TextView) findViewById(R.id.lossView)).setText(seekBar.getProgress()+"%");
-        //((TextView) findViewById(R.id.lossView)).setText(String.format(Locale.getDefault(), "%d%%", seekBar.getProgress()));
+        // ((TextView) findViewById(R.id.lossView)).setText(seekBar.getProgress()+"%");
+        // ((TextView) findViewById(R.id.lossView)).setText(String.format(Locale.getDefault(), "%d%%", seekBar.getProgress()));
         updateSeekBar(seekBar)
 
         seekBar.setOnSeekBarChangeListener(object : OnSeekBarChangeListener {
@@ -88,7 +91,6 @@ class RangeActivity : CanzeActivity(), FieldListener, DebugListener {
                 (Math.floor(rangeBest*100))/100.
         ); */
     }
-
 
     override fun onFieldUpdateEvent(field: Field) {
         // the update has to be done in a separate thread

@@ -37,6 +37,8 @@ data class CanzeDimens(
     /** The Bluetooth state icon in the app bar (`animated_menu_item`: 24dp wide, 16dp padding). */
     val appBarIconSize: Dp = 24.dp,
     val appBarIconPadding: Dp = 16.dp,
+    /** The overflow ("⋮") button of an app bar with a menu. */
+    val appBarOverflowWidth: Dp = 48.dp,
     /** `Widget.AppCompat.Button`: minimum height and width. */
     val buttonMinHeight: Dp = 48.dp,
     val buttonMinWidth: Dp = 88.dp,
@@ -49,6 +51,8 @@ data class CanzeDimens(
     val buttonElevation: Dp = 2.dp,
     /** Icon left of a menu button text (the drawables are 48dp). */
     val buttonIcon: Dp = 48.dp,
+    /** Extra vertical room of a menu button label: two-line labels make the button higher than its icon. */
+    val buttonTextPaddingVertical: Dp = 10.dp,
     /** Gap between that icon and the text. */
     val buttonIconGap: Dp = 8.dp,
     /** One line of a setting. */
@@ -56,6 +60,10 @@ data class CanzeDimens(
     /** Horizontal progress bars: `android:minHeight="25dp"`; the thin "aim" bars 9dp. */
     val progressBarHeight: Dp = 25.dp,
     val progressBarThinHeight: Dp = 9.dp,
+    /** `progressBarStyleLarge`: the loading spinner of the main menu. */
+    val spinnerLarge: Dp = 76.dp,
+    /** `?android:listDivider` between the rows of a `ListView`. */
+    val listDivider: Dp = 1.dp,
     /** Frame line of a widget. */
     val widgetBorder: Dp = 1.dp,
 )

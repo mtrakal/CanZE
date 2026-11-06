@@ -24,8 +24,16 @@ package lu.fisch.canze.actors
  * ECU
  */
 class Ecu(
-    @JvmField val name: String, @JvmField val renaultId: Int, // single letter network names, semicolon separated, V, M, O, E
-    val networks: String, fromId: Int, toId: Int, mnemonic: String, aliases: String, getDtcs: String, startDiag: String, sessionRequired: Boolean
+    @JvmField val name: String,
+    @JvmField val renaultId: Int, // single letter network names, semicolon separated, V, M, O, E
+    val networks: String,
+    fromId: Int,
+    toId: Int,
+    mnemonic: String,
+    aliases: String,
+    getDtcs: String,
+    startDiag: String,
+    sessionRequired: Boolean,
 ) {
     @JvmField
     val fromId: Int

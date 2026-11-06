@@ -1,6 +1,7 @@
 package lu.fisch.canze.data.connection
 
 import android.bluetooth.BluetoothSocket
+import java.security.InvalidParameterException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,7 +16,6 @@ import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.messages.UserMessages
 import lu.fisch.canze.interfaces.BluetoothEvent
-import java.security.InvalidParameterException
 
 /**
  * Connects and disconnects the current [Device]: classic Bluetooth dongles through the
@@ -58,11 +58,13 @@ class ConnectionManager(
         // USB, WiFi and BLE devices connect themselves (blocking)
         if (current != null && !current.usesBluetoothManager()) {
             logger.d("ConnectionManager.connect: direct (USB / WiFi) device selected, connecting")
-            background(Runnable {
-                if (!current.connect()) {
-                    messages.show(UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS))
-                }
-            })
+            background(
+                Runnable {
+                    if (!current.connect()) {
+                        messages.show(UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS))
+                    }
+                },
+            )
             return
         }
 
@@ -97,17 +99,20 @@ class ConnectionManager(
         val current = device() ?: return
         if (current.isConnected) return
         logger.d("ConnectionManager.ensureConnected: restarting connection")
-        background(Runnable {
-            try {
-                if (!current.usesBluetoothManager()) {
-                    if (!current.connect()) messages.show(UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS))
-                } else {
-                    bluetooth.reconnect()
+        background(
+            Runnable {
+                try {
+                    if (!current.usesBluetoothManager()) {
+                        if (!current.connect()) messages.show(UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS))
+                    } else {
+                        bluetooth.reconnect()
+                    }
+                } catch (e: InvalidParameterException) {
+                    logger.w("ConnectionManager.ensureConnected: no dongle address", e)
+                    messages.show(UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS))
                 }
-            } catch (e: InvalidParameterException) {
-                messages.show(UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS))
-            }
-        })
+            },
+        )
     }
 
     /** Disconnects without clearing the polled fields and connects again. */
@@ -147,6 +152,7 @@ class ConnectionManager(
         }
 
         override fun onBeforeDisconnect(bluetoothSocket: BluetoothSocket?) {
+            // nothing to do before a disconnect: the state changes after it
         }
 
         override fun onAfterDisconnect() {

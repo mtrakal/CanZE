@@ -67,7 +67,6 @@ class LoggingActivity : AppCompatActivity() {
         })
     }
 
-
     private fun updateList() {
         val listView = findViewById<ListView>(R.id.selectedFieldsList)
         val fieldAdapter = FieldAdapter(MainActivity.getInstance(), R.layout.logger_field, LoggingLogger.instance.loggingFields)
@@ -82,6 +81,6 @@ class LoggingActivity : AppCompatActivity() {
             arrayAdapter.add(loggingLogger.getField(i)+"\n"+loggingLogger.getIntnerval(i)+" s");
         }
         listView.setAdapter(arrayAdapter);
-        */
+         */
     }
 }

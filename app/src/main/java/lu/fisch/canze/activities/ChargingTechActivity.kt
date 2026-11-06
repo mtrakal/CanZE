@@ -38,14 +38,18 @@ import lu.fisch.canze.devices.Device
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 
-class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
+class ChargingTechActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     private val plug_Status: Array<String?>? = MainActivity.getStringList(R.array.list_PlugStatus)
     private val mains_Current_Type: Array<String?>? = MainActivity.getStringList(R.array.list_MainsCurrentType)
     private val supervisor_State: Array<String?>? = MainActivity.getStringList(
-        if (MainActivity.isPh2)
+        if (MainActivity.isPh2) {
             R.array.list_SupervisorStatePh2
-        else
+        } else {
             R.array.list_SupervisorState
+        },
     )
     private val completion_Status: Array<String?>? = MainActivity.getStringList(R.array.list_CompletionStatus)
     private val evse_status: Array<String?>? = MainActivity.getStringList(R.array.list_EVSEStatus)
@@ -152,6 +156,7 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
                 // get the text field
                 when (fieldId) {
                     Sid.MaxCharge -> tv = findViewById<TextView?>(R.id.text_max_charge)
+
                     Sid.ACPilot -> {
                         pilot = field.getValue() // save pilot amps
                         tv = findViewById<TextView?>(R.id.text_max_pilot)
@@ -165,6 +170,7 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
                     }
 
                     Sid.RealSoC -> tv = findViewById<TextView?>(R.id.textRealSOC)
+
                     Sid.SOH -> {
                         tv = findViewById<TextView?>(R.id.textSOH)
                         tv?.text = String.format(Locale.getDefault(), "%.0f", field.getValue())
@@ -379,16 +385,27 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
                     }
 
                     Sid.Phase1currentRMS -> tv = findViewById<TextView?>(R.id.textPhase1CurrentRMS)
+
                     Sid.Phase2CurrentRMS -> tv = findViewById<TextView?>(R.id.textPhase2CurrentRMS)
+
                     Sid.Phase3CurrentRMS -> tv = findViewById<TextView?>(R.id.textPhase3CurrentRMS)
+
                     Sid.PhaseVoltage1 -> tv = findViewById<TextView?>(R.id.textPhaseVoltage1)
+
                     Sid.PhaseVoltage2 -> tv = findViewById<TextView?>(R.id.textPhaseVoltage2)
+
                     Sid.PhaseVoltage3 -> tv = findViewById<TextView?>(R.id.textPhaseVoltage3)
+
                     Sid.InterPhaseVoltage12 -> tv = findViewById<TextView?>(R.id.textInterPhaseVoltage12)
+
                     Sid.InterPhaseVoltage23 -> tv = findViewById<TextView?>(R.id.textInterPhaseVoltage23)
+
                     Sid.InterPhaseVoltage31 -> tv = findViewById<TextView?>(R.id.textInterPhaseVoltage31)
+
                     Sid.MainsActivePower -> tv = findViewById<TextView?>(R.id.textMainsActivePower)
+
                     Sid.GroundResistance -> tv = findViewById<TextView?>(R.id.textGroundResistance)
+
                     Sid.SupervisorState -> {
                         tv = findViewById<TextView?>(R.id.textSupervisorState)
                         value = field.getValue().toInt()
@@ -446,6 +463,7 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
                     }
 
                     Sid.CCSEVSEMaxPower -> tv = findViewById<TextView?>(R.id.textEVSEMaxPower)
+
                     Sid.CCSEVSEPowerLimitReached -> {
                         tv = findViewById<TextView?>(R.id.textEVSEPowerLimitReached)
                         value = field.getValue().toInt()
@@ -454,7 +472,9 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
                     }
 
                     Sid.CCSEVSEMaxVoltage -> tv = findViewById<TextView?>(R.id.textEVSEMaxVoltage)
+
                     Sid.CCSEVSEPresentVoltage -> tv = findViewById<TextView?>(R.id.textEVSEPresentVoltage)
+
                     Sid.CCSEVSEVoltageLimitReaced -> {
                         tv = findViewById<TextView?>(R.id.textEVSEVoltageLimitReached)
                         value = field.getValue().toInt()
@@ -463,7 +483,9 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
                     }
 
                     Sid.CCSEVSEMaxCurrent -> tv = findViewById<TextView?>(R.id.textEVSEMaxCurrent)
+
                     Sid.CCSEVSEPresentCurrent -> tv = findViewById<TextView?>(R.id.textEVSEPresentCurrent)
+
                     Sid.CCSEVSECurrentLimitReached -> {
                         tv = findViewById<TextView?>(R.id.textEVSECurrentLimitReached)
                         value = field.getValue().toInt()
@@ -492,7 +514,7 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
         /* Todo
          Add unaliased settings for BCB tester fields in _FieldsPh2, and make tester logic here
          use the formal ECU settings
-     */
+         */
         const val DefaultFormatTemperature: String = "%3.0f"
         const val DefaultFormatBalancing: String = "%02X"
     }

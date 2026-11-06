@@ -38,11 +38,7 @@ class AppSectionsPagerAdapter(fm: FragmentManager) : FragmentPagerAdapter(fm, BE
         fragments.add(CustomFragment()) // 2
     }
 
-    override fun getItem(i: Int): Fragment {
-        return fragments.get(i)
-    }
+    override fun getItem(i: Int): Fragment = fragments.get(i)
 
-    override fun getCount(): Int {
-        return fragments.size
-    }
+    override fun getCount(): Int = fragments.size
 }

@@ -32,7 +32,7 @@ import lu.fisch.awt.Polygon
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
 /**
- * 
+ *
  * @author robertfisch
  */
 open class Tacho : Drawable {
@@ -61,8 +61,8 @@ open class Tacho : Drawable {
 
     override fun draw(g: Graphics) {
         // clean the surface
-        //g.setColor(Color.WHITE);
-        //g.fillRect(0,0,getWidth(),getHeight());
+        // g.setColor(Color.WHITE);
+        // g.fillRect(0,0,getWidth(),getHeight());
         // background
         g.setColor(background)
         g.fillRect(x, y, width, height)
@@ -75,19 +75,21 @@ open class Tacho : Drawable {
 
         val alpha = (360 - angle) / 2.0
 
-
         // determine the rayon to be used
         var rayon = 0.0
-        if (angle >= 180) rayon = min(width / 2.0, height / (1 + sin(mkRad(90 - alpha)))) - padding
-        else rayon = min((width / 2) / cos(mkRad(90 - angle / 2)), height.toDouble()) - padding
+        if (angle >= 180) {
+            rayon = min(width / 2.0, height / (1 + sin(mkRad(90 - alpha)))) - padding
+        } else {
+            rayon = min((width / 2) / cos(mkRad(90 - angle / 2)), height.toDouble()) - padding
+        }
         // determine center point
         val center = Point(x + (width / 2), y + (rayon + padding).toInt())
 
-        //g.setColor(Color.BLACK);
+        // g.setColor(Color.BLACK);
         g.setColor(foreground)
         g.drawRect(x, y, width, height)
         // draw the frame
-        //g.setColor(Color.GRAY_DARK);
+        // g.setColor(Color.GRAY_DARK);
         g.setColor(intermediate)
         var ax: Double
         var ay: Double
@@ -96,7 +98,7 @@ open class Tacho : Drawable {
         // draw right arm
         ax = center.x + rayon * cos(mkRad(-90 + alpha))
         ay = center.y - rayon * sin(mkRad(-90 + alpha))
-        //g.drawLine(center.x,center.y,(int)ax,(int)ay);
+        // g.drawLine(center.x,center.y,(int)ax,(int)ay);
         // draw arc
         var i = -90 + alpha
         while (i <= 360 - 90 - alpha) {
@@ -110,17 +112,17 @@ open class Tacho : Drawable {
         // draw left arm
         ax = center.x + rayon * cos(mkRad(-90 - alpha))
         ay = center.y - rayon * sin(mkRad(-90 - alpha))
-        //g.drawLine(center.x,center.y,(int)ax,(int)ay);
+        // g.drawLine(center.x,center.y,(int)ax,(int)ay);
         // draw last chunk of arc
         g.drawLine(ax.toInt(), ay.toInt(), bx.toInt(), by.toInt())
         // draw the labels
         g.setColor(foreground)
-        //g.setColor(Color.BLACK);
+        // g.setColor(Color.BLACK);
         val dist = 360 - 2 * alpha
         var actual = min
         // draw the minor ticks
         if (minorTicks > 0 || majorTicks > 0) {
-            //g.setColor(Color.GRAY_DARK);
+            // g.setColor(Color.GRAY_DARK);
             g.setColor(intermediate)
             var toTicks = minorTicks
             if (toTicks == 0) toTicks = majorTicks
@@ -169,25 +171,25 @@ open class Tacho : Drawable {
         val angleDiff = 5.0
         p.addPoint(
             center.x,
-            center.y
+            center.y,
         )
         p.addPoint(
             (center.x + (needleLength - pointerLength) * cos(mkRad(rota + angleDiff))).toInt(),
-            (center.y + (needleLength - pointerLength) * sin(mkRad(rota + angleDiff))).toInt()
+            (center.y + (needleLength - pointerLength) * sin(mkRad(rota + angleDiff))).toInt(),
         )
         p.addPoint(
             (center.x + needleLength * cos(mkRad(rota))).toInt(),
-            (center.y + needleLength * sin(mkRad(rota))).toInt()
+            (center.y + needleLength * sin(mkRad(rota))).toInt(),
         )
         p.addPoint(
             (center.x + (needleLength - pointerLength) * cos(mkRad(rota - angleDiff))).toInt(),
-            (center.y + (needleLength - pointerLength) * sin(mkRad(rota - angleDiff))).toInt()
+            (center.y + (needleLength - pointerLength) * sin(mkRad(rota - angleDiff))).toInt(),
         )
         g.fillPolygon(p)
         // draw the value
         if (isShowValue) {
             if (field != null) {
-                //g.setTextSize(Math.min(width / 7, 40));
+                // g.setTextSize(Math.min(width / 7, 40));
                 g.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 22f, Resources.getSystem().displayMetrics))
                 val text = (field?.let { f -> String.format("%." + f.decimals.toString() + "f", f.getValue()) } ?: "")
                 val tw = g.stringWidth(text)
@@ -195,22 +197,22 @@ open class Tacho : Drawable {
                 val tx = center.x - tw / 2 - 3
                 val ty = center.y + th
                 g.setColor(background)
-                //g.setColor(Color.WHITE);
+                // g.setColor(Color.WHITE);
                 g.fillRect(tx - 1, ty - th, tw + 7, th + 5)
-                //g.setColor(Color.BLACK);
-                //g.drawRect(tx - 1, ty - th, tw + 7, th +5);
+                // g.setColor(Color.BLACK);
+                // g.drawRect(tx - 1, ty - th, tw + 7, th +5);
                 g.setColor(foreground)
-                //g.setColor(Color.GREEN_DARK);
+                // g.setColor(Color.GREEN_DARK);
                 g.drawString(text, tx, ty)
             }
         }
         // draw the title
         if (title != null && title != "") {
-            //g.setColor(Color.BLUE);
+            // g.setColor(Color.BLUE);
             g.setTextSize(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 14f, Resources.getSystem().displayMetrics))
-            //g.setTextSize(20);
+            // g.setTextSize(20);
             val tw = g.stringWidth(title)
-            //int th = g.stringHeight(title);
+            // int th = g.stringHeight(title);
             val tx = x + width / 2 - tw / 2
             val ty = y + height - 8
             g.drawString(title, tx, ty)
@@ -226,22 +228,25 @@ open class Tacho : Drawable {
         set(newValue) {
             var clamped = newValue
             if (autoRange) {
-                if (clamped < min) min = clamped
-                else if (clamped > max) max = clamped
+                if (clamped < min) {
+                    min = clamped
+                } else if (clamped > max) {
+                    max = clamped
+                }
             } else {
-                if (clamped < min) clamped = min
-                else if (clamped > max) clamped = max
+                if (clamped < min) {
+                    clamped = min
+                } else if (clamped > max) {
+                    clamped = max
+                }
             }
             super.value = clamped
         }
 
-
     /* --------------------------------
      * Serialization
      \ ------------------------------ */
-    override fun dataToJson(): String? {
-        return ""
-    }
+    override fun dataToJson(): String? = ""
 
     override fun dataFromJson(json: String?) {
     }

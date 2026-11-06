@@ -40,12 +40,14 @@ class CustomFragment : Fragment() {
             if (a != null) {
                 button.text = a.title
 
-                //int drawableId = getResources().getIdentifier(a.getDrawable(), "id",MainActivity.getInstance().getApplicationContext().getPackageName());
-                val icon = this.resources.getDrawable(a.drawable) //drawableId);
+                // int drawableId = getResources().getIdentifier(a.getDrawable(), "id",MainActivity.getInstance().getApplicationContext().getPackageName());
+                val icon = this.resources.getDrawable(a.drawable) // drawableId);
                 button.setCompoundDrawablesWithIntrinsicBounds(icon, null, null, null)
                 activateButton(root, buttonId, a.classOf)
                 button.visibility = View.VISIBLE
-            } else button.visibility = View.INVISIBLE
+            } else {
+                button.visibility = View.INVISIBLE
+            }
         }
     }
 

@@ -30,15 +30,20 @@ class DeviceFactory(
         val address = settings.deviceAddress
         return when (settings.deviceType) {
             "Bob Due", "CanSee" -> Kind.CAN_SEE
+
             "ELM327", "ELM327Wifi", "ELM327Ble", "USB" -> when {
                 address?.startsWith(BleTransport.ADDRESS_PREFIX) == true -> Kind.ELM327_BLE
+
                 address?.startsWith(UsbTransport.ADDRESS_PREFIX) == true -> Kind.ELM327_USB
+
                 settings.deviceType == "ELM327Wifi" ||
                     address?.startsWith(WifiTransport.ADDRESS_PREFIX) == true -> Kind.ELM327_WIFI
+
                 else -> Kind.ELM327_BLUETOOTH
             }
 
             "ELM327Http", "Http" -> Kind.HTTP
+
             else -> Kind.NONE
         }
     }

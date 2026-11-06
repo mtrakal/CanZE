@@ -26,7 +26,5 @@ import android.graphics.Point
  * Created by robertfisch on 14.08.2015.
  */
 class Rectangle(private val x: Int, private val y: Int, private val width: Int, private val height: Int) {
-    fun contains(p: Point): Boolean {
-        return x <= p.x && p.x <= x + width && y <= p.y && p.y <= y + height
-    }
+    fun contains(p: Point): Boolean = x <= p.x && p.x <= x + width && y <= p.y && p.y <= y + height
 }

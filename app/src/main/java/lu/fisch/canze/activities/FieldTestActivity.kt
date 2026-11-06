@@ -31,10 +31,13 @@ import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 
-class FieldTestActivity : CanzeActivity(), FieldListener, DebugListener {
-    //private static final String SID_11 = "7ec.623451.24"; // Total Hydraulic brake wheels torque request
-    //private static final String SID_12 = "7ec.623455.24";
-    //private static final String SID_13 = "7ec.623457.24";
+class FieldTestActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
+    // private static final String SID_11 = "7ec.623451.24"; // Total Hydraulic brake wheels torque request
+    // private static final String SID_12 = "7ec.623455.24";
+    // private static final String SID_13 = "7ec.623457.24";
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_fieldtest)
@@ -46,9 +49,9 @@ class FieldTestActivity : CanzeActivity(), FieldListener, DebugListener {
         addField(SID_2)
         addField(SID_3)
         addField(SID_4)
-        //addField(SID_11);
-        //addField(SID_12);
-        //addField(SID_13);
+        // addField(SID_11);
+        // addField(SID_12);
+        // addField(SID_13);
     }
 
     // This is the event fired as soon as this the registered fields are
@@ -103,11 +106,11 @@ class FieldTestActivity : CanzeActivity(), FieldListener, DebugListener {
         private const val SID_1 = "77e.623025.24" // PEBTorque ==>>> total torque, positive or negative, on the motor axle
         private const val SID_2 = "7ec.622247.24" // Minimum effective torque that can be requested to the electrical motor (EM) ==> this is the blue bar, negative value
 
-        //private static final String SID_2 = "7ec.622243.24"; // Final effective torque request to the electric motor (EM) ==> Same but only braking, becomes -2048 when not braking/coasting
+        // private static final String SID_2 = "7ec.622243.24"; // Final effective torque request to the electric motor (EM) ==> Same but only braking, becomes -2048 when not braking/coasting
         private const val SID_3 = "7ec.62202e.24" // Pedal
 
-        //private static final String SID_3 = "7ec.622246.24"; // Electrical motor (EM) maximum effective torque available ==> not usable
-        //private static final String SID_4 = "7ec.622245.24"; // Limited electrical motor (EM) effective torque setpoint
+        // private static final String SID_3 = "7ec.622246.24"; // Electrical motor (EM) maximum effective torque available ==> not usable
+        // private static final String SID_4 = "7ec.622245.24"; // Limited electrical motor (EM) effective torque setpoint
         private const val SID_4 = "7bc.624b7d.28" // Total Hydraulic brake wheels torque request
     }
 }

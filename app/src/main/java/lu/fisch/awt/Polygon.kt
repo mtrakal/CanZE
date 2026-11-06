@@ -36,11 +36,7 @@ class Polygon {
         points.add(Point(x, y))
     }
 
-    fun size(): Int {
-        return points.size
-    }
+    fun size(): Int = points.size
 
-    fun get(index: Int): Point {
-        return points.get(index)
-    }
+    fun get(index: Int): Point = points.get(index)
 }

@@ -45,15 +45,12 @@ import lu.fisch.canze.domain.logging.Logger
  * Bluetooth Low Energy transport for BLE ELM327 dongles (Vgate iCar Pro BLE, Veepeak BLE,
  * vLinker, most "BLE 4.0" clones). These are not paired, they are found by a scan and
  * addressed as "BLE:AA:BB:CC:DD:EE:FF".
- * 
+ *
  * GATT is asynchronous, the ELM327 driver is not: every step of the connect sequence and every
  * written packet waits for its callback.
  */
 @SuppressLint("MissingPermission") // BLUETOOTH_CONNECT is requested by MainActivity, SecurityException is caught
-class BleTransport @JvmOverloads constructor(
-    address: String?,
-    private val logger: Logger = AppLog,
-) : ElmTransport {
+class BleTransport @JvmOverloads constructor(address: String?, private val logger: Logger = AppLog) : ElmTransport {
     private val macAddress: String
 
     @Volatile
@@ -205,10 +202,11 @@ class BleTransport @JvmOverloads constructor(
                 ?: return fail("notify characteristic disappeared")
             writeCharacteristic = g.getService(channel.write.service)?.getCharacteristic(channel.write.uuid)
                 ?: return fail("write characteristic disappeared")
-            writeType = if ((channel.write.properties and BleUart.PROPERTY_WRITE_NO_RESPONSE) != 0)
+            writeType = if ((channel.write.properties and BleUart.PROPERTY_WRITE_NO_RESPONSE) != 0) {
                 BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
-            else
+            } else {
                 BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+            }
 
             if (!enableNotifications(g, notifyCharacteristic)) return fail("enabling notifications failed")
 
@@ -237,10 +235,11 @@ class BleTransport @JvmOverloads constructor(
         val descriptor = characteristic.getDescriptor(BleUart.CLIENT_CHARACTERISTIC_CONFIG)
             ?: return true // nothing to configure, notifications may just work
 
-        val value = if ((characteristic.properties and BleUart.PROPERTY_NOTIFY) != 0)
+        val value = if ((characteristic.properties and BleUart.PROPERTY_NOTIFY) != 0) {
             BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
-        else
+        } else {
             BluetoothGattDescriptor.ENABLE_INDICATION_VALUE
+        }
         startStep()
         val started: Boolean
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

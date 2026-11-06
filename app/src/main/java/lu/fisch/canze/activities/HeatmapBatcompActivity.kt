@@ -35,10 +35,13 @@ import lu.fisch.canze.interfaces.FieldListener
 /**
  * Heatmap by jeroen on 27-10-15.
  */
-class HeatmapBatcompActivity : CanzeActivity(), FieldListener, DebugListener {
+class HeatmapBatcompActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     private var mean = 0.0
     private val lastVal = doubleArrayOf(0.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0, 15.0)
-    private val lastCell = 12 //4;
+    private val lastCell = 12 // 4;
 
     @ColorInt
     private var baseColor = 0
@@ -46,7 +49,7 @@ class HeatmapBatcompActivity : CanzeActivity(), FieldListener, DebugListener {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        //setContentView(MainActivity.isZOE() ? R.layout.activity_heatmap_batcomp : R.layout.activity_heatmap_batcomp2);
+        // setContentView(MainActivity.isZOE() ? R.layout.activity_heatmap_batcomp : R.layout.activity_heatmap_batcomp2);
         setContentView(R.layout.activity_heatmap_batcomp)
 
         val typedValue = TypedValue()
@@ -58,9 +61,9 @@ class HeatmapBatcompActivity : CanzeActivity(), FieldListener, DebugListener {
 
     override fun initListeners() {
         MainActivity.getInstance().setDebugListener(this)
-        //if(MainActivity.isZOE()) {
+        // if(MainActivity.isZOE()) {
         //    lastCell = 12;
-        //}
+        // }
         for (i in 1..lastCell) {
             val sid = Sid.Preamble_CompartmentTemperatures + (8 + i * 24) // remember, first is pos 32, i starts s at 1
             addField(sid, 5000)
@@ -107,9 +110,14 @@ class HeatmapBatcompActivity : CanzeActivity(), FieldListener, DebugListener {
     @ColorInt
     private fun makeColor(delta: Int): Int {
         var delta = delta
+
         @ColorInt val color = baseColor
 
-        if (delta > 62) delta = 62 else if (delta < -62) delta = -62
+        if (delta > 62) {
+            delta = 62
+        } else if (delta < -62) {
+            delta = -62
+        }
 
         if (dark) {
             if (delta > 0) {

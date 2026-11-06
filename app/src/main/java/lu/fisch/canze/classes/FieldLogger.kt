@@ -17,8 +17,8 @@ import lu.fisch.canze.domain.logging.AppLog
  */
 class FieldLogger private constructor() {
     /* ****************************
-         * Datalogger stuff
-         * ****************************/
+     * Datalogger stuff
+     * ****************************/
     private var sdf = SimpleDateFormat(MainActivity.getStringSingle(R.string.format_YMDHMS), Locale.US)
     private var firstLog = true
     private var logFile: File? = null
@@ -60,7 +60,7 @@ class FieldLogger private constructor() {
         }
 
         try {
-            //BufferedWriter for performance, true to set append to file flag
+            // BufferedWriter for performance, true to set append to file flag
             val fileWriter = FileWriter(logFile, true)
             val bufferedWriter = BufferedWriter(FileWriter(logFile, true))
 
@@ -80,7 +80,7 @@ class FieldLogger private constructor() {
 
     /**
      * Appends a line of text to the log file
-     * 
+     *
      * @param text the text line. A CR will be added automatically
      */
     fun log(text: String?) {
@@ -101,8 +101,8 @@ class FieldLogger private constructor() {
 
     companion object {
         /* ****************************
-     * Singleton stuff
-     * ****************************/
+         * Singleton stuff
+         * ****************************/
         @JvmField
         val instance: FieldLogger = FieldLogger()
     }

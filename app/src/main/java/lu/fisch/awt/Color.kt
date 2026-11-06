@@ -43,7 +43,6 @@ class Color {
 
     constructor()
 
-
     constructor(red: Int, green: Int, blue: Int) {
         this.alpha = 0xff
         this.red = red
@@ -124,16 +123,18 @@ class Color {
                 } else {
                     i = java.lang.Long.decode(nm)
                 }
-                if (i < 0x1000000) return Color(
-                    ((i shr 16) and 0xFFL).toInt(),
-                    ((i shr 8) and 0xFFL).toInt(),
-                    (i and 0xFFL).toInt()
-                )
+                if (i < 0x1000000) {
+                    return Color(
+                        ((i shr 16) and 0xFFL).toInt(),
+                        ((i shr 8) and 0xFFL).toInt(),
+                        (i and 0xFFL).toInt(),
+                    )
+                }
                 return Color(
                     ((i shr 24) and 0xFFL).toInt(),
                     ((i shr 16) and 0xFFL).toInt(),
                     ((i shr 8) and 0xFFL).toInt(),
-                    (i and 0xFFL).toInt()
+                    (i and 0xFFL).toInt(),
                 )
             } catch (e: NumberFormatException) {
                 return Color(0xff, 0x0, 0xff)
