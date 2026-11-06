@@ -34,6 +34,7 @@ import java.io.OutputStream
 import java.security.InvalidParameterException
 import java.util.UUID
 import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.BluetoothEvent
 
 /**
@@ -58,9 +59,12 @@ class BluetoothManager private constructor() {
     private var connectRetries = 0
     private var retry = true
 
-    private fun debug(text: String?) {
-        MainActivity.debug(this.javaClass.simpleName + ": " + text)
-    }
+    // same text as before ("BluetoothManager: ..."), now with a level
+    private fun logD(text: String?) = AppLog.d(LOG_PREFIX + text)
+
+    private fun logI(text: String?) = AppLog.i(LOG_PREFIX + text)
+
+    private fun logW(text: String?) = AppLog.w(LOG_PREFIX + text)
 
     val hardwareState: Int
         /**
@@ -150,7 +154,7 @@ class BluetoothManager private constructor() {
     private fun privateConnect(bluetoothAddress: String?, secure: Boolean, retries: Int) {
         synchronized(retryLock) {
             if (retryThread?.isAlive == true) {
-                debug("BT: aborting connect (another one is in progress ...)")
+                logI("BT: aborting connect (another one is in progress ...)")
                 return
             }
         }
@@ -167,7 +171,7 @@ class BluetoothManager private constructor() {
 
                 if (bluetoothSocket?.isConnected == true) {
                     try {
-                        debug("Closing previous socket")
+                        logI("Closing previous socket")
                         // bluetoothSocket.close();
                         closeSocketAndclearFileDescriptor()
                         bluetoothSocket = null
@@ -180,38 +184,38 @@ class BluetoothManager private constructor() {
                 bluetoothEvent?.onBeforeConnect()
 
                 // set up a pointer to the remote node using it's address.
-                debug("Get remote device: " + bluetoothAddress)
+                logD("Get remote device: " + bluetoothAddress)
                 val adapter = bluetoothAdapter
                 if (adapter == null) {
-                    debug("BluetoothManager.connect: no Bluetooth adapter")
+                    logW("BluetoothManager.connect: no Bluetooth adapter")
                     return
                 }
                 val device = adapter.getRemoteDevice(bluetoothAddress)
 
                 try {
                     // discovery is resource intensive and makes connects fail, so make sure it is stopped
-                    debug("Cancel discovery")
+                    logD("Cancel discovery")
                     bluetoothAdapter.cancelDiscovery()
 
                     // try the different socket types until one connects
                     for (socketType in socketTypeOrder(secure)) {
                         try {
-                            debug("Create new socket (" + SOCKET_TYPE_NAMES[socketType] + ")")
+                            logI("Create new socket (" + SOCKET_TYPE_NAMES[socketType] + ")")
                             bluetoothSocket = createBluetoothSocket(device, socketType)
-                            debug("Connect the socket")
+                            logI("Connect the socket")
                             bluetoothSocket?.connect()
                             lastWorkingSocketType = socketType
-                            debug("Socket connected (" + SOCKET_TYPE_NAMES[socketType] + ")")
+                            logI("Socket connected (" + SOCKET_TYPE_NAMES[socketType] + ")")
                             break
                         } catch (e: IOException) {
-                            debug("Socket connect failed (" + SOCKET_TYPE_NAMES[socketType] + "): " + e.message)
+                            logW("Socket connect failed (" + SOCKET_TYPE_NAMES[socketType] + "): " + e.message)
                             closeSocketAndclearFileDescriptor()
                             bluetoothSocket = null
                         }
                     }
                     if (bluetoothSocket == null) throw IOException("no socket type could connect")
 
-                    debug("Connect the streams")
+                    logI("Connect the streams")
                     // init with null
                     inputStream = null
                     outputStream = null
@@ -226,30 +230,30 @@ class BluetoothManager private constructor() {
 
                     // stop here and return if everything went well
                     if (inputStream != null && outputStream != null) {
-                        debug("Connected")
+                        logI("Connected")
                         return
                     }
                 } catch (e: IOException) {
-                    debug("Connect failed: " + e.message)
+                    logW("Connect failed: " + e.message)
                 } catch (e: SecurityException) {
                     // BLUETOOTH_CONNECT not granted (Android 12+)
-                    debug("Connect failed, missing Bluetooth permission: " + e.message)
+                    logW("Connect failed, missing Bluetooth permission: " + e.message)
                 }
             }
             // if we reach this line, something went wrong and no connection has been established
-            debug("Something went wrong")
-            if (bluetoothAddress == null || bluetoothAddress.isEmpty()) debug("No device address given")
-            else if (this.hardwareState == STATE_BLUETOOTH_NOT_ACTIVE) debug("Bluetooth not active")
+            logW("Something went wrong")
+            if (bluetoothAddress == null || bluetoothAddress.isEmpty()) logW("No device address given")
+            else if (this.hardwareState == STATE_BLUETOOTH_NOT_ACTIVE) logW("Bluetooth not active")
 
             if (bluetoothSocket != null)  // try {
-                debug("Closing socket again ...")
+                logI("Closing socket again ...")
             // bluetoothSocket.close();
             closeSocketAndclearFileDescriptor()
 
             // } catch (IOException e) {
             //     e.printStackTrace();
             // }
-            debug(retries.toString() + " tries left")
+            logD(retries.toString() + " tries left")
             if (retries != RETRIES_NONE) {
                 // avoid thread state mismatches
                 synchronized(retryLock) {
@@ -257,7 +261,7 @@ class BluetoothManager private constructor() {
                         if (retryThread != null) {
                             retryThread?.interrupt()
                         }
-                        debug("Starting new try")
+                        logI("Starting new try")
                         retryThread = Thread(object : Runnable {
                             override fun run() {
                                 try {
@@ -279,8 +283,8 @@ class BluetoothManager private constructor() {
                             // do nothing
                         }
                     } else {
-                        debug("Another try is still running --> abort this one")
-                        debug("Alive: " + retryThread?.isAlive)
+                        logD("Another try is still running --> abort this one")
+                        logD("Alive: " + retryThread?.isAlive)
                     }
                 }
             }
@@ -297,11 +301,11 @@ class BluetoothManager private constructor() {
             retry = false
 
             if (retryThread?.isAlive == true) {
-                debug("Waiting for retry-thread to stop ...")
+                logD("Waiting for retry-thread to stop ...")
                 retryThread?.join()
             }
 
-            debug("Closing socket")
+            logI("Closing socket")
             // close the socket
             if (bluetoothSocket != null)  // bluetoothSocket.close();
                 closeSocketAndclearFileDescriptor()
@@ -309,7 +313,7 @@ class BluetoothManager private constructor() {
             // execute attached event
             bluetoothEvent?.onAfterDisconnect()
 
-            debug("Closed")
+            logI("Closed")
             // } catch (IOException e) {
             //     e.printStackTrace();
         } catch (e: InterruptedException) {
@@ -332,13 +336,13 @@ class BluetoothManager private constructor() {
                 if (outputStream != null) {
                     outputStream?.write(msgBuffer)
                 } else {
-                    MainActivity.debug("BluetoothManager.write: outputStream is null")
+                    AppLog.d("BluetoothManager.write: outputStream is null")
                 }
             } catch (e: IOException) {
-                MainActivity.debug("BT: Error sending > " + e.message)
+                AppLog.d("BT: Error sending > " + e.message)
             }
         } else {
-            MainActivity.debug("Write failed! Socket is closed ... M = " + message)
+            AppLog.d("Write failed! Socket is closed ... M = " + message)
         }
     }
 
@@ -409,6 +413,7 @@ class BluetoothManager private constructor() {
     }
 
     companion object {
+        private const val LOG_PREFIX = "BluetoothManager: "
         /* --------------------------------
      * Sigleton stuff
      \ ------------------------------ */
