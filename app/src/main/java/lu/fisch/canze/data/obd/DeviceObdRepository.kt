@@ -1,15 +1,23 @@
 package lu.fisch.canze.data.obd
 
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.withContext
+import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.actors.Fields
+import lu.fisch.canze.actors.Frame
+import lu.fisch.canze.actors.Frames
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
+import lu.fisch.canze.domain.obd.FrameId
 import lu.fisch.canze.domain.obd.ObdRepository
+import lu.fisch.canze.domain.obd.ObdResponse
 import lu.fisch.canze.interfaces.FieldListener
 
 /**
@@ -25,6 +33,8 @@ class DeviceObdRepository(
     private val device: () -> Device?,
     private val findField: (String) -> Field? = { Fields.instance.getBySID(it) },
     private val logger: Logger = AppLog,
+    private val findFrame: (FrameId) -> Frame? = ::definedOrAdHocFrame,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : ObdRepository {
 
     /** How many collected flows of this repository poll each field. */
@@ -70,6 +80,22 @@ class DeviceObdRepository(
         }
     }.conflate()
 
+    override suspend fun request(frame: FrameId, pausePoller: Boolean, updateFields: Boolean): ObdResponse =
+        withContext(io) {
+            val poller = device() ?: return@withContext ObdResponse.Error("no device")
+            val target = findFrame(frame)
+                ?: return@withContext ObdResponse.Error("unknown frame " + Integer.toHexString(frame.canId) + "." + frame.responseId)
+            val message = if (pausePoller) poller.injectRequest(target) else poller.requestFrame(target)
+            when {
+                message == null -> ObdResponse.Error("no answer")
+                message.isError -> ObdResponse.Error(message.getError() ?: "")
+                else -> {
+                    if (updateFields) message.onMessageCompleteEvent()
+                    ObdResponse.Data(message.getData())
+                }
+            }
+        }
+
     private fun register(poller: Device?, field: Field, intervalMs: Int) {
         synchronized(registrations) { registrations[field] = (registrations[field] ?: 0) + 1 }
         poller?.addActivityField(field, intervalMs)
@@ -87,5 +113,12 @@ class DeviceObdRepository(
     private companion object {
         /** responseId of fields a car type does not have (see `CanzeActivity.addField`). */
         const val NOT_AVAILABLE = "999999"
+
+        /** The frame from the car's definitions, else (with a response id) one for the sending ECU. */
+        fun definedOrAdHocFrame(id: FrameId): Frame? {
+            val responseId = id.responseId ?: return Frames.instance.getById(id.canId)
+            return Frames.instance.getById(id.canId, responseId)
+                ?: Ecus.instance.getByFromId(id.canId)?.let { Frame(id.canId, 0, it, responseId, null) }
+        }
     }
 }

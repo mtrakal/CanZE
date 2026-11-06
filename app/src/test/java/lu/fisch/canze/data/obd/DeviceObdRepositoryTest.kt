@@ -12,6 +12,8 @@ import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.logging.RecordingLogger
+import lu.fisch.canze.domain.obd.FrameId
+import lu.fisch.canze.domain.obd.ObdResponse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -22,6 +24,15 @@ class DeviceObdRepositoryTest {
     private class FakeDevice : Device() {
         val polled = java.util.Collections.synchronizedList(mutableListOf<String>())
         val removed = java.util.Collections.synchronizedList(mutableListOf<String>())
+        val events = mutableListOf<String>()
+        var answer: (Frame) -> Message = { Message(it, "", true) }
+
+        override val isConnected: Boolean
+            get() = false
+
+        override fun stopAndJoin() {
+            events += "stopAndJoin"
+        }
 
         override fun addActivityField(field: Field, interval: Int) {
             polled += "${field.sID}@$interval"
@@ -33,7 +44,10 @@ class DeviceObdRepositoryTest {
 
         override fun requestFreeFrame(frame: Frame): Message = throw UnsupportedOperationException()
 
-        override fun requestIsoTpFrame(frame: Frame): Message = throw UnsupportedOperationException()
+        override fun requestIsoTpFrame(frame: Frame): Message {
+            events += "request ${frame.responseId}"
+            return answer(frame)
+        }
 
         override fun initDevice(toughness: Int) = false
 
@@ -46,7 +60,10 @@ class DeviceObdRepositoryTest {
     private val missing = field("7ec.999999.0", "999999")
     private val fields = listOf(soc, temperature, missing).associateBy { it.sID }
     private val device = FakeDevice()
-    private val repository = DeviceObdRepository({ device }, { fields[it.lowercase()] }, RecordingLogger())
+    private val frames = mapOf(FrameId(0x7ec, "622002") to frame)
+    private val repository = DeviceObdRepository(
+        { device }, { fields[it.lowercase()] }, RecordingLogger(), { frames[it] }, Dispatchers.Unconfined,
+    )
 
     private fun field(sid: String, responseId: String) =
         Field(sid, frame, 24, 31, 1.0, 0, 0, "%", responseId, 0, sid, "")
@@ -120,5 +137,52 @@ class DeviceObdRepositoryTest {
         second.cancel()
         waitUntil { device.removed.size == 2 }
         assertEquals(setOf("7ec.622002.24", "7ec.622002.32"), device.removed.toSet())
+    }
+
+    @Test
+    fun request_pausesThePollerAroundTheRequestAndReturnsTheData() = runBlocking {
+        device.answer = { Message(it, "6220022a", false) }
+
+        val response = repository.request(FrameId(0x7ec, "622002"))
+
+        assertEquals(ObdResponse.Data("6220022a"), response)
+        // the poller is started again afterwards (initConnection, not connected here)
+        assertEquals(listOf("stopAndJoin", "request 622002"), device.events)
+    }
+
+    @Test
+    fun request_withThePollerAlreadyStopped_leavesThePollerAlone() = runBlocking {
+        device.answer = { Message(it, "6220022a", false) }
+
+        repository.request(FrameId(0x7ec, "622002"), pausePoller = false)
+
+        assertEquals(listOf("request 622002"), device.events)
+    }
+
+    @Test
+    fun request_updateFields_decodesTheAnswerIntoTheFrameFields() = runBlocking {
+        frame.addField(soc)
+        device.answer = { Message(it, "6220022a", false) }
+
+        repository.request(FrameId(0x7ec, "622002"), updateFields = true)
+
+        assertEquals(42.0, soc.getValue(), 0.0)
+    }
+
+    @Test
+    fun request_errorsAndNegativeResponsesAreErrors() = runBlocking {
+        device.answer = { Message(it, "-E-timeout", true) }
+        assertEquals(ObdResponse.Error("-E-timeout"), repository.request(FrameId(0x7ec, "622002")))
+
+        device.answer = { Message(it, "7f2231", false) }
+        assertEquals(ObdResponse.Error("-E-Message.isotp.startswith7f"), repository.request(FrameId(0x7ec, "622002")))
+    }
+
+    @Test
+    fun request_withoutDeviceOrFrame_isAnError() = runBlocking {
+        assertEquals(ObdResponse.Error("unknown frame 7ec.629999"), repository.request(FrameId(0x7ec, "629999")))
+
+        val noDevice = DeviceObdRepository({ null }, { null }, RecordingLogger(), { frame }, Dispatchers.Unconfined)
+        assertEquals(ObdResponse.Error("no device"), noDevice.request(FrameId(0x7ec, "622002")))
     }
 }

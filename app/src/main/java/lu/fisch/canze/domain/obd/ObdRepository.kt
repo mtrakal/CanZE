@@ -15,6 +15,20 @@ interface ObdRepository {
      */
     fun observe(fieldSids: List<String>, intervalMs: Int = INTERVAL_FRAME_RATE): Flow<Map<String, Double>>
 
+    /**
+     * Sends one request and returns the answer (diagnostics, firmware versions, reading all data).
+     * Runs on a background thread.
+     *
+     * [pausePoller]: stop the poller for the request and start it again afterwards. Pass false when
+     * the screen has stopped the poller itself for a series of requests.
+     * [updateFields]: decode a successful answer into the fields of the frame (their listeners and
+     * [observe] flows get the new values).
+     *
+     * A frame that is not defined for the car but has a response id is built on the fly for the
+     * ECU sending on [FrameId.canId] (e.g. writing values).
+     */
+    suspend fun request(frame: FrameId, pausePoller: Boolean = true, updateFields: Boolean = false): ObdResponse
+
     companion object {
         /** Poll a field as often as its frame is sent (same as `Device.INTERVAL_ASAP`). */
         const val INTERVAL_FRAME_RATE: Int = 0

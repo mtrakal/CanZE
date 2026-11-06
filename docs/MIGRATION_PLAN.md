@@ -163,7 +163,13 @@ data/          Repository (ObdRepository, SettingsRepository, …), implementace
       sledovaný dvěma flow zůstane v pollingu do konce posledního. `Device.addActivityField` /
       `removeActivityField` jsou `open` (testy). Zařízení se čte při startu kolekce (nové zařízení po
       změně nastavení dostane fieldy při další kolekci – jako `initListeners`).
-- [ ] **3.2** `ObdRepository.request(frame)` (suspend, jednorázový dotaz – pro DTC, firmware, AllData).
+- [x] **3.2** `ObdRepository.request(frame)` (suspend, jednorázový dotaz – pro DTC, firmware, AllData).
+      Hotovo: `request(FrameId(canId, responseId), pausePoller = true, updateFields = false): ObdResponse`
+      (`Data(hex)` / `Error(reason)`), běží na `Dispatchers.IO`. `pausePoller` = `Device.injectRequest`
+      (zastaví poller, dotaz, znovu spustí); `false` pro obrazovky, které si poller zastavily samy
+      (DTC, firmware, AllData) = `requestFrame`. `updateFields` = `onMessageCompleteEvent` (dekóduje do
+      fieldů jako `FirmwareActivity.queryFrame`). Rámec z definic, jinak (s response id) postavený pro
+      ECU na `canId` (jako zápis v `TiresActivity`). Odpověď `7f…` je `Error`.
 - [ ] **3.3 [vzor]** UseCase vzor: `ObserveBatteryUseCase` (vrací doménový model, ne Field).
 - [ ] **3.4** UseCase pro každou obrazovku z tabulky fáze 4 (1 úloha = 1–2 use casy).
 - [ ] **3.5** `DtcRepository` (čtení/mazání DTC z `DtcActivity` logiky).
