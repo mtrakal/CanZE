@@ -15,6 +15,13 @@ interface ObdRepository {
      */
     fun observe(fieldSids: List<String>, intervalMs: Int = INTERVAL_FRAME_RATE): Flow<Map<String, Double>>
 
+    /**
+     * As [observe], but the fields stay polled when a screen clears its fields: application fields
+     * of the device, for Android Auto, which shows values while no phone screen is open.
+     */
+    fun observeInBackground(fieldSids: List<String>, intervalMs: Int): Flow<Map<String, Double>> =
+        observe(fieldSids, intervalMs)
+
     /** As [observe] for text fields (VIN, serial numbers): their text, "" while there is none. */
     fun observeText(fieldSids: List<String>, intervalMs: Int = INTERVAL_FRAME_RATE): Flow<Map<String, String>>
 

@@ -1,6 +1,10 @@
 package lu.fisch.canze
 
 import android.content.SharedPreferences
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
@@ -42,9 +46,28 @@ class AppContainer(
     val ecus: Ecus
         get() = Ecus.instance
 
+    private val deviceState = MutableStateFlow<Device?>(null)
+
     /** The configured dongle; null while none is configured. Set by `MainActivity.loadSettings`. */
-    @Volatile
-    var device: Device? = null
+    var device: Device?
+        get() = deviceState.value
+        set(value) {
+            deviceState.value = value
+        }
+
+    /** Counts the reloads of the field definitions (`Fields.load` creates new `Field` objects). */
+    private val definitionsState = MutableStateFlow(0)
+
+    /** The field definitions were loaded again: polling flows look their fields up again. */
+    fun definitionsReloaded() {
+        definitionsState.update { it + 1 }
+    }
+
+    /**
+     * [device], again after every [definitionsReloaded]: polling flows register their fields anew
+     * when the settings create a new device or reload the definitions.
+     */
+    val pollingTarget: Flow<Device?> = combine(deviceState, definitionsState) { device, _ -> device }
 
     val settings: SharedPreferences by lazy(settingsProvider)
 
@@ -54,7 +77,15 @@ class AppContainer(
         DeviceFactory(logger, messages, connectionRestart = { connectionManager.restart() })
     }
 
-    val obdRepository: ObdRepository by lazy { DeviceObdRepository(device = { device }, logger = logger) }
+    val obdRepository: ObdRepository by lazy {
+        DeviceObdRepository(
+            device = { device },
+            devices = pollingTarget,
+            logger = logger,
+            // MainActivity's own application field (speed for the safe driving mode) may have been among them
+            afterBackgroundFieldsRemoved = { MainActivity.getInstance().registerApplicationFields() },
+        )
+    }
 
     /** The car chosen in the settings (as last loaded by `MainActivity.loadSettings`). */
     val currentCar: () -> Car = { carFromCode(MainActivity.car) }

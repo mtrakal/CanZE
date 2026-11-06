@@ -242,6 +242,8 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             Ecus.instance.load()
             Frames.instance.load()
             fields.load()
+            // polling flows (Compose screens, Android Auto) look up the new Field objects
+            CanZeApplication.container.definitionsReloaded()
 
             if (device != null) {
                 // initialise the connection

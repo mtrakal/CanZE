@@ -20,8 +20,6 @@
 */
 package lu.fisch.canze.androidauto
 
-import android.os.Handler
-import android.os.Looper
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.model.Action
@@ -31,6 +29,7 @@ import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
 import java.util.Locale
 import kotlin.Any
 import kotlin.Array
@@ -41,13 +40,11 @@ import kotlin.String
 import kotlin.Suppress
 import kotlin.arrayOf
 import kotlin.concurrent.Volatile
+import kotlinx.coroutines.launch
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
-import lu.fisch.canze.actors.Field
-import lu.fisch.canze.actors.VirtualField
 import lu.fisch.canze.androidauto.AaDemoManager.DemoDataListener
 import lu.fisch.canze.classes.Sid
-import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.logging.AppLog
 
 /**
@@ -62,10 +59,6 @@ class CanZeCarScreen(carContext: CarContext) : Screen(carContext), DemoDataListe
     // Dynamic field values map - stores the SID values received so far (main thread only)
     private val fieldValues: MutableMap<String?, Double?> = HashMap<String?, Double?>()
 
-    // the fields registered with registeredDevice, by SID
-    private val registeredFields: MutableMap<String?, Field> = HashMap<String?, Field>()
-    private var registeredDevice: Device? = null
-
     // True once at least one real field value has been received from the device
     private var hasRealData = false
     private var connected = false
@@ -73,14 +66,6 @@ class CanZeCarScreen(carContext: CarContext) : Screen(carContext), DemoDataListe
 
     // SIDs to monitor (default or from Custom page)
     private var activeSids: Array<String>? = null
-
-    private val handler = Handler(Looper.getMainLooper())
-    private val refresh: Runnable = object : Runnable {
-        override fun run() {
-            refreshValues()
-            handler.postDelayed(this, REFRESH_INTERVAL.toLong())
-        }
-    }
 
     /**
      * Loads active SIDs based on user's Custom page selection.
@@ -262,19 +247,29 @@ class CanZeCarScreen(carContext: CarContext) : Screen(carContext), DemoDataListe
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 startedScreens++
-                handler.post(refresh)
             }
 
             override fun onStop(owner: LifecycleOwner) {
                 startedScreens--
-                handler.removeCallbacks(refresh)
             }
 
             override fun onDestroy(owner: LifecycleOwner) {
                 AaDemoManager.instance.removeListener(this@CanZeCarScreen)
-                unregisterFields()
             }
         })
+        // the shown fields stay polled (application fields, also on a new device) until the
+        // screen is destroyed, which cancels the scope
+        val container = CanZeApplication.container
+        lifecycleScope.launch {
+            container.obdRepository.observeInBackground(activeSids?.toList() ?: emptyList(), FIELD_INTERVAL)
+                .collect { onValues(it) }
+        }
+        lifecycleScope.launch {
+            container.connectionManager.state.collect {
+                connected = container.device?.isConnected == true
+                invalidateIfChanged()
+            }
+        }
     }
 
     /** Builds a Row using a label string resource and a format string resource with a double value.  */
@@ -305,61 +300,19 @@ class CanZeCarScreen(carContext: CarContext) : Screen(carContext), DemoDataListe
         return String.format(Locale.getDefault(), format, *args)
     }
 
-    /**
-     * Registers the shown fields with the current device (again, when MainActivity replaced the
-     * device or the fields), reads their values and redraws when something changed.
-     */
-    private fun refreshValues() {
-        try {
-            val device = MainActivity.device
-            val fields = MainActivity.fields
-            connected = device != null && device.isConnected
-            if (device != null && fields != null && activeSids != null) {
-                if (device !== registeredDevice) {
-                    unregisterFields()
-                    registeredDevice = device
-                }
-                val demo: Boolean = AaDemoManager.instance.isDemoActive
-                for (sid in activeSids) {
-                    val field = fields.getBySID(sid)
-                    if (field == null) continue
-                    if (registeredFields.get(sid) !== field) {
-                        // also registers the real fields a virtual field is computed from
-                        device.addApplicationField(field, FIELD_INTERVAL)
-                        registeredFields.put(sid, field)
-                    }
-                    val value = field.getValue()
-                    if (!demo && !java.lang.Double.isNaN(value)) {
-                        fieldValues.put(sid, value)
-                        hasRealData = true
-                    }
+    /** New values of the shown fields (main thread). */
+    private fun onValues(values: Map<String, Double>) {
+        connected = CanZeApplication.container.device?.isConnected == true
+        // demo values win while the demo runs; a field without a value yet keeps its last one
+        if (!AaDemoManager.instance.isDemoActive) {
+            for ((sid, value) in values) {
+                if (!value.isNaN()) {
+                    fieldValues[sid] = value
+                    hasRealData = true
                 }
             }
-        } catch (e: Exception) {
-            AppLog.w("CanZeCarScreen: refresh failed: " + e.message)
         }
         invalidateIfChanged()
-    }
-
-    private fun unregisterFields() {
-        val device = registeredDevice
-        if (device != null) {
-            for (field in registeredFields.values) {
-                if (field is VirtualField) {
-                    for (realField in field.fields) {
-                        device.removeApplicationField(realField)
-                    }
-                } else {
-                    device.removeApplicationField(field)
-                }
-            }
-            // MainActivity's own application fields (speed for the safe driving mode) may have
-            // been among them
-            val mainActivity = MainActivity.getInstance()
-            if (mainActivity != null) mainActivity.registerApplicationFields()
-        }
-        registeredFields.clear()
-        registeredDevice = null
     }
 
     /**
@@ -389,8 +342,6 @@ class CanZeCarScreen(carContext: CarContext) : Screen(carContext), DemoDataListe
     }
 
     companion object {
-        private const val REFRESH_INTERVAL = 1000
-
         // how often the device should query the fields shown in the car
         private const val FIELD_INTERVAL = 2000
 

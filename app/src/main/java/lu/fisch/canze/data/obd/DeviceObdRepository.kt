@@ -2,16 +2,21 @@ package lu.fisch.canze.data.obd
 
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Frames
+import lu.fisch.canze.actors.VirtualField
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
@@ -22,31 +27,49 @@ import lu.fisch.canze.interfaces.FieldListener
 
 /**
  * [ObdRepository] over the `Fields` definitions and the poller of the current [Device]: a collected
- * flow registers its fields with the device (`addActivityField`) and listens to their updates; when
- * the flow is cancelled it stops listening and unregisters the fields nobody else observes through
- * this repository.
+ * flow registers its fields with the device (`addActivityField`, or `addApplicationField` for
+ * [observeInBackground]) and listens to their updates; when the flow is cancelled it stops
+ * listening and unregisters the fields nobody else observes through this repository.
  *
- * The device is read when collection starts; a device created later (settings changed) gets the
- * fields once the flow is collected again, as with the screens' `initListeners`.
+ * With [devices] a flow registers its fields again on every emission (a new device, reloaded field
+ * definitions); without it (tests) the device is read when collection starts.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class DeviceObdRepository(
     private val device: () -> Device?,
     private val findField: (String) -> Field? = { Fields.instance.getBySID(it) },
     private val logger: Logger = AppLog,
     private val findFrame: (FrameId) -> Frame? = ::definedOrAdHocFrame,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val devices: Flow<Device?>? = null,
+    /** Runs after background (application) fields were removed: other application fields may need registering again. */
+    private val afterBackgroundFieldsRemoved: () -> Unit = {},
 ) : ObdRepository {
 
-    /** How many collected flows of this repository poll each field. */
-    private val registrations = HashMap<Field, Int>()
+    /** How many collected flows of this repository poll each field on each device. */
+    private data class Registration(val device: Device?, val field: Field, val background: Boolean)
+
+    private val registrations = HashMap<Registration, Int>()
 
     override fun observe(fieldSids: List<String>, intervalMs: Int): Flow<Map<String, Double>> =
-        observeFields(fieldSids, intervalMs) { it.getValue() }
+        onEachDevice { observeFields(it, fieldSids, intervalMs, background = false) { field -> field.getValue() } }
+
+    override fun observeInBackground(fieldSids: List<String>, intervalMs: Int): Flow<Map<String, Double>> =
+        onEachDevice { observeFields(it, fieldSids, intervalMs, background = true) { field -> field.getValue() } }
 
     override fun observeText(fieldSids: List<String>, intervalMs: Int): Flow<Map<String, String>> =
-        observeFields(fieldSids, intervalMs) { it.stringValue ?: "" }
+        onEachDevice { observeFields(it, fieldSids, intervalMs, background = false) { field -> field.stringValue ?: "" } }
 
-    private fun <T> observeFields(fieldSids: List<String>, intervalMs: Int, read: (Field) -> T): Flow<Map<String, T>> = callbackFlow {
+    private fun <T> onEachDevice(block: (Device?) -> Flow<T>): Flow<T> =
+        devices?.flatMapLatest(block) ?: flow { emitAll(block(device())) }
+
+    private fun <T> observeFields(
+        poller: Device?,
+        fieldSids: List<String>,
+        intervalMs: Int,
+        background: Boolean,
+        read: (Field) -> T,
+    ): Flow<Map<String, T>> = callbackFlow {
         // requested SID -> field; like the screens, skip fields the car does not have
         val requested = LinkedHashMap<String, Field>()
         for (sid in fieldSids.distinct()) {
@@ -71,12 +94,15 @@ class DeviceObdRepository(
         }
 
         trySend(synchronized(values) { LinkedHashMap(values) })
-        val poller = device()
         val fields = requested.values.distinct()
-        for (field in fields) register(poller, field, intervalMs, listener)
+        for (field in fields) register(Registration(poller, field, background), intervalMs, listener)
 
         awaitClose {
-            for (field in fields) unregister(poller, field, listener)
+            var removedBackground = false
+            for (field in fields) {
+                if (unregister(Registration(poller, field, background), listener) && background) removedBackground = true
+            }
+            if (removedBackground) afterBackgroundFieldsRemoved()
         }
     }.conflate()
 
@@ -98,22 +124,34 @@ class DeviceObdRepository(
 
     // Field keeps its listeners in a plain list: flows collected on different threads must not
     // add or remove at the same time, hence one lock for the listeners and the counts
-    private fun register(poller: Device?, field: Field, intervalMs: Int, listener: FieldListener) {
+    private fun register(key: Registration, intervalMs: Int, listener: FieldListener) {
         synchronized(registrations) {
-            field.addListener(listener)
-            registrations[field] = (registrations[field] ?: 0) + 1
+            key.field.addListener(listener)
+            registrations[key] = (registrations[key] ?: 0) + 1
         }
-        poller?.addActivityField(field, intervalMs)
+        val poller = key.device ?: return
+        if (key.background) poller.addApplicationField(key.field, intervalMs) else poller.addActivityField(key.field, intervalMs)
     }
 
-    private fun unregister(poller: Device?, field: Field, listener: FieldListener) {
+    /** Stops listening; true when this was the last flow polling the field on that device (it is removed). */
+    private fun unregister(key: Registration, listener: FieldListener): Boolean {
         val last = synchronized(registrations) {
-            field.removeListener(listener)
-            val count = (registrations[field] ?: 1) - 1
-            if (count <= 0) registrations.remove(field) else registrations[field] = count
+            key.field.removeListener(listener)
+            val count = (registrations[key] ?: 1) - 1
+            if (count <= 0) registrations.remove(key) else registrations[key] = count
             count <= 0
         }
-        if (last) poller?.removeActivityField(field)
+        val poller = key.device
+        if (last && poller != null) {
+            if (!key.background) {
+                poller.removeActivityField(key.field)
+            } else {
+                // a virtual field was registered through the real fields it is computed from
+                val field = key.field
+                if (field is VirtualField) field.fields.forEach { poller.removeApplicationField(it) } else poller.removeApplicationField(field)
+            }
+        }
+        return last
     }
 
     private companion object {

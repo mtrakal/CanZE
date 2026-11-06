@@ -310,7 +310,15 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
       USB, WiFi (IP:port), HTTP.
 - [ ] **4.7** `SettingsCustomActivity` → Compose.
 - [ ] **4.8** Widgety přepsat do Compose `Canvas` (1 widget = 1 úloha), odstranit `lu.fisch.awt`.
-- [ ] **4.9** Android Auto (`androidauto/`) přepojit na `ObdRepository` místo statiky.
+- [x] **4.9** Android Auto (`androidauto/`) přepojit na `ObdRepository` místo statiky.
+      Hotovo: `CanZeCarScreen` sbírá `ObdRepository.observeInBackground` (nová metoda: aplikační
+      pole zařízení, přežijí `clearFields` obrazovek; po odebrání se znovu zaregistrují pole
+      `MainActivity` – rychlost pro bezpečný režim) po celou dobu života obrazovky a stav spojení
+      z `ConnectionManager.state`; sekundové dotazování `MainActivity.device/fields` je pryč.
+      Repozitář sleduje `AppContainer.pollingTarget` (zařízení + `definitionsReloaded()` po
+      `fields.load()` v `loadSettings`): při novém zařízení nebo nových definicích polí si všechny
+      toky (i obrazovky) pole zaregistrují znovu – dřív to řešila jen AA kontrolou identity objektů.
+      `ActivityFieldMapper` (výběr polí podle vlastní záložky) beze změny.
 
 ## Fáze 5 – úklid
 

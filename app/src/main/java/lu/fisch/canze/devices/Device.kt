@@ -563,7 +563,7 @@ abstract class Device(
         }
     }
 
-    fun addApplicationField(field: Field, interval: Int) {
+    open fun addApplicationField(field: Field, interval: Int) {
         // as already present listeners are not being re-registered, do this always
         // register it to be saved to the database
         CanzeDataSource.instance?.let { field.addListener(it) }
@@ -587,7 +587,7 @@ abstract class Device(
         }
     }
 
-    fun removeApplicationField(field: Field) {
+    open fun removeApplicationField(field: Field) {
         synchronized(fields) {
             // only remove from the custom fields
             if (applicationFields.remove(field)) {
