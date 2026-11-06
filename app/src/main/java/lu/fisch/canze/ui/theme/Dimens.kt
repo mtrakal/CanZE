@@ -13,8 +13,12 @@ data class CanzeSpacing(
     val tiny: Dp = 2.dp,
     /** `layout_margin*="4dp"` around menu buttons. */
     val small: Dp = 4.dp,
+    /** Info bars: `paddingBottom="5dp"`. */
+    val infoBarBottom: Dp = 5.dp,
     /** `@dimen/activity_horizontal_margin` / `activity_vertical_margin`: screen padding. */
     val screen: Dp = 8.dp,
+    /** Gap between two widgets (`layout_marginStart` / `marginBottom="8dp"`). */
+    val widget: Dp = 8.dp,
     /** `layout_marginTop="10dp"`. */
     val medium: Dp = 10.dp,
     /** Preference rows: 16dp start padding (`androidx.preference`). */

@@ -15,6 +15,9 @@ interface ObdRepository {
      */
     fun observe(fieldSids: List<String>, intervalMs: Int = INTERVAL_FRAME_RATE): Flow<Map<String, Double>>
 
+    /** As [observe] for text fields (VIN, serial numbers): their text, "" while there is none. */
+    fun observeText(fieldSids: List<String>, intervalMs: Int = INTERVAL_FRAME_RATE): Flow<Map<String, String>>
+
     /**
      * Sends one request and returns the answer (diagnostics, firmware versions, reading all data).
      * Runs on a background thread.

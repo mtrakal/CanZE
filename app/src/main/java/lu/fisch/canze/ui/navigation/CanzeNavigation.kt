@@ -6,6 +6,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.theme.TokenSheet
 
@@ -43,6 +44,7 @@ fun CanzeNavigation(start: Screen, canNavigate: () -> Boolean, onExit: () -> Uni
 @Composable
 private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
     when (screen) {
+        Screen.Battery -> BatteryRoute(onBack, onBluetoothClick)
         Screen.ThemeTokens -> ConnectionScaffold(screen.title, onBack, onBluetoothClick) { TokenSheet() }
     }
 }

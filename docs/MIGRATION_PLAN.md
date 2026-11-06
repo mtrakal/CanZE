@@ -263,9 +263,31 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
       `widgetForeground/widgetBackground`. Při zrušení composable odebere listenery fieldů (jako
       `freeWidgetListeners`); klepnutí otevře `WidgetActivity` přes `WidgetHost.widgetClicked`
       (implementuje `CanzeActivity` i `ComposeMainActivity`, spojení se pak neodpojí).
-- [ ] **4.3 [vzor]** První obrazovka kompletně: `BatteryActivity` → `BatteryScreen` +
+- [x] **4.3 [vzor]** První obrazovka kompletně: `BatteryActivity` → `BatteryScreen` +
       `BatteryViewModel` (`BatteryState`, `BatteryIntent`, `BatteryEffect`) + use case + test VM.
       **Tohle je šablona pro všechny další.**
+      **Hotovo – postup pro každou obrazovku ve 4.4** (soubory `ui/battery/*`, testy `ui/battery/*`):
+      1. **Use case** v `domain/<oblast>/` podle 3.3: SID z layoutu/aktivity, **stejné intervaly jako
+         widgety v XML** (poller bere nejmenší interval pole, rychlejší dotaz by změnil polling),
+         doménový model; text (VIN, sériová čísla) přes `ObdRepository.observeText`. Test s
+         `FakeObdRepository` (hodnoty, intervaly, auto).
+      2. **ViewModel** z `ui/mvi/MviViewModel`: `…State` (vše, co obrazovka kreslí), `…Intent` (akce
+         uživatele), `…Effect` (jednorázové: odkaz, toast, navigace); `state` = flow use case →
+         `stateIn(viewModelScope, WhileSubscribed(STOP_TIMEOUT_MS), …)`. Formátování textů jako ve
+         staré aktivitě (i její zvláštnosti). Test s `UnconfinedTestDispatcher` jako Main.
+      3. **Obrazovka** `ui/<oblast>/<Název>Screen.kt`: `…Route` (ViewModel přes `viewModel { … }`
+         z `CanZeApplication.container`, efekty, `ConnectionScaffold`, `rememberDebugText()`) a
+         bezstavová `…Screen(state, onIntent, debugText, pollFields = true)` = layout 1:1:
+         `LinearLayout`/`TableRow` s váhami → `Column`/`Row` s `weight`, `WidgetView` →
+         `LegacyWidget(WidgetSpec(…))` se stejnými atributy (`intervals` přes pomocnou funkci),
+         info lišta → `HtmlInfoBar`, ladicí řádek → `DebugLine`, rozměry jen z tokenů (chybějící
+         doplnit do `ui/theme`).
+      4. **Navigace:** klíč v `Screen` (titulek = `android:label` aktivity), záznam v
+         `Screens.byActivity`, větev v `ScreenContent`. Stará aktivita zůstává (smaže ji 5.1).
+      5. **Screenshot test** (`…ScreenScreenshotTest`, světlý + tmavý, `pollFields = false`),
+         `./gradlew :app:recordRoborazziFdroidDebug`, porovnat s `docs/screenshots/xml/<Activity>*.png`
+         (Compose obrázek = okno aplikace, XML obrázek posunutý o 132 px: status bar). Battery sedí
+         na 1–4 px.
 - [ ] **4.4** Převést obrazovky podle šablony 4.3 (1 obrazovka = 1 úloha, od nejmenších), každou
       včetně jejího use case podle 3.3 (SID z layoutu/aktivity → doménový model, test s `FakeObdRepository`):
   - [ ] ChargingGraph · [ ] CanSee · [ ] LeakCurrents · [ ] Widget · [ ] Logging · [ ] Dash

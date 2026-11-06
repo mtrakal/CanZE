@@ -40,7 +40,13 @@ class DeviceObdRepository(
     /** How many collected flows of this repository poll each field. */
     private val registrations = HashMap<Field, Int>()
 
-    override fun observe(fieldSids: List<String>, intervalMs: Int): Flow<Map<String, Double>> = callbackFlow {
+    override fun observe(fieldSids: List<String>, intervalMs: Int): Flow<Map<String, Double>> =
+        observeFields(fieldSids, intervalMs) { it.getValue() }
+
+    override fun observeText(fieldSids: List<String>, intervalMs: Int): Flow<Map<String, String>> =
+        observeFields(fieldSids, intervalMs) { it.stringValue ?: "" }
+
+    private fun <T> observeFields(fieldSids: List<String>, intervalMs: Int, read: (Field) -> T): Flow<Map<String, T>> = callbackFlow {
         // requested SID -> field; like the screens, skip fields the car does not have
         val requested = LinkedHashMap<String, Field>()
         for (sid in fieldSids.distinct()) {
@@ -52,13 +58,13 @@ class DeviceObdRepository(
             }
         }
 
-        val values = LinkedHashMap<String, Double>()
-        for ((sid, field) in requested) values[sid] = field.getValue()
+        val values = LinkedHashMap<String, T>()
+        for ((sid, field) in requested) values[sid] = read(field)
         // listeners get a copy of the field: find the requested SIDs by the field's SID
         val sidsOf = requested.entries.groupBy({ it.value.sID }, { it.key })
         val listener = FieldListener { update ->
             val snapshot = synchronized(values) {
-                sidsOf[update.sID]?.forEach { values[it] = update.getValue() }
+                sidsOf[update.sID]?.forEach { values[it] = read(update) }
                 LinkedHashMap(values)
             }
             trySend(snapshot)

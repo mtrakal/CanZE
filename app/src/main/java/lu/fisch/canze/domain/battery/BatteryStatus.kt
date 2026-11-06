@@ -12,4 +12,13 @@ data class BatteryStatus(
     val cellVoltages: List<Double>,
     /** Temperature of every module, °C. */
     val moduleTemperatures: List<Double>,
+    /** Serial number of the battery; null while it is not known. */
+    val serial: BatterySerial? = null,
 )
+
+/** The battery serial number: a number on a ZOE, the VIN text on a Spring (its LBC has none). */
+sealed interface BatterySerial {
+    data class Number(val value: Long) : BatterySerial
+
+    data class Text(val value: String) : BatterySerial
+}
