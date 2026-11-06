@@ -135,9 +135,19 @@ data/          Repository (ObdRepository, SettingsRepository, …), implementace
       a `create(settings)`; logger a `UserMessages` předává z containeru. Obojí drží `AppContainer`.
       Ostatní čtení nastavení (disclaimer, `SettingsActivity`, `DrivingActivity`, …) zůstává zatím
       přímo nad `SharedPreferences`.
-- [ ] **2.6** `ConnectionManager` (data vrstva): `connect()/disconnect()/state: StateFlow<ConnectionState>`
+- [x] **2.6** `ConnectionManager` (data vrstva): `connect()/disconnect()/state: StateFlow<ConnectionState>`
       – obal nad `BluetoothManager` a `Device.connect()`. Nahradí `reloadBluetooth/stopBluetooth`
       v `MainActivity`, `CanzeActivity`, `ElmTestActivity`.
+      Hotovo: `domain.connection.ConnectionState` (`DISCONNECTED`/`CONNECTING`/`CONNECTED`),
+      `data.connection.ConnectionManager` v `AppContainer` – `connect(initConnection)`,
+      `disconnect(reset)`, `stopPoller()/startPoller()`, `setBluetoothTarget(adresa, secure)` (nastaví
+      `loadSettings`), `connectionEvents { … }` jako `BluetoothEvent` pro `BluetoothManager` i přímé
+      dongly a `reportDisconnected()` (ACL broadcast, onResume). Klasický BT přes rozhraní `BluetoothLink`
+      (`BluetoothManagerLink`), přímý connect na pozadí, „nelze se připojit“ přes `UserMessages`.
+      `MainActivity` kreslí ikonu z `state` (kolekce po celou dobu života). `reloadBluetooth/stopBluetooth`
+      v `MainActivity` zůstaly jen jako tenké obaly pro `Device`, `ELM327` a `CanSee` (restart pollera)
+      – ty je volají přes `MainActivity.getInstance()`; převést je na injektovaný `ConnectionManager`
+      zbývá (zatím mimo úlohu).
 
 ## Fáze 3 – data/domain vrstva
 

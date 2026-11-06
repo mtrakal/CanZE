@@ -3,6 +3,7 @@ package lu.fisch.canze.activities
 import android.os.Bundle
 import android.widget.TextView
 import java.util.function.Consumer
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.R.string
 import lu.fisch.canze.actors.Field
@@ -44,10 +45,8 @@ class ElmTestActivity : CanzeActivity() {
             override fun run() {
                 appendResult(MainActivity.getStringSingle(string.message_PollerStopping))
 
-                if (MainActivity.device != null) {
-                    // stop the poller thread
-                    MainActivity.device?.stopAndJoin()
-                }
+                // stop the poller thread
+                CanZeApplication.container.connectionManager.stopPoller()
 
                 // Ensure device is initialized
                 if (MainActivity.device == null) {
@@ -204,7 +203,7 @@ class ElmTestActivity : CanzeActivity() {
     // UI elements
     override fun onDestroy() {
         // restart the poller
-        MainActivity.device?.initConnection()
+        CanZeApplication.container.connectionManager.startPoller()
 
         super.onDestroy()
     }

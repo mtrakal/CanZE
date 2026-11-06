@@ -30,6 +30,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import java.security.InvalidParameterException
 import java.util.Locale
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.R.string
 import lu.fisch.canze.actors.Field
@@ -122,7 +123,7 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener {
         if (!back && !isFinishing && !widgetClicked) {
             MainActivity.debug("CanzeActivity: onPause > stopBluetooth")
             // stop the background process, do NOT clear the queue, disconnect
-            MainActivity.getInstance().stopBluetooth(false)
+            CanZeApplication.container.connectionManager.disconnect(reset = false)
         }
         if (!widgetClicked) {
             // remember we paused ourselves
@@ -159,7 +160,7 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener {
             // jm moved to a thread to avoid ANR
             val t: Thread = object : Thread() {
                 override fun run() {
-                    MainActivity.getInstance().reloadBluetooth(false)
+                    CanZeApplication.container.connectionManager.connect()
                 }
             }
             t.start()

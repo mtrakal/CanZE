@@ -24,7 +24,6 @@ import android.Manifest
 import android.app.AlertDialog
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
-import android.bluetooth.BluetoothSocket
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.DialogInterface
@@ -82,16 +81,17 @@ import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.classes.DataLogger
 import lu.fisch.canze.classes.DebugLogger
 import lu.fisch.canze.classes.ForegroundCheckTask
+import lu.fisch.canze.data.connection.ConnectionManager
 import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.devices.ELM327
 import lu.fisch.canze.devices.ELM327.Companion.setDirectConnectionListener
+import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.settings.SettingsRepository
-import lu.fisch.canze.interfaces.BluetoothEvent
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 import lu.fisch.canze.ui.AppSectionsPagerAdapter
@@ -105,6 +105,9 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     // private long start;
     private val settings: SharedPreferences
         get() = CanZeApplication.container.settings
+
+    private val connectionManager: ConnectionManager
+        get() = CanZeApplication.container.connectionManager
 
     private var visible = true
     var leaveBluetoothOn: Boolean = false
@@ -144,11 +147,11 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                 //if (visible) {
                 // stop the poller
 
-                device?.stopAndJoin()
+                connectionManager.stopPoller()
 
                 // inform user
                 // setTitle(TAG + " - disconnected");
-                showBluetoothState(BLUETOOTH_DISCONNECTED)
+                connectionManager.reportDisconnected()
                 if (!isFinishing) {
                     toast(string.toast_BluetoothLost)
                 }
@@ -164,7 +167,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                         // try to reconnect
                         (Thread(object : Runnable {
                             override fun run() {
-                                reloadBluetooth(false)
+                                connectionManager.connect()
                             }
                         })).start()
                     } else toast("CanZE is sleeping ...")
@@ -219,6 +222,8 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
 
             // create a new device
             device = CanZeApplication.container.deviceFactory.create(stored)
+            // classic Bluetooth: go insecure if ELM and in altFieldsMode
+            connectionManager.setBluetoothTarget(bluetoothDeviceAddress, !(altFieldsMode && device is ELM327))
 
             // since the car type may have changed, reload the ecus (ze50 and non ze50), frame timings and fields
             Ecus.instance.load()
@@ -293,44 +298,12 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
      * USB and WiFi dongles do not need any Bluetooth permission, so their listener is always set
      */
     private fun configureDirectConnectionListener() {
-        setDirectConnectionListener(object : BluetoothEvent {
-            override fun onBeforeConnect() {
-                showBluetoothState(BLUETOOTH_SEARCH)
-            }
-
-            override fun onAfterConnect(bluetoothSocket: BluetoothSocket?) {
-                device?.init(visible)
-                showBluetoothState(BLUETOOTH_CONNECTED)
-            }
-
-            override fun onBeforeDisconnect(bluetoothSocket: BluetoothSocket?) {
-            }
-
-            override fun onAfterDisconnect() {
-                showBluetoothState(BLUETOOTH_DISCONNECTED)
-            }
-        })
+        setDirectConnectionListener(connectionManager.connectionEvents { device?.init(visible) })
     }
 
     private fun configureBluetoothManager() {
         // configure Bluetooth manager
-        BluetoothManager.instance.setBluetoothEvent(object : BluetoothEvent {
-            override fun onBeforeConnect() {
-                showBluetoothState(BLUETOOTH_SEARCH)
-            }
-
-            override fun onAfterConnect(bluetoothSocket: BluetoothSocket?) {
-                device?.init(visible)
-                showBluetoothState(BLUETOOTH_CONNECTED)
-            }
-
-            override fun onBeforeDisconnect(bluetoothSocket: BluetoothSocket?) {
-            }
-
-            override fun onAfterDisconnect() {
-                showBluetoothState(BLUETOOTH_DISCONNECTED)
-            }
-        })
+        BluetoothManager.instance.setBluetoothEvent(connectionManager.connectionEvents { device?.init(visible) })
 
         // detect hardware status
         val BT_STATE = BluetoothManager.instance.hardwareState
@@ -446,6 +419,10 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         // under all other screens, so it collects for its whole lifetime (not only while started).
         lifecycleScope.launch {
             AppMessages.messages.collect { showUserMessage(it) }
+        }
+        // the Bluetooth icon (on this or the open CanzeActivity's menu) follows the connection
+        lifecycleScope.launch {
+            connectionManager.state.collect { showBluetoothState(it.toBluetoothIconState()) }
         }
 
         //MainActivity.context = getApplicationContext();
@@ -607,7 +584,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         }
 
         if (!leaveBluetoothOn) {
-            showBluetoothState(BLUETOOTH_DISCONNECTED)
+            connectionManager.reportDisconnected()
             (Thread(Runnable { this.reloadBluetooth() })).start()
         }
 
@@ -709,35 +686,15 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         reloadBluetooth(true)
     }
 
+    /** Still called by the devices (poller restart); activities use the [ConnectionManager]. */
     fun reloadBluetooth(reloadSettings: Boolean) {
         if (reloadSettings) {
             // re-load the settings. It will do a device.initConnection (start poller if there is a connection)
             loadSettings()
+            connectionManager.connect(initConnection = false)
         } else {
-            // else only (re)initialize the connection
-            if (device != null) {
-                device?.initConnection()
-            }
+            connectionManager.connect()
         }
-
-        // USB and WiFi devices connect themselves (blocking, so not on the UI thread)
-        if (device?.usesBluetoothManager() == false) {
-            debug("MainActivity.reloadBluetooth: direct (USB / WiFi) device selected, connecting")
-            val directDevice: Device? = device
-            Thread(Runnable {
-                if (directDevice?.connect() != true) {
-                    toast(string.message_CantConnect)
-                }
-            }).start()
-            return
-        }
-
-        // try to get a new BT thread
-        BluetoothManager.instance.connect(
-            bluetoothDeviceAddress,
-            !(altFieldsMode && device is ELM327),  // go insecure if ELM and in altFieldsmode
-            BluetoothManager.RETRIES_INFINITE
-        )
     }
 
     public override fun onPause() {
@@ -765,27 +722,9 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         stopBluetooth(true)
     }
 
+    /** Still called by the devices (poller restart); activities use the [ConnectionManager]. */
     fun stopBluetooth(reset: Boolean) {
-        if (device != null) {
-            // stop the device
-            debug("MainActivity.stopBluetooth > stopAndJoin")
-            device?.stopAndJoin()
-            // remove reference
-            if (reset) {
-                device?.clearFields()
-            }
-        }
-
-        // USB and WiFi devices manage their own connection
-        if (device?.usesBluetoothManager() == false) {
-            debug("MainActivity.stopBluetooth: disconnecting direct (USB / WiFi) device")
-            device?.disconnect()
-            return
-        }
-
-        // disconnect BT
-        debug("MainActivity.stopBluetooth > BT disconnect")
-        BluetoothManager.instance.disconnect()
+        connectionManager.disconnect(reset)
     }
 
     public override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
@@ -912,11 +851,11 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                         if (directDevice.isConnected) {
                             debug("MainActivity: direct device is connected, disconnecting...")
                             toast("Disconnecting...")
-                            stopBluetooth(false) // This will call disconnect via event
+                            connectionManager.disconnect(reset = false) // This will call disconnect via event
                         } else {
                             debug("MainActivity: direct device is disconnected, connecting...")
                             toast(getStringSingle(string.toast_Reconnecting))
-                            stopBluetooth(false) // Stop any previous state
+                            connectionManager.disconnect(reset = false) // Stop any previous state
 
                             // a successful connect fires onAfterConnect, which starts the poller
                             if (!directDevice.connect()) {
@@ -926,12 +865,18 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                     } else {
                         // Bluetooth - use original behavior (reconnect)
                         toast(getStringSingle(string.toast_Reconnecting))
-                        stopBluetooth(false) // do NOT clear the activity queue
-                        reloadBluetooth(false) // no need to reload settings
+                        connectionManager.disconnect(reset = false) // do NOT clear the activity queue
+                        connectionManager.connect() // no need to reload settings
                     }
                 }
             })).start()
         })
+    }
+
+    private fun ConnectionState.toBluetoothIconState(): Int = when (this) {
+        ConnectionState.DISCONNECTED -> BLUETOOTH_DISCONNECTED
+        ConnectionState.CONNECTING -> BLUETOOTH_SEARCH
+        ConnectionState.CONNECTED -> BLUETOOTH_CONNECTED
     }
 
     private fun showBluetoothState(btState: Int) {

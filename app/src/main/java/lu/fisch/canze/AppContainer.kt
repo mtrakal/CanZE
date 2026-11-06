@@ -3,6 +3,7 @@ package lu.fisch.canze
 import android.content.SharedPreferences
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
+import lu.fisch.canze.data.connection.ConnectionManager
 import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.devices.Device
@@ -40,4 +41,8 @@ class AppContainer(
     val settingsRepository: SettingsRepository by lazy { SharedPreferencesSettingsRepository(settings) }
 
     val deviceFactory: DeviceFactory by lazy { DeviceFactory(logger, messages) }
+
+    val connectionManager: ConnectionManager by lazy {
+        ConnectionManager(device = { device }, messages = messages, logger = logger)
+    }
 }
