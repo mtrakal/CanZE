@@ -78,7 +78,8 @@ fun CanzeButton(
             }
             Text(
                 text.uppercase(),
-                if (icon != null) Modifier.weight(1f).padding(start = dimens.buttonIconGap) else Modifier,
+                // the text keeps the button's vertical padding: two-line labels make the button higher than the icon
+                if (icon != null) Modifier.weight(1f).padding(start = dimens.buttonIconGap, top = dimens.buttonTextPaddingVertical, bottom = dimens.buttonTextPaddingVertical) else Modifier,
                 color = if (enabled) colors.onButton else colors.textSecondary,
                 style = CanzeTheme.text.button,
                 textAlign = TextAlign.Center,

@@ -47,6 +47,8 @@ data class CanzeDimens(
     val buttonElevation: Dp = 2.dp,
     /** Icon left of a menu button text (the drawables are 48dp). */
     val buttonIcon: Dp = 48.dp,
+    /** Extra vertical room of a menu button label: two-line labels make the button higher than its icon. */
+    val buttonTextPaddingVertical: Dp = 10.dp,
     /** Gap between that icon and the text. */
     val buttonIconGap: Dp = 8.dp,
     /** One line of a setting. */
@@ -54,6 +56,8 @@ data class CanzeDimens(
     /** Horizontal progress bars: `android:minHeight="25dp"`; the thin "aim" bars 9dp. */
     val progressBarHeight: Dp = 25.dp,
     val progressBarThinHeight: Dp = 9.dp,
+    /** `progressBarStyleLarge`: the loading spinner of the main menu. */
+    val spinnerLarge: Dp = 76.dp,
     /** Frame line of a widget. */
     val widgetBorder: Dp = 1.dp,
 )

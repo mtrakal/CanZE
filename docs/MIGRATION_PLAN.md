@@ -295,7 +295,16 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
   - [ ] Range · [ ] ChargingHist · [ ] Consumption · [ ] ClimaTech · [ ] HeatmapCellvoltage
   - [ ] Research · [ ] Speedcontrol · [ ] ElmTest · [ ] Prediction · [ ] Driving
   - [ ] TwizyTest · [ ] TwingoTest · [ ] AllData · [ ] Dtc · [ ] ChargingTech · [ ] Firmware · [ ] Tires
-- [ ] **4.5** Hlavní menu (`fragments/Main|Technical|Experimental|Custom`) → `HomeScreen` s taby.
+- [x] **4.5** Hlavní menu (`fragments/Main|Technical|Experimental|Custom`) → `HomeScreen` s taby.
+      Hotovo: `ui/home` – `HomeMenu` (tlačítka všech čtyř záložek jako ve fragmentech: Tires skryté na
+      ZE50, Field test jen mimo `master`, prázdná místa zůstávají, vlastní záložka z `ActivityRegistry`),
+      `HomeScreen` (`HorizontalPager`, tlačítka 2 na řádek, news řádek, hint lišta, spinner při
+      otevírání nastavení). `MainActivity` místo `ViewPager` volá `setContent { HomeContent() }`
+      – action bar (ikona podle záložky, menu, BT) zůstává View až do 5.1, kdy zmizí `MainActivity`.
+      News: `domain.news.NewsRepository` + `data.news.GithubNewsRepository` (jednou za běh).
+      Rozdíl proti XML: `TableLayout` měří řádek „Temperature / Voltage heatmap“ o 20 px nižší než
+      ostatní řádky s dvouřádkovými popisky (jeho vlastní měření), Compose je má stejně vysoké.
+      Staré fragmenty a `AppSectionsPagerAdapter` smaže 5.1.
 - [ ] **4.6 [vzor]** Settings → Compose obrazovka + DataStore (migrace z `SharedPreferences`
       přes `SharedPreferencesMigration`). Výběr zařízení: BT (spárovaná + skenování),
       USB, WiFi (IP:port), HTTP.

@@ -37,6 +37,7 @@ import android.content.res.Resources.NotFoundException
 import android.content.res.Resources.Theme
 import android.graphics.Point
 import android.graphics.drawable.AnimationDrawable
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
@@ -51,16 +52,22 @@ import android.view.ViewGroup
 import android.view.Window
 import android.widget.ImageView
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.Toast
+import androidx.activity.compose.setContent
 import androidx.appcompat.app.ActionBar
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import androidx.viewpager.widget.ViewPager
-import androidx.viewpager.widget.ViewPager.SimpleOnPageChangeListener
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.ExecutionException
@@ -82,6 +89,7 @@ import lu.fisch.canze.classes.DataLogger
 import lu.fisch.canze.classes.DebugLogger
 import lu.fisch.canze.classes.ForegroundCheckTask
 import lu.fisch.canze.data.connection.ConnectionManager
+import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.devices.Device
@@ -91,11 +99,15 @@ import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessage
+import lu.fisch.canze.domain.news.News
 import lu.fisch.canze.domain.settings.SettingsRepository
+import lu.fisch.canze.ui.home.HomeButton
+import lu.fisch.canze.ui.home.HomeMenu
+import lu.fisch.canze.ui.home.HomeScreen
 import lu.fisch.canze.ui.navigation.ScreenIntents
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
-import lu.fisch.canze.ui.AppSectionsPagerAdapter
+import lu.fisch.canze.ui.theme.CanzeTheme
 import me.drakeet.support.toast.ToastCompat
 
 //import com.google.firebase.crashlytics.FirebaseCrashlytics;
@@ -282,8 +294,51 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         }
     }
 
+    /** The main menu (was a ViewPager with MainFragment, TechnicalFragment, ExperimentalFragment, CustomFragment). */
+    @Composable
+    private fun HomeContent() {
+        @Suppress("UNUSED_EXPRESSION")
+        homeRefresh // the custom buttons and the car may have changed: rebuild the tabs
+        val pages = listOf(
+            HomeMenu.main(),
+            HomeMenu.technical(carFromCode(car)),
+            HomeMenu.experimental(),
+            HomeMenu.custom((0 until ActivityRegistry.instance.selectedSize()).map { ActivityRegistry.instance.selectedGet(it) }),
+        )
+        val pagerState = rememberPagerState(initialPage = homePage.intValue) { pages.size }
+        val page = homePage.intValue
+        LaunchedEffect(page) {
+            if (pagerState.currentPage != page) pagerState.animateScrollToPage(page)
+        }
+        LaunchedEffect(pagerState) {
+            snapshotFlow { pagerState.settledPage }.collect {
+                homePage.intValue = it
+                updateActionBar()
+            }
+        }
+        HomeScreen(
+            pages = pages,
+            pagerState = pagerState,
+            news = homeNews,
+            busyPage = if (homeBusy && page < 3) page else null,
+            onOpen = { openHomeButton(it) },
+            onLink = { url -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
+        )
+    }
+
+    /** A menu button was tapped (as the fragments' activateButton). */
+    private fun openHomeButton(button: HomeButton) {
+        if (!isSafe) return
+        if (device == null) {
+            toast(TOAST_NONE.toInt(), R.string.toast_AdjustSettings)
+            return
+        }
+        leaveBluetoothOn = true
+        startActivityForResult(ScreenIntents.forActivity(this, button.activity), LEAVE_BLUETOOTH_ON)
+    }
+
     private fun updateActionBar() {
-        when (viewPager!!.currentItem) {
+        when (homePage.intValue) {
             0 -> actionBar?.setIcon(R.mipmap.ic_launcher)
             1 -> actionBar?.setIcon(R.drawable.fragment_technical)
             2 -> actionBar?.setIcon(R.drawable.fragment_experimental)
@@ -292,7 +347,11 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     }
 
 
-    private var viewPager: ViewPager? = null
+    /** The shown tab of the main menu, the loading spinner, the news line, a rebuild trigger. */
+    private val homePage = mutableIntStateOf(0)
+    private var homeBusy by mutableStateOf(false)
+    private var homeNews by mutableStateOf<News?>(null)
+    private var homeRefresh by mutableIntStateOf(0)
     private var actionBar: ActionBar? = null
 
     /**
@@ -429,24 +488,15 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         //MainActivity.context = getApplicationContext();
         window.requestFeature(Window.FEATURE_ACTION_BAR)
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
+        // the main menu: four tabs in Compose under the (View) action bar
+        setContent { CanzeTheme { HomeContent() } }
         SystemUiCompat.applySafeSystemBars(this)
 
         // navigation bar
-        val appSectionsPagerAdapter = AppSectionsPagerAdapter(supportFragmentManager)
         actionBar = supportActionBar
         actionBar?.displayOptions = ActionBar.DISPLAY_SHOW_HOME or ActionBar.DISPLAY_SHOW_TITLE
-        //actionBar.setNavigationMode(ActionBar.NAVIGATION_MODE_TABS);
-        viewPager = findViewById<ViewPager>(R.id.main)
-        viewPager?.setAdapter(appSectionsPagerAdapter)
-        // viewPager.setOnPageChangeListener(new ViewPager.SimpleOnPageChangeListener() {
-        viewPager?.addOnPageChangeListener(object : SimpleOnPageChangeListener() {
-            override fun onPageSelected(position: Int) {
-                //actionBar.setSelectedNavigationItem(position);
-                updateActionBar()
-            }
-        })
         updateActionBar()
+        lifecycleScope.launch { homeNews = CanZeApplication.container.newsRepository.latest() }
 
         /*
         int permission;
@@ -568,16 +618,9 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             return
         }
 
-        // remove progress spinners
-        runOnUiThread(Runnable {
-            var pb: ProgressBar?
-            pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic0)
-            if (pb != null) pb.visibility = View.GONE
-            pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic1)
-            if (pb != null) pb.visibility = View.GONE
-            pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic2)
-            if (pb != null) pb.visibility = View.GONE
-        })
+        // remove progress spinners, show the current custom buttons
+        homeBusy = false
+        homeRefresh++
 
         // load/reload settings if they have not been loaded yet
         if (null == this.settings) {
@@ -662,7 +705,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         }
         if (startAnotherFragmentIndex >= 0) {
             // switch to the proper fragment
-            viewPager?.setCurrentItem(startAnotherFragmentIndex)
+            homePage.intValue = startAnotherFragmentIndex
             // ensure it won't happen again i.e. after Settings or dark mode change
             // note that putting this code in onCreate is not the best idea as i.e. the fields have
             // not been read in yet
@@ -909,17 +952,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
 
                 // display the spinner
 
-                runOnUiThread(Runnable {
-                    var pb: ProgressBar? = null
-                    if (viewPager!!.currentItem == 0) {
-                        pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic0)
-                    } else if (viewPager!!.currentItem == 1) {
-                        pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic1)
-                    } else if (viewPager!!.currentItem == 2) {
-                        pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic2)
-                    }
-                    if (pb != null) pb.visibility = View.VISIBLE
-                })
+                homeBusy = true
 
                 (Thread(Runnable {
                     if (device != null) {
@@ -949,13 +982,13 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
 
             // see AppSectionsPagerAdapter for the right sequence
         } else if (id == R.id.action_main) {
-            viewPager?.setCurrentItem(0, true)
+            homePage.intValue = 0
             updateActionBar()
         } else if (id == R.id.action_technical) {
-            viewPager?.setCurrentItem(1, true)
+            homePage.intValue = 1
             updateActionBar()
         } else if (id == R.id.action_experimental) {
-            viewPager?.setCurrentItem(2, true)
+            homePage.intValue = 2
             updateActionBar()
         } else if (id == R.id.action_crash) {
             val alertDialog = AlertDialog.Builder(this).create()
@@ -971,7 +1004,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             layoutParams.width = ViewGroup.LayoutParams.MATCH_PARENT // adjust it
             btnPositive.layoutParams = layoutParams // apply it
         } else if (id == R.id.action_custom) {
-            viewPager?.setCurrentItem(3, true)
+            homePage.intValue = 3
             updateActionBar()
         } else if (id == R.id.action_aa_demo) {
             // Demo is only available when no real device address is configured.

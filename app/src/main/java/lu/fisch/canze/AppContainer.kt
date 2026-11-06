@@ -7,6 +7,7 @@ import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.data.connection.ConnectionManager
 import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.data.dtc.DeviceDtcRepository
+import lu.fisch.canze.data.news.GithubNewsRepository
 import lu.fisch.canze.data.obd.DeviceObdRepository
 import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.data.settings.carFromCode
@@ -18,6 +19,7 @@ import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessages
+import lu.fisch.canze.domain.news.NewsRepository
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.settings.SettingsRepository
 
@@ -66,6 +68,8 @@ class AppContainer(
             registerApplicationFields = { MainActivity.getInstance().registerApplicationFields() },
         )
     }
+
+    val newsRepository: NewsRepository by lazy { GithubNewsRepository() }
 
     val connectionManager: ConnectionManager by lazy {
         ConnectionManager(device = { device }, messages = messages, logger = logger)
