@@ -18,159 +18,149 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.activities
 
-package lu.fisch.canze.activities;
+import android.os.Bundle
+import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.Spinner
+import android.widget.TextView
+import java.io.BufferedWriter
+import java.io.File
+import java.io.FileWriter
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+import lu.fisch.canze.BuildConfig
+import lu.fisch.canze.R
+import lu.fisch.canze.R.string
+import lu.fisch.canze.actors.Dtcs
+import lu.fisch.canze.actors.Ecu
+import lu.fisch.canze.actors.Ecus
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.actors.Fields
+import lu.fisch.canze.actors.Frame
+import lu.fisch.canze.actors.Frames
+import lu.fisch.canze.actors.Message
+import lu.fisch.canze.actors.StoppableThread
+import lu.fisch.canze.classes.Crashlytics
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 
-import android.os.Bundle;
-import android.view.View;
-import android.view.View.OnClickListener;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.Spinner;
-import android.widget.TextView;
-
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Locale;
-
-import lu.fisch.canze.BuildConfig;
-import lu.fisch.canze.R;
-import lu.fisch.canze.actors.Dtcs;
-import lu.fisch.canze.actors.Ecu;
-import lu.fisch.canze.actors.Ecus;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.actors.Fields;
-import lu.fisch.canze.actors.Frame;
-import lu.fisch.canze.actors.Frames;
-import lu.fisch.canze.actors.Message;
-import lu.fisch.canze.actors.StoppableThread;
-import lu.fisch.canze.bluetooth.BluetoothManager;
-import lu.fisch.canze.classes.Crashlytics;
-
-import static lu.fisch.canze.activities.MainActivity.debug;
-
-
-public class DtcActivity extends CanzeActivity {
-
+class DtcActivity : CanzeActivity() {
     // List, or clear, DTC's. This is done on a per ECU basis
+    private var textView: TextView? = null
+    private var bufferedDumpWriter: BufferedWriter? = null
+    private var dumpInProgress = false
 
-    private TextView textView;
-    private BufferedWriter bufferedDumpWriter = null;
-    private boolean dumpInProgress = false;
+    private var queryThread: StoppableThread? = null
+    private var ticker: Long = 0
 
-    private StoppableThread queryThread;
-    private long ticker = 0;
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_dtc)
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_dtc);
-
-        textView = findViewById(R.id.textResult);
+        textView = findViewById<TextView>(R.id.textResult)
 
         // add all ECUs to the pull down list
-        ArrayAdapter<String> arrayAdapter = new ArrayAdapter<>(this, android.R.layout.simple_list_item_1);
-        for (Ecu ecu : Ecus.getInstance().getAllEcus()) {
-            if (ecu.getFromId() > 0 && ecu.getFromId() != 0x800 && ecu.getFromId() != 0x801 &&
-                    (!BuildConfig.BRANCH.equals("master") || (
-                            !ecu.getAliases().contains("AIRBAG") &&
-                                    !ecu.getAliases().contains("ESC"))
-                    ))
-            {
-                    arrayAdapter.add(ecu.getMnemonic()); // only list real, known, reachable ECUs
+        val arrayAdapter = ArrayAdapter<String?>(this, android.R.layout.simple_list_item_1)
+        for (ecu in Ecus.instance.allEcus) {
+            if (ecu.fromId > 0 && ecu.fromId !== 0x800 && ecu.fromId !== 0x801 &&
+                (BuildConfig.BRANCH != "master" || (!ecu.aliases.contains("AIRBAG") &&
+                        !ecu.aliases.contains("ESC"))
+                        )
+            ) {
+                arrayAdapter.add(ecu.mnemonic) // only list real, known, reachable ECUs
             }
         }
         // display the list
-        final Spinner spinnerEcu = findViewById(R.id.ecuList);
-        spinnerEcu.setAdapter(arrayAdapter);
+        val spinnerEcu = findViewById<Spinner>(R.id.ecuList)
+        spinnerEcu.setAdapter(arrayAdapter)
 
         // bind code to button2
-        final Button btnQuery = findViewById(R.id.ecuQuery);
-        btnQuery.setOnClickListener(v -> doQueryEcu(Ecus.getInstance().getByMnemonic(String.valueOf(spinnerEcu.getSelectedItem()))));
+        val btnQuery = findViewById<Button>(R.id.ecuQuery)
+        btnQuery.setOnClickListener(View.OnClickListener { v: View? -> doQueryEcu(Ecus.instance.getByMnemonic(spinnerEcu.getSelectedItem().toString())) })
 
-        final Button btnClear = findViewById(R.id.ecuClear);
-        btnClear.setOnClickListener(v -> doClearEcu(Ecus.getInstance().getByMnemonic(String.valueOf(spinnerEcu.getSelectedItem()))));
+        val btnClear = findViewById<Button>(R.id.ecuClear)
+        btnClear.setOnClickListener(View.OnClickListener { v: View? -> doClearEcu(Ecus.instance.getByMnemonic(spinnerEcu.getSelectedItem().toString())) })
 
         // stop the poller
-        new Thread(() -> {
-            appendResult(R.string.message_PollerStopping);
-
+        Thread(Runnable {
+            appendResult(string.message_PollerStopping)
             if (MainActivity.device != null) {
                 // stop the poller thread
-                MainActivity.device.stopAndJoin();
+                MainActivity.device?.stopAndJoin()
             }
 
-            if (MainActivity.device == null || !MainActivity.device.isConnected()) {
-                appendResult(R.string.message_NoConnection);
-                return;
+            if (MainActivity.device?.isConnected != true) {
+                appendResult(string.message_NoConnection)
+                return@Runnable
             }
-            appendResult(MainActivity.getStringSingle(R.string.message_Ready));
-        }).start();
+            appendResult(MainActivity.getStringSingle(string.message_Ready))
+        }).start()
     }
 
-    protected void initListeners() {
+    override fun initListeners() {
         // the poller is stopped. No fields will be updated
     }
 
     // initialize the keeplive timer
-    private void testerKeepalive() {
-        ticker = Calendar.getInstance().getTimeInMillis();
+    private fun testerKeepalive() {
+        ticker = Calendar.getInstance().getTimeInMillis()
     }
 
     // check if we need to ie keep the gateway open, keep diadnostic sessions, testerpresent, etc
-    private void testerKeepalive(Ecu ecu) {
-        if (!ecu.getSessionRequired() && !MainActivity.isPh2()) return; // quit ticker if no gateway and no session
-        if (Calendar.getInstance().getTimeInMillis() < ticker) return; // then, quit if no timeout
-        if (MainActivity.isPh2() && MainActivity.pokeSecureGateway) {
+    private fun testerKeepalive(ecu: Ecu) {
+        if (!ecu.sessionRequired && !MainActivity.isPh2) return  // quit ticker if no gateway and no session
+
+        if (Calendar.getInstance().getTimeInMillis() < ticker) return  // then, quit if no timeout
+
+        if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
             // open the gateway
-            MainActivity.device.requestFrame(Frames.getInstance().getById(0x18daf1d2, "5003"));
+            MainActivity.device?.requestFrame(Frames.instance.getById(0x18daf1d2, "5003"))
         }
         // TODO: we should use KeepAlive here
-        MainActivity.device.requestFrame(Frames.getInstance().getById(ecu.getFromId(), ecu.getStartDiag()));
-        ticker = ticker + 3000;
+        MainActivity.device?.requestFrame(Frames.instance.getById(ecu.fromId, ecu.startDiag))
+        ticker = ticker + 3000
     }
 
-    private boolean testerInit(Ecu ecu) {
-        if (!ecu.getSessionRequired()) return true;
-        String filter = Integer.toHexString(ecu.getFromId());
+    private fun testerInit(ecu: Ecu): Boolean {
+        if (!ecu.sessionRequired) return true
+        val filter = Integer.toHexString(ecu.fromId)
         // we are a testerInit
-        appendResult(MainActivity.getStringSingle(R.string.message_StartTestSession) + " (testerInit)\n");
-        Field field = Fields.getInstance().getBySID(filter + "." + ecu.getStartDiag() + ".0");
+        appendResult(MainActivity.getStringSingle(string.message_StartTestSession) + " (testerInit)\n")
+        val field = Fields.instance.getBySID(filter + "." + ecu.startDiag + ".0")
         if (field != null) {
             // query the Field
-            Message message = MainActivity.device.requestFrame(field.getFrame());
-            if (!message.isError()) {
-                String backRes = message.getData();
+            val message: Message? = MainActivity.device?.requestFrame(field.frame)
+            if (message != null && !message.isError) {
+                val backRes = message.getData()
                 // check the response
-                if (backRes.toLowerCase().startsWith(ecu.getStartDiag())) {
-                    testerKeepalive(); // start the keepalive timer
-                    return true;
+                if (backRes.lowercase(Locale.getDefault()).startsWith(ecu.startDiag)) {
+                    testerKeepalive() // start the keepalive timer
+                    return true
                 } else {
-                    appendResult("Start Diag Session, unexpected result [" + backRes + "]\n");
+                    appendResult("Start Diag Session, unexpected result [" + backRes + "]\n")
                 }
             } else {
-                appendResult("Start Diag Session, error result [" + message.getError() + "]\n");
+                appendResult("Start Diag Session, error result [" + (message?.getError() ?: "no device") + "]\n")
             }
         } else {
-            appendResult(R.string.message_NoTestSessionField);
+            appendResult(string.message_NoTestSessionField)
         }
-        return false;
+        return false
     }
 
-    private void doQueryEcu(final Ecu ecu) {
-
-        clearResult();
+    private fun doQueryEcu(ecu: Ecu?) {
+        clearResult()
 
         if (ecu == null) {
-            appendResult("No ECU selected\n");
-            return;
+            appendResult("No ECU selected\n")
+            return
         }
 
-        appendResult("Query " + ecu.getName() + " (renault ID:" + ecu.getRenaultId() + ")\n");
+        appendResult("Query " + ecu.name + " (renault ID:" + ecu.renaultId + ")\n")
 
         // here initialize this particular ECU diagnostics fields
         try {
@@ -179,72 +169,70 @@ public class DtcActivity extends CanzeActivity {
 
             //methodLoad = diagEcu.getClass().getMethod("load");
             //methodLoad.invoke(diagEcu);
-            Frames.getInstance().load (ecu);
-            Fields.getInstance().load(MainActivity.getAssetPrefix() + ecu.getMnemonic() + "_Fields.csv");
-            Dtcs.getInstance().load(MainActivity.getAssetPrefix() + ecu.getMnemonic() + "_Dtcs.csv", MainActivity.getAssetPrefix() + ecu.getMnemonic() + "_Tests.csv");
-        } catch (Exception e) {
-            appendResult(R.string.message_NoEcuDefinition);
+
+            Frames.instance.load(ecu)
+            Fields.instance.load(MainActivity.assetPrefix + ecu.mnemonic + "_Fields.csv")
+            Dtcs.instance.load(MainActivity.assetPrefix + ecu.mnemonic + "_Dtcs.csv", MainActivity.assetPrefix + ecu.mnemonic + "_Tests.csv")
+        } catch (e: Exception) {
+            appendResult(string.message_NoEcuDefinition)
             // Reload the default frame & timings
-            Frames.getInstance().load();
-            Fields.getInstance().load();
+            Frames.instance.load()
+            Fields.instance.load()
             // Don't care about DTC's and tests
         }
 
         // re-initialize the device
-        appendResult(R.string.message_SendingInit);
+        appendResult(string.message_SendingInit)
 
         // try to stop previous thread
-        if (queryThread != null)
-            if (queryThread.isAlive()) {
-                queryThread.tryToStop();
-                try {
-                    queryThread.join();
-                } catch (Exception e) {
-                    Crashlytics.logException(e);
-                    MainActivity.debug(e.getMessage());
-                }
+        if (queryThread?.isAlive() == true) {
+            queryThread?.tryToStop()
+            try {
+                queryThread?.join()
+            } catch (e: Exception) {
+                Crashlytics.logException(e)
+                MainActivity.debug(e.message)
             }
+        }
 
-        queryThread = new StoppableThread(() -> {
-
-            Field field;
-            String filter;
-            Message message;
-            String backRes;
+        queryThread = StoppableThread(Runnable {
+            var field: Field?
+            val filter: String?
+            var message: Message?
+            var backRes: String?
 
             if (MainActivity.device == null) {
-                appendResult(R.string.message_NoConnection);
-                return;
+                appendResult(string.message_NoConnection)
+                return@Runnable
             }
 
-            if (!MainActivity.device.initDevice(1)) {
-                appendResult(R.string.message_InitFailed);
-                return;
+            if (MainActivity.device?.initDevice(1) != true) {
+                appendResult(string.message_InitFailed)
+                return@Runnable
             }
 
             // still trying desperately to get to the BCB!!!1
             if (!testerInit(ecu)) {
-                appendResult(R.string.message_InitFailed);
-                return;
+                appendResult(string.message_InitFailed)
+                return@Runnable
             }
 
             // get the from ID from the selected ECU
-            filter = Integer.toHexString(ecu.getFromId());
+            filter = Integer.toHexString(ecu.fromId)
 
-            boolean onePrinted = false;
-            for (String getDtc : ecu.getGetDtcs().split(";")) {
-                testerKeepalive(ecu);
+            var onePrinted = false
+            for (getDtc in ecu.getDtcs.split(";")) {
+                testerKeepalive(ecu)
                 // compile the field query and get the Field object
-                appendResult(MainActivity.getStringSingle(R.string.message_GetDtcs) + getDtc + "]\n");
-                field = Fields.getInstance().getBySID(filter + "." + getDtc + ".16"); // get DTC
+                appendResult(MainActivity.getStringSingle(string.message_GetDtcs) + getDtc + "]\n")
+                field = Fields.instance.getBySID(filter + "." + getDtc + ".16") // get DTC
                 if (field != null) {
                     // query the Field
-                    message = MainActivity.device.requestFrame(field.getFrame());
-                    if (!message.isError()) {
+                    message = MainActivity.device?.requestFrame(field.frame)
+                    if (message != null && !message.isError) {
                         // check the response
-                        backRes = message.getData();
+                        backRes = message.getData()
                         if (backRes.startsWith("59")) {
-
                             // loop trough all DTC's
                             // format of the message is
                             // blocks of 4 bytes
@@ -253,60 +241,56 @@ public class DtcActivity extends CanzeActivity {
                             //   next byte is the test that triggered the DTC
                             //   next byte contains the flags
                             // All decoding is done in the Dtcs class
-                            for (int i = 6; i < backRes.length() - 7; i += 8) {
+
+                            var i = 6
+                            while (i < backRes.length - 7) {
                                 // see if we need to stop right now
-                                if (((StoppableThread) Thread.currentThread()).isStopped())
-                                    return;
+                                if ((Thread.currentThread() as StoppableThread).isStopped) return@Runnable
 
                                 try {
-                                    int flags = Integer.parseInt(backRes.substring(i + 6, i + 8), 16);
+                                    val flags = backRes.substring(i + 6, i + 8).toInt(16)
                                     // exclude 50 / 10 as it means something like "I have this DTC code, but I have never tested it"
                                     if (flags != 0x50 && flags != 0x10) {
-                                        onePrinted = true;
+                                        onePrinted = true
                                         appendResult(
-                                                "\n*** DTC" + backRes.substring(i, i + 6) + " (" + Dtcs.getInstance().getDisplayCodeById(backRes.substring(i, i + 6)) + ") ***\n"
-                                                        + Dtcs.getInstance().getDescriptionById(backRes.substring(i, i + 6))
-                                                        + "\nFlags:" + Dtcs.getInstance().getFlagDescription(flags)
-                                        );
+                                            ("\n*** DTC" + backRes.substring(i, i + 6) + " (" + Dtcs.instance.getDisplayCodeById(backRes.substring(i, i + 6)) + ") ***\n"
+                                                    + Dtcs.instance.getDescriptionById(backRes.substring(i, i + 6))
+                                                    + "\nFlags:" + Dtcs.instance.getFlagDescription(flags))
+                                        )
                                     }
-                                } catch (Exception e) {
-                                    onePrinted = true;
+                                } catch (e: Exception) {
+                                    onePrinted = true
                                     appendResult(
-                                            "\n*** DTC uninterpretable;" + backRes.substring(i, i + 8) + ") ***\n"
-                                                    + e.getMessage()
-                                    );
+                                        ("\n*** DTC uninterpretable;" + backRes.substring(i, i + 8) + ") ***\n"
+                                                + e.message)
+                                    )
                                 }
+                                i += 8
                             }
-
                         } else {
-                            appendResult(MainActivity.getStringSingle(R.string.message_UnexpectedResult) + backRes + "]\n");
+                            appendResult(MainActivity.getStringSingle(string.message_UnexpectedResult) + backRes + "]\n")
                         }
-
                     } else {
-                        appendResult(MainActivity.getStringSingle(R.string.message_UnexpectedResult) + message.getError() + "]\n");
+                        appendResult(MainActivity.getStringSingle(string.message_UnexpectedResult) + (message?.getError() ?: "no device") + "]\n")
                     }
-
                 } else {
-                    appendResult(R.string.message_NoGetDtcsField);
+                    appendResult(string.message_NoGetDtcsField)
                 }
-
-
             }
-            if (!onePrinted) appendResult(R.string.message_NoActiveDtcs);
-        });
-        queryThread.start();
+            if (!onePrinted) appendResult(string.message_NoActiveDtcs)
+        })
+        queryThread?.start()
     }
 
-    private void doClearEcu(final Ecu ecu) {
-
-        clearResult();
+    private fun doClearEcu(ecu: Ecu?) {
+        clearResult()
 
         if (ecu == null) {
-            appendResult("No ECU selected\n");
-            return;
+            appendResult("No ECU selected\n")
+            return
         }
 
-        appendResult(MainActivity.getStringSingle(R.string.message_clear) + ecu.getName() + " (renault ID:" + ecu.getRenaultId() + ")\n");
+        appendResult(MainActivity.getStringSingle(string.message_clear) + ecu.name + " (renault ID:" + ecu.renaultId + ")\n")
 
         // here initialize this particular ECU diagnostics fields
         try {
@@ -315,194 +299,186 @@ public class DtcActivity extends CanzeActivity {
 
             //methodLoad = diagEcu.getClass().getMethod("load");
             //methodLoad.invoke(diagEcu);
-            Frames.getInstance().load (ecu);
-            Fields.getInstance().load (MainActivity.getAssetPrefix() + ecu.getMnemonic() + "_Fields.csv");
-        } catch (Exception e) {
-            appendResult(R.string.message_NoEcuDefinition);
+
+            Frames.instance.load(ecu)
+            Fields.instance.load(MainActivity.assetPrefix + ecu.mnemonic + "_Fields.csv")
+        } catch (e: Exception) {
+            appendResult(string.message_NoEcuDefinition)
             // Reload the default frame & timings
-            Frames.getInstance().load();
-            Fields.getInstance().load();
+            Frames.instance.load()
+            Fields.instance.load()
             // Don't care about DTC's and tests
         }
 
         // re-initialize the device
-        appendResult(R.string.message_SendingInit);
+        appendResult(string.message_SendingInit)
 
         // try to stop previous thread
-        if (queryThread != null)
-            if (queryThread.isAlive()) {
-                queryThread.tryToStop();
-                try {
-                    queryThread.join();
-                } catch (Exception e) {
-                    MainActivity.debug(e.getMessage());
-                }
+        if (queryThread?.isAlive() == true) {
+            queryThread?.tryToStop()
+            try {
+                queryThread?.join()
+            } catch (e: Exception) {
+                MainActivity.debug(e.message)
             }
+        }
 
-        queryThread = new StoppableThread(() -> {
-
-            Field field;
-            Frame frame;
-            String filter;
+        queryThread = StoppableThread(Runnable {
+            val field: Field?
+            val frame: Frame?
+            val filter: String?
 
             // get the from ID from the selected ECU
-            filter = Integer.toHexString(ecu.getFromId());
+            filter = Integer.toHexString(ecu.fromId)
 
 
             // compile the field query and get the Field object
-            field = Fields.getInstance().getBySID(filter + ".54ffffff.0"); // get DTC Clear
+            field = Fields.instance.getBySID(filter + ".54ffffff.0") // get DTC Clear
             if (field == null) {
-                appendResult(R.string.message_NoClearDtcField);
-                return;
+                appendResult(string.message_NoClearDtcField)
+                return@Runnable
             }
-            frame = field.getFrame();
+            frame = field.frame
 
             // re-initialize the device
-            appendResult(R.string.message_SendingInit);
-            if (!MainActivity.device.initDevice(1)) {
-                appendResult(R.string.message_InitFailed);
-                return;
+            appendResult(string.message_SendingInit)
+            if (MainActivity.device?.initDevice(1) != true) {
+                appendResult(string.message_InitFailed)
+                return@Runnable
             }
 
-            testerInit(ecu);
-            testerKeepalive();
+            testerInit(ecu)
+            testerKeepalive()
 
             // query the Field
-            Message message = MainActivity.device.requestFrame(frame);
-            if (message.isError()) {
-                appendResult(message.getError());
-                return;
+            val message: Message? = MainActivity.device?.requestFrame(frame)
+            if (message == null || message.isError) {
+                appendResult((message?.getError() ?: "no device"))
+                return@Runnable
             }
 
-            String backRes = message.getData();
+            val backRes = message.getData()
             // check the response
             if (!backRes.startsWith("54")) {
-                appendResult(MainActivity.getStringSingle(R.string.message_UnexpectedResult) + backRes + "]\n");
-                return;
+                appendResult(MainActivity.getStringSingle(string.message_UnexpectedResult) + backRes + "]\n")
+                return@Runnable
             }
-
-            appendResult(R.string.message_ClearSuccessful);
-        });
-        queryThread.start();
+            appendResult(string.message_ClearSuccessful)
+        })
+        queryThread?.start()
     }
 
     // Ensure all UI updates are done on the UiThread
-    private void clearResult() {
-        runOnUiThread(() -> textView.setText(""));
+    private fun clearResult() {
+        runOnUiThread(Runnable { textView?.setText("") })
     }
 
-    private void appendResult(final String str) {
-        if (dumpInProgress) log(str);
-        runOnUiThread(() -> textView.append(str));
+    private fun appendResult(str: String?) {
+        if (dumpInProgress) log(str)
+        runOnUiThread(Runnable { textView?.append(str) })
     }
 
-    private void appendResult(int strResource) {
-        String localStr = MainActivity.getStringSingle(strResource);
-        appendResult(localStr);
+    private fun appendResult(strResource: Int) {
+        val localStr: String = MainActivity.getStringSingle(strResource)
+        appendResult(localStr)
     }
 
-    private void log(String text) {
-        if (!dumpInProgress) return;
+    private fun log(text: String?) {
+        if (!dumpInProgress) return
         try {
-            bufferedDumpWriter.append(text);
-            bufferedDumpWriter.append(System.getProperty("line.separator"));
-        } catch (IOException e) {
-            e.printStackTrace();
+            bufferedDumpWriter?.append(text)
+            bufferedDumpWriter?.append(System.getProperty("line.separator"))
+        } catch (e: IOException) {
+            e.printStackTrace()
         }
     }
 
-    private void createDump(Ecu ecu) {
-
-        dumpInProgress = false;
-        SimpleDateFormat sdf = new SimpleDateFormat(MainActivity.getStringSingle(R.string.format_YMDHMS), Locale.getDefault());
+    private fun createDump(ecu: Ecu) {
+        dumpInProgress = false
+        val sdf = SimpleDateFormat(MainActivity.getStringSingle(string.format_YMDHMS), Locale.getDefault())
 
 
         // ensure that there is a CanZE Folder in SDcard
-        if (!MainActivity.getInstance().isExternalStorageWritable()) {
-            debug("DiagDump: SDcard not writeable");
-            return;
+        if (!MainActivity.getInstance().isExternalStorageWritable) {
+            MainActivity.debug("DiagDump: SDcard not writeable")
+            return
         }
 
-        String file_path = MainActivity.getInstance().getExternalFolder();
-        File dir = new File(file_path);
+        val file_path: String = MainActivity.getInstance().externalFolder
+        val dir = File(file_path)
         if (!dir.exists()) {
             if (!dir.mkdirs()) {
-                debug("DiagDump: Can't create directory:" + file_path);
-                return;
+                MainActivity.debug("DiagDump: Can't create directory:" + file_path)
+                return
             }
         }
-        debug("DiagDump: file_path:" + file_path);
+        MainActivity.debug("DiagDump: file_path:" + file_path)
 
         // SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss");
-        String exportdataFileName = file_path + ecu.getMnemonic() + "-" + sdf.format(Calendar.getInstance().getTime()) + ".txt";
+        val exportdataFileName = file_path + ecu.mnemonic + "-" + sdf.format(Calendar.getInstance().getTime()) + ".txt"
 
-        File logFile = new File(exportdataFileName);
+        val logFile = File(exportdataFileName)
         if (!logFile.exists()) {
             try {
                 if (!logFile.createNewFile()) {
-                    debug("DiagDump: Can't create file:" + exportdataFileName);
-                    return;
+                    MainActivity.debug("DiagDump: Can't create file:" + exportdataFileName)
+                    return
                 }
-                debug("DiagDump: NewFile:" + exportdataFileName);
-            } catch (IOException e) {
-                e.printStackTrace();
+                MainActivity.debug("DiagDump: NewFile:" + exportdataFileName)
+            } catch (e: IOException) {
+                e.printStackTrace()
             }
         }
 
         try {
             //BufferedWriter for performance, true to set append to file flag
-            bufferedDumpWriter = new BufferedWriter(new FileWriter(logFile, true));
-            dumpInProgress = true;
-            MainActivity.toast (MainActivity.TOAST_NONE, MainActivity.getStringSingle(R.string.format_DumpWriting), exportdataFileName);
-
-        } catch (IOException e) {
-            e.printStackTrace();
+            bufferedDumpWriter = BufferedWriter(FileWriter(logFile, true))
+            dumpInProgress = true
+            MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(string.format_DumpWriting), exportdataFileName)
+        } catch (e: IOException) {
+            e.printStackTrace()
         }
     }
 
 
-    private void closeDump() {
+    private fun closeDump() {
         try {
             if (dumpInProgress) {
-                bufferedDumpWriter.close();
-                if (!isFinishing())
-                    MainActivity.toast (MainActivity.TOAST_NONE, "Done."); // resources
+                bufferedDumpWriter?.close()
+                if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Done.") // resources
             }
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (e: IOException) {
+            e.printStackTrace()
         }
     }
 
 
     // UI elements
-    @Override
-    protected void onDestroy() {
-
+    override fun onDestroy() {
         // stop the query thread if still running
-        if (queryThread != null)
-            if (queryThread.isAlive()) {
-                queryThread.tryToStop();
-                try {
-                    queryThread.join();
-                } catch (Exception e) {
-                    MainActivity.debug(e.getMessage());
-                }
-            }
 
-        closeDump();
+        if (queryThread?.isAlive() == true) {
+            queryThread?.tryToStop()
+            try {
+                queryThread?.join()
+            } catch (e: Exception) {
+                MainActivity.debug(e.message)
+            }
+        }
+
+        closeDump()
 
         // Reload the frame & timings
-        Frames.getInstance().load();
-        Fields.getInstance().load();
+        Frames.instance.load()
+        Fields.instance.load()
 
         // restart the poller
         if (MainActivity.device != null) {
-            MainActivity.device.initConnection();
+            MainActivity.device?.initConnection()
             // register application wide fields
-            MainActivity.getInstance().registerApplicationFields();
+            MainActivity.getInstance().registerApplicationFields()
         }
 
-        super.onDestroy();
+        super.onDestroy()
     }
-
 }

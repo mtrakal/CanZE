@@ -18,88 +18,80 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.activities
 
-package lu.fisch.canze.activities;
+import android.os.Bundle
+import android.widget.ProgressBar
+import android.widget.TextView
+import java.util.Locale
+import lu.fisch.canze.R
+import lu.fisch.canze.R.string
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.classes.Sid
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.interfaces.DebugListener
+import lu.fisch.canze.interfaces.FieldListener
 
-import android.os.Bundle;
-import android.widget.ProgressBar;
-import android.widget.TextView;
+class BrakingActivity : CanzeActivity(), FieldListener, DebugListener {
+    private var frictionTorque = 0.0
+    private var elecBrakeTorque = 0.0
 
-import java.util.Locale;
-
-import lu.fisch.canze.R;
-import lu.fisch.canze.classes.Sid;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.interfaces.DebugListener;
-import lu.fisch.canze.interfaces.FieldListener;
-
-public class BrakingActivity extends CanzeActivity implements FieldListener, DebugListener {
-
-    private double frictionTorque = 0;
-    private double elecBrakeTorque = 0;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_braking);
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_braking)
     }
 
-    protected void initListeners() {
-        MainActivity.getInstance().setDebugListener(this);
-        addField(Sid.TotalPotentialResistiveWheelsTorque);
-        addField(Sid.FrictionTorque);
-        addField(Sid.ElecBrakeTorque);
+    override fun initListeners() {
+        MainActivity.getInstance().setDebugListener(this)
+        addField(Sid.TotalPotentialResistiveWheelsTorque)
+        addField(Sid.FrictionTorque)
+        addField(Sid.ElecBrakeTorque)
     }
 
     // This is the event fired as soon as this the registered fields are
     // getting updated by the corresponding reader class.
-    @Override
-    public void onFieldUpdateEvent(final Field field) {
+    override fun onFieldUpdateEvent(field: Field) {
         // the update has to be done in a separate thread
         // otherwise the UI will not be repainted
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                String fieldId = field.getSID();
-                TextView tv;
-                ProgressBar pb;
+        runOnUiThread(object : Runnable {
+            override fun run() {
+                val fieldId = field.sID
+                var tv: TextView?
+                var pb: ProgressBar?
 
                 // get the text field
-                switch (fieldId) {
+                when (fieldId) {
+                    Sid.TotalPotentialResistiveWheelsTorque -> {
+                        val tprwt = -(field.getValue().toInt())
+                        pb = findViewById<ProgressBar?>(R.id.MaxBreakTorque)
+                        if (pb != null) pb.setProgress(if (tprwt < 2047) tprwt else 20)
+                    }
 
-                    case Sid.TotalPotentialResistiveWheelsTorque: //bluebar
-                        int tprwt = - ((int) field.getValue());
-                        pb = findViewById(R.id.MaxBreakTorque);
-                        if (pb != null) pb.setProgress(tprwt < 2047 ? tprwt : 20);
-                        break;
+                    Sid.FrictionTorque -> {
+                        frictionTorque = field.getValue()
+                        pb = findViewById<ProgressBar?>(R.id.pb_diff_friction_torque)
+                        pb?.setProgress(frictionTorque.toInt())
+                        tv = findViewById<TextView?>(R.id.text_diff_friction_torque)
+                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), frictionTorque))
+                        pb = findViewById<ProgressBar?>(R.id.pb_driver_torque_request)
+                        pb?.setProgress((frictionTorque + elecBrakeTorque).toInt())
+                        tv = findViewById<TextView?>(R.id.text_driver_torque_request)
+                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), frictionTorque + elecBrakeTorque))
+                    }
 
-                    case Sid.FrictionTorque:
-                        frictionTorque = field.getValue();
-                        pb = findViewById(R.id.pb_diff_friction_torque);
-                        pb.setProgress((int) frictionTorque);
-                        tv = findViewById(R.id.text_diff_friction_torque);
-                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(R.string.unit_Nm), frictionTorque));
-                        pb = findViewById(R.id.pb_driver_torque_request);
-                        pb.setProgress((int)(frictionTorque + elecBrakeTorque));
-                        tv = findViewById(R.id.text_driver_torque_request);
-                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(R.string.unit_Nm), frictionTorque + elecBrakeTorque));
-                        break;
-
-                    case Sid.ElecBrakeTorque:
-                        elecBrakeTorque = field.getValue();
-                        pb = findViewById(R.id.pb_ElecBrakeWheelsTorqueApplied);
-                        pb.setProgress((int) elecBrakeTorque);
-                        tv = findViewById(R.id.text_ElecBrakeWheelsTorqueApplied);
-                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(R.string.unit_Nm), elecBrakeTorque));
-                        pb = findViewById(R.id.pb_driver_torque_request);
-                        pb.setProgress((int)(frictionTorque + elecBrakeTorque));
-                        tv = findViewById(R.id.text_driver_torque_request);
-                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(R.string.unit_Nm), frictionTorque + elecBrakeTorque));
-                        break;
-
+                    Sid.ElecBrakeTorque -> {
+                        elecBrakeTorque = field.getValue()
+                        pb = findViewById<ProgressBar?>(R.id.pb_ElecBrakeWheelsTorqueApplied)
+                        pb?.setProgress(elecBrakeTorque.toInt())
+                        tv = findViewById<TextView?>(R.id.text_ElecBrakeWheelsTorqueApplied)
+                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), elecBrakeTorque))
+                        pb = findViewById<ProgressBar?>(R.id.pb_driver_torque_request)
+                        pb?.setProgress((frictionTorque + elecBrakeTorque).toInt())
+                        tv = findViewById<TextView?>(R.id.text_driver_torque_request)
+                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), frictionTorque + elecBrakeTorque))
+                    }
                 }
             }
-        });
-
+        })
     }
 }

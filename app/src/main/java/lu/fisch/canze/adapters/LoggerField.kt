@@ -1,34 +1,22 @@
-package lu.fisch.canze.adapters;
+package lu.fisch.canze.adapters
 
-import lu.fisch.canze.actors.Field;
+import lu.fisch.canze.actors.Field
 
 /**
  * Created by robert.fisch on 16.03.17.
  */
+class LoggerField(val field: Field, val interval: Int) {
+    override fun equals(o: Any?): Boolean {
+        if (this === o) return true
+        if (o !is LoggerField) return false
 
-public class LoggerField {
-    public final Field field;
-    public final int interval;
-
-    public LoggerField(Field field, int interval) {
-        this.field = field;
-        this.interval = interval;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof LoggerField)) return false;
-
-        LoggerField that = (LoggerField) o;
+        val that = o
 
         //if (interval != that.interval) return false;
-        return field != null ? field.equals(that.field) : that.field == null;
-
+        return if (field != null) (field == that.field) else that.field == null
     }
 
-    @Override
-    public int hashCode() {
-        return field != null ? field.hashCode() : 0;
+    override fun hashCode(): Int {
+        return if (field != null) field.hashCode() else 0
     }
 }

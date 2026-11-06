@@ -18,242 +18,210 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.widgets
 
-package lu.fisch.canze.widgets;
+import android.content.Context
+import android.content.Intent
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.PaintFlagsDrawFilter
+import android.graphics.Point
+import android.os.Handler
+import android.os.Message
+import android.util.AttributeSet
+import android.view.MotionEvent
+import android.view.SurfaceHolder
+import android.view.SurfaceView
+import android.view.View
+import android.view.View.OnTouchListener
+import android.view.WindowManager
+import java.lang.reflect.Constructor
+import java.util.Locale
+import kotlin.math.abs
+import lu.fisch.awt.Color.Companion.decode
+import lu.fisch.awt.Graphics
+import lu.fisch.canze.R
+import lu.fisch.canze.activities.CanzeActivity
+import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.activities.WidgetActivity
+import lu.fisch.canze.classes.ColorRanges
+import lu.fisch.canze.classes.Crashlytics
+import lu.fisch.canze.classes.Intervals
+import lu.fisch.canze.classes.Options
+import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
-import android.content.Context;
-import android.content.Intent;
-import android.content.res.TypedArray;
-import android.graphics.Canvas;
-import android.graphics.Paint;
-import android.graphics.PaintFlagsDrawFilter;
-import android.graphics.Point;
-import android.os.Handler;
-import android.os.Message;
-import android.util.AttributeSet;
-import android.view.Display;
-import android.view.MotionEvent;
-import android.view.SurfaceHolder;
-import android.view.SurfaceView;
-import android.view.View;
-import android.view.WindowManager;
+class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, OnTouchListener {
+    // a reference to the drawing thread
+    private var drawThread: DrawThread? = null
 
-import java.lang.reflect.Constructor;
-import java.util.Locale;
+    // your application certainly needs some data model
+    private var drawable: Drawable? = null
 
-import lu.fisch.awt.Color;
-import lu.fisch.awt.Graphics;
-import lu.fisch.canze.activities.CanzeActivity;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.classes.ColorRanges;
-import lu.fisch.canze.classes.Crashlytics;
-import lu.fisch.canze.classes.Intervals;
-import lu.fisch.canze.classes.Options;
-import lu.fisch.canze.interfaces.DrawSurfaceInterface;
-import lu.fisch.canze.activities.MainActivity;
-import lu.fisch.canze.R;
-import lu.fisch.canze.activities.WidgetActivity;
+    /* *************************************
+     * Getter & Setter
+     * *************************************/
+    @JvmField
+    var fieldSID: String? = ""
 
-public class WidgetView extends SurfaceView implements DrawSurfaceInterface, SurfaceHolder.Callback, View.OnTouchListener {
+    private var clickable = true
 
-	// a reference to the drawing thread
-	private DrawThread drawThread = null;
+    protected var landscape: Boolean = true
 
-	// your application certainly needs some data model
-	private Drawable drawable = null;
-    private String fieldSID = "";
-
-    private boolean clickable = true;
-
-    protected boolean landscape = true;
-
-    private CanzeActivity canzeActivity = null;
-
+    private var canzeActivity: CanzeActivity? = null
 
 
-    // for data sharing
-    public static Drawable selectedDrawable = null;
-
-	public void setDrawable(Drawable drawable)
-    {
-        this.drawable=drawable;
+    fun setDrawable(drawable: Drawable) {
+        this.drawable = drawable
         //if(drawable.getDrawSurface()==null)
-        drawable.setDrawSurface(this);
-        repaint();
+        drawable.drawSurface = this
+        repaint()
     }
 
-	public Drawable getDrawable()
-	{
-		return drawable;
-	}
-
-	public WidgetView(Context context) {
-		super(context);
-		init(context, null);
-        setOnTouchListener(this);
-	}
-
-	public WidgetView(Context context, AttributeSet attrs) {
-		super(context, attrs);
-		init(context, attrs);
-        setOnTouchListener(this);
-	}
-
-	public WidgetView(Context context, AttributeSet attrs, int defStyle) {
-		super(context, attrs, defStyle);
-		init(context, attrs);
-        setOnTouchListener(this);
-	}
-
-    @Override
-    protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
-        super.onLayout(changed, left, top, right, bottom);
-
-        landscape = (right-left)>(bottom-top);
-        if(changed) drawable.onLayout(landscape);
+    fun getDrawable(): Drawable? {
+        return drawable
     }
 
-    public void reset()
-    {
-        drawable.reset();
-        repaint();
+    constructor(context: Context) : super(context) {
+        init(context, null)
+        setOnTouchListener(this)
     }
 
-    public String extractCarValue(String[] values)
-    {
+    constructor(context: Context, attrs: AttributeSet?) : super(context, attrs) {
+        init(context, attrs)
+        setOnTouchListener(this)
+    }
+
+    constructor(context: Context, attrs: AttributeSet?, defStyle: Int) : super(context, attrs, defStyle) {
+        init(context, attrs)
+        setOnTouchListener(this)
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+
+        landscape = (right - left) > (bottom - top)
+        if (changed) drawable?.onLayout(landscape)
+    }
+
+    fun reset() {
+        drawable?.reset()
+        repaint()
+    }
+
+    fun extractCarValue(values: Array<String?>): String? {
         // the first value is the default one
-        String carValue = values[0];
+        var carValue = values[0]
 
-        for(int i=1; i<values.length; i++)
-            if(values[i].startsWith(MainActivity.car +":"))
-                carValue=values[i].split(":")[1];
+        for (i in 1..<values.size) if (values[i]!!.startsWith(MainActivity.car.toString() + ":")) carValue = values[i]!!.split(":".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()[1]
 
-        return carValue;
+        return carValue
     }
 
-    public void init(final Context context, AttributeSet attrs)
-	{
+    fun init(context: Context, attrs: AttributeSet?) {
         // register our interest in hearing about changes to our surface
-        SurfaceHolder holder = getHolder();
-        holder.addCallback(this);
+        val holder = getHolder()
+        holder.addCallback(this)
         // make sure we get key events
-        setFocusable(true);
+        setFocusable(true)
 
-    	WindowManager wm = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
-    	Display display = wm.getDefaultDisplay();
-    	Point size = new Point();
-    	display.getSize(size);
+        val wm = context.getSystemService(Context.WINDOW_SERVICE) as WindowManager
+        val display = wm.defaultDisplay
+        val size = Point()
+        display.getSize(size)
 
         // read attributes
-        if(attrs!=null)
-        {
-            try
-            {
+        if (attrs != null) {
+            try {
                 // create configured widget
-                String[] widgets = {"Tacho","Kompass", "Bar","BatteryBar","Plotter","Label","Timeplot","BarGraph"};
-                TypedArray attributes = context.getTheme().obtainStyledAttributes(attrs, R.styleable.WidgetView, 0, 0);
-                int widgetIndex = attributes.getInt(R.styleable.WidgetView_widget, 0);
-                if(widgetIndex<widgets.length)
-                {
-                    String widget = widgets[widgetIndex];
+                val widgets = arrayOf<String>("Tacho", "Kompass", "Bar", "BatteryBar", "Plotter", "Label", "Timeplot", "BarGraph")
+                val attributes = context.theme.obtainStyledAttributes(attrs, R.styleable.WidgetView, 0, 0)
+                val widgetIndex = attributes.getInt(R.styleable.WidgetView_widget, 0)
+                if (widgetIndex < widgets.size) {
+                    val widget = widgets[widgetIndex]
                     //MainActivity.debug("WidgetView: I am a "+widget);
-                    Class clazz = Class.forName("lu.fisch.canze.widgets." + widget);
+                    val clazz = Class.forName("lu.fisch.canze.widgets." + widget)
                     //Constructor<?> constructor = clazz.getConstructor(null);
-                    Constructor<?> constructor = clazz.getConstructor();
-                    drawable = (Drawable) constructor.newInstance();
-                    drawable.setDrawSurface(WidgetView.this);
+                    val constructor: Constructor<*> = clazz.getConstructor()
+                    val d = constructor.newInstance() as Drawable
+                    drawable = d
+                    d.drawSurface = this@WidgetView
                     // apply attributes
-                    drawable.setMin(Integer.valueOf(extractCarValue(attributes.getString(R.styleable.WidgetView_axisMinY).split(","))));
-                    drawable.setMax(Integer.valueOf(extractCarValue(attributes.getString(R.styleable.WidgetView_axisMaxY).split(","))));
+                    d.min = extractCarValue(attributes.getString(R.styleable.WidgetView_axisMinY)!!.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray())!!.toInt()
+                    d.max = extractCarValue(attributes.getString(R.styleable.WidgetView_axisMaxY)!!.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray())!!.toInt()
                     //drawable.setMin(attributes.getInt(R.styleable.WidgetView_min, 0));
                     //drawable.setMax(attributes.getInt(R.styleable.WidgetView_max, 0));
-                    drawable.setMajorTicks(Integer.valueOf(extractCarValue(attributes.getString(R.styleable.WidgetView_majorTicks).split(","))));
-                    drawable.setMinorTicks(Integer.valueOf(extractCarValue(attributes.getString(R.styleable.WidgetView_minorTicks).split(","))));
+                    d.majorTicks = extractCarValue(attributes.getString(R.styleable.WidgetView_majorTicks)!!.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray())!!.toInt()
+                    d.minorTicks = extractCarValue(attributes.getString(R.styleable.WidgetView_minorTicks)!!.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray())!!.toInt()
                     //drawable.setMajorTicks(attributes.getInt(R.styleable.WidgetView_majorTicks, 0));
                     //drawable.setMinorTicks(attributes.getInt(R.styleable.WidgetView_minorTicks, 0));
-                    drawable.setTitle(attributes.getString(R.styleable.WidgetView_text));
-                    drawable.setShowLabels(attributes.getBoolean(R.styleable.WidgetView_showLabels, true));
-                    drawable.setShowValue(attributes.getBoolean(R.styleable.WidgetView_showValue, true));
-                    drawable.setInverted(attributes.getBoolean(R.styleable.WidgetView_isInverted, false));
+                    d.title = attributes.getString(R.styleable.WidgetView_text) ?: ""
+                    d.isShowLabels = attributes.getBoolean(R.styleable.WidgetView_showLabels, true)
+                    d.isShowValue = attributes.getBoolean(R.styleable.WidgetView_showValue, true)
+                    d.isInverted = attributes.getBoolean(R.styleable.WidgetView_isInverted, false)
 
-                    String colorRangesJson =attributes.getString(R.styleable.WidgetView_colorRanges);
-                    if(colorRangesJson!=null && !colorRangesJson.trim().isEmpty())
-                        drawable.setColorRanges(new ColorRanges(colorRangesJson.replace("'", "\"")));
+                    val colorRangesJson = attributes.getString(R.styleable.WidgetView_colorRanges)
+                    if (colorRangesJson != null && !colorRangesJson.trim { it <= ' ' }.isEmpty()) d.colorRanges = ColorRanges(colorRangesJson.replace("'", "\""))
 
-                    String foreground =attributes.getString(R.styleable.WidgetView_foregroundColor);
-                    if(foreground!=null && !foreground.isEmpty())
-                        drawable.setForeground(Color.decode(foreground));
+                    val foreground = attributes.getString(R.styleable.WidgetView_foregroundColor)
+                    if (foreground != null && !foreground.isEmpty()) d.foreground = decode(foreground)
 
-                    String background =attributes.getString(R.styleable.WidgetView_backgroundColor);
-                    if(background!=null && !background.isEmpty())
-                        drawable.setBackground(Color.decode(background));
+                    val background = attributes.getString(R.styleable.WidgetView_backgroundColor)
+                    if (background != null && !background.isEmpty()) d.background = decode(background)
 
-                    String intermediate =attributes.getString(R.styleable.WidgetView_intermediateColor);
-                    if(intermediate!=null && !intermediate.isEmpty())
-                        drawable.setIntermediate(Color.decode(intermediate));
+                    val intermediate = attributes.getString(R.styleable.WidgetView_intermediateColor)
+                    if (intermediate != null && !intermediate.isEmpty()) d.intermediate = decode(intermediate)
 
-                    String titleColor =attributes.getString(R.styleable.WidgetView_titleColor);
-                    if(titleColor!=null && !titleColor.isEmpty())
-                        drawable.setTitleColor(Color.decode(titleColor));
+                    val titleColor = attributes.getString(R.styleable.WidgetView_titleColor)
+                    if (titleColor != null && !titleColor.isEmpty()) d.titleColor = decode(titleColor)
 
-                    String intervalJson =attributes.getString(R.styleable.WidgetView_intervals);
-                    if(intervalJson!=null && !intervalJson.trim().isEmpty())
-                        drawable.setIntervals(new Intervals(intervalJson.replace("'", "\"")));
+                    val intervalJson = attributes.getString(R.styleable.WidgetView_intervals)
+                    if (intervalJson != null && !intervalJson.trim { it <= ' ' }.isEmpty()) d.intervals = Intervals(intervalJson.replace("'", "\""))
 
-                    String optionsJson =attributes.getString(R.styleable.WidgetView_options);
-                    if(optionsJson!=null && !optionsJson.trim().isEmpty())
-                        drawable.setOptions(new Options(optionsJson.replace("'", "\"")));
+                    val optionsJson = attributes.getString(R.styleable.WidgetView_options)
+                    if (optionsJson != null && !optionsJson.trim { it <= ' ' }.isEmpty()) d.options = Options(optionsJson.replace("'", "\""))
 
                     //drawable.setMinAlt(attributes.getInt(R.styleable.WidgetView_minAlt, -1));
                     //drawable.setMaxAlt(attributes.getInt(R.styleable.WidgetView_maxAlt, -1));
+                    val minAlt = attributes.getString(R.styleable.WidgetView_axisMinYAlt)
+                    if (minAlt != null && !minAlt.trim { it <= ' ' }.isEmpty()) d.minAlt = (extractCarValue(minAlt.split(",".toRegex()).dropLastWhile { it.isEmpty() }
+                        .toTypedArray())!!.toInt())
 
-                    String minAlt = attributes.getString(R.styleable.WidgetView_axisMinYAlt);
-                    if(minAlt!=null && !minAlt.trim().isEmpty())
-                        drawable.setMinAlt(Integer.valueOf(extractCarValue(minAlt.split(","))));
+                    val maxAlt = attributes.getString(R.styleable.WidgetView_axisMaxYAlt)
+                    if (maxAlt != null && !maxAlt.trim { it <= ' ' }.isEmpty()) d.maxAlt = (extractCarValue(maxAlt.split(",".toRegex()).dropLastWhile { it.isEmpty() }
+                        .toTypedArray())!!.toInt())
 
-                    String maxAlt = attributes.getString(R.styleable.WidgetView_axisMaxYAlt);
-                    if(maxAlt!=null && !maxAlt.trim().isEmpty())
-                        drawable.setMaxAlt(Integer.valueOf(extractCarValue(maxAlt.split(","))));
+                    d.timeScale = attributes.getInt(R.styleable.WidgetView_timeScale, 1)
 
-                    drawable.setTimeScale(attributes.getInt(R.styleable.WidgetView_timeScale,1));
-
-                    fieldSID = attributes.getString(R.styleable.WidgetView_fieldSID);
-                    if(fieldSID!=null && !fieldSID.equals("")) {
-                        String[] sids = fieldSID.split(",");
-                        for (int s = 0; s < sids.length; s++) {
-                            Field field = MainActivity.fields.getBySID(sids[s]);
+                    fieldSID = attributes.getString(R.styleable.WidgetView_fieldSID)
+                    if (fieldSID != null && fieldSID != "") {
+                        val sids: Array<String?> = fieldSID!!.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+                        for (s in sids.indices) {
+                            val field = MainActivity.fields.getBySID(sids[s]!!)
                             if (field == null) {
                                 //MainActivity.debug("WidgetView: init: Field with SID <" + sids[s] + "> (index <" + s + "> in <" + R.styleable.WidgetView_text + "> not found!");
-                                MainActivity.toast(MainActivity.TOAST_NONE, String.format(Locale.getDefault(), MainActivity.getStringSingle(R.string.format_NoSid), "Widget", sids[s]));
-                            } else if (field.getResponseId().equals("999999")) {
+                                MainActivity.toast(MainActivity.TOAST_NONE.toInt(), String.format(Locale.getDefault(), MainActivity.getStringSingle(R.string.format_NoSid), "Widget", sids[s]))
+                            } else if (field.responseId == "999999") {
                                 //do nothing for temporary disabled fields
-
                             } else {
                                 // add field to list of registered sids for this widget
-                                drawable.addField(field.getSID());
+                                d.addField(field.sID)
                                 // add listener
-                                field.addListener(drawable);
+                                field.addListener(d)
                                 // add filter to reader
-                                int interval = drawable.getIntervals().getInterval(field.getSID());
-                                if (interval == -1)
-                                    MainActivity.device.addActivityField(field, 0); // JM added 0, see that method for rationale
-                                else
-                                    MainActivity.device.addActivityField(field, interval);
+                                val interval = d.intervals!!.getInterval(field.sID)
+                                if (interval == -1) MainActivity.device?.addActivityField(field, 0) // JM added 0, see that method for rationale
+                                else MainActivity.device?.addActivityField(field, interval)
                             }
                         }
                     }
-                    //MainActivity.debug("WidgetView: My SID is "+fieldSID);
 
-                    if(MainActivity.milesMode) drawable.setTitle(drawable.getTitle().replace("km","mi"));
+                    //MainActivity.debug("WidgetView: My SID is "+fieldSID);
+                    if (MainActivity.milesMode) d.title = d.title.replace("km", "mi")
+                } else {
+                    MainActivity.debug("WidgetView: init: WidgetIndex " + widgetIndex + " is wrong!? Not registered in <WidgetView>?")
                 }
-                else
-                {
-                    MainActivity.debug("WidgetView: init: WidgetIndex " + widgetIndex + " is wrong!? Not registered in <WidgetView>?");
-                }
-            }
-            catch(Exception e)
-            {
-                Crashlytics.logException(e);
+            } catch (e: Exception) {
+                Crashlytics.logException(e)
             }
         }
 
@@ -267,201 +235,163 @@ public class WidgetView extends SurfaceView implements DrawSurfaceInterface, Sur
 			}
 		}, 100, 100);
 		*/
-	}
-
-    private boolean motionDown = false;
-    private boolean motionMove = false;
-    private float downX, downY;
-
-    @Override
-    public boolean onTouch(View v, MotionEvent event)
-    {
-		// react on touch events
-		// get pointer index from the event object
-	    int pointerIndex = event.getActionIndex();
-
-	    // get pointer ID
-	    int pointerId = event.getPointerId(pointerIndex);
-
-	    // get masked (not specific to a pointer) action
-	    int maskedAction = event.getActionMasked();
-
-        MainActivity.debug("WidgetView: maskedAction = " + maskedAction);
-
-	    switch (maskedAction) {
-		    case MotionEvent.ACTION_DOWN:
-		    case MotionEvent.ACTION_POINTER_DOWN:{
-                motionDown=true;
-                downX=event.getX();
-                downY=event.getY();
-                break;
-            }
-		    case MotionEvent.ACTION_MOVE: {
-                if (Math.abs(downX - event.getX()) + Math.abs(downY - event.getY()) > 20) {
-                    motionMove=true;
-                }
-
-			    break;
-		    }
-
-		    case MotionEvent.ACTION_UP:
-		    case MotionEvent.ACTION_POINTER_UP:
-            {
-                if(!motionMove && clickable && MainActivity.isSafe()) {
-                    canzeActivity.setWidgetClicked(true);
-                    Intent intent = new Intent(this.getContext(), WidgetActivity.class);
-                    selectedDrawable = this.getDrawable();
-                    this.getContext().startActivity(intent);
-                }
-
-                motionDown=false;
-                motionMove=false;
-                break;
-            }
-		    case MotionEvent.ACTION_CANCEL: {
-
-		    	break;
-		    }
-	    }
-
-
-	    invalidate();
-
-	    return true;
     }
 
-	@Override
-	public void surfaceChanged(SurfaceHolder arg0, int arg1, int arg2, int arg3) {
+    private var motionDown = false
+    private var motionMove = false
+    private var downX = 0f
+    private var downY = 0f
 
-	}
+    override fun onTouch(v: View?, event: MotionEvent): Boolean {
+        // react on touch events
+        // get pointer index from the event object
+        val pointerIndex = event.actionIndex
 
-	@Override
-	public void surfaceCreated(SurfaceHolder arg0)
-	{
-        // load data from the database
-        (new Thread(new Runnable() {
-            @Override
-            public void run() {
-                drawable.loadValuesFromDatabase();
-                repaint();
+        // get pointer ID
+        val pointerId = event.getPointerId(pointerIndex)
+
+        // get masked (not specific to a pointer) action
+        val maskedAction = event.actionMasked
+
+        MainActivity.debug("WidgetView: maskedAction = " + maskedAction)
+
+        when (maskedAction) {
+            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
+                motionDown = true
+                downX = event.x
+                downY = event.y
             }
-        })).start();
-	}
+
+            MotionEvent.ACTION_MOVE -> {
+                if (abs(downX - event.x) + abs(downY - event.y) > 20) {
+                    motionMove = true
+                }
+            }
+
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
+                if (!motionMove && clickable && MainActivity.isSafe) {
+                    canzeActivity?.widgetClicked = true
+                    val intent = Intent(this.context, WidgetActivity::class.java)
+                    selectedDrawable = this.getDrawable()
+                    this.context.startActivity(intent)
+                }
+
+                motionDown = false
+                motionMove = false
+            }
+
+            MotionEvent.ACTION_CANCEL -> {}
+        }
+
+
+        invalidate()
+
+        return true
+    }
+
+    override fun surfaceChanged(arg0: SurfaceHolder, arg1: Int, arg2: Int, arg3: Int) {
+    }
+
+    override fun surfaceCreated(arg0: SurfaceHolder) {
+        // load data from the database
+        (Thread(object : Runnable {
+            override fun run() {
+                drawable?.loadValuesFromDatabase()
+                repaint()
+            }
+        })).start()
+    }
 
     // DIRECT repaint method
-    public void repaint2() {
-        Canvas c = null;
+    fun repaint2() {
+        var c: Canvas? = null
         try {
-            c = getHolder().lockCanvas();
+            c = holder.lockCanvas()
             if (c != null) {
                 // enable anti-aliasing
-                c.setDrawFilter(new PaintFlagsDrawFilter(1, Paint.ANTI_ALIAS_FLAG));
+                c.drawFilter = PaintFlagsDrawFilter(1, Paint.ANTI_ALIAS_FLAG)
                 // clean background
-                Paint paint = new Paint();
-                paint.setColor(drawable.getBackground().getAndroidColor());
-                c.drawRect(0, 0, c.getWidth(), c.getHeight(), paint);
+                val paint = Paint()
+                paint.color = drawable?.background?.androidColor ?: android.graphics.Color.WHITE
+                c.drawRect(0f, 0f, c.width.toFloat(), c.height.toFloat(), paint)
                 // set dimensions
-                drawable.setWidth(getWidth());
-                drawable.setHeight(getHeight());
+                drawable?.width = width
+                drawable?.height = height
                 // do the drawing
-                drawable.draw(new Graphics(c));
+                drawable?.draw(Graphics(c))
             }
-        }
-        catch(Exception e)
-        {
-            Crashlytics.logException(e);
+        } catch (e: Exception) {
+            Crashlytics.logException(e)
             // ignore
-        }
-        finally
-        {
+        } finally {
             if (c != null) {
-                getHolder().unlockCanvasAndPost(c);
+                holder.unlockCanvasAndPost(c)
             }
         }
     }
 
     // INDIRECT repaint method (using a separate thread
-	public void repaint()
-	{
-        if(drawThread==null || !drawThread.isRunning())
-        {
+    override fun repaint() {
+        if (drawThread?.isRunning != true) {
             // gargabe collect
-            System.gc();
+            System.gc()
             // post a task to the UI thread
-            this.post(new Runnable() {
-                @Override
-                public void run() {
+            this.post(object : Runnable {
+                override fun run() {
                     // create a new drawThread
-                    drawThread = new DrawThread(getHolder(), getContext(), new Handler() {
-                        @Override
-                        public void handleMessage(Message m) {
+                    drawThread = DrawThread(holder, context, object : Handler() {
+                        override fun handleMessage(m: Message) {
                         }
-                    });
+                    })
                     // call the setter for the pointer to the model
                     if (drawable != null) {
-                        drawable.setWidth(getWidth());
-                        drawable.setHeight(getHeight());
+                        drawable?.width = width
+                        drawable?.height = height
                         // draw the widget
-                        drawThread.setDrawable(drawable);
+                        drawThread?.setDrawable(drawable)
                     }
                     // start the thread
-                    drawThread.start();
+                    drawThread?.start()
                 }
-            });
+            })
         }
-	}
+    }
 
-	@Override
-	public void surfaceDestroyed(SurfaceHolder arg0)
-	{
-		// stop the drawThread properly
-        boolean retry = true;
-        while (retry)
-        {
-            try
-            {
-            	// wait for it to finish
-                if(drawThread!=null && drawThread.isRunning())
-            	    drawThread.join();
-                retry = false;
-            }
-            catch (InterruptedException e)
-            {
-            	// ignore any error
-                e.printStackTrace();
+    override fun surfaceDestroyed(arg0: SurfaceHolder) {
+        // stop the drawThread properly
+        var retry = true
+        while (retry) {
+            try {
+                // wait for it to finish
+                drawThread?.join()
+                retry = false
+            } catch (e: InterruptedException) {
+                // ignore any error
+                e.printStackTrace()
             }
         }
         // set it to null, so that a new one can be created in case of a resume
-        drawThread=null;
+        drawThread = null
         // set parent
         //if(canzeActivity!=null)
         //    canzeActivity.setWidgetClicked(false);
-	}
-
-    /* *************************************
-     * Getter & Setter
-     * *************************************/
-
-    public String getFieldSID()
-    {
-        return fieldSID;
     }
 
-    @Override
-    public boolean isClickable() {
-        return clickable;
+    override fun isClickable(): Boolean {
+        return clickable
     }
 
-    @Override
-    public void setClickable(boolean clickable) {
-        this.clickable = clickable;
+    override fun setClickable(clickable: Boolean) {
+        this.clickable = clickable
     }
 
-    public void setFieldSID(String fieldSID) {
-        this.fieldSID = fieldSID;
+    fun setCanzeActivity(canzeActivity: CanzeActivity?) {
+        this.canzeActivity = canzeActivity
     }
 
-    public void setCanzeActivity(CanzeActivity canzeActivity) {
-        this.canzeActivity = canzeActivity;
+    companion object {
+        // for data sharing
+        @JvmField
+        var selectedDrawable: Drawable? = null
     }
 }

@@ -1,40 +1,38 @@
-package lu.fisch.canze.actors;
+package lu.fisch.canze.actors
+
+import java.io.BufferedReader
+import java.io.FileNotFoundException
+import java.io.IOException
+import java.io.InputStreamReader
+import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.Crashlytics
 
 
-import java.io.BufferedReader;
-import java.io.FileNotFoundException;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-
-import android.content.Context;
-import android.content.res.AssetManager;
-
-import lu.fisch.canze.activities.MainActivity;
-import lu.fisch.canze.classes.Crashlytics;
-
-public class AssetLoadHelper {
-
-    public static BufferedReader getBufferedReaderFromAsset (String asset) {
+object AssetLoadHelper {
+    fun getBufferedReaderFromAsset(asset: String?): BufferedReader? {
+        if (asset == null) return null
         try {
-            Context myContext = MainActivity.getInstance().getApplicationContext();
+            val myContext = MainActivity.getInstance().applicationContext
             // call getAssets() on the private Context myContext
-            if (myContext == null) return null;
-            AssetManager assetmanager = myContext.getAssets();
-            if (assetmanager == null) return null;
-            InputStream inputStream = assetmanager.open(asset);
+            if (myContext == null) return null
+            val assetmanager = myContext.assets
+            if (assetmanager == null) return null
+            val inputStream = assetmanager.open(asset)
 
             // BufferedReader handles encoding, default is UTF-8, which is what we use
-            InputStreamReader inputStreamReader = new InputStreamReader (inputStream);
-            return new BufferedReader (inputStreamReader);
-
-        } catch (FileNotFoundException e) {
+            val inputStreamReader = InputStreamReader(inputStream)
+            return BufferedReader(inputStreamReader)
+        } catch (e: FileNotFoundException) {
             // do nothing, so return null
-        } catch (IOException | NullPointerException e) {
-            Crashlytics.logString("loading asset:[" + asset + "]");
-            Crashlytics.logException(e);
+        } catch (e: IOException) {
+            Crashlytics.logString("loading asset:[" + asset + "]")
+            Crashlytics.logException(e)
         } // Catching null is bad practice, but I have seen one thrown by myContext.getAssets();
+        catch (e: NullPointerException) {
+            Crashlytics.logString("loading asset:[" + asset + "]")
+            Crashlytics.logException(e)
+        }
 
-        return null;
+        return null
     }
 }

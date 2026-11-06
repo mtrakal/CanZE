@@ -18,122 +18,108 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.widgets
 
-package lu.fisch.canze.widgets;
-
-import lu.fisch.awt.Color;
-import lu.fisch.awt.Graphics;
-import lu.fisch.canze.interfaces.DrawSurfaceInterface;
+import lu.fisch.awt.Graphics
+import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
 /**
  * Created by robertfisch on 04.10.2015.
  */
-public class Label extends Drawable {
+class Label : Drawable {
+    private var textSize = -1
 
-    private int textSize = -1;
+    constructor() : super()
 
-    public Label() {
-        super();
-    }
-
-    public Label(int x, int y, int width, int height) {
-        this.x = x;
-        this.y = y;
-        this.width = width;
-        this.height = height;
+    constructor(x: Int, y: Int, width: Int, height: Int) {
+        this.x = x
+        this.y = y
+        this.width = width
+        this.height = height
         // test
     }
 
-    public Label(DrawSurfaceInterface drawSurface, int x, int y, int width, int height) {
-        this.drawSurface=drawSurface;
-        this.x = x;
-        this.y = y;
-        this.width = width;
-        this.height = height;
+    constructor(drawSurface: DrawSurfaceInterface?, x: Int, y: Int, width: Int, height: Int) {
+        this.drawSurface = drawSurface
+        this.x = x
+        this.y = y
+        this.width = width
+        this.height = height
     }
 
-    @Override
-    public void onLayout(boolean landscape)
-    {
-        textSize=-1;
+    override fun onLayout(landscape: Boolean) {
+        textSize = -1
     }
 
-    @Override
-    public void reset()
-    {
-        textSize=-1;
+    override fun reset() {
+        textSize = -1
     }
 
-    @Override
-    public void draw(Graphics g) {
+    override fun draw(g: Graphics) {
         // black border
         //g.setColor(Color.BLACK);
         //g.drawRect(x, y, width, height);
 
         // background
-        g.setColor(getBackground());
-        g.fillRect(x, y, width, height);
+
+        g.setColor(background)
+        g.fillRect(x, y, width, height)
 
         // black border
-        g.setColor(getForeground());
-        g.drawRect(x, y, width, height);
+        g.setColor(foreground)
+        g.drawRect(x, y, width, height)
 
 
         // draw the value
-        if(showValue) {
-            if(field !=null)
-            {
+        if (isShowValue) {
+            if (field != null) {
                 // get text
-                String text = String.format("%." + String.valueOf(field.getDecimals()) + "f", field.getValue()).trim();
+                val text = (field?.let { f -> String.format("%." + f.decimals.toString() + "f", f.getValue()) } ?: "").trim { it <= ' ' }
 
-                int th, tw;
+                var th: Int
+                var tw: Int
                 //if(textSize==-1) {
-                    // init
-                    textSize = 10;
-                    // find out what the biggest text size could be
-                    do {
-                        g.setTextSize(textSize);
-                        tw = g.stringWidth(text);
-                        th = g.stringHeight(text);
-                        textSize++;
-                    } while (th < getHeight() * 0.9 && tw < getWidth() * 0.9);
+                // init
+                textSize = 10
+                // find out what the biggest text size could be
+                do {
+                    g.setTextSize(textSize.toFloat())
+                    tw = g.stringWidth(text)
+                    th = g.stringHeight(text)
+                    textSize++
+                } while (th < height * 0.9 && tw < width * 0.9)
 
-                    textSize--;
+                textSize--
                 //}
-                g.setTextSize(textSize);
-                tw = g.stringWidth(text);
-                th = g.stringHeight(text);
+                g.setTextSize(textSize.toFloat())
+                tw = g.stringWidth(text)
+                th = g.stringHeight(text)
 
-                int tx = getX()+getWidth()/2-tw/2;
-                int ty = getY()+getHeight()/2+th/2;
+                val tx = x + width / 2 - tw / 2
+                val ty = y + height / 2 + th / 2
                 //g.setColor(Color.GREEN_DARK);
-                g.setColor(getForeground());
-                g.drawString(text, tx, ty);
+                g.setColor(foreground)
+                g.drawString(text, tx, ty)
             }
         }
 
         // draw the title
-        if(title!=null && !title.equals(""))
-        {
-            g.setColor(getTitleColor());
-            g.setTextSize(20);
-            int tx = getX()+8;
-            int ty = getY()+g.stringHeight(title)+8;
-            g.drawString(title,tx,ty);
+        if (title != null && title != "") {
+            g.setColor(titleColor)
+            g.setTextSize(20f)
+            val tx = x + 8
+            val ty = y + g.stringHeight(title) + 8
+            g.drawString(title, tx, ty)
         }
     }
 
     /* --------------------------------
      * Serialization
      \ ------------------------------ */
-
-    @Override
-    public String dataToJson() {
-        return "";
+    override fun dataToJson(): String {
+        return ""
     }
 
-    @Override
-    public void dataFromJson(String json) {
+    override fun dataFromJson(json: String?) {
     }
-
 }

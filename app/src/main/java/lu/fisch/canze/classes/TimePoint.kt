@@ -18,28 +18,28 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.classes
 
-package lu.fisch.canze.classes;
-
-import java.io.Serializable;
+import java.io.Serializable
 
 /**
  * Created by robertfisch on 04.11.2015.
  */
-public class TimePoint implements Serializable {
-    public long date;
-    public double value;
+class TimePoint : Serializable {
+    @JvmField
+    var date: Long = 0
 
-    public TimePoint() {
+    @JvmField
+    var value: Double = 0.0
+
+    constructor()
+
+    constructor(date: Long, value: Double) {
+        this.date = date
+        this.value = value
     }
 
-    public TimePoint(long date, double value) {
-        this.date = date;
-        this.value = value;
-    }
-
-    public String toString()
-    {
-        return date+","+value;
+    override fun toString(): String {
+        return date.toString() + "," + value
     }
 }

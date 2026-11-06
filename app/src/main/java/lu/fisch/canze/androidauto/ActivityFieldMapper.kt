@@ -18,36 +18,34 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.androidauto
 
-package lu.fisch.canze.androidauto;
-
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-
-import lu.fisch.canze.classes.ActivityRegistry;
-import lu.fisch.canze.classes.Sid;
+import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.ActivityRegistry
+import lu.fisch.canze.classes.ActivityRegistry.Companion.instance
+import lu.fisch.canze.classes.Sid
 
 /**
  * Maps activity IDs to their field SIDs for Android Auto display.
  * SIDs are taken directly from each activity's initListeners() method.
  */
-class ActivityFieldMapper {
+internal object ActivityFieldMapper {
+    private val ACTIVITY_FIELDS: MutableMap<Int, Array<String>> = LinkedHashMap()
 
-    private static final Map<Integer, String[]> ACTIVITY_FIELDS = new LinkedHashMap<>();
-
-    static {
+    init {
         // ConsumptionActivity.initListeners()
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_CONSUMPTION, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_CONSUMPTION, arrayOf<String>(
                 Sid.TotalPositiveTorque,
                 Sid.TotalNegativeTorque,
                 Sid.TotalPotentialResistiveWheelsTorque,
                 Sid.Instant_Consumption,
-        });
+            )
+        )
 
         // ChargingActivity.initListeners()
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_CHARGING, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_CHARGING, arrayOf<String>(
                 Sid.MaxCharge,
                 Sid.UserSoC,
                 Sid.RealSoC,
@@ -56,19 +54,23 @@ class ActivityFieldMapper {
                 Sid.DcPowerIn,
                 Sid.AvailableChargingPower,
                 Sid.HvTemp,
-        });
+            )
+        )
 
         // BatteryActivity - uses widgets, only BatterySerial in initListeners, skip
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_BATTERY, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_BATTERY, arrayOf<String>(
                 Sid.SOH,
                 Sid.RealSoC,
                 Sid.UserSoC,
                 Sid.HvTemp,
                 Sid.TractionBatteryVoltage,
-        });
+            )
+        )
 
         // DrivingActivity.initListeners()
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_DRIVING, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_DRIVING, arrayOf<String>(
                 Sid.RealSpeed,
                 Sid.SoC,
                 Sid.RangeEstimate,
@@ -77,33 +79,41 @@ class ActivityFieldMapper {
                 Sid.TripMeterB,
                 Sid.TripEnergyB,
                 Sid.EVC_Odometer,
-        });
+            )
+        )
 
         // ClimaTechActivity.initListeners()
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_CLIMATE, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_CLIMATE, arrayOf<String>(
                 Sid.EngineFanSpeed,
                 Sid.HvCoolingState,
                 Sid.HvEvaporationTemp,
                 Sid.Pressure,
                 Sid.BatteryConditioningMode,
                 Sid.ThermalComfortPower,
-        });
+            )
+        )
 
         // BrakingActivity.initListeners()
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_BRAKING, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_BRAKING, arrayOf<String>(
                 Sid.TotalPotentialResistiveWheelsTorque,
                 Sid.FrictionTorque,
                 Sid.ElecBrakeTorque,
-        });
+            )
+        )
 
         // SpeedcontrolActivity.initListeners()
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_AVERAGE_SPEED, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_AVERAGE_SPEED, arrayOf<String>(
                 Sid.RealSpeed,
                 Sid.TripMeterB,
-        });
+            )
+        )
 
         // ChargingTechActivity.initListeners() - key fields (full list is very long)
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_CHARGING_TECH, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_CHARGING_TECH, arrayOf<String>(
                 Sid.MaxCharge,
                 Sid.ACPilot,
                 Sid.PlugConnected,
@@ -116,50 +126,64 @@ class ActivityFieldMapper {
                 Sid.TractionBatteryVoltage,
                 Sid.TractionBatteryCurrent,
                 Sid.MainsActivePower,
-        });
+            )
+        )
 
         // DtcActivity - no addField calls
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_DTC_READOUT, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_DTC_READOUT, arrayOf<String>(
                 Sid.UserSoC,
-        });
+            )
+        )
 
         // ChargingGraphActivity - no addField calls, uses widgets
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_CHARGING_GRAPHS, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_CHARGING_GRAPHS, arrayOf<String>(
                 Sid.DcPowerIn,
                 Sid.UserSoC,
                 Sid.RealSoC,
-        });
+            )
+        )
 
         // FirmwareActivity - no addField calls
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_FIRMWARE, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_FIRMWARE, arrayOf<String>(
                 Sid.SOH,
                 Sid.UserSoC,
-        });
+            )
+        )
 
         // PredictionActivity.initListeners()
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_CHARGING_PREDICTION, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_CHARGING_PREDICTION, arrayOf<String>(
                 Sid.RangeEstimate,
                 Sid.AvailableChargingPower,
                 Sid.UserSoC,
                 Sid.AverageBatteryTemperature,
                 Sid.SOH,
-        });
+            )
+        )
 
         // ElmTestActivity - no addField calls
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_ELM_TESTING, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_ELM_TESTING, arrayOf<String>(
                 Sid.UserSoC,
                 Sid.RealSpeed,
-        });
+            )
+        )
 
         // ChargingHistActivity.initListeners()
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_CHARGING_HISTORY, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_CHARGING_HISTORY, arrayOf<String>(
                 Sid.Total_kWh,
                 Sid.Counter_Full,
                 Sid.Counter_Partial,
-        });
+            )
+        )
 
         // AuxBattTechActivity.initListeners()
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_12_VOLT_BATT, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_12_VOLT_BATT, arrayOf<String>(
                 Sid.Aux12V,
                 Sid.Aux12A,
                 Sid.DcLoad,
@@ -167,17 +191,21 @@ class ActivityFieldMapper {
                 Sid.VehicleState,
                 Sid.VoltageUnderLoad,
                 Sid.CurrentUnderLoad,
-        });
+            )
+        )
 
         // LeakCurrentsActivity.initListeners()
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_LEAK_CURRENTS, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_LEAK_CURRENTS, arrayOf<String>(
                 Sid.BcbTesterAwake,
                 Sid.SOH,
                 Sid.UserSoC,
-        });
+            )
+        )
 
         // TiresActivity.initListeners()
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_TIRES, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_TIRES, arrayOf<String>(
                 Sid.TireFLPressure,
                 Sid.TireFRPressure,
                 Sid.TireRLPressure,
@@ -186,33 +214,41 @@ class ActivityFieldMapper {
                 Sid.TireFRState,
                 Sid.TireRLState,
                 Sid.TireRRState,
-        });
+            )
+        )
 
         // HeatmapCellvoltageActivity - generates SIDs dynamically, show summary fields
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_VOLTAGE_HEATMAP, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_VOLTAGE_HEATMAP, arrayOf<String>(
                 Sid.TractionBatteryVoltage,
                 Sid.UserSoC,
                 Sid.HvTemp,
-        });
+            )
+        )
 
         // HeatmapBatcompActivity - generates SIDs dynamically, show summary fields
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_TEMPERATURE_HEATMAP, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_TEMPERATURE_HEATMAP, arrayOf<String>(
                 Sid.AverageBatteryTemperature,
                 Sid.HvTemp,
                 Sid.UserSoC,
-        });
+            )
+        )
 
         // RangeActivity.initListeners()
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_RANGE, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_RANGE, arrayOf<String>(
                 Sid.RangeEstimate,
                 Sid.AvailableEnergy,
                 Sid.AverageConsumption,
                 Sid.WorstAverageConsumption,
                 Sid.BestAverageConsumption,
-        });
+            )
+        )
 
         // DashActivity.initListeners()
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_ALL_DATA, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_ALL_DATA, arrayOf<String>(
                 Sid.UserSoC,
                 Sid.RealSoC,
                 Sid.RangeEstimate,
@@ -220,83 +256,92 @@ class ActivityFieldMapper {
                 Sid.HvTemp,
                 Sid.DcPowerIn,
                 Sid.SOH,
-        });
+            )
+        )
 
         // DashActivity.initListeners()
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_DASH, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_DASH, arrayOf<String>(
                 Sid.TotalPotentialResistiveWheelsTorque,
                 Sid.Instant_Consumption,
                 Sid.TotalPositiveTorque,
                 Sid.TotalNegativeTorque,
-        });
+            )
+        )
 
         // ResearchActivity - no addField calls
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_RESEARCH, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_RESEARCH, arrayOf<String>(
                 Sid.UserSoC,
                 Sid.RealSpeed,
-        });
+            )
+        )
 
         // FieldTestActivity - no addField calls (user-configurable)
-        ACTIVITY_FIELDS.put(ActivityRegistry.ACTIVITY_FIELD_TEST, new String[]{
+        ACTIVITY_FIELDS.put(
+            ActivityRegistry.ACTIVITY_FIELD_TEST, arrayOf<String>(
                 Sid.UserSoC,
                 Sid.RealSpeed,
-        });
+            )
+        )
     }
 
     /**
      * Returns aggregated list of unique SIDs for selected Custom page activities.
      * Returns null if no activities selected (use default fields).
      */
-    static String[] getAggregatedSids(List<Integer> selectedActivityIds) {
+    fun getAggregatedSids(selectedActivityIds: List<Int?>?): Array<String>? {
         if (selectedActivityIds == null || selectedActivityIds.isEmpty()) {
-            return null;
+            return null
         }
 
         // LinkedHashMap preserves insertion order and ensures uniqueness
-        Map<String, Boolean> uniqueSids = new LinkedHashMap<>();
-        for (Integer activityId : selectedActivityIds) {
-            String[] sids = ACTIVITY_FIELDS.get(activityId);
+        val uniqueSids: MutableMap<String, Boolean> = LinkedHashMap()
+        for (activityId in selectedActivityIds) {
+            val sids = ACTIVITY_FIELDS.get(activityId)
             if (sids != null) {
-                for (String sid : sids) {
-                    uniqueSids.put(sid, true);
+                for (sid in sids) {
+                    uniqueSids.put(sid, true)
                 }
             }
         }
 
         if (uniqueSids.isEmpty()) {
-            return null;
+            return null
         }
 
-        return uniqueSids.keySet().toArray(new String[0]);
+        return uniqueSids.keys.toTypedArray()
     }
 
-    /**
-     * Returns list of activity IDs selected on Custom page.
-     */
-    static List<Integer> getSelectedActivityIds() {
-        List<Integer> ids = new ArrayList<>();
-        try {
-            if (lu.fisch.canze.activities.MainActivity.getInstance() == null ||
-                    lu.fisch.canze.activities.MainActivity.getInstance().getBaseContext() == null) {
-                return ids;
-            }
-            lu.fisch.canze.classes.ActivityRegistry registry = lu.fisch.canze.classes.ActivityRegistry.getInstance();
-            if (registry == null) return ids;
+    val selectedActivityIds: MutableList<Int?>
+        /**
+         * Returns list of activity IDs selected on Custom page.
+         */
+        get() {
+            val ids: MutableList<Int?> = ArrayList<Int?>()
+            try {
+                if (MainActivity.getInstance() == null ||
+                    MainActivity.getInstance().baseContext == null
+                ) {
+                    return ids
+                }
+                val registry = instance
+                if (registry == null) return ids
 
-            registry.loadSelection();
+                registry.loadSelection()
 
-            for (int i = 0; i < registry.selectedSize(); i++) {
-                lu.fisch.canze.classes.Activity activity = registry.selectedGet(i);
-                if (activity != null) {
-                    int activityId = registry.getPos(activity);
-                    if (activityId >= 0 && activityId <= ActivityRegistry.ACTIVITY_FIELD_TEST) {
-                        ids.add(activityId);
+                for (i in 0..<registry.selectedSize()) {
+                    val activity = registry.selectedGet(i)
+                    if (activity != null) {
+                        val activityId = registry.getPos(activity)
+                        if (activityId >= 0 && activityId <= ActivityRegistry.ACTIVITY_FIELD_TEST) {
+                            ids.add(activityId)
+                        }
                     }
                 }
+            } catch (e: Exception) {
+                MainActivity.debug("ActivityFieldMapper: " + e.message)
             }
-        } catch (Exception e) {
-            lu.fisch.canze.activities.MainActivity.debug("ActivityFieldMapper: " + e.getMessage());
+            return ids
         }
-        return ids;
-    }
 }

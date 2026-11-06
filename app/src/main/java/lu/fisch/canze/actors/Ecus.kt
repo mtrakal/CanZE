@@ -18,135 +18,116 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.actors
 
-package lu.fisch.canze.actors;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.util.ArrayList;
-
-import lu.fisch.canze.activities.MainActivity;
-import lu.fisch.canze.classes.Crashlytics;
+import java.io.IOException
+import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.Crashlytics
 
 /**
  * Ecus
  */
-public class Ecus {
+class Ecus private constructor() {
+    val allEcus: ArrayList<Ecu> = ArrayList<Ecu>()
 
-    private final ArrayList<Ecu> ecus = new ArrayList<>();
-
-    private static Ecus instance = null;
-
-    private Ecus() {
-        load();
+    init {
+        load()
     }
-
-    public static Ecus getInstance()
-    {
-        if(instance==null) instance=new Ecus();
-        return instance;
-    }
-
 
     // package-private for SpringAssetsTest
-    void fillOneLine(String line) {
-        if (line.contains("#")) line = line.substring(0, line.indexOf('#'));
+    fun fillOneLine(line: String) {
+        var line = line
+        if (line.contains("#")) line = line.substring(0, line.indexOf('#'))
         //Get all tokens available in line
-        String[] tokens = line.split(",");
-        if (tokens.length == 10) {
+        val tokens: Array<String?> = line.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+        if (tokens.size == 10) {
             //Create a new field object and fill his  data
-            Ecu ecu = new Ecu(
-                    tokens[0].trim(),                           // name
-                    Integer.parseInt(tokens[1].trim()),         // Renault ID
-                    tokens[2].trim(),                           // Network
-                    Integer.parseInt(tokens[3].trim(), 16),     // From ID
-                    Integer.parseInt(tokens[4].trim(), 16),     // To ID
-                    tokens[5].trim(),                           // Mnemonic
-                    tokens[6].trim(),                           // Aliases, semicolon separated
-                    tokens [7].trim(),                          // GetDtc responseIDs, semicolon separated
-                    tokens [8].trim(),                          // start Diagnotic sessioncommand
-                    tokens [9].trim().compareTo("1") == 0       // Session required
-            );
+            val ecu = Ecu(
+                tokens[0]!!.trim { it <= ' ' },  // name
+                tokens[1]!!.trim { it <= ' ' }.toInt(),  // Renault ID
+                tokens[2]!!.trim { it <= ' ' },  // Network
+                tokens[3]!!.trim { it <= ' ' }.toInt(16),  // From ID
+                tokens[4]!!.trim { it <= ' ' }.toInt(16),  // To ID
+                tokens[5]!!.trim { it <= ' ' },  // Mnemonic
+                tokens[6]!!.trim { it <= ' ' },  // Aliases, semicolon separated
+                tokens[7]!!.trim { it <= ' ' },  // GetDtc responseIDs, semicolon separated
+                tokens[8]!!.trim { it <= ' ' },  // start Diagnotic sessioncommand
+                tokens[9]!!.trim { it <= ' ' }.compareTo("1") == 0 // Session required
+            )
             // add the field to the list of available fields
-            add(ecu);
-            MainActivity.debug("ecu:" + tokens[5].trim());
+            add(ecu)
+            MainActivity.debug("ecu:" + tokens[5]!!.trim { it <= ' ' })
         }
     }
 
 
-    private void fillFromAsset (String assetName) {
+    private fun fillFromAsset(assetName: String?) {
         //Read text from asset
-        BufferedReader bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName);
+        val bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName)
         if (bufferedReader == null) {
-            MainActivity.toast(MainActivity.TOAST_NONE, "Can't access asset " + assetName);
-            return;
+            MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Can't access asset " + assetName)
+            return
         }
         try {
-            String line;
-            while ((line = bufferedReader.readLine()) != null)
-                fillOneLine(line);
-            bufferedReader.close();
-        }
-        catch (IOException e) {
-            Crashlytics.logException(e);
+            var line: String?
+            while ((bufferedReader.readLine().also { line = it }) != null) fillOneLine(line!!)
+            bufferedReader.close()
+        } catch (e: IOException) {
+            Crashlytics.logException(e)
         }
     }
 
-    public void load ()
-    {
-        load ("");
-    }
-
-
-    public void load (String assetName)
-    {
-        ecus.clear();
-        if (assetName.equals("")) {
-            fillFromAsset(getDefaultAssetName());
+    @JvmOverloads
+    fun load(assetName: String = "") {
+        allEcus.clear()
+        if (assetName == "") {
+            fillFromAsset(this.defaultAssetName)
         } else {
-            fillFromAsset(assetName);
+            fillFromAsset(assetName)
         }
     }
 
 
-    public void add(Ecu ecu) {
-        ecus.add(ecu);
+    fun add(ecu: Ecu?) {
+        allEcus.add(ecu!!)
     }
 
-    public Ecu getByMnemonic (String mnemonic) {
-        for (Ecu ecu : ecus) {
-            if (ecu.getMnemonic().equals(mnemonic) || ecu.getAliases().contains(mnemonic)) return ecu;
+    fun getByMnemonic(mnemonic: String): Ecu? {
+        for (ecu in this.allEcus) {
+            if (ecu.mnemonic == mnemonic || (mnemonic != null && ecu.aliases?.contains(mnemonic) == true)) return ecu
         }
-        return null;
+        return null
     }
 
-    private Ecu getByRenaultId (int renaultId) { // public
-        for (Ecu ecu : ecus) {
-            if (ecu.getRenaultId() == renaultId) return ecu;
+    private fun getByRenaultId(renaultId: Int): Ecu? { // public
+        for (ecu in this.allEcus) {
+            if (ecu.renaultId == renaultId) return ecu
         }
-        return null;
+        return null
     }
 
-    public Ecu getByFromId (int fromId) {
-        for (Ecu ecu : ecus) {
-            if (ecu.getFromId() == fromId) return ecu;
+    fun getByFromId(fromId: Int): Ecu? {
+        for (ecu in this.allEcus) {
+            if (ecu.fromId == fromId) return ecu
         }
-        return null;
+        return null
     }
 
-    private Ecu getByToId (int toId) { // public
-        for (Ecu ecu : ecus) {
-            if (ecu.getToId() == toId) return ecu;
+    private fun getByToId(toId: Int): Ecu? { // public
+        for (ecu in this.allEcus) {
+            if (ecu.toId == toId) return ecu
         }
-        return null;
+        return null
     }
 
-    public ArrayList<Ecu> getAllEcus () {
-        return ecus;
-    }
+    private val defaultAssetName: String
+        get() = MainActivity.assetPrefix + "_Ecus.csv"
 
-    private String getDefaultAssetName() {
-        return MainActivity.getAssetPrefix() + "_Ecus.csv";
-    }
+    companion object {
+        private var holder: Ecus? = null
 
+        @JvmStatic
+        val instance: Ecus
+            get() = holder ?: Ecus().also { holder = it }
+    }
 }

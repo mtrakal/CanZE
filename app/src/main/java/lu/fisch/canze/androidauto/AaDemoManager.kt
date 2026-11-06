@@ -18,138 +18,106 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.androidauto
 
-package lu.fisch.canze.androidauto;
-
-import android.os.Handler;
-import android.os.Looper;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-
-import lu.fisch.canze.classes.Sid;
+import android.os.Handler
+import android.os.Looper
+import java.util.Random
+import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.Sid
 
 /**
  * Manages Android Auto demo mode.
  * Sends random fake data for all SIDs from user's Custom page selection.
  */
-public class AaDemoManager {
-
-    public interface DemoDataListener {
-        void onDemoDataUpdate(String sid, double value);
-        void onDemoStateChanged(boolean active);
+class AaDemoManager private constructor() {
+    interface DemoDataListener {
+        fun onDemoDataUpdate(sid: String?, value: Double)
+        fun onDemoStateChanged(active: Boolean)
     }
 
-    // Default SID constants (using Sid.java)
-    static final String SID_USER_SOC       = Sid.UserSoC;
-    static final String SID_REAL_SOC       = Sid.RealSoC;
-    static final String SID_RANGE_ESTIMATE = Sid.RangeEstimate;
-    static final String SID_DC_POWER_IN    = Sid.DcPowerIn;
-    static final String SID_HV_TEMP        = Sid.HvTemp;
-    static final String SID_SPEED          = Sid.RealSpeed;
-    static final String SID_SOH            = Sid.SOH;
-
-    private static final long UPDATE_INTERVAL_MS = 1500;
-
-    private static AaDemoManager instance;
-
-    private boolean demoActive = false;
-    private final Handler handler = new Handler(Looper.getMainLooper());
-    private final Random random = new Random();
-    private final List<DemoDataListener> listeners = new ArrayList<>();
+    var isDemoActive: Boolean = false
+        private set
+    private val handler = Handler(Looper.getMainLooper())
+    private val random = Random()
+    private val listeners: MutableList<DemoDataListener> = ArrayList<DemoDataListener>()
 
     // Active SIDs to generate demo data for (from Custom page or defaults)
-    private String[] activeSids = null;
+    private var activeSids: Array<String>? = null
 
-    private final Runnable tickRunnable = new Runnable() {
-        @Override
-        public void run() {
-            if (!demoActive) return;
-            tickDemoData();
-            handler.postDelayed(this, UPDATE_INTERVAL_MS);
-        }
-    };
-
-    private AaDemoManager() {}
-
-    public static AaDemoManager getInstance() {
-        if (instance == null) {
-            instance = new AaDemoManager();
-        }
-        return instance;
-    }
-
-    public boolean isDemoActive() {
-        return demoActive;
-    }
-
-    public void addListener(DemoDataListener listener) {
-        if (!listeners.contains(listener)) {
-            listeners.add(listener);
+    private val tickRunnable: Runnable = object : Runnable {
+        override fun run() {
+            if (!this@AaDemoManager.isDemoActive) return
+            tickDemoData()
+            handler.postDelayed(this, UPDATE_INTERVAL_MS)
         }
     }
 
-    public void removeListener(DemoDataListener listener) {
-        listeners.remove(listener);
+    fun addListener(listener: DemoDataListener?) {
+        if (listener != null && !listeners.contains(listener)) {
+            listeners.add(listener)
+        }
     }
 
-    /** Starts demo mode. Does nothing if already active. */
-    public void startDemo() {
-        if (demoActive) return;
+    fun removeListener(listener: DemoDataListener?) {
+        listeners.remove(listener)
+    }
+
+    /** Starts demo mode. Does nothing if already active.  */
+    fun startDemo() {
+        if (this.isDemoActive) return
 
         // Load active SIDs from Custom page (or use defaults)
-        loadActiveSids();
+        loadActiveSids()
 
-        demoActive = true;
-        notifyStateChanged(true);
+        this.isDemoActive = true
+        notifyStateChanged(true)
 
-        handler.postDelayed(tickRunnable, UPDATE_INTERVAL_MS);
+        handler.postDelayed(tickRunnable, UPDATE_INTERVAL_MS)
     }
 
-    /** Stops demo mode. Does nothing if not active. */
-    public void stopDemo() {
-        if (!demoActive) return;
-        demoActive = false;
-        handler.removeCallbacks(tickRunnable);
-        notifyStateChanged(false);
+    /** Stops demo mode. Does nothing if not active.  */
+    fun stopDemo() {
+        if (!this.isDemoActive) return
+        this.isDemoActive = false
+        handler.removeCallbacks(tickRunnable)
+        notifyStateChanged(false)
     }
 
-    /** Toggles demo mode. Returns new state. */
-    public boolean toggleDemo() {
-        if (demoActive) {
-            stopDemo();
+    /** Toggles demo mode. Returns new state.  */
+    fun toggleDemo(): Boolean {
+        if (this.isDemoActive) {
+            stopDemo()
         } else {
-            startDemo();
+            startDemo()
         }
-        return demoActive;
+        return this.isDemoActive
     }
 
-    private void loadActiveSids() {
+    private fun loadActiveSids() {
         try {
-            List<Integer> selectedIds = ActivityFieldMapper.getSelectedActivityIds();
-            activeSids = ActivityFieldMapper.getAggregatedSids(selectedIds);
-        } catch (Exception e) {
-            lu.fisch.canze.activities.MainActivity.debug("AaDemoManager: " + e.getMessage());
-            activeSids = null;
+            val selectedIds = ActivityFieldMapper.selectedActivityIds
+            activeSids = ActivityFieldMapper.getAggregatedSids(selectedIds)
+        } catch (e: Exception) {
+            MainActivity.debug("AaDemoManager: " + e.message)
+            activeSids = null
         }
 
-        if (activeSids == null || activeSids.length == 0) {
-            activeSids = new String[]{
-//                    SID_USER_SOC, SID_REAL_SOC, SID_RANGE_ESTIMATE,
-//                    SID_DC_POWER_IN, SID_HV_TEMP, SID_SPEED,
-                    SID_SOH
-            };
+        if (activeSids.isNullOrEmpty()) {
+            activeSids = arrayOf<String>( //                    SID_USER_SOC, SID_REAL_SOC, SID_RANGE_ESTIMATE,
+                //                    SID_DC_POWER_IN, SID_HV_TEMP, SID_SPEED,
+                SID_SOH
+            )
         }
     }
 
     // Sends random value in a realistic range for each SID
-    private void tickDemoData() {
-        if (activeSids == null) return;
+    private fun tickDemoData() {
+        if (activeSids == null) return
 
-        for (String sid : activeSids) {
-            double value = randomValueForSid(sid);
-            notifyData(sid, value);
+        for (sid in activeSids) {
+            val value = randomValueForSid(sid)
+            notifyData(sid, value)
         }
     }
 
@@ -157,165 +125,94 @@ public class AaDemoManager {
      * Returns a random value in a realistic range for the given SID.
      * Uses Sid.java constants for matching.
      */
-    private double randomValueForSid(String sid) {
-        switch (sid) {
-            // SOC values: 0-100%
-            // Note: Sid.SoC == Sid.UserSoC == "42e.0", cannot have both as case labels
-            case Sid.UserSoC: // covers Sid.SoC too
-            case Sid.RealSoC:
-            case Sid.SOH:
-                return 50 + random.nextDouble() * 50;  // 50-100%
+    private fun randomValueForSid(sid: String): Double {
+        when (sid) {
+            Sid.UserSoC, Sid.RealSoC, Sid.SOH -> return 50 + random.nextDouble() * 50 // 50-100%
 
-            // Speed: 0-130 km/h
-            case Sid.RealSpeed:
-                return random.nextDouble() * 130;
+            Sid.RealSpeed -> return random.nextDouble() * 130
 
-            // Range: 50-250 km
-            case Sid.RangeEstimate:
-                return 50 + random.nextDouble() * 200;
+            Sid.RangeEstimate -> return 50 + random.nextDouble() * 200
 
-            // Temperature values: 15-45°C
-            case Sid.HvTemp:
-            case Sid.AverageBatteryTemperature:
-            case Sid.HvEvaporationTemp:
-                return 15 + random.nextDouble() * 30;
+            Sid.HvTemp, Sid.AverageBatteryTemperature, Sid.HvEvaporationTemp -> return 15 + random.nextDouble() * 30
 
-            // Power: 0-50 kW
-            case Sid.DcPowerIn:
-            case Sid.DcPowerOut:
-            case Sid.ThermalComfortPower:
-            case Sid.MainsActivePower:
-                return random.nextDouble() * 50;
+            Sid.DcPowerIn, Sid.DcPowerOut, Sid.ThermalComfortPower, Sid.MainsActivePower -> return random.nextDouble() * 50
 
-            // 12V voltage: 11.5-14.5V
-            case Sid.Aux12V:
-            case Sid.VoltageUnderLoad:
-                return 11.5 + random.nextDouble() * 3;
+            Sid.Aux12V, Sid.VoltageUnderLoad -> return 11.5 + random.nextDouble() * 3
 
-            // 12V current: 0-30A
-            case Sid.Aux12A:
-            case Sid.CurrentUnderLoad:
-                return random.nextDouble() * 30;
+            Sid.Aux12A, Sid.CurrentUnderLoad -> return random.nextDouble() * 30
 
-            // DC load: 0-2000W
-            case Sid.DcLoad:
-                return random.nextDouble() * 2000;
+            Sid.DcLoad -> return random.nextDouble() * 2000
 
-            // Traction battery voltage: 300-420V
-            case Sid.TractionBatteryVoltage:
-                return 300 + random.nextDouble() * 120;
+            Sid.TractionBatteryVoltage -> return 300 + random.nextDouble() * 120
 
-            // Traction battery current: -200 to 200A
-            case Sid.TractionBatteryCurrent:
-                return -200 + random.nextDouble() * 400;
+            Sid.TractionBatteryCurrent -> return -200 + random.nextDouble() * 400
 
-            // Charging current: 0-32A
-            case Sid.MaxCharge:
-            case Sid.ACPilot:
-            case Sid.AvailableChargingPower:
-            case Sid.Phase1currentRMS:
-            case Sid.Phase2CurrentRMS:
-            case Sid.Phase3CurrentRMS:
-                return random.nextDouble() * 32;
+            Sid.MaxCharge, Sid.ACPilot, Sid.AvailableChargingPower, Sid.Phase1currentRMS, Sid.Phase2CurrentRMS, Sid.Phase3CurrentRMS -> return random.nextDouble() * 32
 
-            // Available energy: 0-40 kWh
-            case Sid.AvailableEnergy:
-                return random.nextDouble() * 40;
+            Sid.AvailableEnergy -> return random.nextDouble() * 40
 
-            // Consumption: 5-30 kWh/100km
-            case Sid.Instant_Consumption:
-            case Sid.AverageConsumption:
-            case Sid.WorstAverageConsumption:
-            case Sid.BestAverageConsumption:
-                return 5 + random.nextDouble() * 25;
+            Sid.Instant_Consumption, Sid.AverageConsumption, Sid.WorstAverageConsumption, Sid.BestAverageConsumption -> return 5 + random.nextDouble() * 25
 
-            // Torque: -200 to 200 Nm
-            case Sid.TotalPositiveTorque:
-            case Sid.TotalNegativeTorque:
-            case Sid.TotalPotentialResistiveWheelsTorque:
-            case Sid.FrictionTorque:
-            case Sid.ElecBrakeTorque:
-                return -200 + random.nextDouble() * 400;
+            Sid.TotalPositiveTorque, Sid.TotalNegativeTorque, Sid.TotalPotentialResistiveWheelsTorque, Sid.FrictionTorque, Sid.ElecBrakeTorque -> return -200 + random.nextDouble() * 400
 
-            // Odometer / trip: 0-200000 km
-            case Sid.EVC_Odometer:
-                return random.nextDouble() * 200000;
+            Sid.EVC_Odometer -> return random.nextDouble() * 200000
 
-            // Trip meter: 0-1000 km
-            case Sid.TripMeterB:
-                return random.nextDouble() * 1000;
+            Sid.TripMeterB -> return random.nextDouble() * 1000
 
-            // Trip energy: 0-200 kWh
-            case Sid.TripEnergyB:
-                return random.nextDouble() * 200;
+            Sid.TripEnergyB -> return random.nextDouble() * 200
 
-            // Total kWh: 0-100000 kWh
-            case Sid.Total_kWh:
-                return random.nextDouble() * 100000;
+            Sid.Total_kWh -> return random.nextDouble() * 100000
 
-            // Counters: 0-2000
-            case Sid.Counter_Full:
-            case Sid.Counter_Partial:
-                return random.nextDouble() * 2000;
+            Sid.Counter_Full, Sid.Counter_Partial -> return random.nextDouble() * 2000
 
-            // Tire pressure: 200-300 kPa
-            case Sid.TireFLPressure:
-            case Sid.TireFRPressure:
-            case Sid.TireRLPressure:
-            case Sid.TireRRPressure:
-                return 200 + random.nextDouble() * 100;
+            Sid.TireFLPressure, Sid.TireFRPressure, Sid.TireRLPressure, Sid.TireRRPressure -> return 200 + random.nextDouble() * 100
 
-            // Tire state / status: 0-3
-            case Sid.TireFLState:
-            case Sid.TireFRState:
-            case Sid.TireRLState:
-            case Sid.TireRRState:
-            case Sid.AuxStatus:
-            case Sid.VehicleState:
-            case Sid.PlugConnected:
-            case Sid.BatteryConditioningMode:
-            case Sid.HvCoolingState:
-                return (double) random.nextInt(4);
+            Sid.TireFLState, Sid.TireFRState, Sid.TireRLState, Sid.TireRRState, Sid.AuxStatus, Sid.VehicleState, Sid.PlugConnected, Sid.BatteryConditioningMode, Sid.HvCoolingState -> return random.nextInt(
+                4
+            ).toDouble()
 
-            // Mains voltage: 200-240V
-            case Sid.PhaseVoltage1:
-            case Sid.PhaseVoltage2:
-            case Sid.PhaseVoltage3:
-            case Sid.InterPhaseVoltage12:
-            case Sid.InterPhaseVoltage23:
-            case Sid.InterPhaseVoltage31:
-                return 200 + random.nextDouble() * 40;
+            Sid.PhaseVoltage1, Sid.PhaseVoltage2, Sid.PhaseVoltage3, Sid.InterPhaseVoltage12, Sid.InterPhaseVoltage23, Sid.InterPhaseVoltage31 -> return 200 + random.nextDouble() * 40
 
-            // Pressure (climate): 0-30 bar
-            case Sid.Pressure:
-                return random.nextDouble() * 30;
+            Sid.Pressure -> return random.nextDouble() * 30
 
-            // Fan speed: 0-100%
-            case Sid.EngineFanSpeed:
-                return random.nextDouble() * 100;
+            Sid.EngineFanSpeed -> return random.nextDouble() * 100
 
-            // HV km: 0-200000
-            case Sid.HvKilometers:
-                return random.nextDouble() * 200000;
+            Sid.HvKilometers -> return random.nextDouble() * 200000
 
-            // BCB tester: 0 or 1
-            case Sid.BcbTesterAwake:
-                return (double) random.nextInt(2);
+            Sid.BcbTesterAwake -> return random.nextInt(2).toDouble()
 
-            default:
-                return random.nextDouble() * 100;
+            else -> return random.nextDouble() * 100
         }
     }
 
-    private void notifyData(String sid, double value) {
-        for (DemoDataListener l : new ArrayList<>(listeners)) {
-            l.onDemoDataUpdate(sid, value);
+    private fun notifyData(sid: String?, value: Double) {
+        for (l in ArrayList<DemoDataListener>(listeners)) {
+            l.onDemoDataUpdate(sid, value)
         }
     }
 
-    private void notifyStateChanged(boolean active) {
-        for (DemoDataListener l : new ArrayList<>(listeners)) {
-            l.onDemoStateChanged(active);
+    private fun notifyStateChanged(active: Boolean) {
+        for (l in ArrayList<DemoDataListener>(listeners)) {
+            l.onDemoStateChanged(active)
         }
+    }
+
+    companion object {
+        // Default SID constants (using Sid.java)
+        val SID_USER_SOC: String = Sid.UserSoC
+        val SID_REAL_SOC: String = Sid.RealSoC
+        val SID_RANGE_ESTIMATE: String = Sid.RangeEstimate
+        val SID_DC_POWER_IN: String = Sid.DcPowerIn
+        val SID_HV_TEMP: String = Sid.HvTemp
+        val SID_SPEED: String = Sid.RealSpeed
+        val SID_SOH: String = Sid.SOH
+
+        private const val UPDATE_INTERVAL_MS: Long = 1500
+
+        private var holder: AaDemoManager? = null
+
+        @JvmStatic
+        val instance: AaDemoManager
+            get() = holder ?: AaDemoManager().also { holder = it }
     }
 }

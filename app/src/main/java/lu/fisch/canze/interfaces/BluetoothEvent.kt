@@ -18,14 +18,13 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.interfaces
 
-package lu.fisch.canze.interfaces;
+import android.bluetooth.BluetoothSocket
 
-import android.bluetooth.BluetoothSocket;
-
-public interface BluetoothEvent {
-    void onBeforeConnect();
-    void onAfterConnect(BluetoothSocket bluetoothSocket);
-    void onBeforeDisconnect(BluetoothSocket bluetoothSocket);
-    void onAfterDisconnect();
+interface BluetoothEvent {
+    fun onBeforeConnect()
+    fun onAfterConnect(bluetoothSocket: BluetoothSocket?)
+    fun onBeforeDisconnect(bluetoothSocket: BluetoothSocket?)
+    fun onAfterDisconnect()
 }

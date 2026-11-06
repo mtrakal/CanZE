@@ -18,25 +18,28 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.activities
 
-package lu.fisch.canze.activities;
-
-import android.os.Bundle;
-import android.util.TypedValue;
-import android.view.Gravity;
-import android.widget.TableLayout;
-import android.widget.TableRow;
-import android.widget.TextView;
-
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
-
-import lu.fisch.canze.R;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.classes.Sid;
-import lu.fisch.canze.interfaces.DebugListener;
-import lu.fisch.canze.interfaces.FieldListener;
+import android.os.Bundle
+import android.util.TypedValue
+import android.view.Gravity
+import android.widget.TableLayout
+import android.widget.TableRow
+import android.widget.TextView
+import java.lang.Double
+import java.util.Locale
+import kotlin.Array
+import kotlin.Boolean
+import kotlin.Int
+import kotlin.String
+import kotlin.arrayOf
+import lu.fisch.canze.R
+import lu.fisch.canze.R.string
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.classes.Sid
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.interfaces.DebugListener
+import lu.fisch.canze.interfaces.FieldListener
 
 /**
  * One screen with the most useful values. Idea from the CanZE+ fork (Dacia Spring support).
@@ -44,135 +47,124 @@ import lu.fisch.canze.interfaces.FieldListener;
  * the first one the car knows is used (e.g. the odometer comes from the cluster on the Spring
  * and from the EVC on the ZOE).
  */
-public class SummaryActivity extends CanzeActivity implements FieldListener, DebugListener {
-
-    private static final int INTERVAL = 5000;
-    private static final String OUTSIDE_TEMP_HVAC = "764.6143.110";
-
-    private static final class Row {
-        final int label;
-        final String[] sids;
-        final boolean withUnit;
-        TextView value;
-
-        Row(int label, boolean withUnit, String... sids) {
-            this.label = label;
-            this.withUnit = withUnit;
-            this.sids = sids;
-        }
+class SummaryActivity : CanzeActivity(), FieldListener, DebugListener {
+    private class Row(val label: Int, val withUnit: Boolean, vararg val sids: String) {
+        var value: TextView? = null
     }
 
-    private final Row[] rows = {
-            new Row(R.string.label_UserSOC, false, Sid.UserSoC),
-            new Row(R.string.label_RealSoC, false, Sid.RealSoC),
-            new Row(R.string.label_HVSoC, false, Sid.HVSoC),
-            new Row(R.string.label_AvEner, false, Sid.AvailableEnergy),
-            new Row(R.string.label_Range, true, Sid.RangeEstimate),
-            new Row(R.string.label_SOH, false, Sid.SOHAvg, Sid.SOH),
-            new Row(R.string.label_HvTemp, false, Sid.HvTemp),
-            new Row(R.string.label_Speed, true, Sid.RealSpeed),
-            new Row(R.string.label_DcPwr, false, Sid.DcPowerOut),
-            new Row(R.string.label_TripDistance, true, Sid.TripMeterB),
-            new Row(R.string.label_TripEnergy, false, Sid.TripEnergyB),
-            new Row(R.string.label_TripConsumption, true), // computed from the two rows above
-            new Row(R.string.label_Odometer, true, Sid.RealOdometer, Sid.EVC_Odometer),
-            new Row(R.string.label_OutsideTemp, false, Sid.ExternalTemp, OUTSIDE_TEMP_HVAC),
-    };
-    private final Map<String, Row> rowsBySid = new HashMap<>();
-    private Row tripConsumption;
-    private double tripDistance = Double.NaN;
-    private double tripEnergy = Double.NaN;
+    private val rows = arrayOf<Row>(
+        Row(string.label_UserSOC, false, Sid.UserSoC),
+        Row(string.label_RealSoC, false, Sid.RealSoC),
+        Row(string.label_HVSoC, false, Sid.HVSoC),
+        Row(string.label_AvEner, false, Sid.AvailableEnergy),
+        Row(string.label_Range, true, Sid.RangeEstimate),
+        Row(string.label_SOH, false, Sid.SOHAvg, Sid.SOH),
+        Row(string.label_HvTemp, false, Sid.HvTemp),
+        Row(string.label_Speed, true, Sid.RealSpeed),
+        Row(string.label_DcPwr, false, Sid.DcPowerOut),
+        Row(string.label_TripDistance, true, Sid.TripMeterB),
+        Row(string.label_TripEnergy, false, Sid.TripEnergyB),
+        Row(string.label_TripConsumption, true),  // computed from the two rows above
+        Row(string.label_Odometer, true, Sid.RealOdometer, Sid.EVC_Odometer),
+        Row(string.label_OutsideTemp, false, Sid.ExternalTemp, OUTSIDE_TEMP_HVAC),
+    )
+    private val rowsBySid: MutableMap<String?, Row?> = HashMap<String?, Row?>()
+    private var tripConsumption: Row? = null
+    private var tripDistance = Double.NaN
+    private var tripEnergy = Double.NaN
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_summary);
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_summary)
     }
 
-    @Override
-    protected void initListeners() {
-        MainActivity.getInstance().setDebugListener(this);
-        TableLayout table = findViewById(R.id.tableSummary);
-        table.removeAllViews();
-        rowsBySid.clear();
-        tripConsumption = null;
-        tripDistance = Double.NaN;
-        tripEnergy = Double.NaN;
+    override fun initListeners() {
+        MainActivity.getInstance().setDebugListener(this)
+        val table = findViewById<TableLayout>(R.id.tableSummary)
+        table.removeAllViews()
+        rowsBySid.clear()
+        tripConsumption = null
+        tripDistance = Double.NaN
+        tripEnergy = Double.NaN
 
-        for (Row row : rows) {
-            if (row.label == R.string.label_TripConsumption) {
+        for (row in rows) {
+            if (row.label == string.label_TripConsumption) {
                 if (rowsBySid.containsKey(Sid.TripMeterB) && rowsBySid.containsKey(Sid.TripEnergyB)) {
-                    row.value = addRow(table, row.label);
-                    tripConsumption = row;
+                    row.value = addRow(table, row.label)
+                    tripConsumption = row
                 }
-                continue;
+                continue
             }
-            String sid = firstKnownSid(row.sids);
-            if (sid == null) continue;
-            row.value = addRow(table, row.label);
-            rowsBySid.put(sid, row);
-            addField(sid, INTERVAL);
+            val sid: String? = firstKnownSid(row.sids)
+            if (sid == null) continue
+            row.value = addRow(table, row.label)
+            rowsBySid.put(sid, row)
+            addField(sid, INTERVAL)
         }
     }
 
-    private static String firstKnownSid(String[] sids) {
-        for (String sid : sids) {
-            if (MainActivity.fields.getBySID(sid) != null) return sid;
-        }
-        return null;
+    private fun addRow(table: TableLayout, label: Int): TextView {
+        val tableRow = TableRow(this)
+        val padding = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 4f, getResources().getDisplayMetrics()).toInt()
+        tableRow.setPadding(0, padding, 0, padding)
+
+        val labelView = TextView(this)
+        labelView.setText(label)
+        labelView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
+        tableRow.addView(labelView)
+
+        val valueView = TextView(this)
+        valueView.setText(string.default_Dash)
+        valueView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
+        valueView.setGravity(Gravity.END)
+        valueView.setPadding(padding * 4, 0, 0, 0)
+        tableRow.addView(valueView)
+
+        table.addView(tableRow)
+        return valueView
     }
 
-    private TextView addRow(TableLayout table, int label) {
-        TableRow tableRow = new TableRow(this);
-        int padding = (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 4, getResources().getDisplayMetrics());
-        tableRow.setPadding(0, padding, 0, padding);
+    override fun onFieldUpdateEvent(field: Field) {
+        runOnUiThread(Runnable {
+            val row = rowsBySid.get(field.sID)
+            if (row == null || row.value == null) return@Runnable
+            val value = field.getValue()
 
-        TextView labelView = new TextView(this);
-        labelView.setText(label);
-        labelView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
-        tableRow.addView(labelView);
+            if (field.sID == Sid.TripMeterB) tripDistance = value
+            if (field.sID == Sid.TripEnergyB) tripEnergy = value
 
-        TextView valueView = new TextView(this);
-        valueView.setText(R.string.default_Dash);
-        valueView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-        valueView.setGravity(Gravity.END);
-        valueView.setPadding(padding * 4, 0, 0, 0);
-        tableRow.addView(valueView);
-
-        table.addView(tableRow);
-        return valueView;
-    }
-
-    @Override
-    public void onFieldUpdateEvent(final Field field) {
-        runOnUiThread(() -> {
-            Row row = rowsBySid.get(field.getSID());
-            if (row == null || row.value == null) return;
-            double value = field.getValue();
-
-            if (field.getSID().equals(Sid.TripMeterB)) tripDistance = value;
-            if (field.getSID().equals(Sid.TripEnergyB)) tripEnergy = value;
-
-            if (Double.isNaN(value) || (field.getSID().equals(Sid.RangeEstimate) && value >= 1023)) {
-                row.value.setText(R.string.default_Dash); // 1023 = range not available
+            if (Double.isNaN(value) || (field.sID == Sid.RangeEstimate && value >= 1023)) {
+                row.value?.setText(string.default_Dash) // 1023 = range not available
             } else {
-                int decimals = field.getSID().equals(Sid.RealOdometer) || field.getSID().equals(Sid.EVC_Odometer) ? 0 : 1;
-                String text = String.format(Locale.getDefault(), "%." + decimals + "f", value);
-                row.value.setText(row.withUnit ? text + " " + field.getUnit() : text);
+                val decimals = if (field.sID == Sid.RealOdometer || field.sID == Sid.EVC_Odometer) 0 else 1
+                val text = String.format(Locale.getDefault(), "%." + decimals + "f", value)
+                row.value?.setText(if (row.withUnit) text + " " + field.getUnit() else text)
             }
-            updateTripConsumption();
-        });
+            updateTripConsumption()
+        })
     }
 
-    private void updateTripConsumption() {
-        if (tripConsumption == null || tripConsumption.value == null) return;
+    private fun updateTripConsumption() {
+        if (tripConsumption?.value == null) return
         if (!(tripDistance > 0) || !(tripEnergy > 0)) {
-            tripConsumption.value.setText(R.string.default_Dash);
+            tripConsumption?.value?.setText(string.default_Dash)
         } else if (MainActivity.milesMode) {
             // trip distance is already converted to miles
-            tripConsumption.value.setText(String.format(Locale.getDefault(), "%.1f mi/kWh", tripDistance / tripEnergy));
+            tripConsumption?.value?.setText(String.format(Locale.getDefault(), "%.1f mi/kWh", tripDistance / tripEnergy))
         } else {
-            tripConsumption.value.setText(String.format(Locale.getDefault(), "%.1f kWh/100 km", tripEnergy * 100 / tripDistance));
+            tripConsumption?.value?.setText(String.format(Locale.getDefault(), "%.1f kWh/100 km", tripEnergy * 100 / tripDistance))
+        }
+    }
+
+    companion object {
+        private const val INTERVAL = 5000
+        private const val OUTSIDE_TEMP_HVAC = "764.6143.110"
+
+        private fun firstKnownSid(sids: Array<out String>): String? {
+            for (sid in sids) {
+                if (MainActivity.fields.getBySID(sid) != null) return sid
+            }
+            return null
         }
     }
 }

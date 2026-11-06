@@ -18,50 +18,41 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.activities
 
-package lu.fisch.canze.activities;
+import android.os.Bundle
+import lu.fisch.canze.R
+import lu.fisch.canze.widgets.WidgetView
 
-import android.os.Bundle;
-import android.view.Menu;
+class WidgetActivity : CanzeActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        widgetView = true
+        widgetClicked = true
 
-import lu.fisch.canze.R;
-import lu.fisch.canze.widgets.WidgetView;
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_widget)
 
-public class WidgetActivity extends CanzeActivity {
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        widgetView=true;
-        widgetClicked=true;
-
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_widget);
-
-        WidgetView wv = findViewById(R.id.selectedWidget);
-        wv.setClickable(false);
-        if(WidgetView.selectedDrawable!=null) {
-            wv.setDrawable(WidgetView.selectedDrawable);
-            if(WidgetView.selectedDrawable.getField()!=null)
-                wv.setFieldSID(WidgetView.selectedDrawable.getField().getSID());
-            setTitle(WidgetView.selectedDrawable.getTitle());
+        val wv = findViewById<WidgetView>(R.id.selectedWidget)
+        wv.setClickable(false)
+        val selected = WidgetView.selectedDrawable
+        if (selected != null) {
+            wv.setDrawable(selected)
+            selected.field?.let { wv.fieldSID = it.sID }
+            setTitle(selected.title)
         }
-
     }
 
-    protected void initListeners () {}
+    override fun initListeners() {}
 
-    @Override
-    protected void onDestroy() {
-        WidgetView wv = findViewById(R.id.selectedWidget);
-        wv.reset();
+    override fun onDestroy() {
+        val wv = findViewById<WidgetView>(R.id.selectedWidget)
+        wv.reset()
 
-        super.onDestroy();
+        super.onDestroy()
     }
 
-    @Override
-    protected void onResume() {
-        super.onResume();
-        widgetClicked=true;
+    override fun onResume() {
+        super.onResume()
+        widgetClicked = true
     }
-
 }

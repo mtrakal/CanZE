@@ -35,22 +35,22 @@ class Graphics
     private var textSize = 12f
 
     init {
-        paint.setAntiAlias(true)
+        paint.isAntiAlias = true
     }
 
     val width: Int
-        get() = canvas.getWidth()
+        get() = canvas.width
 
     val height: Int
-        get() = canvas.getHeight()
+        get() = canvas.height
 
     fun fillOval(x: Int, y: Int, width: Int, height: Int) {
         fillOval(x.toFloat(), y.toFloat(), width.toFloat(), height.toFloat())
     }
 
     fun fillOval(x: Float, y: Float, width: Float, height: Float) {
-        paint.setColor(color.androidColor)
-        paint.setStyle(Paint.Style.FILL)
+        paint.color = color.androidColor
+        paint.style = Paint.Style.FILL
         val oval = RectF(x, y, x + width, y + height)
         canvas.drawOval(oval, paint)
     }
@@ -60,8 +60,8 @@ class Graphics
     }
 
     fun drawOval(x: Float, y: Float, width: Float, height: Float) {
-        paint.setColor(color.androidColor)
-        paint.setStyle(Paint.Style.STROKE)
+        paint.color = color.androidColor
+        paint.style = Paint.Style.STROKE
         val oval = RectF(x, y, x + width, y + height)
         canvas.drawOval(oval, paint)
     }
@@ -71,8 +71,8 @@ class Graphics
     }
 
     fun fillRect(x: Float, y: Float, width: Float, height: Float) {
-        paint.setColor(color.androidColor)
-        paint.setStyle(Paint.Style.FILL)
+        paint.color = color.androidColor
+        paint.style = Paint.Style.FILL
         val rect = RectF(x, y, x + width, y + height)
         canvas.drawRect(rect, paint)
     }
@@ -82,8 +82,8 @@ class Graphics
     }
 
     fun drawRect(x: Float, y: Float, width: Float, height: Float) {
-        paint.setColor(color.androidColor)
-        paint.setStyle(Paint.Style.STROKE)
+        paint.color = color.androidColor
+        paint.style = Paint.Style.STROKE
         val rect = RectF(x, y, x + width, y + height)
         canvas.drawRect(rect, paint)
     }
@@ -93,8 +93,8 @@ class Graphics
     }
 
     fun drawRoundRect(x: Float, y: Float, width: Float, height: Float, rx: Float, ry: Float) {
-        paint.setColor(color.androidColor)
-        paint.setStyle(Paint.Style.STROKE)
+        paint.color = color.androidColor
+        paint.style = Paint.Style.STROKE
         val rect = RectF(x, y, x + width, y + height)
         canvas.drawRoundRect(rect, rx, ry, paint)
     }
@@ -104,8 +104,8 @@ class Graphics
     }
 
     fun drawLine(x1: Float, y1: Float, x2: Float, y2: Float) {
-        paint.setColor(color.androidColor)
-        paint.setStyle(Paint.Style.STROKE)
+        paint.color = color.androidColor
+        paint.style = Paint.Style.STROKE
         canvas.drawLine(x1, y1, x2, y2, paint)
     }
 
@@ -114,8 +114,8 @@ class Graphics
     }
 
     fun drawString(text: String, x: Float, y: Float) {
-        paint.setColor(color.androidColor)
-        paint.setStyle(Paint.Style.FILL)
+        paint.color = color.androidColor
+        paint.style = Paint.Style.FILL
         canvas.drawText(text, x, y, paint)
     }
 
@@ -124,9 +124,9 @@ class Graphics
     }
 
     fun drawString(text: String, x: Float, y: Float, size: Float) {
-        paint.setColor(color.androidColor)
-        paint.setStyle(Paint.Style.FILL)
-        paint.setTextSize(size)
+        paint.color = color.androidColor
+        paint.style = Paint.Style.FILL
+        paint.textSize = size
         canvas.drawText(text, x, y, paint)
     }
 
@@ -139,8 +139,8 @@ class Graphics
     }
 
     fun drawPolygon(p: Polygon) {
-        paint.setColor(color.androidColor)
-        paint.setStyle(Paint.Style.STROKE)
+        paint.color = color.androidColor
+        paint.style = Paint.Style.STROKE
 
         val path = Path()
         path.moveTo(p.get(p.size() - 1).x.toFloat(), p.get(p.size() - 1).y.toFloat())
@@ -152,8 +152,8 @@ class Graphics
     }
 
     fun fillPolygon(p: Polygon) {
-        paint.setColor(color.androidColor)
-        paint.setStyle(Paint.Style.FILL_AND_STROKE)
+        paint.color = color.androidColor
+        paint.style = Paint.Style.FILL_AND_STROKE
 
         val path = Path()
         path.moveTo(p.get(p.size() - 1).x.toFloat(), p.get(p.size() - 1).y.toFloat())
@@ -171,7 +171,7 @@ class Graphics
             spacings,
             Shader.TileMode.REPEAT
         )
-        paint.setShader(lg)
+        paint.shader = lg
     }
 
     fun clearGradient() {
@@ -210,17 +210,17 @@ class Graphics
 	 * *********************************/
     fun setTextSize(textSize: Float) {
         this.textSize = textSize
-        paint.setTextSize(textSize)
+        paint.textSize = textSize
     }
 
     fun getTextSize(): Float {
-        return paint.getTextSize()
+        return paint.textSize
     }
 
     fun stringWidth(_string: String): Int {
         val bounds = Rect()
         val textPaint = Paint()
-        textPaint.setTextSize(textSize)
+        textPaint.textSize = textSize
         textPaint.getTextBounds(_string, 0, _string.length, bounds)
         return bounds.width()
         //return (int) textPaint.measureText(_string);
@@ -232,7 +232,7 @@ class Graphics
         if (_string == "") _string = "O"
         val bounds = Rect()
         val textPaint = Paint()
-        textPaint.setTextSize(textSize)
+        textPaint.textSize = textSize
         textPaint.getTextBounds(_string, 0, _string.length, bounds)
         return bounds.height()
     }

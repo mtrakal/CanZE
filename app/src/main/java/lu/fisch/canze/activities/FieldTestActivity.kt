@@ -18,49 +18,34 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.activities
 
-package lu.fisch.canze.activities;
+import android.os.Bundle
+import android.widget.ProgressBar
+import android.widget.TextView
+import java.lang.String
+import java.util.Locale
+import lu.fisch.canze.R
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.interfaces.DebugListener
+import lu.fisch.canze.interfaces.FieldListener
 
-import android.os.Bundle;
-import android.widget.ProgressBar;
-import android.widget.TextView;
-
-import java.util.Locale;
-
-import lu.fisch.canze.R;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.interfaces.DebugListener;
-import lu.fisch.canze.interfaces.FieldListener;
-
-public class FieldTestActivity extends CanzeActivity implements FieldListener, DebugListener {
-
-
-    // ISO-TP data
-    private static final String SID_1 = "77e.623025.24"; // PEBTorque ==>>> total torque, positive or negative, on the motor axle
-    private static final String SID_2 = "7ec.622247.24"; // Minimum effective torque that can be requested to the electrical motor (EM) ==> this is the blue bar, negative value
-    //private static final String SID_2 = "7ec.622243.24"; // Final effective torque request to the electric motor (EM) ==> Same but only braking, becomes -2048 when not braking/coasting
-    private static final String SID_3 = "7ec.62202e.24"; // Pedal
-    //private static final String SID_3 = "7ec.622246.24"; // Electrical motor (EM) maximum effective torque available ==> not usable
-    //private static final String SID_4 = "7ec.622245.24"; // Limited electrical motor (EM) effective torque setpoint
-    private static final String SID_4 = "7bc.624b7d.28"; // Total Hydraulic brake wheels torque request
-
+class FieldTestActivity : CanzeActivity(), FieldListener, DebugListener {
     //private static final String SID_11 = "7ec.623451.24"; // Total Hydraulic brake wheels torque request
     //private static final String SID_12 = "7ec.623455.24";
     //private static final String SID_13 = "7ec.623457.24";
-
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_fieldtest);
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_fieldtest)
     }
 
-    protected void initListeners() {
-        MainActivity.getInstance().setDebugListener(this);
-        addField(SID_1);
-        addField(SID_2);
-        addField(SID_3);
-        addField(SID_4);
+    override fun initListeners() {
+        MainActivity.getInstance().setDebugListener(this)
+        addField(SID_1)
+        addField(SID_2)
+        addField(SID_3)
+        addField(SID_4)
         //addField(SID_11);
         //addField(SID_12);
         //addField(SID_13);
@@ -68,63 +53,61 @@ public class FieldTestActivity extends CanzeActivity implements FieldListener, D
 
     // This is the event fired as soon as this the registered fields are
     // getting updated by the corresponding reader class.
-    @Override
-    public void onFieldUpdateEvent(final Field field) {
+    override fun onFieldUpdateEvent(field: Field) {
         // the update has to be done in a separate thread
         // otherwise the UI will not be repainted
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                String fieldId = field.getSID();
-                double val = field.getValue();
-                TextView tv = null;
-                ProgressBar pb = null;
+        runOnUiThread(object : Runnable {
+            override fun run() {
+                val fieldId = field.sID
+                var `val` = field.getValue()
+                var tv: TextView? = null
+                var pb: ProgressBar? = null
 
                 // get the text field
-                switch (fieldId) {
-                    case SID_1:
-                        tv = findViewById(R.id.tv_test_1);
-                        pb = findViewById(R.id.pb_test_1);
-                        val *= MainActivity.reduction;
-                        break;
-                    case SID_2:
-                        tv = findViewById(R.id.tv_test_2);
-                        pb = findViewById(R.id.pb_test_2);
-                        val *= MainActivity.reduction;
-                        break;
-                    case SID_3:
-                        tv = findViewById(R.id.tv_test_3);
-                        pb = findViewById(R.id.pb_test_3);
-                        break;
-                    case SID_4:
-                        tv = findViewById(R.id.tv_test_4);
-                        pb = findViewById(R.id.pb_test_4);
-                        break;
-                    //case SID_11:
-                    //    tv = findViewById(R.id.tv_test_11);
-                    //    pb = null;
-                    //    break;
-                    //case SID_12:
-                    //    tv = findViewById(R.id.tv_test_12);
-                    //    pb = null;
-                    //    break;
-                    //case SID_13:
-                    //    tv = findViewById(R.id.tv_test_13);
-                    //    pb = null;
-                    //    break;
+                when (fieldId) {
+                    SID_1 -> {
+                        tv = findViewById<TextView?>(R.id.tv_test_1)
+                        pb = findViewById<ProgressBar?>(R.id.pb_test_1)
+                        `val` *= MainActivity.reduction
+                    }
+
+                    SID_2 -> {
+                        tv = findViewById<TextView?>(R.id.tv_test_2)
+                        pb = findViewById<ProgressBar?>(R.id.pb_test_2)
+                        `val` *= MainActivity.reduction
+                    }
+
+                    SID_3 -> {
+                        tv = findViewById<TextView?>(R.id.tv_test_3)
+                        pb = findViewById<ProgressBar?>(R.id.pb_test_3)
+                    }
+
+                    SID_4 -> {
+                        tv = findViewById<TextView?>(R.id.tv_test_4)
+                        pb = findViewById<ProgressBar?>(R.id.pb_test_4)
+                    }
                 }
                 // set regular new content, all exceptions handled above
                 if (tv != null) {
-                    tv.setText(String.format(Locale.getDefault(), "%s:%." + field.getDecimals() + "f%s\n", field.getName(), field.getValue(), field.getUnit()));
+                    tv.setText(String.format(Locale.getDefault(), "%s:%." + field.decimals + "f%s\n", field.name, field.getValue(), field.getUnit()))
                 }
                 if (pb != null) {
-                    pb.setProgress((int)(val));
+                    pb.setProgress((`val`).toInt())
                 }
-
-
             }
-        });
-
+        })
     }
 
+    companion object {
+        // ISO-TP data
+        private const val SID_1 = "77e.623025.24" // PEBTorque ==>>> total torque, positive or negative, on the motor axle
+        private const val SID_2 = "7ec.622247.24" // Minimum effective torque that can be requested to the electrical motor (EM) ==> this is the blue bar, negative value
+
+        //private static final String SID_2 = "7ec.622243.24"; // Final effective torque request to the electric motor (EM) ==> Same but only braking, becomes -2048 when not braking/coasting
+        private const val SID_3 = "7ec.62202e.24" // Pedal
+
+        //private static final String SID_3 = "7ec.622246.24"; // Electrical motor (EM) maximum effective torque available ==> not usable
+        //private static final String SID_4 = "7ec.622245.24"; // Limited electrical motor (EM) effective torque setpoint
+        private const val SID_4 = "7bc.624b7d.28" // Total Hydraulic brake wheels torque request
+    }
 }

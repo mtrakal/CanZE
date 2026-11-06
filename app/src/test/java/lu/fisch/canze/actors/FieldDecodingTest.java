@@ -17,7 +17,7 @@ public class FieldDecodingTest {
 
     private static Field field(Frame frame, int from, int to, double resolution, long offset, int options) {
         Field field = new Field("", frame, (short) from, (short) to, resolution, 2, offset, "",
-                frame.getResponseId() == null ? "" : frame.getResponseId(), (short) options, "test", "");
+                frame.responseId == null ? "" : frame.responseId, (short) options, "test", "");
         frame.addField(field);
         return field;
     }

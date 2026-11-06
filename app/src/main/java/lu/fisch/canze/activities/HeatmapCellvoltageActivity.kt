@@ -18,166 +18,262 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.activities
 
-package lu.fisch.canze.activities;
-
-import android.content.res.Resources;
-import android.graphics.Paint;
-import android.os.Bundle;
-import android.util.TypedValue;
-import android.widget.TextView;
-
-import androidx.annotation.ColorInt;
-
-import java.util.Locale;
-
-import lu.fisch.canze.R;
-import lu.fisch.canze.classes.Sid;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.interfaces.DebugListener;
-import lu.fisch.canze.interfaces.FieldListener;
+import android.graphics.Paint
+import android.os.Bundle
+import android.util.TypedValue
+import android.widget.TextView
+import androidx.annotation.ColorInt
+import java.util.Locale
+import lu.fisch.canze.R
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.classes.Sid
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.interfaces.DebugListener
+import lu.fisch.canze.interfaces.FieldListener
 
 /**
  * Heatmap by jeroen on 27-10-15.
  */
-public class HeatmapCellvoltageActivity extends CanzeActivity implements FieldListener, DebugListener {
+class HeatmapCellvoltageActivity : CanzeActivity(), FieldListener, DebugListener {
+    private var mean = 0.0
+    private var lowest = 0.0
+    private var highest = 0.0
+    private var cutoff = 0.0
+    private val lastVoltage = doubleArrayOf(
+        0.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0,
+        4.0
+    )
+    private val balancingBits = BooleanArray(97)
 
-    private double mean = 0;
-    private double lowest, highest;
-    private double cutoff;
-    private final double[] lastVoltage = {0,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4};
-    private final boolean[] balancingBits  = new boolean[97];
     // Dacia Spring has 72 cells (12 modules of 6), the ZOE 96 (12 modules of 8)
-    private final int lastCell = MainActivity.isSpring() ? 72 : 96;
+    private val lastCell = if (MainActivity.isSpring) 72 else 96
+
     @ColorInt
-    private int baseColor;
-    private boolean dark;
+    private var baseColor = 0
+    private var dark = false
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(MainActivity.isSpring() ? R.layout.activity_heatmap_cellvoltage_spring : R.layout.activity_heatmap_cellvoltage);
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(if (MainActivity.isSpring) R.layout.activity_heatmap_cellvoltage_spring else R.layout.activity_heatmap_cellvoltage)
 
-        TypedValue typedValue = new TypedValue();
-        Resources.Theme theme = this.getTheme();
-        theme.resolveAttribute(R.attr.colorButtonNormal, typedValue, true);
-        baseColor = typedValue.data;
-        dark = ((baseColor & 0xff0000) <= 0xa00000);
+        val typedValue = TypedValue()
+        val theme = this.getTheme()
+        theme.resolveAttribute(R.attr.colorButtonNormal, typedValue, true)
+        baseColor = typedValue.data
+        dark = ((baseColor and 0xff0000) <= 0xa00000)
     }
 
-    protected void initListeners() {
-        MainActivity.getInstance().setDebugListener(this);
+    override fun initListeners() {
+        MainActivity.getInstance().setDebugListener(this)
         // Battery compartment temperatures
-        for (int i = 1; i <= 62; i++) {
-            String sid = Sid.Preamble_CellVoltages1 + (i * 16); // remember, first is pos 16, i starts at 1
-            addField(sid);
+        for (i in 1..62) {
+            val sid = Sid.Preamble_CellVoltages1 + (i * 16) // remember, first is pos 16, i starts at 1
+            addField(sid)
         }
-        for (int i = 63; i <= lastCell; i++) {
-            String sid = Sid.Preamble_CellVoltages2 + ((i - 62) * 16); // remember, first is pos 16, i starts at 1
-            addField(sid);
+        for (i in 63..lastCell) {
+            val sid = Sid.Preamble_CellVoltages2 + ((i - 62) * 16) // remember, first is pos 16, i starts at 1
+            addField(sid)
         }
         // the Spring LBC has no per-cell balancing bytes in the same layout
-        for (int i = 0; i < 12 && !MainActivity.isSpring(); i++) {
-            String sid = Sid.Preamble_BalancingBytes + ((i + 2) * 8); // remember, first is pos 16, i starts at 0
-            addField(sid);
+        var i = 0
+        while (i < 12 && !MainActivity.isSpring) {
+            val sid = Sid.Preamble_BalancingBytes + ((i + 2) * 8) // remember, first is pos 16, i starts at 0
+            addField(sid)
+            i++
         }
     }
 
     // This is the event fired as soon as this the registered fields are
     // getting updated by the corresponding reader class.
-    @Override
-    public void onFieldUpdateEvent(final Field field) {
+    override fun onFieldUpdateEvent(field: Field) {
         // get the text field
-        final String fieldId = field.getSID();
-        int cell = 0;
+        val fieldId = field.sID
+        var cell = 0
         if (fieldId.startsWith(Sid.Preamble_CellVoltages1)) {
-            cell = (Integer.parseInt(fieldId.split("[.]")[2])) / 16; // cell is 1-based
+            cell = (fieldId.split("[.]".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()[2].toInt()) / 16 // cell is 1-based
         } else if (fieldId.startsWith(Sid.Preamble_CellVoltages2)) {
-            cell = (Integer.parseInt(fieldId.split("[.]")[2])) / 16 + 62; // cell is 1-based
+            cell = (fieldId.split("[.]".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()[2].toInt()) / 16 + 62 // cell is 1-based
         } else if (fieldId.startsWith(Sid.Preamble_BalancingBytes)) {
-            cell = (Integer.parseInt(fieldId.split("[.]")[2])) / 8 - 2; // cell is 0-based
-            int mask = 0b10000000;
-            int value = (int) field.getValue();
-            for (int i = 0; i < 8; i++) {
-                balancingBits[cell * 8 + i + 1] = ((value & mask) != 0);
-                mask = mask >> 1;
+            cell = (fieldId.split("[.]".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()[2].toInt()) / 8 - 2 // cell is 0-based
+            var mask = 128
+            val value = field.getValue().toInt()
+            for (i in 0..7) {
+                balancingBits[cell * 8 + i + 1] = ((value and mask) != 0)
+                mask = mask shr 1
             }
-            return;
+            return
         }
         if (cell > 0 && cell <= lastCell) {
-            final double value = field.getValue();
+            val value = field.getValue()
 
-            lastVoltage[cell] = value;
+            lastVoltage[cell] = value
             if (cell == lastCell) {
-                mean = 0;
-                lowest = 5;
-                highest = 3;
+                mean = 0.0
+                lowest = 5.0
+                highest = 3.0
                 // lastVoltage[20] = 3.5; fake for test
-                for (int i = 1; i <= lastCell; i++) {
-                    mean += lastVoltage[i];
-                    if (lastVoltage[i] < lowest ) lowest  = lastVoltage[i];
-                    if (lastVoltage[i] > highest) highest = lastVoltage[i];
+                for (i in 1..lastCell) {
+                    mean += lastVoltage[i]
+                    if (lastVoltage[i] < lowest) lowest = lastVoltage[i]
+                    if (lastVoltage[i] > highest) highest = lastVoltage[i]
                 }
-                mean /= lastCell;
-                cutoff = lowest < 3.712 ? mean - (highest - mean) * 1.5 : 2;
+                mean /= lastCell.toDouble()
+                cutoff = if (lowest < 3.712) mean - (highest - mean) * 1.5 else 2.0
 
                 // the update has to be done in a separate thread
                 // otherwise the UI will not be repainted
-                runOnUiThread(new Runnable() {
-                    @Override
-                    public void run() {
-                        for (int i = 1; i <= lastCell; i++) {
-                            TextView tv = findViewById(getResources().getIdentifier("text_cell_" + i + "_voltage", "id", getPackageName()));
+                runOnUiThread(object : Runnable {
+                    override fun run() {
+                        for (i in 1..lastCell) {
+                            val tv = findViewById<TextView?>(getResources().getIdentifier("text_cell_" + i + "_voltage", "id", getPackageName()))
                             if (tv != null) {
                                 // tv.setText(String.format("%.3f", lastVoltage[i]));
                                 if (balancingBits[i]) {
-                                    tv.setPaintFlags(tv.getPaintFlags() | Paint.UNDERLINE_TEXT_FLAG);
+                                    tv.setPaintFlags(tv.getPaintFlags() or Paint.UNDERLINE_TEXT_FLAG)
                                 } else {
-                                    tv.setPaintFlags(tv.getPaintFlags() & (~Paint.UNDERLINE_TEXT_FLAG));
+                                    tv.setPaintFlags(tv.getPaintFlags() and (Paint.UNDERLINE_TEXT_FLAG.inv()))
                                 }
-                                tv.setText(String.format(Locale.getDefault(), "%.3f", lastVoltage[i]));
-                                int delta = (int) (5000 * (lastVoltage[i] - mean)); // color is temp minus mean. 1mV difference is 5 color ticks
-                                tv.setBackgroundColor(makeColor (delta));
+                                tv.setText(String.format(Locale.getDefault(), "%.3f", lastVoltage[i]))
+                                val delta = (5000 * (lastVoltage[i] - mean)).toInt() // color is temp minus mean. 1mV difference is 5 color ticks
+                                tv.setBackgroundColor(makeColor(delta))
                             }
                         }
 
                         // Only update the high-low if we have realistic data
                         if (highest >= lowest) {
-                            TextView tv = findViewById(R.id.text_CellVoltageTop);
+                            var tv = findViewById<TextView?>(R.id.text_CellVoltageTop)
                             if (tv != null) {
-                                tv.setText(String.format("%.3f", highest));
+                                tv.setText(String.format("%.3f", highest))
                             }
-                            tv = findViewById(R.id.text_CellVoltageBottom);
+                            tv = findViewById<TextView?>(R.id.text_CellVoltageBottom)
                             if (tv != null) {
-                                tv.setText(String.format("%.3f", lowest));
+                                tv.setText(String.format("%.3f", lowest))
                             }
-                            tv = findViewById(R.id.text_CellVoltageDelta);
+                            tv = findViewById<TextView?>(R.id.text_CellVoltageDelta)
                             if (tv != null) {
-                                tv.setText(String.format("%d", Math.round(1000 * (highest - lowest))));
+                                tv.setText(String.format("%d", Math.round(1000 * (highest - lowest))))
                             }
                         }
                     }
-                });
+                })
             }
-            return;
+            return
         }
     }
 
 
-    private @ColorInt int makeColor (int delta) {
-        if (delta > 62) delta = 62; else if (delta < -62) delta = -62;
+    @ColorInt
+    private fun makeColor(delta: Int): Int {
+        var delta = delta
+        if (delta > 62) delta = 62 else if (delta < -62) delta = -62
         if (dark) {
             if (delta > 0) {
-                return baseColor + (delta * 0x010000); // one tick is one red
+                return baseColor + (delta * 0x010000) // one tick is one red
             } else {
-                return baseColor - (delta * 0x000001); // one degree below is a 16th blue added
+                return baseColor - (delta * 0x000001) // one degree below is a 16th blue added
             }
-
         } else { // light
             if (delta > 0) {
-                return baseColor - (delta * 0x000101); // one tick is one red
+                return baseColor - (delta * 0x000101) // one tick is one red
             } else {
-                return baseColor + (delta * 0x010100); // one degree below is a 16th blue added
+                return baseColor + (delta * 0x010100) // one degree below is a 16th blue added
             }
         }
     }

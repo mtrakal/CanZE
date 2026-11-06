@@ -18,36 +18,31 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.activities
 
-package lu.fisch.canze.activities;
+import android.os.Bundle
+import lu.fisch.canze.R
+import lu.fisch.canze.classes.Sid
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.devices.Device
+import lu.fisch.canze.interfaces.DebugListener
 
-import android.os.Bundle;
-
-import lu.fisch.canze.R;
-import lu.fisch.canze.classes.Sid;
-import lu.fisch.canze.interfaces.DebugListener;
-
-public class LeakCurrentsActivity extends CanzeActivity implements DebugListener {
-
+class LeakCurrentsActivity : CanzeActivity(), DebugListener {
     // Bcbtesterinit and -awake are hardcoded here, but shoud of course be optionally taken from
     // the ECU getSessionRequired and getStartDiag. However, since the BCB fields are aliassed in
     // Ph2 to the 11 bits address, we leave it like this for now
-    
     /* Todo
          Add unaliased settings for BCB tester fields in _FieldsPh2, and make tester logic here
          use the formal ECU settings
      */
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_leak_currents);
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_leak_currents)
     }
 
-    protected void initListeners() {
-        MainActivity.getInstance().setDebugListener(this);
-        addField(Sid.BcbTesterInit, lu.fisch.canze.devices.Device.INTERVAL_ONCE);
-        addField(Sid.BcbTesterAwake, 1500);
+    override fun initListeners() {
+        MainActivity.getInstance().setDebugListener(this)
+        addField(Sid.BcbTesterInit, Device.INTERVAL_ONCE)
+        addField(Sid.BcbTesterAwake, 1500)
     }
-
 }

@@ -18,122 +18,124 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.devices.transport
 
-package lu.fisch.canze.devices.transport;
-
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.InetSocketAddress;
-import java.net.Socket;
-
-import lu.fisch.canze.activities.MainActivity;
+import java.io.IOException
+import java.io.InputStream
+import java.io.OutputStream
+import java.net.InetSocketAddress
+import java.net.Socket
+import java.util.Locale
+import lu.fisch.canze.activities.MainActivity
 
 /**
  * WiFi ELM327 dongles are a raw TCP socket. Almost all clones use 192.168.0.10:35000,
  * some 192.168.0.123:35000 or 192.168.1.10:35000.
  */
-public class WifiTransport implements ElmTransport {
+class WifiTransport(address: String?) : ElmTransport {
+    private val host: String
+    private val port: Int
+    private var socket: Socket? = null
+    private var inputStream: InputStream? = null
+    private var outputStream: OutputStream? = null
 
-    public static final String ADDRESS_PREFIX = "WIFI:";
-    public static final String DEFAULT_HOST = "192.168.0.10";
-    public static final int DEFAULT_PORT = 35000;
-    private static final int CONNECT_TIMEOUT = 5000;
-
-    private final String host;
-    private final int port;
-    private Socket socket;
-    private InputStream inputStream;
-    private OutputStream outputStream;
-
-    public WifiTransport(String address) {
-        String hostPort = address == null ? "" : address.trim();
-        if (hostPort.toUpperCase().startsWith(ADDRESS_PREFIX)) hostPort = hostPort.substring(ADDRESS_PREFIX.length());
+    init {
+        var hostPort = if (address == null) "" else address.trim { it <= ' ' }
+        if (hostPort.uppercase(Locale.getDefault()).startsWith(ADDRESS_PREFIX)) hostPort = hostPort.substring(ADDRESS_PREFIX.length)
         // the address field may contain a label line ("WiFi ELM327\n192.168...")
-        if (hostPort.contains("\n")) hostPort = hostPort.substring(hostPort.lastIndexOf('\n') + 1).trim();
-        String h = DEFAULT_HOST;
-        int p = DEFAULT_PORT;
+        if (hostPort.contains("\n")) hostPort = hostPort.substring(hostPort.lastIndexOf('\n') + 1).trim { it <= ' ' }
+        var h: String = DEFAULT_HOST
+        var p: Int = DEFAULT_PORT
         if (!hostPort.isEmpty()) {
-            int colon = hostPort.lastIndexOf(':');
+            val colon = hostPort.lastIndexOf(':')
             if (colon > 0) {
-                h = hostPort.substring(0, colon);
+                h = hostPort.substring(0, colon)
                 try {
-                    p = Integer.parseInt(hostPort.substring(colon + 1));
-                } catch (NumberFormatException e) {
-                    p = DEFAULT_PORT;
+                    p = hostPort.substring(colon + 1).toInt()
+                } catch (e: NumberFormatException) {
+                    p = DEFAULT_PORT
                 }
             } else {
-                h = hostPort;
+                h = hostPort
             }
         }
-        host = h;
-        port = p;
+        host = h
+        port = p
     }
 
-    @Override
-    public synchronized boolean connect() {
-        if (isConnected()) return true;
+    @Synchronized
+    override fun connect(): Boolean {
+        if (isConnected) return true
         try {
-            MainActivity.debug("WiFi: connecting to " + host + ":" + port);
-            socket = new Socket();
-            socket.setTcpNoDelay(true);
-            socket.connect(new InetSocketAddress(host, port), CONNECT_TIMEOUT);
-            inputStream = socket.getInputStream();
-            outputStream = socket.getOutputStream();
-            MainActivity.debug("WiFi: connected");
-            return true;
-        } catch (IOException | IllegalArgumentException e) {
-            MainActivity.debug("WiFi: connect failed: " + e.getMessage());
-            disconnect();
-            return false;
+            MainActivity.debug("WiFi: connecting to " + host + ":" + port)
+            val s = Socket()
+            socket = s
+            s.tcpNoDelay = true
+            s.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT)
+            inputStream = s.getInputStream()
+            outputStream = s.getOutputStream()
+            MainActivity.debug("WiFi: connected")
+            return true
+        } catch (e: IOException) {
+            MainActivity.debug("WiFi: connect failed: " + e.message)
+            disconnect()
+            return false
+        } catch (e: IllegalArgumentException) {
+            MainActivity.debug("WiFi: connect failed: " + e.message)
+            disconnect()
+            return false
         }
     }
 
-    @Override
-    public synchronized void disconnect() {
+    @Synchronized
+    override fun disconnect() {
         try {
-            if (socket != null) socket.close();
-        } catch (IOException e) {
+            socket?.close()
+        } catch (e: IOException) {
             // ignore
         }
-        socket = null;
-        inputStream = null;
-        outputStream = null;
+        socket = null
+        inputStream = null
+        outputStream = null
     }
 
-    @Override
-    public boolean isConnected() {
-        Socket s = socket;
-        return s != null && s.isConnected() && !s.isClosed();
+    override val isConnected: Boolean
+        get() {
+            val s = socket
+            return s != null && s.isConnected && !s.isClosed
+        }
+
+    @Throws(IOException::class)
+    override fun available(): Int {
+        val `in` = inputStream
+        return if (`in` == null) 0 else `in`.available()
     }
 
-    @Override
-    public int available() throws IOException {
-        InputStream in = inputStream;
-        return in == null ? 0 : in.available();
+    @Throws(IOException::class)
+    override fun read(): Int {
+        val `in` = inputStream
+        return if (`in` == null) -1 else `in`.read()
     }
 
-    @Override
-    public int read() throws IOException {
-        InputStream in = inputStream;
-        return in == null ? -1 : in.read();
-    }
-
-    @Override
-    public void write(String message) {
-        OutputStream out = outputStream;
-        if (out == null) return;
+    override fun write(message: String) {
+        val out = outputStream
+        if (out == null) return
         try {
-            out.write(message.getBytes());
-            out.flush();
-        } catch (IOException e) {
-            MainActivity.debug("WiFi: write failed: " + e.getMessage());
-            disconnect();
+            out.write(message.toByteArray())
+            out.flush()
+        } catch (e: IOException) {
+            MainActivity.debug("WiFi: write failed: " + e.message)
+            disconnect()
         }
     }
 
-    @Override
-    public String getName() {
-        return "WiFi " + host + ":" + port;
+    override val name: String
+        get() = "WiFi $host:$port"
+
+    companion object {
+        const val ADDRESS_PREFIX: String = "WIFI:"
+        const val DEFAULT_HOST: String = "192.168.0.10"
+        const val DEFAULT_PORT: Int = 35000
+        private const val CONNECT_TIMEOUT = 5000
     }
 }

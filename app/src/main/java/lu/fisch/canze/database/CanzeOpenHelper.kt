@@ -18,53 +18,48 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.database
 
-package lu.fisch.canze.database;
+import android.content.Context
+import android.database.sqlite.SQLiteDatabase
+import android.database.sqlite.SQLiteOpenHelper
+import lu.fisch.canze.classes.Crashlytics
 
-import android.content.Context;
-import android.database.sqlite.SQLiteDatabase;
-import android.database.sqlite.SQLiteOpenHelper;
-
-import lu.fisch.canze.classes.Crashlytics;
-
-public class CanzeOpenHelper extends SQLiteOpenHelper {
-    private static final int DATABASE_VERSION = 1;
-    private static final String DATABASE_NAME = "lu.fisch.canze.db";
-
-    CanzeOpenHelper(Context context) {
-        super(context, DATABASE_NAME, null, DATABASE_VERSION);
-    }
-
-    @Override
-    public void onCreate(SQLiteDatabase db) {
+class CanzeOpenHelper internal constructor(context: Context?) : SQLiteOpenHelper(context, DATABASE_NAME, null, DATABASE_VERSION) {
+    override fun onCreate(db: SQLiteDatabase) {
         try {
             // create the database
-            db.execSQL("CREATE TABLE data (sid TEXT NOT NULL, moment INTEGER NOT NULL, value REAL NOT NULL)");
+            db.execSQL("CREATE TABLE data (sid TEXT NOT NULL, moment INTEGER NOT NULL, value REAL NOT NULL)")
             // set an index on the "sid" field
-            db.execSQL("CREATE INDEX indexSid ON data (sid)");
+            db.execSQL("CREATE INDEX indexSid ON data (sid)")
             //db.execSQL("CREATE TABLE data (id_data INTEGER PRIMARY KEY AUTOINCREMENT, sid TEXT NOT NULL, moment INTEGER NOT NULL, value REAL NOT NULL)");
-        } catch (Exception e) {
-            Crashlytics.logException(e);
+        } catch (e: Exception) {
+            Crashlytics.logException(e)
             // do nothing
         }
     }
 
-    @Override
-    public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        onCreate(db);
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
+        onCreate(db)
     }
 
-    public void clear(SQLiteDatabase db) {
+    fun clear(db: SQLiteDatabase) {
         try {
-            db.execSQL("DROP TABLE IF EXISTS data");
-        } catch (Exception e) {
-            Crashlytics.logException(e);
+            db.execSQL("DROP TABLE IF EXISTS data")
+        } catch (e: Exception) {
+            Crashlytics.logException(e)
             // do nothing
         }
     }
 
-    public void reinit(SQLiteDatabase db) {
-        clear(db);
-        onCreate(db);
+    fun reinit(db: SQLiteDatabase?) {
+        if (db == null) return
+        clear(db)
+        onCreate(db)
+    }
+
+    companion object {
+        private const val DATABASE_VERSION = 1
+        private const val DATABASE_NAME = "lu.fisch.canze.db"
     }
 }

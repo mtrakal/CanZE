@@ -18,41 +18,31 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.ui
 
-package lu.fisch.canze.ui;
+import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.FragmentPagerAdapter
+import lu.fisch.canze.fragments.CustomFragment
+import lu.fisch.canze.fragments.ExperimentalFragment
+import lu.fisch.canze.fragments.MainFragment
+import lu.fisch.canze.fragments.TechnicalFragment
 
-import androidx.annotation.NonNull;
-import androidx.fragment.app.Fragment;
-import androidx.fragment.app.FragmentManager;
-import androidx.fragment.app.FragmentPagerAdapter;
-import java.util.ArrayList;
+class AppSectionsPagerAdapter(fm: FragmentManager) : FragmentPagerAdapter(fm, BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT) {
+    private val fragments = ArrayList<Fragment>()
 
-import lu.fisch.canze.fragments.CustomFragment;
-import lu.fisch.canze.fragments.ExperimentalFragment;
-import lu.fisch.canze.fragments.MainFragment;
-import lu.fisch.canze.fragments.TechnicalFragment;
-
-public class AppSectionsPagerAdapter extends FragmentPagerAdapter {
-
-    private final ArrayList<Fragment> fragments = new ArrayList<>();
-
-    public AppSectionsPagerAdapter(FragmentManager fm) {
-        super(fm, FragmentPagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT);
-
-        fragments.add(new MainFragment());          // 0
-        fragments.add(new TechnicalFragment());     // 1
-        fragments.add(new ExperimentalFragment());  // 2
-        fragments.add(new CustomFragment());  // 2
+    init {
+        fragments.add(MainFragment()) // 0
+        fragments.add(TechnicalFragment()) // 1
+        fragments.add(ExperimentalFragment()) // 2
+        fragments.add(CustomFragment()) // 2
     }
 
-    @NonNull
-    @Override
-    public Fragment getItem(int i) {
-        return fragments.get(i);
+    override fun getItem(i: Int): Fragment {
+        return fragments.get(i)
     }
 
-    @Override
-    public int getCount() {
-        return fragments.size();
+    override fun getCount(): Int {
+        return fragments.size
     }
 }

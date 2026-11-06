@@ -18,44 +18,44 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.devices.transport
 
-package lu.fisch.canze.devices.transport;
-
-import java.io.IOException;
+import java.io.IOException
 
 /**
  * Byte pipe to an ELM327 compatible dongle. The ELM327 protocol driver only talks to this
  * interface, so the same (single) protocol implementation is used for Bluetooth, USB and WiFi.
  */
-public interface ElmTransport {
-
+interface ElmTransport {
     /**
      * Open the connection. Blocking, never call from the UI thread.
      * Transports that are connected by someone else (Bluetooth via BluetoothManager) just
      * return their current state.
      */
-    boolean connect();
+    fun connect(): Boolean
 
-    void disconnect();
+    fun disconnect()
 
-    boolean isConnected();
+    val isConnected: Boolean
 
-    /** number of bytes that can be read without blocking */
-    int available() throws IOException;
+    /** number of bytes that can be read without blocking  */
+    @Throws(IOException::class)
+    fun available(): Int
 
-    /** read one byte, -1 if nothing could be read */
-    int read() throws IOException;
+    /** read one byte, -1 if nothing could be read  */
+    @Throws(IOException::class)
+    fun read(): Int
 
-    void write(String message);
+    fun write(message: String)
 
-    /** human readable name for logs */
-    String getName();
+    /** human readable name for logs  */
+    val name: String
 
     /**
      * Extra time (ms) to wait for the first byte of an answer on slow links, on top of the
      * protocol timeout.
      */
-    default int extraLatency() {
-        return 0;
+    fun extraLatency(): Int {
+        return 0
     }
 }

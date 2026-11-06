@@ -18,166 +18,149 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.actors
 
-package lu.fisch.canze.actors;
-
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.util.ArrayList;
-
-import lu.fisch.canze.R;
-import lu.fisch.canze.activities.MainActivity;
-import lu.fisch.canze.classes.Crashlytics;
+import java.io.IOException
+import java.util.Locale
+import lu.fisch.canze.R
+import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.Crashlytics
 
 /**
  * Frames
  */
-public class Frames {
+class Frames private constructor() {
+    val allFrames: ArrayList<Frame?> = ArrayList<Frame?>()
 
-    private static final int FRAME_ID               = 0; // to be stated in HEX, no leading 0x
-    private static final int FRAME_INTERVAL_ZOE     = 1; // decimal
-    private static final int FRAME_INTERVAL_FLUKAN  = 2; // decimal, deprecated
-    private static final int FRAME_ECU              = 3; // double
-
-    private final ArrayList<Frame> frames = new ArrayList<>();
-
-    private static Frames instance = null;
-
-    private Frames() {
-        load();
+    init {
+        load()
     }
-
-    public static Frames getInstance()
-    {
-        if(instance==null) instance=new Frames();
-        return instance;
-    }
-
 
     // package-private for SpringAssetsTest
-    void fillOneLine(String line) {
-        if (line.contains("#")) line = line.substring(0, line.indexOf('#'));
+    fun fillOneLine(line: String) {
+        var line = line
+        if (line.contains("#")) line = line.substring(0, line.indexOf('#'))
         //Get all tokens available in line
-        String[] tokens = line.split(",");
-        if (tokens.length == 4) {
+        val tokens: Array<String?> = line.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+        if (tokens.size == 4) {
             //Create a new field object and fill his  data
-            Ecu ecu = Ecus.getInstance().getByMnemonic(tokens[FRAME_ECU].trim());
+            val ecu: Ecu? = Ecus.instance.getByMnemonic(tokens[FRAME_ECU]!!.trim { it <= ' ' })
             if (ecu == null) {
-                MainActivity.debug("Ecu does not exist:'" + tokens[FRAME_ECU].trim() + "'");
+                MainActivity.debug("Ecu does not exist:'" + tokens[FRAME_ECU]!!.trim { it <= ' ' } + "'")
             } else {
-                int frameId = Integer.parseInt(tokens[FRAME_ID].trim(), 16);
-                int interval = MainActivity.car == MainActivity.CAR_ZOE_Q210 || MainActivity.car == MainActivity.CAR_ZOE_R240 ? Integer.parseInt(tokens[FRAME_INTERVAL_ZOE].trim(), 10) : Integer.parseInt(tokens[FRAME_INTERVAL_FLUKAN].trim(), 10);
-                Frame frame = getById(frameId);
+                val frameId = tokens[FRAME_ID]!!.trim { it <= ' ' }.toInt(16)
+                val interval = if (MainActivity.car == MainActivity.CAR_ZOE_Q210.toInt() || MainActivity.car == MainActivity.CAR_ZOE_R240.toInt()) tokens[FRAME_INTERVAL_ZOE]!!.trim { it <= ' ' }
+                    .toInt(10) else tokens[FRAME_INTERVAL_FLUKAN]!!.trim { it <= ' ' }.toInt(10)
+                var frame = getById(frameId)
                 if (frame == null) {
-                    frame = new Frame(
-                            frameId,
-                            interval,
-                            ecu,
-                            null,
-                            null
-                    );
+                    frame = Frame(
+                        frameId,
+                        interval,
+                        ecu,
+                        null,
+                        null
+                    )
                 } else {
-                    frame.setInterval(interval);
+                    frame.interval = interval
                 }
                 // add the field to the list of available fields
-                add(frame);
+                add(frame)
             }
         }
     }
 
-    private void fillFromAsset (String assetName) {
+    private fun fillFromAsset(assetName: String?) {
         //Read text from asset
-        BufferedReader bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName);
+        val bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName)
         if (bufferedReader == null) {
-            MainActivity.toast(MainActivity.TOAST_NONE, MainActivity.getStringSingle(R.string.format_NoAsset),assetName);
-            return;
+            MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(R.string.format_NoAsset), assetName)
+            return
         }
         try {
-            String line;
-            while ((line = bufferedReader.readLine()) != null)
-                fillOneLine(line);
-            bufferedReader.close();
-        }
-        catch (IOException e) {
-            Crashlytics.logException(e);
+            var line: String?
+            while ((bufferedReader.readLine().also { line = it }) != null) fillOneLine(line!!)
+            bufferedReader.close()
+        } catch (e: IOException) {
+            Crashlytics.logException(e)
         }
     }
 
-    public void load ()
-    {
-        load ("");
-    }
-
-
-    public void load (String assetName)
-    {
-        frames.clear();
-        if (assetName.equals("")) {
-            fillFromAsset(getDefaultAssetName());
+    @JvmOverloads
+    fun load(assetName: String = "") {
+        allFrames.clear()
+        if (assetName == "") {
+            fillFromAsset(this.defaultAssetName)
         } else {
-            fillFromAsset(assetName);
+            fillFromAsset(assetName)
         }
     }
 
-    public void load (Ecu ecu)
-    {
-        if (ecu.getFromId() != 0x801) { // for all but the Free Frame ECU, just load it's diagnostic frame. Sub-frames will be created automatically for each field
-            frames.clear();
-            Frame frame = new Frame(
-                    ecu.getFromId(),
-                    0,
-                    ecu,
-                    null,
-                    null
-            );
+
+    fun load(ecu: Ecu) {
+        if (ecu.fromId != 0x801) { // for all but the Free Frame ECU, just load it's diagnostic frame. Sub-frames will be created automatically for each field
+            allFrames.clear()
+            val frame = Frame(
+                ecu.fromId,
+                0,
+                ecu,
+                null,
+                null
+            )
             // add the field to the list of available fields
-            add(frame);
+            add(frame)
         } else { // for the FCC, load all Free Frames
-            this.load(MainActivity.getAssetPrefix() + "FFC_FramesPh1.csv");
+            this.load(MainActivity.assetPrefix + "FFC_FramesPh1.csv")
         }
     }
 
-    public void add(Frame frame) {
-        frames.add(frame);
+    fun add(frame: Frame?) {
+        allFrames.add(frame)
     }
 
-    public Frame get (int position) {
-        return frames.get(position);
+    fun get(position: Int): Frame? {
+        return allFrames.get(position)
     }
 
     // Lint mark as can be private so probably never used externally
-    public Frame getById (int id) {
-        for(int i=0; i<frames.size(); i++)
-        {
-            Frame frame = frames.get(i);
-            if (frame != null && frame.getFromId() == id && frame.getResponseId() == null) return frame;
+    fun getById(id: Int): Frame? {
+        for (i in allFrames.indices) {
+            val frame = allFrames.get(i)
+            if (frame != null && frame.fromId == id && frame.responseId == null) return frame
         }
-        return null;
+        return null
     }
 
-    public Frame getById (int id, String responseId) {
-        for(int i=0; i<frames.size(); i++)
-        {
-            Frame frame = frames.get(i);
-            if (frame != null && frame.getFromId() == id && frame.getResponseId() != null) {
-                if (frame.getResponseId().compareTo(responseId.toLowerCase()) == 0) return frame;
+    fun getById(id: Int, responseId: String): Frame? {
+        for (i in allFrames.indices) {
+            val frame = allFrames.get(i)
+            if (frame != null && frame.fromId == id && frame.responseId != null) {
+                if (frame.responseId.compareTo(responseId.lowercase(Locale.getDefault())) == 0) return frame
             }
         }
-        return null;
+        return null
     }
 
-    public ArrayList<Frame> getAllFrames () {
-        return frames;
-    }
-
-    private String getDefaultAssetName() {
-        // note - we might ditch non-alt mode. I doubt if it's worth the effort for CanSee dongle only
-        if (MainActivity.isZOE()) {
-            if (MainActivity.altFieldsMode) {
-                return MainActivity.getAssetPrefix() + "_FramesAlt.csv";
+    private val defaultAssetName: String
+        get() {
+            // note - we might ditch non-alt mode. I doubt if it's worth the effort for CanSee dongle only
+            if (MainActivity.isZOE) {
+                if (MainActivity.altFieldsMode) {
+                    return MainActivity.assetPrefix + "_FramesAlt.csv"
+                }
             }
+            return MainActivity.assetPrefix + "_Frames.csv"
         }
-        return MainActivity.getAssetPrefix() + "_Frames.csv";
-    }
 
+    companion object {
+        private const val FRAME_ID = 0 // to be stated in HEX, no leading 0x
+        private const val FRAME_INTERVAL_ZOE = 1 // decimal
+        private const val FRAME_INTERVAL_FLUKAN = 2 // decimal, deprecated
+        private const val FRAME_ECU = 3 // double
+
+        private var holder: Frames? = null
+
+        @JvmStatic
+        val instance: Frames
+            get() = holder ?: Frames().also { holder = it }
+    }
 }

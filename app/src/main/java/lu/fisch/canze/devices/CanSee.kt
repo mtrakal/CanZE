@@ -18,187 +18,177 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.devices
 
-package lu.fisch.canze.devices;
-
-import java.io.IOException;
-import java.util.Calendar;
-
-import lu.fisch.canze.BuildConfig;
-import lu.fisch.canze.activities.MainActivity;
-import lu.fisch.canze.actors.Frame;
-import lu.fisch.canze.actors.Message;
-import lu.fisch.canze.bluetooth.BluetoothManager;
+import java.io.IOException
+import java.util.Calendar
+import java.util.Locale
+import lu.fisch.canze.BuildConfig
+import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.actors.Frame
+import lu.fisch.canze.actors.Message
+import lu.fisch.canze.bluetooth.BluetoothManager
 
 /**
  * Created by robertfisch on 07.09.2015.
  */
-public class CanSee extends Device {
+class CanSee : Device() {
+    private var wrongCount = 0
 
-    // *** needed by the "reader" part
-    //private String buffer = "";
-    //private final String separator = "\n";
-
-    // If there are more than WRONG_THRESHOLD empty answer strings (meaning either just
-    // EOM as answer or no answer in TIMEOUT milliseconds, Bluetooth will be restarted
-    private static final int WRONG_THRESHOLD = 20;
-    private int wrongCount = 0;
-
-    // define the timeout we may wait to get an answer
-    private static final int TIMEOUT_FREE = 250;
-    private static final int TIMEOUT_ISO = 1000;
-    // define End Of Message for this type of reader
-    private static final char EOM = '\n';
     // the actual filter
     //private int fieldIndex = 0;
     // the thread that polls the data to the stack
-
-    public void join() throws InterruptedException {
-        pollerThread.join();
+    @Throws(InterruptedException::class)
+    override fun join() {
+        pollerThread?.join()
     }
 
     // send a command and wait for an answer
-    private String sendAndWaitForAnswer(String command, int waitMillis, int timeout) {
+    private fun sendAndWaitForAnswer(command: String?, waitMillis: Int, timeout: Int): String {
         // empty incoming buffer. This is necessary to ensure things get not horribly out of sync
         try {
-            while (BluetoothManager.getInstance().available() > 0) {
-                BluetoothManager.getInstance().read();
+            while (BluetoothManager.instance.available() > 0) {
+                BluetoothManager.instance.read()
             }
-        } catch (IOException e) {
+        } catch (e: IOException) {
             // ignore
         }
         // send the command
-        if (command != null)
-            // prefix fir EOM to make sure the previous command is done!
-            //BluetoothManager.getInstance().write("\r\n"+command + "\r\n");
-            BluetoothManager.getInstance().write(command + "\n");
+        if (command != null)  // prefix fir EOM to make sure the previous command is done!
+        //BluetoothManager.getInstance().write("\r\n"+command + "\r\n");
+            BluetoothManager.instance.write(command + "\n")
         //MainActivity.debug("Send > "+command);
         // wait if needed
-        if (waitMillis > 0)
-            try {
-                Thread.sleep(waitMillis);
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
+        if (waitMillis > 0) try {
+            Thread.sleep(waitMillis.toLong())
+        } catch (e: InterruptedException) {
+            e.printStackTrace()
+        }
         // init the buffer
-        boolean stop = false;
+        var stop = false
         //Do not use StringBuilder as it's not thread safe
         //StringBuilder readBuffer = new StringBuilder();
-        StringBuilder readBuffer = new StringBuilder();
+        val readBuffer = StringBuilder()
         // wait for answer
-        long start = Calendar.getInstance().getTimeInMillis();
-        long runtime = 0;
+        val start = Calendar.getInstance().timeInMillis
+        var runtime: Long = 0
         while (!stop && runtime < timeout) {
             //MainActivity.debug("Delta = "+(Calendar.getInstance().getTimeInMillis()-start));
             try {
-                if (BluetoothManager.getInstance().available() > 0) { // read a byte
-                    int data = BluetoothManager.getInstance().read();
+                if (BluetoothManager.instance.available() > 0) { // read a byte
+                    val data = BluetoothManager.instance.read()
                     //MainActivity.debug("Received byte:" + Integer.toHexString(data));
                     if (data != -1) {              // if it is a real one
-                        char ch = (char) data;     // convert it to a character
+                        val ch = data.toChar() // convert it to a character
                         if (ch == EOM) {           // stop if we reached the end or if no more data is available
-                            stop = true;
+                            stop = true
                         } else {
                             // add it to the readBuffer
-                            readBuffer.append(ch);
+                            readBuffer.append(ch)
                         }
                     }
-                //} else {
-                //    //stop = true;
+                    //} else {
+                    //    //stop = true;
                 }
-            } catch (IOException e) {
-                e.printStackTrace();
+            } catch (e: IOException) {
+                e.printStackTrace()
             }
-            runtime = Calendar.getInstance().getTimeInMillis() - start;
+            runtime = Calendar.getInstance().timeInMillis - start
         }
         //MainActivity.debug("Recv < " + readBuffer + ", runtime:" + runtime);
-        return readBuffer.toString().replaceAll("\\s", ""); // all whitespace is removed
+        return readBuffer.toString().replace("\\s".toRegex(), "") // all whitespace is removed
     }
 
-    @Override
-    public void clearFields() {
-        super.clearFields();
-    }
-
-    @Override
-    public Message requestFreeFrame(Frame frame) {
+    override fun requestFreeFrame(frame: Frame): Message {
         // build the command string to send to the remote device
         // CanSee maintains a table of all received free frames and immediately responds with
         // the last known frame
-        String command = "g" + frame.getFromIdHex();
-        return responseToMessage(frame, command, TIMEOUT_FREE);
+        val command = "g" + frame.fromIdHex
+        return responseToMessage(frame, command, TIMEOUT_FREE)
     }
 
-    @Override
-    public Message requestIsoTpFrame(Frame frame) {
+    override fun requestIsoTpFrame(frame: Frame): Message {
         // build the command string to send to the remote device
         // Note that all ISOTP handling is done by the CanSee device
-        String command = "i" + frame.getFromIdHex() + "," + frame.getRequestId() + "," + frame.getResponseId();
-        return responseToMessage(frame, command, TIMEOUT_ISO);
+        val command = "i" + frame.fromIdHex + "," + frame.requestId + "," + frame.responseId
+        return responseToMessage(frame, command, TIMEOUT_ISO)
     }
 
-    private Message responseToMessage(Frame frame, String command, int timeout) {
+    private fun responseToMessage(frame: Frame, command: String?, timeout: Int): Message {
         // convert CanSee output to a Message object
-        MainActivity.debug("CanSee.rtm.send [" + command + "]");
-        String text = sendAndWaitForAnswer(command, 0, timeout);    // send and wait for an answer, no delay
-        MainActivity.debug("CanSee.rtm.receive [" + text + "]");
-        if (text.length() == 0) {
+        MainActivity.debug("CanSee.rtm.send [" + command + "]")
+        val text = sendAndWaitForAnswer(command, 0, timeout) // send and wait for an answer, no delay
+        MainActivity.debug("CanSee.rtm.receive [" + text + "]")
+        if (text.length == 0) {
             //wrongCount++;
             if (wrongCount > WRONG_THRESHOLD) {
-                wrongCount = 0;
-                (new Thread(() -> {
-                    MainActivity.getInstance().stopBluetooth(false);
-                    MainActivity.getInstance().reloadBluetooth(false);
-                })).start();
+                wrongCount = 0
+                (Thread(Runnable {
+                    MainActivity.getInstance().stopBluetooth(false)
+                    MainActivity.getInstance().reloadBluetooth(false)
+                })).start()
             }
-            return new Message(frame, "-E-CanSee.rtm.empty", true);
+            return Message(frame, "-E-CanSee.rtm.empty", true)
         }
 
         // split up the fields
-        String[] pieces = text.trim().split(",");
-        if (pieces.length < 2) {
-            MainActivity.debug("CanSee.rtm.nocomma [" + text + "]");
-            return new Message(frame, "-E-CanSee.rtm.nocomma:" + text, true);
+        val pieces: Array<String?> = text.trim { it <= ' ' }.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+        if (pieces.size < 2) {
+            MainActivity.debug("CanSee.rtm.nocomma [" + text + "]")
+            return Message(frame, "-E-CanSee.rtm.nocomma:" + text, true)
         }
 
-        int id;
+        val id: Int
         try {
-            id = Integer.parseInt(pieces[0].trim(), 16);
-        } catch (NumberFormatException e) {
-            MainActivity.debug("CanSee.rtm.Nan [" + text + "]");
-            return new Message(frame, "-E-CanSee.rtm.Nan:" + text, true);
+            id = pieces[0]!!.trim { it <= ' ' }.toInt(16)
+        } catch (e: NumberFormatException) {
+            MainActivity.debug("CanSee.rtm.Nan [" + text + "]")
+            return Message(frame, "-E-CanSee.rtm.Nan:" + text, true)
         }
 
-        if (id != frame.getFromId()) {
-            MainActivity.debug("CanSee.rtm.diffid [" + text + "]");
-            return new Message(frame, "-E-CanSee.rtm.diffid:" + text, true);
+        if (id != frame.fromId) {
+            MainActivity.debug("CanSee.rtm.diffid [" + text + "]")
+            return Message(frame, "-E-CanSee.rtm.diffid:" + text, true)
         }
 
-        wrongCount = 0;
-        return new Message(frame, pieces[1].trim().toLowerCase(), false);
+        wrongCount = 0
+        return Message(frame, pieces[1]!!.trim { it <= ' ' }.lowercase(Locale.getDefault()), false)
     }
 
-    @Override
-    public boolean initDevice(int toughness) {
-        return initDevice(toughness, 1);
+    override fun initDevice(toughness: Int): Boolean {
+        return initDevice(toughness, 1)
     }
 
-    @Override
-    protected boolean initDevice(int toughness, int retries) {
-        if (BuildConfig.BRANCH.equals("master") || !BuildConfig.DEBUG) {
-            sendAndWaitForAnswer("n110,0", 0, TIMEOUT_FREE); // disable all serial when on master branch
-            sendAndWaitForAnswer("n114,0", 0, TIMEOUT_FREE); // disable all debugging when on master branch
+    override fun initDevice(toughness: Int, retries: Int): Boolean {
+        if (BuildConfig.BRANCH == "master" || !BuildConfig.DEBUG) {
+            sendAndWaitForAnswer("n110,0", 0, TIMEOUT_FREE) // disable all serial when on master branch
+            sendAndWaitForAnswer("n114,0", 0, TIMEOUT_FREE) // disable all debugging when on master branch
         } else {
-            sendAndWaitForAnswer("n110,0", 0, TIMEOUT_FREE); // enable all serial
-            sendAndWaitForAnswer("n114,fe", 0, TIMEOUT_FREE); // enable all default debugging, except reception of free frames
+            sendAndWaitForAnswer("n110,0", 0, TIMEOUT_FREE) // enable all serial
+            sendAndWaitForAnswer("n114,fe", 0, TIMEOUT_FREE) // enable all default debugging, except reception of free frames
         }
-        lastInitProblem = "";
-        return true;
+        lastInitProblem = ""
+        return true
     }
 
-    @Override
-    public void stopAndJoin() {
-        super.stopAndJoin();
-        BluetoothManager.getInstance().disconnect();
+    override fun stopAndJoin() {
+        super.stopAndJoin()
+        BluetoothManager.instance.disconnect()
+    }
+
+    companion object {
+        // *** needed by the "reader" part
+        //private String buffer = "";
+        //private final String separator = "\n";
+        // If there are more than WRONG_THRESHOLD empty answer strings (meaning either just
+        // EOM as answer or no answer in TIMEOUT milliseconds, Bluetooth will be restarted
+        private const val WRONG_THRESHOLD = 20
+
+        // define the timeout we may wait to get an answer
+        private const val TIMEOUT_FREE = 250
+        private const val TIMEOUT_ISO = 1000
+
+        // define End Of Message for this type of reader
+        private const val EOM = '\n'
     }
 }

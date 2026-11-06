@@ -58,7 +58,7 @@ public class SpringAssetsTest {
 
     private static void resetSingletons() throws Exception {
         for (Class<?> c : new Class<?>[]{Ecus.class, Frames.class, Fields.class}) {
-            java.lang.reflect.Field instance = c.getDeclaredField("instance");
+            java.lang.reflect.Field instance = c.getDeclaredField("holder");
             instance.setAccessible(true);
             instance.set(null, null);
         }
@@ -78,7 +78,7 @@ public class SpringAssetsTest {
     public void everyEcuHasItsDiagnosticFiles() {
         List<String> missing = new ArrayList<>();
         for (Ecu ecu : Ecus.getInstance().getAllEcus()) {
-            String mnemonic = ecu.getMnemonic();
+            String mnemonic = ecu.mnemonic;
             if (mnemonic.equals("VFC") || mnemonic.equals("FFC")) continue; // CanZE internals
             for (String suffix : new String[]{"_Fields.csv", "_Dtcs.csv", "_Tests.csv"}) {
                 if (!new File(SPRING, mnemonic + suffix).isFile()) missing.add(mnemonic + suffix);
@@ -119,10 +119,10 @@ public class SpringAssetsTest {
         Field speed = Fields.getInstance().getBySID(Sid.RealSpeed);
         assertNotNull(speed);
         assertTrue(speed.isIsoTp());
-        assertEquals(0x7ec, speed.getFrame().getFromId());
+        assertEquals(0x7ec, speed.frame.fromId);
 
         // 0x0fa0 = 4000 * 0.01 km/h
-        new Message(speed.getFrame(), "6220030fa0", false).onMessageCompleteEvent();
+        new Message(speed.frame, "6220030fa0", false).onMessageCompleteEvent();
 
         assertEquals(40.0, speed.getValue(), DELTA);
     }
@@ -134,7 +134,7 @@ public class SpringAssetsTest {
         assertTrue(state.isList());
 
         // bits 30..31 (bit 0 = MSB of the first byte) are the two lowest bits of byte 4: 0b11 = on
-        new Message(state.getFrame(), "62343b03", false).onMessageCompleteEvent();
+        new Message(state.frame, "62343b03", false).onMessageCompleteEvent();
 
         assertEquals("3:Compressor On", state.getListValue());
     }
@@ -145,12 +145,12 @@ public class SpringAssetsTest {
         // but keeps the ZOE SIDs, so the heatmap and the battery graph work unchanged
         Field cell = Fields.getInstance().getBySID(Sid.Preamble_CellVoltages1 + 16);
         assertNotNull(cell);
-        assertEquals("629021", cell.getResponseId().toLowerCase());
+        assertEquals("629021", cell.responseId.toLowerCase());
         assertNotNull(Fields.getInstance().getBySID(Sid.Preamble_CellVoltages2 + 160)); // cell 72
         assertEquals(null, Fields.getInstance().getBySID(Sid.Preamble_CellVoltages2 + 176)); // no cell 73
 
         // 0x0d05 = 3333 * 0.000976563 V
-        new Message(cell.getFrame(), "6290210d05", false).onMessageCompleteEvent();
+        new Message(cell.frame, "6290210d05", false).onMessageCompleteEvent();
 
         assertEquals(3.255, cell.getValue(), 1e-3);
     }

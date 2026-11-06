@@ -1,45 +1,22 @@
-package lu.fisch.canze.classes;
+package lu.fisch.canze.classes
 
-import lu.fisch.canze.activities.MainActivity;
+import java.util.Locale
+import lu.fisch.canze.activities.MainActivity
 
-public class Activity {
-    private Class classOf;
-    private int drawable;
-    private String title;
-    private int id;
+class Activity(val id: Int, titleId: Int, @JvmField val drawable: Int, @JvmField val classOf: Class<*>?) {
+    @JvmField
+    val title: String
 
     /*public Activity(String title, int drawable, Class classOf) {
-        this.classOf = classOf;
-        this.drawable = drawable;
-        this.title = title;
-    }*/
-
-    public Activity(int id, int titleId, int drawable, Class classOf) {
-        this.classOf = classOf;
-        this.drawable = drawable;
-        this.title = MainActivity.getStringSingle(titleId).toUpperCase();
-        this.id = id;
+       this.classOf = classOf;
+       this.drawable = drawable;
+       this.title = title;
+   }*/
+    init {
+        this.title = MainActivity.getStringSingle(titleId).uppercase(Locale.getDefault())
     }
 
-    public Class getClassOf() {
-        return classOf;
-    }
-
-    public int getDrawable() {
-        return drawable;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    @Override
-    public String toString()
-    {
-        return title;
+    override fun toString(): String {
+        return title
     }
 }

@@ -1,16 +1,16 @@
-package lu.fisch.canze.activities;
+package lu.fisch.canze.activities
 
-import android.os.Bundle;
-import android.view.Menu;
-import android.widget.TextView;
-
-import lu.fisch.canze.R;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.actors.Fields;
-import lu.fisch.canze.actors.Message;
-import lu.fisch.canze.bluetooth.BluetoothManager;
-import lu.fisch.canze.devices.Device;
-import lu.fisch.canze.devices.ELM327;
+import android.os.Bundle
+import android.widget.TextView
+import java.util.function.Consumer
+import lu.fisch.canze.R
+import lu.fisch.canze.R.string
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.actors.Fields
+import lu.fisch.canze.actors.Message
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.devices.Device
+import lu.fisch.canze.devices.ELM327
 
 /*
     CanZE
@@ -32,194 +32,180 @@ import lu.fisch.canze.devices.ELM327;
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+class ElmTestActivity : CanzeActivity() {
+    private var textView: TextView? = null
 
-public class ElmTestActivity extends CanzeActivity {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_elm_test)
+        textView = findViewById<TextView>(R.id.textResult)
 
-    private TextView textView;
+        Thread(object : Runnable {
+            override fun run() {
+                appendResult(MainActivity.getStringSingle(string.message_PollerStopping))
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_elm_test);
-        textView = findViewById(R.id.textResult);
-
-        new Thread(new Runnable() {
-            @Override
-            public void run() {
-                appendResult(MainActivity.getStringSingle(R.string.message_PollerStopping));
-
-                if (MainActivity.device != null){
+                if (MainActivity.device != null) {
                     // stop the poller thread
-                    MainActivity.device.stopAndJoin();
+                    MainActivity.device?.stopAndJoin()
                 }
 
                 // Ensure device is initialized
                 if (MainActivity.device == null) {
-                    appendResult("\nDevice is null, initializing...\n");
+                    appendResult("\nDevice is null, initializing...\n")
                     // Try to reload settings to create device
-                    MainActivity.getInstance().runOnUiThread(new Runnable() {
-                        @Override
-                        public void run() {
-                            MainActivity.getInstance().loadSettings();
+                    MainActivity.getInstance().runOnUiThread(object : Runnable {
+                        override fun run() {
+                            MainActivity.getInstance().loadSettings()
                         }
-                    });
+                    })
                     // Wait a bit for device to be created
                     try {
-                        Thread.sleep(500);
-                    } catch (InterruptedException e) {
+                        Thread.sleep(500)
+                    } catch (e: InterruptedException) {
                         // ignore
                     }
 
                     if (MainActivity.device == null) {
-                        appendResult(MainActivity.getStringSingle(R.string.message_NoConnection));
-                        appendResult("\nDevice could not be initialized. Please check settings.\n");
-                        return;
+                        appendResult(MainActivity.getStringSingle(string.message_NoConnection))
+                        appendResult("\nDevice could not be initialized. Please check settings.\n")
+                        return
                     }
                 }
 
                 // USB / WiFi devices can be connected right here, Bluetooth is handled by the BluetoothManager
-                Device device = MainActivity.device;
-                if (!device.isConnected() && !device.usesBluetoothManager()) {
-                    appendResult(MainActivity.getStringSingle(R.string.message_Connecting) + "\n");
-                    device.connect();
+                val device = MainActivity.device ?: return // checked above, read once
+                if (!device.isConnected && !device.usesBluetoothManager()) {
+                    appendResult(MainActivity.getStringSingle(string.message_Connecting) + "\n")
+                    device.connect()
                     // connecting starts the poller, which must not talk to the dongle during the test
-                    device.stopAndJoin();
+                    device.stopAndJoin()
                 }
 
-                if (!device.isConnected()) {
-                    appendResult(MainActivity.getStringSingle(R.string.message_NoConnection));
-                    return;
+                if (!device.isConnected) {
+                    appendResult(MainActivity.getStringSingle(string.message_NoConnection))
+                    return
                 }
 
-                doTest();
+                doTest()
 
                 // raw answers of the dongle, to find out why a test failed (also in the debug log)
-                if (device instanceof ELM327) {
-                    appendResult("\n\nDongle diagnostics (raw answers):\n");
-                    ((ELM327) device).runDiagnostics(line -> {
-                        MainActivity.debug("Diagnostics: " + line.trim());
-                        appendResult(line);
-                    });
-                    appendResult("\nDiagnostics done.\n");
+                if (device is ELM327) {
+                    appendResult("\n\nDongle diagnostics (raw answers):\n")
+                    device.runDiagnostics(Consumer { line: String? ->
+                        MainActivity.debug("Diagnostics: " + line!!.trim { it <= ' ' })
+                        appendResult(line)
+                    })
+                    appendResult("\nDiagnostics done.\n")
                 }
-
             }
-        }).start();
+        }).start()
     }
 
-    protected void initListeners () {}
+    override fun initListeners() {}
 
-    private void doTest () {
+    private fun doTest() {
+        var field: Field?
+        var message: Message?
+        var backRes: String?
+        clearResult()
 
-        Field field;
-        Message message;
-        String backRes;
-        clearResult();
-
-        appendResult(R.string.message_SendingInit);
-        if (!MainActivity.device.initDevice(1)) {
-            appendResult(MainActivity.getStringSingle(R.string.message_InitFailed));
-            appendResult(MainActivity.getStringSingle(R.string.message_Problem) + MainActivity.device.getLastInitProblem() + "\n");
-            return;
+        appendResult(string.message_SendingInit)
+        if (MainActivity.device?.initDevice(1) != true) {
+            appendResult(MainActivity.getStringSingle(string.message_InitFailed))
+            appendResult(MainActivity.getStringSingle(string.message_Problem) + MainActivity.device?.lastInitProblem + "\n")
+            return
         }
-        appendResult(R.string.message_ExpectedResult);
+        appendResult(string.message_ExpectedResult)
 
-        appendResult(R.string.message_PrepIsoTp);
+        appendResult(string.message_PrepIsoTp)
         // a simple ISO-TP field: TDB (cluster) on the ZOE, EVC on the Spring
-        field = Fields.getInstance().getBySID(MainActivity.isSpring() ? "7ec.6180.144" : "763.6180.144");
+        field = Fields.instance.getBySID(if (MainActivity.isSpring) "7ec.6180.144" else "763.6180.144")
         if (field == null) {
-            appendResult(R.string.message_FieldNotExists);
-            return;
+            appendResult(string.message_FieldNotExists)
+            return
         }
-        message = MainActivity.device.requestFrame(field.getFrame());
-        if (message.isError()) {
-            appendResult(message.getError() + "\n");
-            return;
+        message = MainActivity.device?.requestFrame(field.frame)
+        if (message == null || message.isError) {
+            appendResult((message?.getError() ?: "no device") + "\n")
+            return
         }
-        backRes = message.getData();
-        if (backRes.equals("")) {
-            appendResult(R.string.message_ResultEmpty);
-            return;
+        backRes = message.getData()
+        if (backRes == "") {
+            appendResult(string.message_ResultEmpty)
+            return
         }
         if (!backRes.startsWith("6180")) {
-            appendResult(MainActivity.getStringSingle(R.string.message_UnexpectedResult) + backRes.replace('\r', '•') + "]\n");
-            return;
+            appendResult(MainActivity.getStringSingle(string.message_UnexpectedResult) + backRes.replace('\r', '•') + "]\n")
+            return
         }
-        appendResult(R.string.message_ExpectedResult);
-        appendResult("");
+        appendResult(string.message_ExpectedResult)
+        appendResult("")
 
         if (MainActivity.altFieldsMode) {
-            appendResult(R.string.message_NoFreeTesting);
-            appendResult(R.string.message_DevicePassed);
-            return;
+            appendResult(string.message_NoFreeTesting)
+            appendResult(string.message_DevicePassed)
+            return
         }
 
-        appendResult(R.string.message_PrepFree);
-        field = Fields.getInstance().getBySID("4f8.4");
+        appendResult(string.message_PrepFree)
+        field = Fields.instance.getBySID("4f8.4")
         if (field == null) {
-            appendResult(R.string.message_FieldNotExists);
-            return;
+            appendResult(string.message_FieldNotExists)
+            return
         }
-        message = MainActivity.device.requestFrame(field.getFrame());
-        if (message.isError()) {
-            appendResult(R.string.message_MessageNull);
-            return;
+        message = MainActivity.device?.requestFrame(field.frame)
+        if (message == null || message.isError) {
+            appendResult(string.message_MessageNull)
+            return
         }
-        backRes = message.getData();
-        if (backRes.equals("")) {
-            appendResult(R.string.message_ResultEmpty);
-            return;
+        backRes = message.getData()
+        if (backRes == "") {
+            appendResult(string.message_ResultEmpty)
+            return
         }
         //if (backRes.length() != 10) {
         if (backRes.startsWith("-")) {
-            appendResult(MainActivity.getStringSingle(R.string.message_UnexpectedResult) + backRes.replace('\r', '•') + "]\n");
-            return;
+            appendResult(MainActivity.getStringSingle(string.message_UnexpectedResult) + backRes.replace('\r', '•') + "]\n")
+            return
         }
-        appendResult(R.string.message_ExpectedResult);
+        appendResult(string.message_ExpectedResult)
 
-        appendResult(R.string.message_DevicePassed);
+        appendResult(string.message_DevicePassed)
     }
-
 
 
     // Ensure all UI updates are done on the UiThread
-    private void clearResult() {
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                textView.setText("");
+    private fun clearResult() {
+        runOnUiThread(object : Runnable {
+            override fun run() {
+                textView?.setText("")
             }
-        });
+        })
     }
 
-    private void appendResult(String str) {
-        final String localStr = str;
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                textView.append(localStr);
+    private fun appendResult(str: String?) {
+        val localStr = str
+        runOnUiThread(object : Runnable {
+            override fun run() {
+                textView?.append(localStr)
             }
-        });
+        })
     }
 
-    private void appendResult(int strResource) {
-        final String localStr = MainActivity.getStringSingle(strResource);
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                textView.append(localStr);
+    private fun appendResult(strResource: Int) {
+        val localStr: String = MainActivity.getStringSingle(strResource)
+        runOnUiThread(object : Runnable {
+            override fun run() {
+                textView?.append(localStr)
             }
-        });
+        })
     }
 
     // UI elements
-    @Override
-    protected void onDestroy() {
+    override fun onDestroy() {
         // restart the poller
-        if(MainActivity.device!=null)
-            MainActivity.device.initConnection();
+        MainActivity.device?.initConnection()
 
-        super.onDestroy();
+        super.onDestroy()
     }
-
 }

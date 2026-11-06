@@ -1,87 +1,64 @@
-package lu.fisch.canze.adapters;
+package lu.fisch.canze.adapters
 
-import android.app.Activity;
-import android.content.Context;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.TextView;
-
-import java.util.ArrayList;
-
-import lu.fisch.canze.R;
-import lu.fisch.canze.classes.LoggingLogger;
-
+import android.app.Activity
+import android.content.Context
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.TextView
+import lu.fisch.canze.R
+import lu.fisch.canze.classes.LoggingLogger.Companion.instance
 
 /**
  * Created by robert.fisch on 16.03.17.
  */
+class FieldAdapter(
+    private val context: Context, private val layoutResourceId: Int, // the list will hold a reference to the entire data structure
+    private val data: ArrayList<LoggerField>
+) : ArrayAdapter<Any?>(context, layoutResourceId, data) {
+    override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+        var row = convertView
+        val holder: FieldHolder
 
-public class FieldAdapter extends ArrayAdapter {
-    private final Context context;
-    private final int layoutResourceId;
-    // the list will hold a reference to the entire data structure
-    private final ArrayList<LoggerField> data;
-
-    public FieldAdapter(Context context, int layoutResourceId, ArrayList<LoggerField> data)
-    {
-        super(context, layoutResourceId, data);
-        this.layoutResourceId = layoutResourceId;
-        this.context = context;
-        this.data = data;
-    }
-
-    @Override
-    public View getView(final int position, View convertView, ViewGroup parent)
-    {
-        View row = convertView;
-        FieldHolder holder;
-
-        if(row == null)
-        {
+        if (row == null) {
             // this will inflate the XML layout to the row
-            LayoutInflater inflater = ((Activity) context).getLayoutInflater();
-            row = inflater.inflate(layoutResourceId, parent, false);
+            val inflater = (context as Activity).layoutInflater
+            row = inflater.inflate(layoutResourceId, parent, false)
 
-            holder = new FieldHolder();
+            holder = FieldHolder()
             // get the references to the persons list information
-            holder.field = row.findViewById(R.id.sid);
-            holder.interval  = row.findViewById(R.id.interval);
-            holder.deleteButton = row.findViewById(R.id.deleteButton);
+            holder.field = row.findViewById<TextView>(R.id.sid)
+            holder.interval = row.findViewById<TextView>(R.id.interval)
+            holder.deleteButton = row.findViewById<Button>(R.id.deleteButton)
 
-            row.setTag(holder);
-        }
-        else
-        {
-            holder = (FieldHolder)row.getTag();
+            row.tag = holder
+        } else {
+            holder = row.tag as FieldHolder
         }
 
         // get the person
-        final LoggerField loggerField = data.get(position);
+        val loggerField = data.get(position)
         // fill the list items
-        holder.field.setText(loggerField.field.toString());
-        holder.interval.setText(loggerField.interval+" s");
-        holder.deleteButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                LoggingLogger.getInstance().remove(loggerField.field);
-                data.remove(position);
-                FieldAdapter.this.notifyDataSetChanged();
+        holder.field?.text = loggerField.field.toString()
+        holder.interval?.text = loggerField.interval.toString() + " s"
+        holder.deleteButton?.setOnClickListener(object : View.OnClickListener {
+            override fun onClick(view: View?) {
+                instance.remove(loggerField.field)
+                data.removeAt(position)
+                this@FieldAdapter.notifyDataSetChanged()
             }
-        });
+        })
 
-        return row;
+        return row
     }
 
     /**
      * a static data class to hold a persons information as show in the list
      */
-    static class FieldHolder
-    {
-        TextView field;
-        TextView interval;
-        Button deleteButton;
+    internal class FieldHolder {
+        var field: TextView? = null
+        var interval: TextView? = null
+        var deleteButton: Button? = null
     }
 }

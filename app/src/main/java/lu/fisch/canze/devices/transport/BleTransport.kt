@@ -18,315 +18,352 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.devices.transport
 
-package lu.fisch.canze.devices.transport;
-
-import android.annotation.SuppressLint;
-import android.bluetooth.BluetoothAdapter;
-import android.bluetooth.BluetoothDevice;
-import android.bluetooth.BluetoothGatt;
-import android.bluetooth.BluetoothGattCallback;
-import android.bluetooth.BluetoothGattCharacteristic;
-import android.bluetooth.BluetoothGattDescriptor;
-import android.bluetooth.BluetoothGattService;
-import android.bluetooth.BluetoothProfile;
-import android.bluetooth.BluetoothStatusCodes;
-import android.content.Context;
-import android.os.Build;
-
-import androidx.annotation.NonNull;
-
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.Semaphore;
-import java.util.concurrent.TimeUnit;
-
-import lu.fisch.canze.activities.MainActivity;
+import android.annotation.SuppressLint
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothGatt
+import android.bluetooth.BluetoothGattCallback
+import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattDescriptor
+import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
+import android.os.Build
+import java.util.ArrayDeque
+import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.Volatile
+import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.devices.transport.BleUart.Characteristic
 
 /**
  * Bluetooth Low Energy transport for BLE ELM327 dongles (Vgate iCar Pro BLE, Veepeak BLE,
  * vLinker, most "BLE 4.0" clones). These are not paired, they are found by a scan and
  * addressed as "BLE:AA:BB:CC:DD:EE:FF".
- *
+ * 
  * GATT is asynchronous, the ELM327 driver is not: every step of the connect sequence and every
  * written packet waits for its callback.
  */
 @SuppressLint("MissingPermission") // BLUETOOTH_CONNECT is requested by MainActivity, SecurityException is caught
-public class BleTransport implements ElmTransport {
+class BleTransport(address: String?) : ElmTransport {
+    private val macAddress: String
 
-    public static final String ADDRESS_PREFIX = "BLE:";
-    private static final int CONNECT_TIMEOUT = 10000;
-    private static final int STEP_TIMEOUT = 5000;
-    private static final int WRITE_TIMEOUT = 1000;
-    private static final int WRITE_ATTEMPTS = 5;
-    private static final int WRITE_RETRY_DELAY = 20;
-    // the default ATT MTU of 23 leaves 20 bytes per packet. Ask for more, accept what we get
-    private static final int DESIRED_MTU = 185;
+    @Volatile
+    private var gatt: BluetoothGatt? = null
 
-    private final String macAddress;
-    private volatile BluetoothGatt gatt;
-    private volatile BluetoothGattCharacteristic writeCharacteristic;
-    private volatile int writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT;
-    private volatile int packetSize = 20;
-    private volatile boolean connected = false;
+    @Volatile
+    private var writeCharacteristic: BluetoothGattCharacteristic? = null
 
-    private final ArrayDeque<Byte> rxQueue = new ArrayDeque<>();
-    private final Semaphore writeDone = new Semaphore(0);
-    private volatile CountDownLatch step;
-    private volatile boolean stepSuccess;
+    @Volatile
+    private var writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
 
-    public BleTransport(String address) {
-        String mac = address == null ? "" : address.trim();
-        if (mac.toUpperCase().startsWith(ADDRESS_PREFIX)) mac = mac.substring(ADDRESS_PREFIX.length());
-        macAddress = mac.toUpperCase();
-    }
+    @Volatile
+    private var packetSize = 20
 
-    private final BluetoothGattCallback callback = new BluetoothGattCallback() {
-        @Override
-        public void onConnectionStateChange(BluetoothGatt g, int status, int newState) {
-            MainActivity.debug("BLE: connection state " + newState + ", status " + status);
+    @Volatile
+    private var connected = false
+
+    private val rxQueue = ArrayDeque<Byte?>()
+    private val writeDone = Semaphore(0)
+
+    @Volatile
+    private var step: CountDownLatch? = null
+
+    @Volatile
+    private var stepSuccess = false
+
+    @Volatile
+    private var cancelled = false
+
+    private val connectLock = Any()
+    private val writeLock = Any()
+    private val gattLock = Any()
+
+    private val callback: BluetoothGattCallback = object : BluetoothGattCallback() {
+        override fun onConnectionStateChange(g: BluetoothGatt?, status: Int, newState: Int) {
+            MainActivity.debug("BLE: connection state " + newState + ", status " + status)
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
-                finishStep(true);
+                finishStep(true)
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
-                connected = false;
-                writeDone.release();
-                finishStep(false);
+                connected = false
+                writeDone.release()
+                finishStep(false)
             }
         }
 
-        @Override
-        public void onServicesDiscovered(BluetoothGatt g, int status) {
-            finishStep(status == BluetoothGatt.GATT_SUCCESS);
+        override fun onServicesDiscovered(g: BluetoothGatt?, status: Int) {
+            finishStep(status == BluetoothGatt.GATT_SUCCESS)
         }
 
-        @Override
-        public void onDescriptorWrite(BluetoothGatt g, BluetoothGattDescriptor descriptor, int status) {
-            finishStep(status == BluetoothGatt.GATT_SUCCESS);
+        override fun onDescriptorWrite(g: BluetoothGatt?, descriptor: BluetoothGattDescriptor?, status: Int) {
+            finishStep(status == BluetoothGatt.GATT_SUCCESS)
         }
 
-        @Override
-        public void onMtuChanged(BluetoothGatt g, int mtu, int status) {
-            if (status == BluetoothGatt.GATT_SUCCESS) packetSize = mtu - 3;
-            MainActivity.debug("BLE: MTU " + mtu + ", status " + status + ", packet size " + packetSize);
-            finishStep(status == BluetoothGatt.GATT_SUCCESS);
+        override fun onMtuChanged(g: BluetoothGatt?, mtu: Int, status: Int) {
+            if (status == BluetoothGatt.GATT_SUCCESS) packetSize = mtu - 3
+            MainActivity.debug("BLE: MTU " + mtu + ", status " + status + ", packet size " + packetSize)
+            finishStep(status == BluetoothGatt.GATT_SUCCESS)
         }
 
-        @Override
-        public void onCharacteristicWrite(BluetoothGatt g, BluetoothGattCharacteristic characteristic, int status) {
-            writeDone.release();
+        override fun onCharacteristicWrite(g: BluetoothGatt?, characteristic: BluetoothGattCharacteristic?, status: Int) {
+            writeDone.release()
         }
 
         // Android 13+ calls both variants, so each one only handles its own API level
-
-        @Override
-        public void onCharacteristicChanged(@NonNull BluetoothGatt g, @NonNull BluetoothGattCharacteristic characteristic, @NonNull byte[] value) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) received(value);
+        override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) received(value)
         }
 
-        @Override
-        @SuppressWarnings("deprecation")
-        public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic characteristic) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) received(characteristic.getValue());
-        }
-    };
-
-    private void received(byte[] value) {
-        if (value == null) return;
-        synchronized (rxQueue) {
-            for (byte b : value) rxQueue.add(b);
+        @Suppress("deprecation")
+        override fun onCharacteristicChanged(g: BluetoothGatt?, characteristic: BluetoothGattCharacteristic) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) received(characteristic.value)
         }
     }
 
-    private void startStep() {
-        stepSuccess = false;
-        step = new CountDownLatch(1);
+    init {
+        var mac = if (address == null) "" else address.trim { it <= ' ' }
+        if (mac.uppercase(Locale.getDefault()).startsWith(ADDRESS_PREFIX)) mac = mac.substring(ADDRESS_PREFIX.length)
+        macAddress = mac.uppercase(Locale.getDefault())
     }
 
-    private void finishStep(boolean success) {
-        CountDownLatch latch = step;
-        stepSuccess = success;
-        if (latch != null) latch.countDown();
+    private fun received(value: ByteArray?) {
+        if (value == null) return
+        synchronized(rxQueue) {
+            for (b in value) rxQueue.add(b)
+        }
     }
 
-    private boolean awaitStep(int timeout) throws InterruptedException {
-        return step.await(timeout, TimeUnit.MILLISECONDS) && stepSuccess;
+    private fun startStep() {
+        stepSuccess = false
+        step = CountDownLatch(1)
     }
 
-    @Override
-    public synchronized boolean connect() {
-        if (isConnected()) return true;
-        BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
-        if (adapter == null || !adapter.isEnabled()) {
-            MainActivity.debug("BLE: Bluetooth not available or not enabled");
-            return false;
+    private fun finishStep(success: Boolean) {
+        val latch = step
+        stepSuccess = success
+        if (latch != null) latch.countDown()
+    }
+
+    @Throws(InterruptedException::class)
+    private fun awaitStep(timeout: Int): Boolean {
+        val latch = step ?: return false
+        return latch.await(timeout.toLong(), TimeUnit.MILLISECONDS) && stepSuccess && !cancelled
+    }
+
+    // connect waits up to CONNECT_TIMEOUT for the dongle. It has its own lock, so disconnect()
+    // (called from onPause on the UI thread) never waits for it: that caused ANRs when the
+    // dongle was out of range. disconnect() cancels a pending connect instead.
+    override fun connect(): Boolean {
+        synchronized(connectLock) { return connectLocked() }
+    }
+
+    private fun connectLocked(): Boolean {
+        if (isConnected) return true
+        cancelled = false
+        val adapter = BluetoothAdapter.getDefaultAdapter()
+        if (adapter == null || !adapter.isEnabled) {
+            MainActivity.debug("BLE: Bluetooth not available or not enabled")
+            return false
         }
         try {
-            Context context = MainActivity.getInstance().getApplicationContext();
-            BluetoothDevice device = adapter.getRemoteDevice(macAddress);
-            adapter.cancelDiscovery();
+            val context = MainActivity.getInstance().applicationContext
+            val device = adapter.getRemoteDevice(macAddress)
+            adapter.cancelDiscovery()
 
-            MainActivity.debug("BLE: connecting to " + macAddress);
-            startStep();
-            gatt = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE);
-            if (gatt == null || !awaitStep(CONNECT_TIMEOUT)) return fail("connect failed");
+            MainActivity.debug("BLE: connecting to " + macAddress)
+            startStep()
+            // work on a local reference: a parallel disconnect() may clear the field
+            val g = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
+                ?: return fail("connect failed")
+            gatt = g
+            if (!awaitStep(CONNECT_TIMEOUT)) return fail(if (cancelled) "connect cancelled" else "connect failed")
 
             // some stacks drop the discovery when it is started right after connecting
-            Thread.sleep(300);
-            startStep();
-            if (!gatt.discoverServices() || !awaitStep(STEP_TIMEOUT)) return fail("service discovery failed");
+            Thread.sleep(300)
+            startStep()
+            if (cancelled || !g.discoverServices() || !awaitStep(STEP_TIMEOUT)) return fail("service discovery failed")
 
-            List<BleUart.Characteristic> found = new ArrayList<>();
-            for (BluetoothGattService service : gatt.getServices()) {
-                for (BluetoothGattCharacteristic c : service.getCharacteristics()) {
-                    found.add(new BleUart.Characteristic(service.getUuid(), c.getUuid(), c.getProperties()));
-                    MainActivity.debug("BLE: service " + service.getUuid() + " characteristic " + c.getUuid() + " properties " + c.getProperties());
+            val found: MutableList<Characteristic> = ArrayList()
+            for (service in g.services) {
+                for (c in service.characteristics) {
+                    found.add(Characteristic(service.uuid, c.uuid, c.properties))
+                    MainActivity.debug("BLE: service " + service.uuid + " characteristic " + c.uuid + " properties " + c.properties)
                 }
             }
-            BleUart.Channel channel = BleUart.pickChannel(found);
-            if (channel == null) return fail("no serial service found, is this an OBD dongle?");
-            MainActivity.debug("BLE: notify " + channel.notify.uuid + ", write " + channel.write.uuid);
+            val channel = BleUart.pickChannel(found) ?: return fail("no serial service found, is this an OBD dongle?")
+            MainActivity.debug("BLE: notify " + channel.notify.uuid + ", write " + channel.write.uuid)
 
-            BluetoothGattCharacteristic notifyCharacteristic = gatt.getService(channel.notify.service).getCharacteristic(channel.notify.uuid);
-            writeCharacteristic = gatt.getService(channel.write.service).getCharacteristic(channel.write.uuid);
-            writeType = (channel.write.properties & BleUart.PROPERTY_WRITE_NO_RESPONSE) != 0
-                    ? BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
-                    : BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT;
+            val notifyCharacteristic = g.getService(channel.notify.service)?.getCharacteristic(channel.notify.uuid)
+                ?: return fail("notify characteristic disappeared")
+            writeCharacteristic = g.getService(channel.write.service)?.getCharacteristic(channel.write.uuid)
+                ?: return fail("write characteristic disappeared")
+            writeType = if ((channel.write.properties and BleUart.PROPERTY_WRITE_NO_RESPONSE) != 0)
+                BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+            else
+                BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
 
-            if (!enableNotifications(notifyCharacteristic)) return fail("enabling notifications failed");
+            if (!enableNotifications(g, notifyCharacteristic)) return fail("enabling notifications failed")
 
             // a bigger MTU is nice to have, not a must
-            startStep();
-            if (gatt.requestMtu(DESIRED_MTU)) awaitStep(STEP_TIMEOUT);
+            startStep()
+            if (g.requestMtu(DESIRED_MTU)) awaitStep(STEP_TIMEOUT)
+            if (cancelled) return fail("connect cancelled")
 
-            clear();
-            connected = true;
-            MainActivity.debug("BLE: connected");
-            return true;
-        } catch (SecurityException e) {
-            return fail("missing Bluetooth permission: " + e.getMessage());
-        } catch (IllegalArgumentException e) {
-            return fail("invalid address " + macAddress);
-        } catch (InterruptedException e) {
-            return fail("interrupted");
+            clear()
+            connected = true
+            MainActivity.debug("BLE: connected")
+            return true
+        } catch (e: SecurityException) {
+            return fail("missing Bluetooth permission: " + e.message)
+        } catch (e: IllegalArgumentException) {
+            return fail("invalid address " + macAddress)
+        } catch (e: InterruptedException) {
+            return fail("interrupted")
         }
     }
 
-    @SuppressWarnings("deprecation")
-    private boolean enableNotifications(BluetoothGattCharacteristic characteristic) throws InterruptedException {
-        if (!gatt.setCharacteristicNotification(characteristic, true)) return false;
-        BluetoothGattDescriptor descriptor = characteristic.getDescriptor(BleUart.CLIENT_CHARACTERISTIC_CONFIG);
-        if (descriptor == null) return true; // nothing to configure, notifications may just work
-        byte[] value = (characteristic.getProperties() & BleUart.PROPERTY_NOTIFY) != 0
-                ? BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
-                : BluetoothGattDescriptor.ENABLE_INDICATION_VALUE;
-        startStep();
-        boolean started;
+    @Suppress("deprecation")
+    @Throws(InterruptedException::class)
+    private fun enableNotifications(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic): Boolean {
+        if (!g.setCharacteristicNotification(characteristic, true)) return false
+        val descriptor = characteristic.getDescriptor(BleUart.CLIENT_CHARACTERISTIC_CONFIG)
+            ?: return true // nothing to configure, notifications may just work
+
+        val value = if ((characteristic.properties and BleUart.PROPERTY_NOTIFY) != 0)
+            BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+        else
+            BluetoothGattDescriptor.ENABLE_INDICATION_VALUE
+        startStep()
+        val started: Boolean
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            started = gatt.writeDescriptor(descriptor, value) == BluetoothStatusCodes.SUCCESS;
+            started = g.writeDescriptor(descriptor, value) == BluetoothStatusCodes.SUCCESS
         } else {
-            descriptor.setValue(value);
-            started = gatt.writeDescriptor(descriptor);
+            descriptor.value = value
+            started = g.writeDescriptor(descriptor)
         }
-        return started && awaitStep(STEP_TIMEOUT);
+        return started && awaitStep(STEP_TIMEOUT)
     }
 
-    private boolean fail(String reason) {
-        MainActivity.debug("BLE: " + reason);
-        disconnect();
-        return false;
+    private fun fail(reason: String?): Boolean {
+        MainActivity.debug("BLE: " + reason)
+        closeGatt()
+        return false
     }
 
-    private void clear() {
-        synchronized (rxQueue) {
-            rxQueue.clear();
+    private fun clear() {
+        synchronized(rxQueue) {
+            rxQueue.clear()
         }
     }
 
-    @Override
-    public synchronized void disconnect() {
-        connected = false;
-        BluetoothGatt g = gatt;
-        gatt = null;
-        writeCharacteristic = null;
+    // never blocks: wakes up a pending connect or write and closes the GATT connection
+    override fun disconnect() {
+        cancelled = true
+        finishStep(false)
+        closeGatt()
+    }
+
+    private fun closeGatt() {
+        connected = false
+        val g: BluetoothGatt?
+        synchronized(gattLock) {
+            g = gatt
+            gatt = null
+            writeCharacteristic = null
+        }
         if (g != null) {
             try {
-                g.disconnect();
-                g.close();
-            } catch (SecurityException e) {
-                MainActivity.debug("BLE: disconnect failed: " + e.getMessage());
+                g.disconnect()
+                g.close()
+            } catch (e: SecurityException) {
+                MainActivity.debug("BLE: disconnect failed: " + e.message)
             }
         }
-        writeDone.release();
-        clear();
+        writeDone.release()
+        clear()
     }
 
-    @Override
-    public boolean isConnected() {
-        return connected && gatt != null;
-    }
+    override val isConnected: Boolean
+        get() = connected && gatt != null
 
-    @Override
-    public int available() {
-        synchronized (rxQueue) {
-            return rxQueue.size();
+    override fun available(): Int {
+        synchronized(rxQueue) {
+            return rxQueue.size
         }
     }
 
-    @Override
-    public int read() {
-        synchronized (rxQueue) {
-            Byte b = rxQueue.poll();
-            return b == null ? -1 : (b & 0xff);
+    override fun read(): Int {
+        synchronized(rxQueue) {
+            val b = rxQueue.poll()
+            return if (b == null) -1 else (b.toInt() and 0xff)
         }
     }
 
-    @Override
-    @SuppressWarnings("deprecation")
-    public synchronized void write(String message) {
-        BluetoothGatt g = gatt;
-        BluetoothGattCharacteristic characteristic = writeCharacteristic;
-        if (!connected || g == null || characteristic == null) return;
+    @Suppress("deprecation")
+    override fun write(message: String) {
+        synchronized(writeLock) { writeLocked(message) }
+    }
+
+    @Suppress("deprecation")
+    private fun writeLocked(message: String) {
+        val g = gatt
+        val characteristic = writeCharacteristic
+        if (!connected || g == null || characteristic == null) return
         try {
-            for (byte[] packet : BleUart.chunk(message.getBytes(), packetSize)) {
-                writeDone.drainPermits();
-                boolean started = false;
+            for (packet in BleUart.chunk(message.toByteArray(), packetSize)) {
+                writeDone.drainPermits()
+                var started = false
                 // the GATT queue refuses a write while it is busy (e.g. a notification is
                 // being delivered), so retry a few times before giving up
-                for (int attempt = 0; attempt < WRITE_ATTEMPTS && !started; attempt++) {
-                    if (attempt > 0) Thread.sleep(WRITE_RETRY_DELAY);
+                var attempt = 0
+                while (attempt < WRITE_ATTEMPTS && !started) {
+                    if (attempt > 0) Thread.sleep(WRITE_RETRY_DELAY.toLong())
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        started = g.writeCharacteristic(characteristic, packet, writeType) == BluetoothStatusCodes.SUCCESS;
+                        started = g.writeCharacteristic(characteristic, packet, writeType) == BluetoothStatusCodes.SUCCESS
                     } else {
-                        characteristic.setWriteType(writeType);
-                        characteristic.setValue(packet);
-                        started = g.writeCharacteristic(characteristic);
+                        characteristic.writeType = writeType
+                        characteristic.value = packet
+                        started = g.writeCharacteristic(characteristic)
                     }
+                    attempt++
                 }
                 if (!started) {
-                    MainActivity.debug("BLE: write not started");
-                    return;
+                    MainActivity.debug("BLE: write not started")
+                    return
                 }
                 // one write at a time, GATT drops writes issued while another one is pending
-                if (!writeDone.tryAcquire(WRITE_TIMEOUT, TimeUnit.MILLISECONDS)) {
-                    MainActivity.debug("BLE: write timeout");
-                    return;
+                if (!writeDone.tryAcquire(WRITE_TIMEOUT.toLong(), TimeUnit.MILLISECONDS)) {
+                    MainActivity.debug("BLE: write timeout")
+                    return
                 }
             }
-        } catch (SecurityException | InterruptedException e) {
-            MainActivity.debug("BLE: write failed: " + e.getMessage());
+        } catch (e: SecurityException) {
+            MainActivity.debug("BLE: write failed: " + e.message)
+        } catch (e: InterruptedException) {
+            MainActivity.debug("BLE: write failed: " + e.message)
         }
     }
 
-    @Override
-    public String getName() {
-        return "BLE " + macAddress;
+    override val name: String
+        get() = "BLE $macAddress"
+
+    override fun extraLatency(): Int {
+        // connection interval + notification delivery: multi frame answers came ~750 ms late
+        return 1000
     }
 
-    @Override
-    public int extraLatency() {
-        // connection interval + notification delivery: multi frame answers came ~750 ms late
-        return 1000;
+    companion object {
+        const val ADDRESS_PREFIX: String = "BLE:"
+        private const val CONNECT_TIMEOUT = 10000
+        private const val STEP_TIMEOUT = 5000
+        private const val WRITE_TIMEOUT = 1000
+        private const val WRITE_ATTEMPTS = 5
+        private const val WRITE_RETRY_DELAY = 20
+
+        // the default ATT MTU of 23 leaves 20 bytes per packet. Ask for more, accept what we get
+        private const val DESIRED_MTU = 185
     }
 }

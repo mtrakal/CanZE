@@ -18,70 +18,61 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.activities
 
-package lu.fisch.canze.activities;
+import android.os.Bundle
+import android.text.Html
+import android.text.method.LinkMovementMethod
+import android.widget.TextView
+import java.util.Locale
+import lu.fisch.canze.R
+import lu.fisch.canze.R.string
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.classes.Sid
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.interfaces.DebugListener
 
-import android.os.Bundle;
-import android.text.Html;
-import android.text.method.LinkMovementMethod;
-import android.view.Menu;
-import android.widget.TextView;
+class BatteryActivity : CanzeActivity(), DebugListener {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(if (MainActivity.isSpring) R.layout.activity_battery_spring else R.layout.activity_battery)
 
-import java.util.Locale;
-
-import lu.fisch.canze.R;
-import lu.fisch.canze.classes.Sid;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.interfaces.DebugListener;
-
-public class BatteryActivity extends CanzeActivity implements DebugListener {
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(MainActivity.isSpring() ? R.layout.activity_battery_spring : R.layout.activity_battery);
-
-        TextView textView = findViewById(R.id.link);
-        textView.setText(Html.fromHtml(MainActivity.getStringSingle(R.string.help_QA)));
-        textView.setMovementMethod(LinkMovementMethod.getInstance());
+        val textView = findViewById<TextView>(R.id.link)
+        textView.setText(Html.fromHtml(MainActivity.getStringSingle(string.help_QA)))
+        textView.setMovementMethod(LinkMovementMethod.getInstance())
     }
 
-    protected void initListeners () {
-        MainActivity.getInstance().setDebugListener(this);
-        addField(Sid.BatterySerial, 60000);
+    override fun initListeners() {
+        MainActivity.getInstance().setDebugListener(this)
+        addField(Sid.BatterySerial, 60000)
     }
 
-    /********************************/
-
-    @Override
-    public void onFieldUpdateEvent(final Field field) {
+    /** */
+    override fun onFieldUpdateEvent(field: Field) {
         // the update has to be done in a separate thread
         // otherwise the UI will not be repainted
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                TextView tv;
+        runOnUiThread(object : Runnable {
+            override fun run() {
+                val tv: TextView?
 
-                switch (field.getSID()) {
-                    // positive torque
-                    case Sid.BatterySerial:
-                        tv = findViewById(R.id.textBatterySerial);
-                        if (tv == null) break;
-                        if (MainActivity.isSpring()) {
+                when (field.sID) {
+                    Sid.BatterySerial -> {
+                        tv = findViewById<TextView?>(R.id.textBatterySerial)
+                        if (tv == null) return
+                        if (MainActivity.isSpring) {
                             // the Spring LBC gives no serial, the Spring field definitions read the VIN instead
-                            tv.setText(field.getStringValue());
+                            tv.setText(field.stringValue)
                         } else {
-                            tv.setText(String.format(Locale.getDefault(), "Serial: %X", (long) field.getValue()).replace(" 26", "F"));
+                            tv.setText(String.format(Locale.getDefault(), "Serial: %X", field.getValue().toLong()).replace(" 26", "F"))
                         }
-                        //tv = null;
+                    }
                 }
                 // set regular new content, all exceptions handled above
-/*              if (tv != null) {
+                /*              if (tv != null) {
                     double val = field.getValue();
                     tv.setText(Double.isNaN(val) ? "" : String.format(Locale.getDefault(), "%.1f", val));
                 } */
             }
-        });
+        })
     }
-
 }

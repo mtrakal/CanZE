@@ -18,401 +18,373 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.activities
 
-package lu.fisch.canze.activities;
-
-import android.annotation.SuppressLint;
-import android.content.pm.ActivityInfo;
-import android.content.res.Configuration;
-import android.os.Bundle;
-import android.text.Html;
-import android.text.method.LinkMovementMethod;
-import android.util.TypedValue;
-import android.view.View;
-import android.view.View.OnClickListener;
-import android.widget.Button;
-import android.widget.ProgressBar;
-import android.widget.TextView;
-
-import java.io.BufferedWriter;
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Calendar;
-import java.util.Locale;
-
-import lu.fisch.canze.BuildConfig;
-import lu.fisch.canze.R;
-import lu.fisch.canze.actors.Ecu;
-import lu.fisch.canze.actors.Ecus;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.actors.Fields;
-import lu.fisch.canze.actors.Frame;
-import lu.fisch.canze.actors.Frames;
-import lu.fisch.canze.actors.Message;
-import lu.fisch.canze.actors.StoppableThread;
-import lu.fisch.canze.interfaces.DebugListener;
-import lu.fisch.canze.interfaces.FieldListener;
-
-import static lu.fisch.canze.activities.MainActivity.debug;
+import android.annotation.SuppressLint
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
+import android.os.Bundle
+import android.view.Surface
+import android.view.View
+import android.widget.Button
+import android.widget.ProgressBar
+import android.widget.TextView
+import java.io.BufferedWriter
+import java.io.File
+import java.io.FileWriter
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+import lu.fisch.canze.R
+import lu.fisch.canze.R.string
+import lu.fisch.canze.actors.Ecu
+import lu.fisch.canze.actors.Ecus
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.actors.Fields
+import lu.fisch.canze.actors.Frame
+import lu.fisch.canze.actors.Frames
+import lu.fisch.canze.actors.Message
+import lu.fisch.canze.actors.StoppableThread
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.interfaces.DebugListener
+import lu.fisch.canze.interfaces.FieldListener
 
 // Jeroen
-
-public class TwingoTestActivity extends CanzeActivity implements FieldListener, DebugListener {
-
+class TwingoTestActivity : CanzeActivity(), FieldListener, DebugListener {
     // displays firmware version of an eCU, or
     // writes firmware version of all ECUs to a CSv
-
-    private StoppableThread queryThread;
-    private BufferedWriter bufferedDumpWriter = null;
-    private boolean dumpInProgress = false;
-    private long ticker = 0;
+    private var queryThread: StoppableThread? = null
+    private var bufferedDumpWriter: BufferedWriter? = null
+    private var dumpInProgress = false
+    private var ticker: Long = 0
 
     @SuppressLint("StringFormatMatches")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_firmware)
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_firmware);
+        val btnCsvSave = findViewById<Button>(R.id.csvFirmware)
+        btnCsvSave.setOnClickListener(View.OnClickListener { v: View? -> doGetAllFirmware() })
 
-        final Button btnCsvSave = findViewById(R.id.csvFirmware);
-        btnCsvSave.setOnClickListener(v -> doGetAllFirmware());
-
-        new Thread(() -> {
+        Thread(Runnable {
             if (MainActivity.device != null) {
                 // stop the poller thread
                 // note tht for the ZE50, the gateway is now not triggered
-                MainActivity.device.stopAndJoin();
+                MainActivity.device?.stopAndJoin()
             }
-        }).start();
+        }).start()
     }
 
 
-    private void doGetAllFirmware(){
+    private fun doGetAllFirmware() {
         // try to stop previous thread
-        if(queryThread!=null) {
-            if (queryThread.isAlive()) {
-                queryThread.tryToStop();
+        if (queryThread != null) {
+            if (queryThread?.isAlive() == true) {
+                queryThread?.tryToStop()
                 try {
-                    queryThread.join();
-                } catch (Exception e) {
-                    MainActivity.debug(e.getMessage());
+                    queryThread?.join()
+                } catch (e: Exception) {
+                    MainActivity.debug(e.message)
                 }
             }
         }
 
-        queryThread = new StoppableThread(() -> {
-            freezeOrientation();
-            Frame frame;
+        queryThread = StoppableThread(Runnable {
+            freezeOrientation()
+            var frame: Frame?
 
-            displayProgress(true, R.id.progressBar_cyclic3, R.id.csvFirmware);
+            displayProgress(true, R.id.progressBar_cyclic3, R.id.csvFirmware)
             // re-initialize the device
-            if (!MainActivity.device.initDevice(1)) {
-                return;
+            if (MainActivity.device?.initDevice(1) != true) {
+                return@Runnable
             }
 
-            Ecus.getInstance().load("Twingo_3_Ph2/_Ecus.csv");
-            Frames.getInstance().load("Twingo_3_Ph2/_Frames.csv");
-            Fields.getInstance().load("Twingo_3_Ph2/_Fields.csv");
+            Ecus.instance.load("Twingo_3_Ph2/_Ecus.csv")
+            Frames.instance.load("Twingo_3_Ph2/_Frames.csv")
+            Fields.instance.load("Twingo_3_Ph2/_Fields.csv")
 
-            createDump();
-            ticker = Calendar.getInstance().getTimeInMillis();
-            log("ECU, Version Type, Version data");
+            createDump()
+            ticker = Calendar.getInstance().getTimeInMillis()
+            log("ECU, Version Type, Version data")
 
-            if (MainActivity.isPh2() && MainActivity.pokeSecureGateway) {
-                frame = getFrame(0x18daf1d2, "5003"); // open the gateway, as the poller is stopped
-                queryFrame(frame);
+            if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
+                frame = getFrame(0x18daf1d2, "5003") // open the gateway, as the poller is stopped
+                queryFrame(frame)
             }
 
-            for (Ecu ecu : Ecus.getInstance().getAllEcus()) {
+            for (ecu in Ecus.instance.allEcus) {
                 // see if we need to stop right now
-                if (((StoppableThread) Thread.currentThread()).isStopped()) return;
-                if (ecu.getFromId() > 0 && (ecu.getFromId() < 0x800 || ecu.getFromId() >= 0x900)) {
-                    keepAlive();
-                    if (ecu.getSessionRequired()) {
-                        frame = getFrame(ecu.getFromId(), ecu.getStartDiag()); // open the ecu, as the poller is stopped
-                        queryFrame(frame);
+                if ((Thread.currentThread() as StoppableThread).isStopped) return@Runnable
+                if (ecu.fromId > 0 && (ecu.fromId < 0x800 || ecu.fromId >= 0x900)) {
+                    keepAlive()
+                    if (ecu.sessionRequired) {
+                        frame = getFrame(ecu.fromId, ecu.startDiag) // open the ecu, as the poller is stopped
+                        queryFrame(frame)
                     }
-                    processOneEcu(ecu, 0, 0, 0, 0);
-                 }
+                    processOneEcu(ecu, 0, 0, 0, 0)
+                }
             }
-            closeDump();
-            displayProgress(false, R.id.progressBar_cyclic3, R.id.csvFirmware);
-        });
-        queryThread.start();
+            closeDump()
+            displayProgress(false, R.id.progressBar_cyclic3, R.id.csvFirmware)
+        })
+        queryThread?.start()
     }
 
-    private void processOneEcu (Ecu ecu, int idDiag, int idSupplier, int idSoft, int idVersion) {
+    private fun processOneEcu(ecu: Ecu, idDiag: Int, idSupplier: Int, idSoft: Int, idVersion: Int) {
         // query the Frame
-        Frame frame = getFrame(ecu.getFromId(), "6180");
+        var frame = getFrame(ecu.fromId, "6180")
         if (frame != null) {
-            frame = queryFrame(frame);
+            frame = queryFrame(frame)
             if (frame != null) {
-
-                for (Field field : frame.getAllFields()) {
-                    switch (field.getFrom()) {
-                        case 56:
-                            setSoftwareValue(idDiag, field, ecu.getMnemonic() + ", diagVersion");
-                            break;
-                        case 64:
-                            setSoftwareValue(idSupplier, field, ecu.getMnemonic() + ", supplier");
-                            break;
-                        case 128:
-                            setSoftwareValue(idSoft, field, ecu.getMnemonic() + ", soft");
-                            break;
-                        case 144:
-                            setSoftwareValue(idVersion, field, ecu.getMnemonic() + ", version");
-                            break;
+                for (field in frame.allFields) {
+                    when (field.getFrom()) {
+                        56 -> setSoftwareValue(idDiag, field, ecu.mnemonic + ", diagVersion")
+                        64 -> setSoftwareValue(idSupplier, field, ecu.mnemonic + ", supplier")
+                        128 -> setSoftwareValue(idSoft, field, ecu.mnemonic + ", soft")
+                        144 -> setSoftwareValue(idVersion, field, ecu.mnemonic + ", version")
                     }
                 }
             }
-            return;
+            return
         }
 
         // else 2nd approach
-        frame = getFrame(ecu.getFromId(), "62f1a0");
+        frame = getFrame(ecu.fromId, "62f1a0")
         if (frame != null) {
-            frame = queryFrame(frame);
+            frame = queryFrame(frame)
             if (frame != null) {
-                Field field = frame.getAllFields().get(0);
-                setSoftwareValue(idDiag, field, ecu.getMnemonic() + ", diagVersion");
+                val field = frame.allFields.get(0)
+                setSoftwareValue(idDiag, field, ecu.mnemonic + ", diagVersion")
             }
         }
-        frame = getFrame(ecu.getFromId(), "62f18a");
+        frame = getFrame(ecu.fromId, "62f18a")
         if (frame != null) {
-            frame = queryFrame(frame);
+            frame = queryFrame(frame)
             if (frame != null) {
-                Field field = frame.getAllFields().get(0);
-                setSoftwareValue(idSupplier, field, ecu.getMnemonic() + ", supplier");
+                val field = frame.allFields.get(0)
+                setSoftwareValue(idSupplier, field, ecu.mnemonic + ", supplier")
             }
         }
-        frame = getFrame(ecu.getFromId(), "62f194");
+        frame = getFrame(ecu.fromId, "62f194")
         if (frame != null) {
-            frame = queryFrame(frame);
+            frame = queryFrame(frame)
             if (frame != null) {
-                Field field = frame.getAllFields().get(0);
-                setSoftwareValue(idSoft, field, ecu.getMnemonic() + ", soft:");
+                val field = frame.allFields.get(0)
+                setSoftwareValue(idSoft, field, ecu.mnemonic + ", soft:")
             }
         }
-        frame = getFrame(ecu.getFromId(), "62f195");
+        frame = getFrame(ecu.fromId, "62f195")
         if (frame != null) {
-            frame = queryFrame(frame);
+            frame = queryFrame(frame)
             if (frame != null) {
-                Field field = frame.getAllFields().get(0);
-                setSoftwareValue(idVersion, field, ecu.getMnemonic() + ", version:");
+                val field = frame.allFields.get(0)
+                setSoftwareValue(idVersion, field, ecu.mnemonic + ", version:")
             }
         }
-
     }
 
-    private Frame getFrame (int fromId, String responseId) {
-        Frame frame = Frames.getInstance().getById(fromId, responseId);
+    private fun getFrame(fromId: Int, responseId: String): Frame? {
+        val frame = Frames.instance.getById(fromId, responseId)
         if (frame == null) {
-            MainActivity.getInstance().dropDebugMessage(String.format(Locale.getDefault(), "Frame for this ECU %X.%s not found", fromId, responseId));
-            return null;
+            MainActivity.getInstance().dropDebugMessage(String.format(Locale.getDefault(), "Frame for this ECU %X.%s not found", fromId, responseId))
+            return null
         }
-        MainActivity.getInstance().dropDebugMessage(frame.getFromIdHex() + "." + frame.getResponseId());
-        return frame;
+        MainActivity.getInstance().dropDebugMessage(frame.fromIdHex + "." + frame.responseId)
+        return frame
     }
 
-    private Frame queryFrame (Frame frame) {
-        if (frame == null) return null;
-        Message message = MainActivity.device.requestFrame(frame); //  field.getFrame());
-        if (message.isError()) {
-            MainActivity.getInstance().dropDebugMessage(message.getError());
-            return null;
+    private fun queryFrame(frame: Frame?): Frame? {
+        if (frame == null) return null
+        val message: Message? = MainActivity.device?.requestFrame(frame) //  field.getFrame());
+        if (message == null || message.isError) {
+            MainActivity.getInstance().dropDebugMessage((message?.getError() ?: "no device"))
+            return null
         }
 
-        MainActivity.debug("msg:" + message.getData());
+        MainActivity.debug("msg:" + message.getData())
 
-        message.onMessageCompleteEvent(); // set the value of all fields in the frame of this message
-        return frame;
+        message.onMessageCompleteEvent() // set the value of all fields in the frame of this message
+        return frame
     }
 
-    private void setSoftwareValue(final int id, final Field field, final String label) {
-        final String toDisplay;
+    private fun setSoftwareValue(id: Int, field: Field?, label: String?) {
+        val toDisplay: String
         if (field == null) {
-            toDisplay = "";
-        } else if (field.isString()) {
-            toDisplay = label + ":" + field.getStringValue();
+            toDisplay = ""
+        } else if (field.isString) {
+            toDisplay = label + ":" + field.stringValue
         } else if ((field.getTo() - field.getFrom()) < 8) {
-            toDisplay = label + String.format(Locale.getDefault(), ":%02X", (int)field.getValue());
+            toDisplay = label + String.format(Locale.getDefault(), ":%02X", field.getValue().toInt())
         } else {
-            toDisplay = label + String.format(Locale.getDefault(), ":%04X", (int)field.getValue());
+            toDisplay = label + String.format(Locale.getDefault(), ":%04X", field.getValue().toInt())
         }
 
         if (id == 0) { //log
-            log (toDisplay);
-            return;
+            log(toDisplay)
+            return
         }
 
-        runOnUiThread(() -> {
-            TextView tv = findViewById(id);
+        runOnUiThread(Runnable {
+            val tv = findViewById<TextView?>(id)
             if (tv != null) {
-                tv.setText(toDisplay);
+                tv.setText(toDisplay)
             }
-        });
+        })
     }
 
-    private void log(String text) {
-        if (!dumpInProgress) return;
+    private fun log(text: String?) {
+        if (!dumpInProgress) return
         try {
-            bufferedDumpWriter.append(text);
-            bufferedDumpWriter.append(System.getProperty("line.separator"));
-        } catch (IOException e) {
-            e.printStackTrace();
+            bufferedDumpWriter?.append(text)
+            bufferedDumpWriter?.append(System.getProperty("line.separator"))
+        } catch (e: IOException) {
+            e.printStackTrace()
         }
     }
 
-    private void createDump() {
-        dumpInProgress = false;
+    private fun createDump() {
+        dumpInProgress = false
 
         if (!MainActivity.storageIsAvailable) {
-            debug("FirmwareActivity.createDump: SDcard not available");
-            return;
+            MainActivity.debug("FirmwareActivity.createDump: SDcard not available")
+            return
         }
 
         // ensure that there is a CanZE Folder in SDcard
-        if (!MainActivity.getInstance().isExternalStorageWritable()) {
-            debug("FirmwareActivity.createDump: SDcard not writeable");
-            return;
+        if (!MainActivity.getInstance().isExternalStorageWritable) {
+            MainActivity.debug("FirmwareActivity.createDump: SDcard not writeable")
+            return
         }
 
-        String file_path = MainActivity.getInstance().getExternalFolder();
-        File dir = new File(file_path);
+        val file_path: String = MainActivity.getInstance().externalFolder
+        val dir = File(file_path)
         if (!dir.exists()) {
             if (!dir.mkdirs()) {
-                debug("DiagDump: Can't create directory:" + file_path);
-                return;
+                MainActivity.debug("DiagDump: Can't create directory:" + file_path)
+                return
             }
         }
-        debug("DiagDump: file_path:" + file_path);
+        MainActivity.debug("DiagDump: file_path:" + file_path)
 
-        SimpleDateFormat sdf = new SimpleDateFormat(MainActivity.getStringSingle(R.string.format_YMDHMS), Locale.getDefault());
-        String exportdataFileName = file_path + "Firmwares-" + sdf.format(Calendar.getInstance().getTime()) + ".csv";
+        val sdf = SimpleDateFormat(MainActivity.getStringSingle(string.format_YMDHMS), Locale.getDefault())
+        val exportdataFileName = file_path + "Firmwares-" + sdf.format(Calendar.getInstance().getTime()) + ".csv"
 
-        File logFile = new File(exportdataFileName);
+        val logFile = File(exportdataFileName)
         if (!logFile.exists()) {
             try {
                 if (!logFile.createNewFile()) {
-                    debug("DiagDump: Can't create file:" + exportdataFileName);
-                    return;
+                    MainActivity.debug("DiagDump: Can't create file:" + exportdataFileName)
+                    return
                 }
-                debug("DiagDump: NewFile:" + exportdataFileName);
-            } catch (IOException e) {
-                e.printStackTrace();
-                return;
+                MainActivity.debug("DiagDump: NewFile:" + exportdataFileName)
+            } catch (e: IOException) {
+                e.printStackTrace()
+                return
             }
         }
 
         try {
             //BufferedWriter for performance, true to set append to file flag
-            bufferedDumpWriter = new BufferedWriter(new FileWriter(logFile, true));
-            dumpInProgress = true;
-            MainActivity.toast(MainActivity.TOAST_NONE, MainActivity.getStringSingle(R.string.format_DumpWriting), exportdataFileName);
-
-        } catch (IOException e) {
-            e.printStackTrace();
+            bufferedDumpWriter = BufferedWriter(FileWriter(logFile, true))
+            dumpInProgress = true
+            MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(string.format_DumpWriting), exportdataFileName)
+        } catch (e: IOException) {
+            e.printStackTrace()
         }
     }
 
-    private void keepAlive() {
-        if (!MainActivity.isPh2()) return; // quit ticker if no gateway and no session
-        if (Calendar.getInstance().getTimeInMillis() < ticker) return; // then, quit if no timeout
-        if (MainActivity.isPh2() && MainActivity.pokeSecureGateway) {
+    private fun keepAlive() {
+        if (!MainActivity.isPh2) return  // quit ticker if no gateway and no session
+
+        if (Calendar.getInstance().getTimeInMillis() < ticker) return  // then, quit if no timeout
+
+        if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
             // open the gateway
-            MainActivity.device.requestFrame(Frames.getInstance().getById(0x18daf1d2, "5003"));
+            MainActivity.device?.requestFrame(Frames.instance.getById(0x18daf1d2, "5003"))
         }
-        ticker = ticker + 3000;
+        ticker = ticker + 3000
     }
 
-    private void closeDump() {
+    private fun closeDump() {
         try {
             if (dumpInProgress) {
-                bufferedDumpWriter.close();
-                if (!isFinishing())
-                    MainActivity.toast(MainActivity.TOAST_NONE, "Done.");
+                bufferedDumpWriter?.close()
+                if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Done.")
             }
-        } catch (IOException e) {
-            e.printStackTrace();
+        } catch (e: IOException) {
+            e.printStackTrace()
         }
     }
 
     // UI elements
-
-    private void displayProgress(final boolean on, final int id_spinner, final int id_button) {
+    private fun displayProgress(on: Boolean, id_spinner: Int, id_button: Int) {
         // remove progress spinners
-        runOnUiThread(() -> {
-            ProgressBar pb = findViewById(id_spinner);
-            if (pb != null){ pb.setVisibility(on ? View.VISIBLE : View.GONE);}
-            Button btn = findViewById(id_button);
-            if (btn != null){btn.setEnabled(!on);}
-        });
+        runOnUiThread(Runnable {
+            val pb = findViewById<ProgressBar?>(id_spinner)
+            if (pb != null) {
+                pb.setVisibility(if (on) View.VISIBLE else View.GONE)
+            }
+            val btn = findViewById<Button?>(id_button)
+            if (btn != null) {
+                btn.setEnabled(!on)
+            }
+        })
     }
 
-    @SuppressLint("SourceLockedOrientationActivity")
-    // this is done to avoid restarting the long running activity
-    private void freezeOrientation () {
-        int rotation = getWindowManager().getDefaultDisplay().getRotation();
-        switch (getResources().getConfiguration().orientation) {
-            case Configuration.ORIENTATION_PORTRAIT:
-                if (rotation == android.view.Surface.ROTATION_90 || rotation == android.view.Surface.ROTATION_180) {
-                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT);
-                } else {
-                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
-                }
-                break;
+    @SuppressLint("SourceLockedOrientationActivity") // this is done to avoid restarting the long running activity
+    private fun freezeOrientation() {
+        val rotation = getWindowManager().getDefaultDisplay().getRotation()
+        when (getResources().getConfiguration().orientation) {
+            Configuration.ORIENTATION_PORTRAIT -> if (rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_180) {
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT)
+            } else {
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+            }
 
-            case Configuration.ORIENTATION_LANDSCAPE:
-                if (rotation == android.view.Surface.ROTATION_0 || rotation == android.view.Surface.ROTATION_90) {
-                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE);
-                } else {
-                    setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE);
-                }
-                break;
+            Configuration.ORIENTATION_LANDSCAPE -> if (rotation == Surface.ROTATION_0 || rotation == Surface.ROTATION_90) {
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
+            } else {
+                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE)
+            }
         }
     }
 
 
-    @Override
-    protected void onDestroy() {
-
+    override fun onDestroy() {
         // stop the query thread if still running
-        if(queryThread!=null)
-            if(queryThread.isAlive()) {
-                queryThread.tryToStop();
-                try {
-                    queryThread.join();
-                }
-                catch(Exception e)
-                {
-                    MainActivity.debug(e.getMessage());
-                }
-            }
 
-        closeDump();
+        if (queryThread?.isAlive() == true) {
+            queryThread?.tryToStop()
+            try {
+                queryThread?.join()
+            } catch (e: Exception) {
+                MainActivity.debug(e.message)
+            }
+        }
+
+        closeDump()
 
         // Reload the frame & timings
-        Ecus.getInstance().load();
-        Frames.getInstance().load();
-        Fields.getInstance().load();
+        Ecus.instance.load()
+        Frames.instance.load()
+        Fields.instance.load()
 
         // restart the poller
         if (MainActivity.device != null) {
-            MainActivity.device.initConnection();
+            MainActivity.device?.initConnection()
             // register application wide fields
-            MainActivity.getInstance().registerApplicationFields();
+            MainActivity.getInstance().registerApplicationFields()
         }
 
-        super.onDestroy();
+        super.onDestroy()
     }
 
-    protected void initListeners () {
-        MainActivity.getInstance().setDebugListener(this);
+    override fun initListeners() {
+        MainActivity.getInstance().setDebugListener(this)
     }
-    @Override
-    public void onFieldUpdateEvent(final Field field) {
+
+    override fun onFieldUpdateEvent(field: Field) {
         // do nothing, no fields will ne updated
     }
 }

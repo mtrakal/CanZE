@@ -1,175 +1,162 @@
-package lu.fisch.canze.activities;
+package lu.fisch.canze.activities
 
-import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
+import android.os.Bundle
+import android.view.Menu
+import android.view.MenuItem
+import android.view.View
+import android.widget.AdapterView
+import android.widget.AdapterView.OnItemClickListener
+import android.widget.ArrayAdapter
+import android.widget.ListView
+import androidx.appcompat.app.AppCompatActivity
+import lu.fisch.canze.R
+import lu.fisch.canze.classes.ActivityRegistry
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.fragments.CustomFragment
 
-import android.content.SharedPreferences;
-import android.os.Bundle;
-import android.view.Menu;
-import android.view.MenuItem;
-import android.view.View;
-import android.widget.AdapterView;
-import android.widget.ArrayAdapter;
-import android.widget.ListView;
+class SettingsCustomActivity : AppCompatActivity() {
+    private var all: ListView? = null
+    private var selected: ListView? = null
+    private var allPos = -1
+    private var selPos = -1
+    private val registry = ActivityRegistry.instance
 
-import lu.fisch.canze.R;
-import lu.fisch.canze.classes.ActivityRegistry;
-import lu.fisch.canze.fragments.CustomFragment;
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
 
-public class SettingsCustomActivity extends AppCompatActivity {
+        val actionBar = getSupportActionBar()
+        if (actionBar != null) actionBar.setDisplayHomeAsUpEnabled(true)
 
-    private ListView all;
-    private ListView selected;
-    private int allPos = -1;
-    private int selPos = -1;
-    private ActivityRegistry registry =  ActivityRegistry.getInstance();
+        setContentView(R.layout.activity_settings_custom)
+        SystemUiCompat.applySafeSystemBars(this)
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
-        ActionBar actionBar = getSupportActionBar();
-        if (actionBar != null)
-            actionBar.setDisplayHomeAsUpEnabled(true);
-
-        setContentView(R.layout.activity_settings_custom);
-        SystemUiCompat.applySafeSystemBars(this);
-
-        all = (ListView) findViewById(R.id.lstAll);
-        all.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
-        ArrayAdapter adapter = new ArrayAdapter<String>(getApplicationContext(),
-                R.layout.spinner_item,
-                registry.getActivities());
-        all.setAdapter(adapter);
-        all.setClickable(true);
-        all.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            public void onItemClick(AdapterView<?> arg0, View arg1, int position, long arg3) {
-                allPos = position;
+        all = findViewById<View?>(R.id.lstAll) as ListView
+        all?.setChoiceMode(ListView.CHOICE_MODE_SINGLE)
+        val adapter: ArrayAdapter<*> = ArrayAdapter<String?>(
+            getApplicationContext(),
+            R.layout.spinner_item,
+            registry.getActivities()
+        )
+        all?.setAdapter(adapter)
+        all?.setClickable(true)
+        all?.setOnItemClickListener(object : OnItemClickListener {
+            override fun onItemClick(arg0: AdapterView<*>?, arg1: View?, position: Int, arg3: Long) {
+                allPos = position
             }
-        });
+        })
 
-        loadSelected();
+        loadSelected()
 
-        selected = (ListView) findViewById(R.id.lstSelected);
-        selected.setChoiceMode(ListView.CHOICE_MODE_SINGLE);
-        selected.setClickable(true);
-        selected.setOnItemClickListener(new AdapterView.OnItemClickListener() {
-            public void onItemClick(AdapterView<?> arg0, View arg1, int position, long arg3) {
-                selPos = position;
+        selected = findViewById<View?>(R.id.lstSelected) as ListView
+        selected?.setChoiceMode(ListView.CHOICE_MODE_SINGLE)
+        selected?.setClickable(true)
+        selected?.setOnItemClickListener(object : OnItemClickListener {
+            override fun onItemClick(arg0: AdapterView<*>?, arg1: View?, position: Int, arg3: Long) {
+                selPos = position
             }
-        });
+        })
 
         // add Button
-        findViewById(R.id.btnAdd).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if(allPos!=-1) {
-                    registry.addToSelected(allPos);
-                    loadSelected();
+        findViewById<View>(R.id.btnAdd)?.setOnClickListener(object : View.OnClickListener {
+            override fun onClick(view: View?) {
+                if (allPos != -1) {
+                    registry.addToSelected(allPos)
+                    loadSelected()
                 }
             }
-        });
+        })
 
         // remove Button
-        findViewById(R.id.btnRemove).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if(selPos!=-1) {
-                    registry.removeFromSelected(selPos);
-                    loadSelected();
+        findViewById<View>(R.id.btnRemove)?.setOnClickListener(object : View.OnClickListener {
+            override fun onClick(view: View?) {
+                if (selPos != -1) {
+                    registry.removeFromSelected(selPos)
+                    loadSelected()
                 }
             }
-        });
+        })
 
         // up Button
-        findViewById(R.id.btnUp).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if(selPos!=-1) {
-                    if(registry.moveSelectedUp(selPos)) {
-                        loadSelected();
-                        selPos--;
-                        selected.requestFocusFromTouch();
-                        selected.setItemChecked(selPos,true);
-                        selected.setSelection(selPos);
+        findViewById<View>(R.id.btnUp)?.setOnClickListener(object : View.OnClickListener {
+            override fun onClick(view: View?) {
+                if (selPos != -1) {
+                    if (registry.moveSelectedUp(selPos)) {
+                        loadSelected()
+                        selPos--
+                        selected?.requestFocusFromTouch()
+                        selected?.setItemChecked(selPos, true)
+                        selected?.setSelection(selPos)
                     }
                 }
             }
-        });
+        })
 
         // down Button
-        findViewById(R.id.btnDown).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                if(selPos!=-1) {
-                    if(registry.moveSelectedDown(selPos)) {
-                        loadSelected();
-                        selPos++;
-                        selected.requestFocusFromTouch();
-                        selected.setItemChecked(selPos,true);
-                        selected.setSelection(selPos);
+        findViewById<View>(R.id.btnDown)?.setOnClickListener(object : View.OnClickListener {
+            override fun onClick(view: View?) {
+                if (selPos != -1) {
+                    if (registry.moveSelectedDown(selPos)) {
+                        loadSelected()
+                        selPos++
+                        selected?.requestFocusFromTouch()
+                        selected?.setItemChecked(selPos, true)
+                        selected?.setSelection(selPos)
                     }
                 }
             }
-        });
+        })
     }
 
-    private void loadSelected()
-    {
-        selected = (ListView) findViewById(R.id.lstSelected);
-        ArrayAdapter adapter = new ArrayAdapter<String>(getApplicationContext(),
-                R.layout.spinner_item,
-                registry.getSelected());
-        selected.setAdapter(adapter);
+    private fun loadSelected() {
+        selected = findViewById<View?>(R.id.lstSelected) as ListView
+        val adapter: ArrayAdapter<*> = ArrayAdapter<String?>(
+            getApplicationContext(),
+            R.layout.spinner_item,
+            registry.getSelected()
+        )
+        selected?.setAdapter(adapter)
     }
 
-    private void saveSettings()
-    {
+    private fun saveSettings() {
         // removed the MainActivity.getInstance(), as we got a nullException, 20210104
-        SharedPreferences settings = getSharedPreferences(MainActivity.PREFERENCES_FILE, 0);
-        SharedPreferences.Editor editor = settings.edit();
-        for(int i = 0; i< CustomFragment.BUTTONCOUNT; i++)
-        {
-            if(i<registry.selectedSize())
-                editor.putInt("buttonC"+i,registry.getPos(registry.selectedGet(i)));
-            else
-                editor.putInt("buttonC"+i,-1);
+        val settings = getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
+        val editor = settings.edit()
+        for (i in 0..<CustomFragment.BUTTONCOUNT) {
+            if (i < registry.selectedSize()) editor.putInt("buttonC" + i, registry.getPos(registry.selectedGet(i)))
+            else editor.putInt("buttonC" + i, -1)
         }
-        editor.apply();
+        editor.apply()
     }
 
-    @Override
-    public void onBackPressed() {
+    override fun onBackPressed() {
         // MainActivity.toast(MainActivity.TOAST_NONE, R.string.toast_PleaseUseTop);
-        saveSettings();
-        MainActivity.getInstance().handleDarkMode();
-        super.onBackPressed();
+        saveSettings()
+        MainActivity.getInstance().handleDarkMode()
+        super.onBackPressed()
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
         // Handle action bar item clicks here. The action bar will
         // automatically handle clicks on the Home/Up button, so long
         // as you specify a parent activity in AndroidManifest.xml.
-        int id = item.getItemId();
+        val id = item.getItemId()
 
-        if (id==android.R.id.home) {
-            saveSettings();
+        if (id == android.R.id.home) {
+            saveSettings()
             //MainActivity.getInstance().handleDarkMode();
-            finish();
-            return true;
+            finish()
+            return true
         } else if (id == R.id.action_cancel) {
-            finish();
-            return true;
+            finish()
+            return true
         }
 
-        return super.onOptionsItemSelected(item);
+        return super.onOptionsItemSelected(item)
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         // Inflate the menu; this adds items to the action bar if it is present.
-        getMenuInflater().inflate(R.menu.menu_settings, menu);
-        return true;
+        getMenuInflater().inflate(R.menu.menu_settings, menu)
+        return true
     }
 }

@@ -64,22 +64,31 @@ class Color {
     companion object {
         @JvmField
         val WHITE: lu.fisch.awt.Color = Color(255, 255, 255)
+
         @JvmField
         val BLACK: lu.fisch.awt.Color = Color(0, 0, 0)
+
         @JvmField
         val RED: lu.fisch.awt.Color = Color(255, 0, 0)
+
         @JvmField
         val GREEN: lu.fisch.awt.Color = Color(0, 255, 0)
+
         @JvmField
         val GREEN_DARK: lu.fisch.awt.Color = Color(0, 128, 0)
+
         @JvmField
         val BLUE: lu.fisch.awt.Color = Color(0, 0, 255)
+
         @JvmField
         val GRAY: lu.fisch.awt.Color = Color(138, 138, 138)
+
         @JvmField
         val GRAY_LIGHT: lu.fisch.awt.Color = Color(204, 204, 204)
+
         @JvmField
         val GRAY_DARK: lu.fisch.awt.Color = Color(80, 80, 80)
+
         @JvmField
         val YELLOW: lu.fisch.awt.Color = Color(255, 255, 128)
 
@@ -96,7 +105,7 @@ class Color {
                 val i: Long
                 if (nm.startsWith("@")) {
                     // get the id of the color defined in colors.xml. These are static and can be obtained from the Resources
-                    val id = MainActivity.getInstance().getResources().getIdentifier(nm, "color", MainActivity.getInstance().packageName)
+                    val id = MainActivity.getInstance().resources.getIdentifier(nm, "color", MainActivity.getInstance().packageName)
                     // obtain the string assocated with that id and decode it's value
                     i = java.lang.Long.decode(MainActivity.getStringSingle(id))
                 } else if (nm.startsWith("?")) {
@@ -105,7 +114,7 @@ class Color {
                     // get the value associated with that id. This is dynamic and based on the theme.
                     // use the theme of the topmost (latest) activity as it is the only one restarted
                     val value = TypedValue()
-                    val theme = MainActivity.getInstance().getLocalTheme()
+                    val theme = MainActivity.getInstance().localTheme
                     if (theme != null) {
                         theme.resolveAttribute(id, value, true)
                         i = value.data.toLong()

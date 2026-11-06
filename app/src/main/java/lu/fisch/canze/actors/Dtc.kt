@@ -18,28 +18,9 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-
-package lu.fisch.canze.actors;
+package lu.fisch.canze.actors
 
 /**
  * ECU
  */
-public class Dtc {
-
-    private final String id;
-    private final String description;
-
-    public Dtc(String id, String description) {
-        this.id = id;
-        this.description = description;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public String getId() {
-        return id;
-    }
-
-}
+class Dtc(val id: String?, val description: String?)

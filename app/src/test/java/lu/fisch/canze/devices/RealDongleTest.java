@@ -41,8 +41,8 @@ public class RealDongleTest {
             long start = System.currentTimeMillis();
             boolean initialised = elm.initDevice(Device.TOUGHNESS_HARD);
             System.out.println("init: " + initialised + " in " + (System.currentTimeMillis() - start)
-                    + " ms, problem: " + elm.getLastInitProblem());
-            assertTrue("init failed: " + elm.getLastInitProblem(), initialised);
+                    + " ms, problem: " + elm.lastInitProblem);
+            assertTrue("init failed: " + elm.lastInitProblem, initialised);
 
             // without a car the request has no answer; the driver must recover for the next one
             for (int i = 0; i < 2; i++) {

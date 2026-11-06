@@ -18,15 +18,13 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-
-
 /*
  * This class represents a stack listener.
  */
-package lu.fisch.canze.interfaces;
+package lu.fisch.canze.interfaces
 
-import lu.fisch.canze.actors.Field;
+import lu.fisch.canze.actors.Field
 
-public interface FieldListener {
-    void onFieldUpdateEvent(Field field);
+fun interface FieldListener {
+    fun onFieldUpdateEvent(field: Field)
 }

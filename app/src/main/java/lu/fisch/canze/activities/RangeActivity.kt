@@ -1,93 +1,87 @@
-package lu.fisch.canze.activities;
+package lu.fisch.canze.activities
 
-import android.content.SharedPreferences;
-import android.os.Bundle;
-import android.widget.SeekBar;
-import android.widget.TextView;
+import android.os.Bundle
+import android.view.View
+import android.widget.SeekBar
+import android.widget.SeekBar.OnSeekBarChangeListener
+import android.widget.TextView
+import java.util.Locale
+import lu.fisch.canze.R
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.classes.Sid
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.interfaces.DebugListener
+import lu.fisch.canze.interfaces.FieldListener
 
-import java.util.Locale;
+class RangeActivity : CanzeActivity(), FieldListener, DebugListener {
+    private var distance = 0.0
+    private var range = 0.0
+    private var rangeWorst = 0.0
+    private var rangeBest = 0.0
+    private var energy = 0.0
+    private var consumption = 1.0
+    private var consumptionWorst = 1.0
+    private var consumptionBest = 1.0
 
-import lu.fisch.canze.R;
-import lu.fisch.canze.classes.Sid;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.interfaces.DebugListener;
-import lu.fisch.canze.interfaces.FieldListener;
+    private var loss = 0.1
 
-public class RangeActivity extends CanzeActivity implements FieldListener, DebugListener {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_range)
 
-    private double distance = 0;
-    private double range = 0;
-    private double rangeWorst = 0;
-    private double rangeBest = 0;
-    private double energy = 0;
-    private double consumption = 1;
-    private double consumptionWorst = 1;
-    private double consumptionBest = 1;
+        val settings = getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
+        loss = settings.getInt("loss", 10) / 100.0
+        MainActivity.debug("LOSS (load): " + loss)
 
-    private double loss = 0.1;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_range);
-
-        SharedPreferences settings = getSharedPreferences(MainActivity.PREFERENCES_FILE, 0);
-        loss = settings.getInt("loss", 10) / 100.0;
-        MainActivity.debug("LOSS (load): " + loss);
-
-        SeekBar seekBar = findViewById(R.id.seekBar);
-        seekBar.setProgress((int) (loss * 100) + 50);
+        val seekBar = findViewById<SeekBar>(R.id.seekBar)
+        seekBar.setProgress((loss * 100).toInt() + 50)
         //((TextView) findViewById(R.id.lossView)).setText(seekBar.getProgress()+"%");
         //((TextView) findViewById(R.id.lossView)).setText(String.format(Locale.getDefault(), "%d%%", seekBar.getProgress()));
-        updateSeekBar(seekBar);
+        updateSeekBar(seekBar)
 
-        seekBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                updateSeekBar(seekBar);
+        seekBar.setOnSeekBarChangeListener(object : OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar, progress: Int, fromUser: Boolean) {
+                updateSeekBar(seekBar)
 
                 // save value
-                SharedPreferences settings = getSharedPreferences(MainActivity.PREFERENCES_FILE, 0);
-                SharedPreferences.Editor editor = settings.edit();
-                editor.putInt("loss", (int) (loss * 100));
-                editor.apply();
-                MainActivity.debug("LOSS (save): " + loss);
+                val settings = getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
+                val editor = settings.edit()
+                editor.putInt("loss", (loss * 100).toInt())
+                editor.apply()
+                MainActivity.debug("LOSS (save): " + loss)
             }
 
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-                updateSeekBar(seekBar);
+            override fun onStartTrackingTouch(seekBar: SeekBar) {
+                updateSeekBar(seekBar)
             }
 
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-                updateSeekBar(seekBar);
+            override fun onStopTrackingTouch(seekBar: SeekBar) {
+                updateSeekBar(seekBar)
             }
-        });
+        })
     }
 
-    protected void initListeners() {
-        MainActivity.getInstance().setDebugListener(this);
-        addField(Sid.RangeEstimate, 2000);
-        addField(Sid.AvailableEnergy, 2000);
-        addField(Sid.AverageConsumption, 2000);
-        addField(Sid.WorstAverageConsumption, 8000);
-        addField(Sid.BestAverageConsumption, 8000);
+    override fun initListeners() {
+        MainActivity.getInstance().setDebugListener(this)
+        addField(Sid.RangeEstimate, 2000)
+        addField(Sid.AvailableEnergy, 2000)
+        addField(Sid.AverageConsumption, 2000)
+        addField(Sid.WorstAverageConsumption, 8000)
+        addField(Sid.BestAverageConsumption, 8000)
     }
 
-    private void updateSeekBar(SeekBar seekBar) {
-        int progressPosition = seekBar.getProgress();
-        loss = (progressPosition - 50) / 100.;
-        ((TextView) findViewById(R.id.lossView)).setText(String.format(Locale.getDefault(), "%d%%", progressPosition - 50));
-        updateRange();
+    private fun updateSeekBar(seekBar: SeekBar) {
+        val progressPosition = seekBar.getProgress()
+        loss = (progressPosition - 50) / 100.0
+        (findViewById<View?>(R.id.lossView) as TextView).setText(String.format(Locale.getDefault(), "%d%%", progressPosition - 50))
+        updateRange()
     }
 
-    private void updateRange() {
-        TextView tv;
-        tv = findViewById(R.id.canzeRange);
-        if (tv != null)
-            tv.setText(String.format(Locale.getDefault(), "%.1f - %.1f - %.1f", rangeWorst, range * (1 - loss), rangeBest));
-/*
+    private fun updateRange() {
+        val tv: TextView?
+        tv = findViewById<TextView?>(R.id.canzeRange)
+        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.1f - %.1f - %.1f", rangeWorst, range * (1 - loss), rangeBest))
+        /*
         ((TextView) findViewById(R.id.canzeRange)).setText(
                 (Math.floor(rangeWorst*100))/100. +" > "+
                 (Math.floor(range*100*(1-loss)))/100.+" > "+
@@ -96,48 +90,49 @@ public class RangeActivity extends CanzeActivity implements FieldListener, Debug
     }
 
 
-    public void onFieldUpdateEvent(final Field field) {
+    override fun onFieldUpdateEvent(field: Field) {
         // the update has to be done in a separate thread
         // otherwise the UI will not be repainted
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                String fieldId = field.getSID();
+        runOnUiThread(object : Runnable {
+            override fun run() {
+                val fieldId = field.sID
                 // ProgressBar pb;
-                TextView tv;
+                val tv: TextView?
 
-                switch (fieldId) {
-                    case Sid.RangeEstimate:
-                        distance = field.getValue();
-                        tv = findViewById(R.id.carRange);
-                        if (tv != null)
-                            tv.setText(String.format(Locale.getDefault(), "%.1f", distance));
-                        break;
-                    case Sid.AvailableEnergy:
-                        energy = field.getValue();
-                        range = energy / consumption * 100;
-                        rangeWorst = energy / consumptionWorst * 100;
-                        rangeBest = energy / consumptionBest * 100;
-                        updateRange();
-                        break;
-                    case Sid.AverageConsumption:
-                        consumption = field.getValue();
-                        range = energy / consumption * 100;
-                        updateRange();
-                        break;
-                    case Sid.WorstAverageConsumption:
-                        consumptionWorst = field.getValue();
-                        rangeWorst = energy / consumptionWorst * 100;
-                        updateRange();
-                        break;
-                    case Sid.BestAverageConsumption:
-                        consumptionBest = field.getValue();
-                        rangeBest = energy / consumptionBest * 100;
-                        updateRange();
-                        break;
+                when (fieldId) {
+                    Sid.RangeEstimate -> {
+                        distance = field.getValue()
+                        tv = findViewById<TextView?>(R.id.carRange)
+                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.1f", distance))
+                    }
+
+                    Sid.AvailableEnergy -> {
+                        energy = field.getValue()
+                        range = energy / consumption * 100
+                        rangeWorst = energy / consumptionWorst * 100
+                        rangeBest = energy / consumptionBest * 100
+                        updateRange()
+                    }
+
+                    Sid.AverageConsumption -> {
+                        consumption = field.getValue()
+                        range = energy / consumption * 100
+                        updateRange()
+                    }
+
+                    Sid.WorstAverageConsumption -> {
+                        consumptionWorst = field.getValue()
+                        rangeWorst = energy / consumptionWorst * 100
+                        updateRange()
+                    }
+
+                    Sid.BestAverageConsumption -> {
+                        consumptionBest = field.getValue()
+                        rangeBest = energy / consumptionBest * 100
+                        updateRange()
+                    }
                 }
             }
-        });
-
+        })
     }
 }

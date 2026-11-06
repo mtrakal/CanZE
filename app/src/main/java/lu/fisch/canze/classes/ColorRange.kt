@@ -18,28 +18,26 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-
-package lu.fisch.canze.classes;
+package lu.fisch.canze.classes
 
 /**
  * Created by robertfisch on 26.10.2015.
  */
-public class ColorRange {
-    public int from;
-    public int to;
-    public String color;
-    public String sid;
+class ColorRange {
+    var from: Int = 0
+    var to: Int = 0
+    var color: String? = null
+    var sid: String? = null
 
-    public ColorRange() {}
+    constructor()
 
-    public ColorRange(int from, int to, String color) {
-        this.color = color;
-        this.from = from;
-        this.to = to;
+    constructor(from: Int, to: Int, color: String?) {
+        this.color = color
+        this.from = from
+        this.to = to
     }
 
-    public boolean isInside(double value)
-    {
-        return (from<=value && value<=to);
+    fun isInside(value: Double): Boolean {
+        return (from <= value && value <= to)
     }
 }

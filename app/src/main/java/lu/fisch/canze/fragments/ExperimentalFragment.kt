@@ -18,84 +18,74 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.fragments
 
-package lu.fisch.canze.fragments;
+import android.content.Intent
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
+import androidx.fragment.app.Fragment
+import lu.fisch.canze.BuildConfig
+import lu.fisch.canze.R
+import lu.fisch.canze.activities.DashActivity
+import lu.fisch.canze.activities.FieldTestActivity
+import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.activities.ResearchActivity
+import lu.fisch.canze.activities.TwingoTestActivity
+import lu.fisch.canze.activities.TwizyTestActivity
 
-
-import android.content.Intent;
-import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.view.ViewGroup;
-import android.widget.Button;
-
-import androidx.annotation.NonNull;
-import androidx.fragment.app.Fragment;
-
-import lu.fisch.canze.BuildConfig;
-import lu.fisch.canze.R;
-import lu.fisch.canze.activities.DashActivity;
-import lu.fisch.canze.activities.FieldTestActivity;
-import lu.fisch.canze.activities.MainActivity;
-import lu.fisch.canze.activities.ResearchActivity;
-import lu.fisch.canze.activities.TwingoTestActivity;
-import lu.fisch.canze.activities.TwizyTestActivity;
 
 /**
- * A simple {@link Fragment} subclass.
+ * A simple [Fragment] subclass.
  */
-public class ExperimentalFragment extends Fragment {
-
-    public ExperimentalFragment() {
-        // Required empty public constructor
-    }
-
-    @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
+class ExperimentalFragment : Fragment() {
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
         // Inflate the layout for this fragment
-        View view = inflater.inflate(R.layout.fragment_experimental, container, false);
+        val view = inflater.inflate(R.layout.fragment_experimental, container, false)
 
-        activateButton(view, R.id.buttonDash, DashActivity.class);
-        activateButton(view, R.id.buttonResearch, ResearchActivity.class);
+        activateButton(view, R.id.buttonDash, DashActivity::class.java)
+        activateButton(view, R.id.buttonResearch, ResearchActivity::class.java)
 
-        activateButton(view, R.id.buttonFieldTest, FieldTestActivity.class, true);
-        activateButton(view, R.id.buttonTwingoTest, TwingoTestActivity.class, false);
+        activateButton(view, R.id.buttonFieldTest, FieldTestActivity::class.java, true)
+        activateButton(view, R.id.buttonTwingoTest, TwingoTestActivity::class.java, false)
 
-        activateButton(view, R.id.buttonTwizyTest, TwizyTestActivity.class, false);
+        activateButton(view, R.id.buttonTwizyTest, TwizyTestActivity::class.java, false)
 
-        return view;
+        return view
     }
 
-    private void activateButton(View view, int buttonId, final Class<?> activityClass) {
-        Button button = view.findViewById(buttonId);
-        button.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                if (!MainActivity.isSafe()) return;
+    private fun activateButton(view: View, buttonId: Int, activityClass: Class<*>?) {
+        val button = view.findViewById<Button>(buttonId)
+        button.setOnClickListener(object : View.OnClickListener {
+            override fun onClick(v: View?) {
+                if (!MainActivity.isSafe) return
                 if (MainActivity.device == null) {
-                    MainActivity.toast(MainActivity.TOAST_NONE, R.string.toast_AdjustSettings);
-                    return;
+                    MainActivity.toast(MainActivity.TOAST_NONE.toInt(), R.string.toast_AdjustSettings)
+                    return
                 }
-                MainActivity.getInstance().leaveBluetoothOn = true;
-                Intent intent = new Intent(MainActivity.getInstance(), activityClass);
-                ExperimentalFragment.this.startActivityForResult(intent, MainActivity.LEAVE_BLUETOOTH_ON);
+                MainActivity.getInstance().leaveBluetoothOn = true
+                val intent = Intent(MainActivity.getInstance(), activityClass)
+                this@ExperimentalFragment.startActivityForResult(intent, MainActivity.LEAVE_BLUETOOTH_ON)
             }
-        });
+        })
     }
 
-    private void activateButton(View view, int buttonId, final Class<?> activityClass, boolean onlyDebug) {
-        if (BuildConfig.BRANCH.equals("master") & onlyDebug) {
+    private fun activateButton(view: View, buttonId: Int, activityClass: Class<*>?, onlyDebug: Boolean) {
+        if ((BuildConfig.BRANCH == "master") and onlyDebug) {
             // if on master and onlyDebug is true, hide button
-            Button button = view.findViewById(buttonId);
-            button.setVisibility(View.INVISIBLE);
+            val button = view.findViewById<Button>(buttonId)
+            button.visibility = View.INVISIBLE
         } else {
-            activateButton(view, buttonId, activityClass);
+            activateButton(view, buttonId, activityClass)
         }
     }
 
-    @Override
-    public void onActivityResult(int requestCode, int resultCode, Intent data) {
-        MainActivity.getInstance().onActivityResult(requestCode, resultCode, data);
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        MainActivity.getInstance().onActivityResult(requestCode, resultCode, data)
     }
 }

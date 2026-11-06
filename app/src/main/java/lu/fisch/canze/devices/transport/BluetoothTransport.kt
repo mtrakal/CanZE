@@ -18,51 +18,41 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.devices.transport
 
-package lu.fisch.canze.devices.transport;
-
-import java.io.IOException;
-
-import lu.fisch.canze.bluetooth.BluetoothManager;
+import java.io.IOException
+import lu.fisch.canze.bluetooth.BluetoothManager
 
 /**
  * Classic Bluetooth (SPP) transport. The connection itself is still managed by the
  * BluetoothManager singleton (connect / retry logic lives there).
  */
-public class BluetoothTransport implements ElmTransport {
-
-    @Override
-    public boolean connect() {
-        return isConnected();
+class BluetoothTransport : ElmTransport {
+    override fun connect(): Boolean {
+        return isConnected
     }
 
-    @Override
-    public void disconnect() {
-        BluetoothManager.getInstance().disconnect();
+    override fun disconnect() {
+        BluetoothManager.instance.disconnect()
     }
 
-    @Override
-    public boolean isConnected() {
-        return BluetoothManager.getInstance().isConnected();
+    override val isConnected: Boolean
+        get() = BluetoothManager.instance.isConnected
+
+    @Throws(IOException::class)
+    override fun available(): Int {
+        return BluetoothManager.instance.available()
     }
 
-    @Override
-    public int available() throws IOException {
-        return BluetoothManager.getInstance().available();
+    @Throws(IOException::class)
+    override fun read(): Int {
+        return BluetoothManager.instance.read()
     }
 
-    @Override
-    public int read() throws IOException {
-        return BluetoothManager.getInstance().read();
+    override fun write(message: String) {
+        BluetoothManager.instance.write(message)
     }
 
-    @Override
-    public void write(String message) {
-        BluetoothManager.getInstance().write(message);
-    }
-
-    @Override
-    public String getName() {
-        return "BT";
-    }
+    override val name: String
+        get() = "BT"
 }

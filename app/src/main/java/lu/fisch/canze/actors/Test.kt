@@ -18,28 +18,17 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-
-package lu.fisch.canze.actors;
+package lu.fisch.canze.actors
 
 /**
  * ECU
  */
-public class Test {
+class Test(id: String?, description: String?) {
+    val id: String?
+    val description: String?
 
-    private final String id;
-    private final String description;
-
-    public Test(String id, String description) {
-        this.id = id;
-        this.description = description;
+    init {
+        this.id = id
+        this.description = description
     }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public String getId() {
-        return id;
-    }
-
 }

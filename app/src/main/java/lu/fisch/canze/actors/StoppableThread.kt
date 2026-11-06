@@ -1,30 +1,18 @@
-package lu.fisch.canze.actors;
+package lu.fisch.canze.actors
 
 /**
  * Created by robertfisch on 30.12.2016.
  */
+class StoppableThread(runnable: Runnable?) : Thread(runnable) {
+    var isStopped: Boolean = false
+        private set
 
-public class StoppableThread extends Thread {
-
-    private boolean stopped = false;
-
-    public StoppableThread(Runnable runnable) {
-        super(runnable);
+    override fun start() {
+        this.isStopped = false
+        super.start()
     }
 
-    public void start()
-    {
-        stopped=false;
-        super.start();
-    }
-
-    public void tryToStop()
-    {
-        stopped=true;
-    }
-
-    public boolean isStopped()
-    {
-        return stopped;
+    fun tryToStop() {
+        this.isStopped = true
     }
 }

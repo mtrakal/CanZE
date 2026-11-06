@@ -18,323 +18,108 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-
-
 /*
  * Represents an elemtn which can be draw onto a canvas
  */
-package lu.fisch.canze.widgets;
+package lu.fisch.canze.widgets
 
-import android.graphics.Point;
-
-import com.google.gson.Gson;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-
-import lu.fisch.awt.Color;
-import lu.fisch.awt.Graphics;
-import lu.fisch.awt.Rectangle;
-import lu.fisch.canze.activities.CanzeActivity;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.actors.Fields;
-import lu.fisch.canze.classes.ColorRanges;
-import lu.fisch.canze.classes.Intervals;
-import lu.fisch.canze.classes.Options;
-import lu.fisch.canze.database.CanzeDataSource;
-import lu.fisch.canze.interfaces.DrawSurfaceInterface;
-import lu.fisch.canze.interfaces.FieldListener;
+import android.graphics.Point
+import lu.fisch.awt.Color
+import lu.fisch.awt.Graphics
+import lu.fisch.awt.Rectangle
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.classes.ColorRanges
+import lu.fisch.canze.classes.Intervals
+import lu.fisch.canze.classes.Options
+import lu.fisch.canze.interfaces.DrawSurfaceInterface
+import lu.fisch.canze.interfaces.FieldListener
 
 /**
- *
+ * 
  * @author robertfisch
  */
-public abstract class Drawable implements FieldListener {
-    protected int x, y, width, height;
-    protected int min = 0;
-    protected int max = 0;
-    protected int minAlt = 0;
-    protected int maxAlt = 0;
-    protected int majorTicks = 10;
-    protected int minorTicks = 2;
-    protected boolean showLabels = true;
-    protected boolean showValue = true;
-    protected boolean inverted = false;
-    protected int value = 0;
-    protected Field field = null;
-    protected String title = "";
-    protected int timeSale = 1;
+abstract class Drawable : FieldListener {
+    /* --------------------------------
+      * Getters & setters
+      \ ------------------------------ */
+    var x: Int = 0
+    var y: Int = 0
+    var width: Int = 0
+    var height: Int = 0
+    open var min: Int = 0
+    open var max: Int = 0
+    var minAlt: Int = 0
+    var maxAlt: Int = 0
+    var majorTicks: Int = 10
+    var minorTicks: Int = 2
+    var isShowLabels: Boolean = true
+    var isShowValue: Boolean = true
+    var isInverted: Boolean = false
+    open var value: Int = 0
+    var field: Field? = null
+        protected set
+
+    @JvmField
+    var title: String = ""
+    var timeScale: Int = 1
 
     // colors
-    protected Color foreground   = Color.BLACK;
-    protected Color background   = Color.WHITE;
-    protected Color intermediate = Color.GRAY_LIGHT;
-    protected Color titleColor   = Color.BLUE;
+    var foreground: Color = Color.BLACK
+    var background: Color = Color.WHITE
+    var intermediate: Color = Color.GRAY_LIGHT
+    var titleColor: Color = Color.BLUE
 
-    protected DrawSurfaceInterface drawSurface = null;
+    var drawSurface: DrawSurfaceInterface? = null
 
-    protected ArrayList<String> sids = new ArrayList<>();
-    protected ColorRanges colorRanges = new ColorRanges();
+    var sids: ArrayList<String?> = ArrayList<String?>()
+        protected set
+    var colorRanges: ColorRanges = ColorRanges()
 
-    protected Intervals intervals = new Intervals();
-    protected Options options = new Options();
+    var intervals: Intervals? = Intervals()
+    var options: Options = Options()
 
 
-    public Drawable()
-    {
+    abstract fun draw(g: Graphics)
 
+    fun isInside(p: Point): Boolean {
+        val rect = Rectangle(x, y, width, height)
+        return rect.contains(p)
     }
 
-    public abstract void draw(Graphics g);
-    
-    public boolean isInside(Point p)
-    {
-        Rectangle rect = new Rectangle(x, y, width, height);
-        return rect.contains(p);
+    protected fun mkRad(degree: Double): Double {
+        return degree / 180.0 * Math.PI
     }
 
-    protected double mkRad(double degree)
-    {
-        return degree/180.*Math.PI;
+    override fun onFieldUpdateEvent(field: Field) {
+        this.field = field
+        this.value = field.getValue().toInt()
+
+        drawSurface?.repaint()
     }
 
-    @Override
-    public void onFieldUpdateEvent(Field field) {
-        this.field = field;
-        setValue((int) field.getValue());
-
-        if(drawSurface!=null)
-            drawSurface.repaint();
-    }
-
-    public void onLayout(boolean landscape)
-    {
+    open fun onLayout(landscape: Boolean) {
         // empty
     }
 
-    public void reset()
-    {
+    open fun reset() {
         // empty
     }
 
     /* --------------------------------
      * Serialization
      \ ------------------------------ */
+    abstract fun dataToJson(): String?
+    abstract fun dataFromJson(json: String?)
 
-    public abstract String dataToJson();
-    public abstract void dataFromJson(String json);
-
-    public void loadValuesFromDatabase()
-    {
+    open fun loadValuesFromDatabase() {
         // empty
     }
 
-    /* --------------------------------
-     * Getters & setters
-     \ ------------------------------ */
 
-    public int getX() {
-        return x;
-    }
-
-    public void setX(int x) {
-        this.x = x;
-    }
-
-    public int getY() {
-        return y;
-    }
-
-    public void setY(int y) {
-        this.y = y;
-    }
-
-    public int getWidth() {
-        return width;
-    }
-
-    public void setWidth(int width) {
-        this.width = width;
-    }
-
-    public int getHeight() {
-        return height;
-    }
-
-    public void setHeight(int height) {
-        this.height = height;
-    }
-
-    public int getMin() {
-        return min;
-    }
-
-    public void setMin(int min) {
-        this.min = min;
-    }
-
-    public int getMax() {
-        return max;
-    }
-
-    public void setMax(int max) {
-        this.max = max;
-    }
-
-    public int getMajorTicks() {
-        return majorTicks;
-    }
-
-    public void setMajorTicks(int majorTicks) {
-        this.majorTicks = majorTicks;
-    }
-
-    public int getMinorTicks() {
-        return minorTicks;
-    }
-
-    public void setMinorTicks(int minorticks) {
-        this.minorTicks = minorticks;
-    }
-
-    public boolean isShowLabels() {
-        return showLabels;
-    }
-
-    public void setShowLabels(boolean showLabels) {
-        this.showLabels = showLabels;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public void setTitle(String title) {
-        this.title = title;
-    }
-
-    public int getValue() {
-        return value;
-    }
-
-    public void setValue(int value) {
-        this.value = value;
-    }
-
-
-    public DrawSurfaceInterface getDrawSurface() {
-        return drawSurface;
-    }
-
-    public void setDrawSurface(DrawSurfaceInterface drawSurface) {
-        this.drawSurface = drawSurface;
-    }
-
-    public boolean isShowValue() {
-        return showValue;
-    }
-
-    public void setShowValue(boolean showValue) {
-        this.showValue = showValue;
-    }
-
-    public boolean isInverted() {
-        return inverted;
-    }
-
-    public void setInverted(boolean inverted) {
-        this.inverted = inverted;
-    }
-
-    public Field getField() {
-        return field;
-    }
-
-    public void addField(String sid)
-    {
-        if(!sids.contains(sid)) {
-            sids.add(sid);
+    open fun addField(sid: String?) {
+        if (!sids.contains(sid)) {
+            sids.add(sid)
         }
     }
 
-    public ArrayList<String> getSids() {
-        return sids;
-    }
-
-    public void setColorRanges(ColorRanges colorRanges) {
-        this.colorRanges = colorRanges;
-    }
-
-    public Color getForeground() {
-        return foreground;
-    }
-
-    public void setForeground(Color foreground) {
-        this.foreground = foreground;
-    }
-
-    public Color getBackground() {
-        return background;
-    }
-
-    public void setBackground(Color background) {
-        this.background = background;
-    }
-
-    public Color getIntermediate() {
-        return intermediate;
-    }
-
-    public void setIntermediate(Color intermediate) {
-        this.intermediate = intermediate;
-    }
-
-    public Color getTitleColor() {
-        return titleColor;
-    }
-
-    public void setTitleColor(Color titleColor) {
-        this.titleColor = titleColor;
-    }
-
-    public Intervals getIntervals() {
-        return intervals;
-    }
-
-    public void setIntervals(Intervals intervals) {
-        this.intervals = intervals;
-
-    }
-
-    public Options getOptions() {
-        return options;
-    }
-
-    public void setOptions(Options options) {
-        this.options = options;
-    }
-
-    public int getMaxAlt() {
-        return maxAlt;
-    }
-
-    public void setMaxAlt(int maxAlt) {
-        this.maxAlt = maxAlt;
-    }
-
-    public int getMinAlt() {
-        return minAlt;
-    }
-
-    public void setMinAlt(int minAlt) {
-        this.minAlt = minAlt;
-    }
-
-    public int getTimeScale() {
-        return timeSale;
-    }
-
-    public void setTimeScale(int timescale) {
-        this.timeSale = timescale;
-    }
 }

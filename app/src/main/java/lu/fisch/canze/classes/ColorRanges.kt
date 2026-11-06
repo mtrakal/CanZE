@@ -18,40 +18,35 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.classes
 
-package lu.fisch.canze.classes;
-
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
-
-import java.lang.reflect.Type;
-import java.util.ArrayList;
-
-import lu.fisch.awt.Color;
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import lu.fisch.awt.Color
+import lu.fisch.awt.Color.Companion.decode
 
 /**
  * Created by robertfisch on 26.10.2015.
  */
-public class ColorRanges {
-    private ArrayList<ColorRange> colorRanges = new ArrayList<>();
+class ColorRanges {
+    private var colorRanges = ArrayList<ColorRange>()
 
-    public ColorRanges() {}
+    constructor()
 
-    public ColorRanges(String json) {
-        Gson gson = new Gson();
-        Type tt = new TypeToken<ArrayList<ColorRange>>() {}.getType();
-        colorRanges = gson.fromJson(json,tt);
+    constructor(json: String?) {
+        val gson = Gson()
+        val tt = object : TypeToken<ArrayList<ColorRange?>?>() {}.type
+        colorRanges = gson.fromJson<ArrayList<ColorRange>>(json, tt)
     }
 
-    public Color getColor(String sid, double value, Color defaultColor) {
-        for(int i=0; i<colorRanges.size(); i++)
-        {
-            ColorRange cr = colorRanges.get(i);
-            if(cr.sid.equals(sid) && cr.isInside(value)) {
-                return Color.decode(cr.color);
+    fun getColor(sid: String?, value: Double, defaultColor: Color?): Color? {
+        for (i in colorRanges.indices) {
+            val cr = colorRanges.get(i)
+            if (cr.sid == sid && cr.isInside(value)) {
+                return decode(cr.color!!)
             }
         }
-        return defaultColor;
+        return defaultColor
     }
 
     /*
@@ -76,25 +71,21 @@ public class ColorRanges {
         return result;
     }
     */
-
-    public int[] getColors(String sid)
-    {
-        ArrayList<Integer> colors = new ArrayList<>();
-        for(int i=0; i<colorRanges.size(); i++)
-        {
-            ColorRange colorRange = colorRanges.get(i);
-            if (colorRange.sid.equals(sid) )
-                colors.add(Color.decode(colorRange.color).getAndroidColor());
+    fun getColors(sid: String?): IntArray {
+        val colors = ArrayList<Int?>()
+        for (i in colorRanges.indices) {
+            val colorRange = colorRanges.get(i)
+            if (colorRange.sid == sid) colors.add(decode(colorRange.color!!).androidColor)
         }
-        final int[] result = new int[colors.size()];
+        val result = IntArray(colors.size)
         //String debug = "Colors: ";
-        for (int i = 0; i < colors.size(); i++) {
+        for (i in colors.indices) {
             //debug+=", "+colors.get(i).toString();
-            result[i] = colors.get(i);
+            result[i] = colors.get(i)!!
         }
         //MainActivity.debug(debug);
         //MainActivity.debug("Colors "+result.length);
-        return result;
+        return result
     }
 
     /*
@@ -131,16 +122,12 @@ public class ColorRanges {
         return result;
     }
     */
-
-    public float[] getSpacings(String sid, int min, int max)
-    {
-        ArrayList<Float> values = new ArrayList<>();
+    fun getSpacings(sid: String?, min: Int, max: Int): FloatArray {
+        val values = ArrayList<Float?>()
         //values.add(min+0f);
-        for(int i=0; i<colorRanges.size(); i++)
-        {
-            ColorRange colorRange = colorRanges.get(i);
-            if (colorRange.sid.equals(sid))
-            {
+        for (i in colorRanges.indices) {
+            val colorRange = colorRanges.get(i)
+            if (colorRange.sid == sid) {
                 /*if(colorRange.from>=0 && colorRange.to>=0) {
                     values.add(colorRange.from);
                 }
@@ -148,34 +135,31 @@ public class ColorRanges {
                 {
                     values.add(colorRange.to);
                 }*/
-                values.add((colorRange.to+colorRange.from)/2.f);
+                values.add((colorRange.to + colorRange.from) / 2f)
             }
         }
         // replace the first one with min
-        if(values.size()>0) values.set(0,min+0f);
+        if (values.size > 0) values.set(0, min + 0f)
         // replace the last one with max
-        if(values.size()>0) values.set(values.size()-1,max+0f);
-        //values.add(max+0f);
+        if (values.size > 0) values.set(values.size - 1, max + 0f)
 
-        final float[] result = new float[values.size()];
+        //values.add(max+0f);
+        val result = FloatArray(values.size)
         //String debug = "Spacings: ";
-        for (int i = 0; i < values.size(); i++) {
-            result[i] = (values.get(i)-min)/(max-min);
+        for (i in values.indices) {
+            result[i] = (values.get(i)!! - min) / (max - min)
             //debug+=", "+values.get(i);
         }
         //MainActivity.debug(debug);
         //MainActivity.debug("Spacings "+result.length);
-        return result;
+        return result
     }
 
 
-    public String getJson() {
+    val json: String
+        get() = (Gson()).toJson(colorRanges.clone())
 
-        return (new Gson()).toJson(colorRanges.clone());
-    }
-
-    public void add(ColorRange colorRange) {
-
-        colorRanges.add(colorRange);
+    fun add(colorRange: ColorRange?) {
+        colorRanges.add(colorRange!!)
     }
 }

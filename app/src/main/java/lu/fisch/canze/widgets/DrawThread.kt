@@ -18,104 +18,76 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.widgets
 
-package lu.fisch.canze.widgets;
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.PaintFlagsDrawFilter
+import android.os.Handler
+import android.view.SurfaceHolder
+import lu.fisch.awt.Graphics
 
-import lu.fisch.awt.Graphics;
-import lu.fisch.canze.widgets.Drawable;
-
-import android.content.Context;
-import android.graphics.Canvas;
-import android.graphics.Color;
-import android.graphics.Paint;
-import android.graphics.PaintFlagsDrawFilter;
-import android.os.Handler;
-import android.view.SurfaceHolder;
-
-public class DrawThread extends Thread {
-
-	/** Handle to the surface manager object we interact with */
-    private SurfaceHolder mSurfaceHolder;
-    /** Handle to the application context, used to e.g. fetch Drawables. */
-    private Context mContext;
-    /** Message handler used by thread to interact with TextView */
-    private Handler mHandler;
-    
+class DrawThread // get handles to some important objects
+    (
+    /** Handle to the surface manager object we interact with  */
+    private val mSurfaceHolder: SurfaceHolder,
+    /** Handle to the application context, used to e.g. fetch Drawables.  */
+    private val mContext: Context?,
+    /** Message handler used by thread to interact with TextView  */
+    private val mHandler: Handler?
+) : Thread() {
     // indicates weather we are running or not
-    private boolean running = false;
-    
-    private Drawable drawable = null;
+    var isRunning: Boolean = false
+        private set
 
-    public DrawThread(SurfaceHolder surfaceHolder, 
-			  Context context,
-			  Handler handler) 
-    {
-		// get handles to some important objects
-		mSurfaceHolder = surfaceHolder;
-		mHandler = handler;
-		mContext = context;
-	}
-    
-    public void setDrawable(Drawable item)
-    {
-    	this.drawable =item;
+    private var drawable: Drawable? = null
+
+    fun setDrawable(item: Drawable?) {
+        this.drawable = item
     }
-    
-    
-	private void draw(Canvas c) 
-	{
-		if(running)
-		{
+
+
+    private fun draw(c: Canvas) {
+        if (this.isRunning) {
             // enable anti-aliasing
-			c.setDrawFilter(new PaintFlagsDrawFilter(1, Paint.ANTI_ALIAS_FLAG));
-			
-			// clean background
-			Paint paint = new Paint();
-			paint.setColor(Color.WHITE);
-			c.drawRect(0, 0, c.getWidth(), c.getHeight(), paint);
+            c.drawFilter = PaintFlagsDrawFilter(1, Paint.ANTI_ALIAS_FLAG)
+
+
+            // clean background
+            val paint = Paint()
+            paint.color = Color.WHITE
+            c.drawRect(0f, 0f, c.width.toFloat(), c.height.toFloat(), paint)
 
             // do your paintings here ...
-			drawable.draw(new Graphics(c));
-		}
-	}
-	
-    @Override
-    public void run() 
-    {
-        Canvas c = null;
-        try 
-        {
-        	// get the surface
-            c = mSurfaceHolder.lockCanvas();
-            synchronized (mSurfaceHolder) 
-            {
-            	if(c!=null)
-            	{
-	            	draw(c);
-            	}
+            drawable?.draw(Graphics(c))
+        }
+    }
+
+    override fun run() {
+        var c: Canvas? = null
+        try {
+            // get the surface
+            c = mSurfaceHolder.lockCanvas()
+            synchronized(mSurfaceHolder) {
+                if (c != null) {
+                    draw(c)
+                }
             }
-        } 
-        finally 
-        {
+        } finally {
             // do this in a finally so that if an exception is thrown
             // during the above, we don't leave the surface in an
             // inconsistent state
-            if (c != null) 
-            {
-                mSurfaceHolder.unlockCanvasAndPost(c);
+            if (c != null) {
+                mSurfaceHolder.unlockCanvasAndPost(c)
             }
-            running=false;
+            this.isRunning = false
         }
     }
-	
-    @Override
-    public void start()
-    {
-    	running=true;
-    	super.start();
+
+    override fun start() {
+        this.isRunning = true
+        super.start()
     }
-    
-    public boolean isRunning() {
-		return running;
-	}
 }

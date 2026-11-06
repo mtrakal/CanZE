@@ -18,17 +18,15 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.actors
 
-package lu.fisch.canze.actors;
-
-import java.util.ArrayList;
-import java.util.Calendar;
+import java.util.Calendar
+import java.util.Locale
 
 /**
  * Frame
  */
-public class Frame {
-
+class Frame(fromId: Int, interval: Int, sendingEcu: Ecu?, responseId: String?, containingFrame: Frame?) {
     // A frame is one of
     // - a representation of a free frame floating on the bus (Ph1 only). Though we do not use the
     //   term "packet" like in ethernet, it's totally equivalent. Size is max 8 bytes
@@ -40,154 +38,112 @@ public class Frame {
     //   diagnstic tools. Since the ID of many ISOTP frames are the same (in principle, all ECUs
     //   have one rc and one tx ID only), sub-frames are defined for each single ISOTP frames.
     //   An ISOTP sub-frame is identified by an ID and a response string.
-
     // A frames is the basic unit of communication. A frame is received from the car or potentially
     // send to the car. Once a frame is received, it's content is stored in a Message, which is
     // processed further down the line.
-
     // A frame usually contains one or more Fields.
+    @JvmField
+    val fromId: Int
 
-    private final int fromId;
-    private final String responseId;
-    private final Ecu sendingEcu;
-    private final ArrayList<Field> fields = new ArrayList<>();
-    private final ArrayList<Field> queriedFields = new ArrayList<>();
-    private final Frame containingFrame;
+    @JvmField
+    val responseId: String?
+    val sendingEcu: Ecu?
+    val allFields: ArrayList<Field> = ArrayList()
+    val queriedFields: ArrayList<Field?> = ArrayList<Field?>()
 
-    private int interval; // in ms
-    private long lastRequest = 0;
+    @JvmField
+    val containingFrame: Frame?
+
+    var interval: Int // in ms
+    var lastRequest: Long = 0
+        private set
 
 
-    public Frame (int fromId, int interval, Ecu sendingEcu, String responseId, Frame containingFrame) {
-        this.fromId = fromId;
-        this.interval = interval;
-        this.sendingEcu = sendingEcu;
-        this.responseId = responseId == null ? null : responseId.toLowerCase();
-        this.containingFrame = containingFrame;
+    init {
+        this.fromId = fromId
+        this.interval = interval
+        this.sendingEcu = sendingEcu
+        this.responseId = if (responseId == null) null else responseId.lowercase(Locale.getDefault())
+        this.containingFrame = containingFrame
     }
 
     /* --------------------------------
      * Scheduling
      * ------------------------------ */
-
-    public void updateLastRequest()
-    {
-        lastRequest = Calendar.getInstance().getTimeInMillis();
+    fun updateLastRequest() {
+        lastRequest = Calendar.getInstance().timeInMillis
     }
 
-    public long getLastRequest()
-    {
-        return lastRequest;
+    fun isDue(referenceTime: Long): Boolean {
+        return lastRequest + interval < referenceTime
     }
 
-    public boolean isDue(long referenceTime)
-    {
-        return lastRequest+interval<referenceTime;
-    }
+    val isIsoTp: Boolean
+        get() =//if (this.responseId == null) return false;
+            //return !responseId.trim().isEmpty();
+            (fromId >= 0x700 && fromId != 0x801) // All 29 bits and the VFC is considered ISOTP too
 
-    public int getInterval() {
-        return interval;
-    }
+    val fromIdHex: String
+        get() = String.format(if (this.isExtended) "%08x" else "%03x", fromId)
 
-    public void setInterval (int interval) { this.interval = interval; }
+    val fromIdHexLSB: String
+        get() = String.format(if (this.isExtended) "%06x" else "%03x", fromId and 0xffffff)
+    val fromIdHexMSB: String
+        get() = String.format("%02x", (fromId and 0x1f000000) shr 24)
 
-    public boolean isIsoTp()
-    {
-        //if (this.responseId == null) return false;
-        //return !responseId.trim().isEmpty();
-        return (fromId >= 0x700 && fromId != 0x801); // All 29 bits and the VFC is considered ISOTP too
-    }
-
-    public int getFromId() {
-        return fromId;
-    }
-
-    public String getFromIdHex() {
-        return String.format(isExtended() ? "%08x" : "%03x", fromId);
-    }
-
-    public String getFromIdHexLSB() {
-        return String.format(isExtended() ? "%06x" : "%03x", fromId & 0xffffff);
-    }
-    public String getFromIdHexMSB() {
-        return String.format("%02x", (fromId & 0x1f000000) >> 24);
-    }
-
-    public String getRID() { // RID is the from ID, plus the response ID (for ISOTP)
-        if(responseId != null && !responseId.trim().isEmpty()) {
-            return (getFromIdHex() + "." + responseId.trim()).toLowerCase();
-        } else {
-            return (getFromIdHex()).toLowerCase();
+    val rID: String
+        get() { // RID is the from ID, plus the response ID (for ISOTP)
+            if (responseId != null && !responseId.trim { it <= ' ' }.isEmpty()) {
+                return (this.fromIdHex + "." + responseId.trim { it <= ' ' }).lowercase(Locale.getDefault())
+            } else {
+                return (this.fromIdHex).lowercase(Locale.getDefault())
+            }
         }
-    }
 
 
-    private int getToId() {
-        Ecu ecu = Ecus.getInstance().getByFromId(fromId);
-        return ecu != null ? ecu.getToId() : 0;
-    }
+    private val toId: Int
+        get() {
+            val ecu: Ecu? = Ecus.instance.getByFromId(fromId)
+            return if (ecu != null) ecu.toId else 0
+        }
 
-    public String getToIdHex() {
-        return String.format(isExtended() ? "%08x" : "%03x", getToId ());
-    }
+    val toIdHex: String
+        get() = String.format(if (this.isExtended) "%08x" else "%03x", this.toId)
 
-    public String getToIdHexLSB() {
-        return String.format(isExtended() ? "%06x" : "%03x", getToId() & 0xffffff);
-    }
+    val toIdHexLSB: String
+        get() = String.format(if (this.isExtended) "%06x" else "%03x", this.toId and 0xffffff)
 
-    public String getToIdHexMSB() {
-        return String.format("%02x", (getToId() & 0x1f000000) >> 24);
-    }
+    val toIdHexMSB: String
+        get() = String.format("%02x", (this.toId and 0x1f000000) shr 24)
 
 
-    public boolean isExtended () {
-        // 0-6ff = free frame
+    val isExtended: Boolean
+        get() =// 0-6ff = free frame
         // 700-7ff = 11 bits ISOTP
         // 800 = VFC
         // 801 = FFC
         // 802-FFF = reserved
         // 1000-1FFFFFFF = 29 bits ISOTP
-        // We are ignoring the possibility for sub 1000 29 bits for now
-        return (fromId >= 0x1000);
+            // We are ignoring the possibility for sub 1000 29 bits for now
+            (fromId >= 0x1000)
+
+    fun addField(field: Field) {
+        this.allFields.add(field)
     }
 
-    public Ecu getSendingEcu() {
-        return sendingEcu;
+    fun addQueriedField(field: Field?) {
+        this.queriedFields.add(field)
     }
 
-    public String getResponseId() {
-        return responseId;
+    fun removeQueriedField(field: Field?) {
+        this.queriedFields.remove(field)
     }
 
-    public ArrayList<Field> getAllFields() {
-        return fields;
-    }
-
-    public void addField(Field field) {
-        this.fields.add(field);
-    }
-
-    public ArrayList<Field> getQueriedFields() {
-        return queriedFields;
-    }
-
-    public void addQueriedField(Field field) {
-        this.queriedFields.add(field);
-    }
-
-    public void removeQueriedField(Field field) {
-        this.queriedFields.remove(field);
-    }
-
-    public String getRequestId () {
-        if (responseId.compareTo("") == 0) return ("");
-        char[] tmpChars = responseId.toCharArray();
-        tmpChars[0] -= 0x04;
-        return String.valueOf(tmpChars);
-    }
-
-    public Frame getContainingFrame() {
-        return containingFrame;
-    }
-
+    val requestId: String
+        get() {
+            if (responseId.isNullOrEmpty()) return ("")
+            val tmpChars = responseId.toCharArray()
+            tmpChars[0] -= 0x04.toChar().code
+            return String(tmpChars)
+        }
 }

@@ -18,12 +18,10 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.interfaces
 
-package lu.fisch.canze.interfaces;
+import lu.fisch.canze.actors.Field
 
-import java.util.HashMap;
-import lu.fisch.canze.actors.Field;
-
-public interface VirtualFieldAction {
-    double updateValue(HashMap<String,Field> dependantFields);
+fun interface VirtualFieldAction {
+    fun updateValue(dependantFields: HashMap<String?, Field?>): Double
 }

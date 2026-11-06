@@ -33,7 +33,7 @@ public class ELM327Test {
     private static ELM327 initialised(FakeElmDongle dongle) {
         ELM327 elm = new ELM327(dongle);
         boolean initialised = elm.initDevice(Device.TOUGHNESS_HARD);
-        assertTrue("init failed: " + elm.getLastInitProblem() + " " + dongle.receivedCommands, initialised);
+        assertTrue("init failed: " + elm.lastInitProblem + " " + dongle.receivedCommands, initialised);
         return elm;
     }
 

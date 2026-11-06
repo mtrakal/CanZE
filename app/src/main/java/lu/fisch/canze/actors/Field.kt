@@ -18,50 +18,62 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-
-
 /*
  * This class represents a field.
  * Other objects can register to be notified.
  */
-package lu.fisch.canze.actors;
+package lu.fisch.canze.actors
 
-import androidx.annotation.NonNull;
-import lu.fisch.canze.activities.MainActivity;
-import lu.fisch.canze.interfaces.FieldListener;
-
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Locale;
+import java.util.Calendar
+import java.util.Locale
+import kotlin.math.pow
+import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.interfaces.FieldListener
 
 /**
  * @author robertfisch
  */
-public class Field {
+open class Field(sid: String?, frame: Frame, from: Short, to: Short, resolution: Double, decimals: Int, offset: Long, unit: String, responseId: String?, options: Short, name: String?, list: String?) {
+    val fieldListeners: ArrayList<FieldListener?> = ArrayList<FieldListener?>()
 
-    final ArrayList<FieldListener> fieldListeners = new ArrayList<>();
+    val sID: String
 
-    private final String sid;
-    private Frame frame;
-    private short from;
-    private short to;
-    private long offset;
-    private int decimals;
-    private double resolution;
-    private String unit;
-    private String responseId;
-    private short options;           // see the options definitions in MainActivity
-    private final String name;
-    private final String list;
+    @JvmField
+    var frame: Frame
+    private var from: Short
+    private var to: Short
+    private var offset: Long
 
-    private double value = Double.NaN;
-    private String strVal = "";
+    @JvmField
+    var decimals: Int
+
+    //    public void setId(int id) {
+    //        this.id = id;
+    //    }
+    @JvmField
+    var resolution: Double
+    private var unit: String
+
+    @JvmField
+    var responseId: String?
+    private var options: Short // see the options definitions in MainActivity
+
+    @JvmField
+    val name: String?
+    private val list: String?
+
+    var rawValue: Double = Double.NaN
+        private set
+    var stringValue: String? = ""
+        private set
+
     //private int skipsCount = 0;
+    var lastRequest: Long
+        private set
+    private var interval = Int.MAX_VALUE
 
-    private long lastRequest;
-    private int interval = Integer.MAX_VALUE;
+    var isVirtual: Boolean = false
 
-    boolean virtual = false;
 
     /*
         Please note that the offset is applied BEFORE scaling
@@ -70,360 +82,272 @@ public class Field {
         The list is optional and can contain a string, semicolon-separated containing a description
           of the value, 0 based
      */
-
-
-    public Field(String sid, Frame frame, short from, short to, double resolution, int decimals, long offset, String unit, String responseId, short options, String name, String list) {
-        if (sid == null || sid.equals("")) {
-            if (responseId != null && !responseId.trim().isEmpty())
-                this.sid = (Integer.toHexString(frame.getFromId()) + "." + responseId.trim() + "." + from).toLowerCase();
-            else
-                this.sid = (Integer.toHexString(frame.getFromId()) + "." + from).toLowerCase();
+    init {
+        if (sid == null || sid == "") {
+            if (responseId != null && !responseId.trim { it <= ' ' }.isEmpty()) this.sID =
+                (Integer.toHexString(frame.fromId) + "." + responseId.trim { it <= ' ' } + "." + from).lowercase(Locale.getDefault())
+            else this.sID = (Integer.toHexString(frame.fromId) + "." + from).lowercase(Locale.getDefault())
         } else {
-            this.sid = sid.toLowerCase();
+            this.sID = sid.lowercase(Locale.getDefault())
         }
-        this.frame = frame;
-        this.from = from;
-        this.to = to;
-        this.offset = offset;
-        this.resolution = resolution;
-        this.decimals = decimals;
-        this.unit = unit;
-        this.responseId = responseId == null ? null : responseId.toLowerCase();
-        this.options = options;
-        this.name = name;
-        this.list = list;
+        this.frame = frame
+        this.from = from
+        this.to = to
+        this.offset = offset
+        this.resolution = resolution
+        this.decimals = decimals
+        this.unit = unit
+        this.responseId = if (responseId == null) null else responseId.lowercase(Locale.getDefault())
+        this.options = options
+        this.name = name
+        this.list = list
 
-        this.lastRequest = Calendar.getInstance().getTimeInMillis();
+        this.lastRequest = Calendar.getInstance().timeInMillis
     }
 
-    private Field fieldClone() {
+    private fun fieldClone(): Field {
         // cloning is only used in this class, method notifyFieldListeners
-        Field field = new Field(sid, frame, from, to, resolution, decimals, offset, unit, responseId, options, name, list);
-        field.value = value;
-        field.strVal = strVal;
-        field.lastRequest = lastRequest;
-        field.interval = interval;
-        field.virtual = this.virtual;
-        return field;
+        val field = Field(this.sID, frame, from, to, resolution, decimals, offset, unit, responseId, options, name, list)
+        field.rawValue = this.rawValue
+        field.stringValue = this.stringValue
+        field.lastRequest = lastRequest
+        field.interval = interval
+        field.isVirtual = this.isVirtual
+        return field
     }
 
-    @NonNull
-    @Override
-    public String toString() {
-        return getSID() + " : " + getName() + " [" + getUnit() + "]";
+    override fun toString(): String {
+        return this.sID + " : " + this.name + " [" + getUnit() + "]"
     }
 
-    boolean isIsoTp() {
-        return !responseId.trim().isEmpty();
-    }
+    val isIsoTp: Boolean
+        get() = responseId?.isNotBlank() == true
 
-    public String getSID() {
-        return sid;
-    }
-
-    public String getPrintValue() {
-        return getValue() + " " + getUnit();
-    }
-
-    public String getStringValue() {
-        return strVal;
-    }
+    val printValue: String
+        get() = getValue().toString() + " " + getUnit()
 
 
-    public String getListValue() {
-        if (list == null) return ("");
-        if (list.equals("")) return ("");
-        if (Double.isNaN(value)) return ("");
-        String[] lines = list.split(";");
-        if (value < 0 || value >= lines.length) return ("");
-        return lines[(int) value];
-    }
+    val listValue: String?
+        get() {
+            if (list == null) return ("")
+            if (list == "") return ("")
+            if (java.lang.Double.isNaN(this.rawValue)) return ("")
+            val lines: Array<String?> = list.split(";".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+            if (this.rawValue < 0 || this.rawValue >= lines.size) return ("")
+            return lines[rawValue.toInt()]
+        }
 
-    public double getValue() {
+    fun getValue(): Double {
         //double val =  ((value-offset)/(double) divider *multiplier)/(decimals==0?1:decimals);
-        double val = (value - offset) * resolution;
+        var `val` = (this.rawValue - offset) * resolution
         // This is a tricky one. If we are in miles mode, in a virtual field the sources for that
         // field have already been corrected, so this should not be done twice. I.O.W. virtual
         // field values are, by definition already properly corrected.
-        if (MainActivity.milesMode & !virtual) {
-            if (unit.toLowerCase().startsWith("km"))
-                val = Math.round(val / 1.609344 * 10.0) / 10.0;
-            else if (unit.toLowerCase().endsWith("km"))
-                val = Math.round(val * 1.609344 * 10.0) / 10.0;
+        if (MainActivity.milesMode and !this.isVirtual) {
+            if (unit.lowercase(Locale.getDefault()).startsWith("km")) `val` = Math.round(`val` / 1.609344 * 10.0) / 10.0
+            else if (unit.lowercase(Locale.getDefault()).endsWith("km")) `val` = Math.round(`val` * 1.609344 * 10.0) / 10.0
             //setUnit(getUnit().replace("km", "mi"));
-            return val;
+            return `val`
         }
-        return val;
+        return `val`
     }
 
-    public String getDebugValue() {
-        return getDebugValue("");
-    }
-    public String getDebugValue(String frameError) {
+    val debugValue: String
+        get() = getDebugValue("")
+
+    fun getDebugValue(frameError: String): String {
         if (!frameError.isEmpty()) {
-            return String.format(Locale.US, "%s,%s,%s,", getSID(), getName(), frameError);
-        } else if (isString() || isHexString()) {
-            return String.format(Locale.US, "%s,%s,%s,", getSID(), getName(), getStringValue());
+            return String.format(Locale.US, "%s,%s,%s,", this.sID, this.name, frameError)
+        } else if (this.isString || this.isHexString) {
+            return String.format(Locale.US, "%s,%s,%s,", this.sID, this.name, this.stringValue)
         } else if (isList()) {
-            return String.format(Locale.US, "%s,%s,%s,", getSID(), getName(), getListValue());
-        } else if (Double.isNaN(value)) {
-            return String.format(Locale.US, "%s,%s,Nan,%s", getSID(), getName(), getUnit());
+            return String.format(Locale.US, "%s,%s,%s,", this.sID, this.name, this.listValue)
+        } else if (java.lang.Double.isNaN(this.rawValue)) {
+            return String.format(Locale.US, "%s,%s,Nan,%s", this.sID, this.name, getUnit())
         }
-        return String.format(Locale.US, "%s,%s,%." + getDecimals() + "f,%s", getSID(), getName(), getValue(), getUnit());
-            //appendResult(field.getSID() + " " + field.getName() + ":" + field.getValue() + field.getUnit() + "\n");
+        return String.format(Locale.US, "%s,%s,%." + this.decimals + "f,%s", this.sID, this.name, getValue(), getUnit())
+        //appendResult(field.getSID() + " " + field.getName() + ":" + field.getValue() + field.getUnit() + "\n");
     }
 
-    public double getMax() {
-        double val = (int) Math.pow(2, to - from + 1);
-        return ((val - offset) * resolution);
+    val max: Double
+        get() {
+            val `val` = 2.0.pow((to - from + 1).toDouble()).toInt().toDouble()
+            return ((`val` - offset) * resolution)
+        }
 
-    }
-
-    public double getMin() {
-        double val = 0;
-        return ((val - offset) * resolution);
-    }
+    val min: Double
+        get() {
+            val `val` = 0.0
+            return ((`val` - offset) * resolution)
+        }
 
     /* --------------------------------
      * Listeners management
      \ ------------------------------ */
-
-    public void addListener(FieldListener fieldListener) {
+    fun addListener(fieldListener: FieldListener) {
         if (!fieldListeners.contains(fieldListener)) {
-            fieldListeners.add(fieldListener);
+            fieldListeners.add(fieldListener)
             // trigger immediate update to pass the reference to this field
-            fieldListener.onFieldUpdateEvent(this);
+            fieldListener.onFieldUpdateEvent(this)
         }
     }
 
-    public void removeListener(FieldListener fieldListener) {
-        fieldListeners.remove(fieldListener);
-    }
-
-    /**
-     * Notify all listeners synchronously
-     */
-    private void notifyFieldListeners() {
-        notifyFieldListeners(false);
+    open fun removeListener(fieldListener: FieldListener?) {
+        fieldListeners.remove(fieldListener)
     }
 
     /**
      * Notify all listeners
-     *
+     * 
      * @param async true for asynchronous notifications (one thread per listener)
      */
-    private void notifyFieldListeners(boolean async) {
+    /**
+     * Notify all listeners synchronously
+     */
+    private fun notifyFieldListeners(async: Boolean = false) {
         // this is the only part where cloning is used. Therefor we don't need to worry
         // about cloned frames in the complex frame / field interaction, esp in the Device Class
         if (!async) {
-            for (int i = 0; i < fieldListeners.size(); i++) {
-                FieldListener fieldListener = fieldListeners.get(i);
-                if (fieldListener != null) fieldListener.onFieldUpdateEvent(this.fieldClone());
+            for (i in fieldListeners.indices) {
+                val fieldListener = fieldListeners.get(i)
+                if (fieldListener != null) fieldListener.onFieldUpdateEvent(this.fieldClone())
             }
         } else {
             // clone the frame to make sure modifications in other threads will not interfere
             // note though that async updating is currently never used
-            final Field clone = this.fieldClone();
-            for (int i = 0; i < fieldListeners.size(); i++) {
-                final FieldListener fieldListener = fieldListeners.get(i);
-                final Field fieldClone = this.fieldClone();
+            val clone = this.fieldClone()
+            for (i in fieldListeners.indices) {
+                val fieldListener = fieldListeners.get(i)
+                val fieldClone = this.fieldClone()
                 if (fieldListener != null) {
-                    (new Thread(new Runnable() {
-
-                        @Override
-                        public void run() {
-                            fieldListener.onFieldUpdateEvent(fieldClone);
+                    (Thread(object : Runnable {
+                        override fun run() {
+                            fieldListener.onFieldUpdateEvent(fieldClone)
                         }
-                    })).start();
+                    })).start()
                 }
             }
         }
     }
-    
+
     /* --------------------------------
      * Scheduling
     \ ------------------------------ */
-
-
-    void updateLastRequest() {
-        lastRequest = Calendar.getInstance().getTimeInMillis();
+    fun updateLastRequest() {
+        lastRequest = Calendar.getInstance().timeInMillis
     }
 
-    public long getLastRequest() {
-        return lastRequest;
+    fun isDue(referenceTime: Long): Boolean {
+        return lastRequest + interval < referenceTime
     }
 
-    public boolean isDue(long referenceTime) {
-        return lastRequest + interval < referenceTime;
+    fun setInterval(interval: Int) {
+        this.interval = interval
     }
 
-    public void setInterval(int interval) {
-        this.interval = interval;
-    }
-
-    public int getInterval() {
-        return interval;
+    fun getInterval(): Int {
+        return interval
     }
 
 
     /* --------------------------------
      * Getters & setters
     \ ------------------------------ */
-
-    public int getFrom() {
-        return from;
+    fun getFrom(): Int {
+        return from.toInt()
     }
 
-    public void setFrom(short from) {
-        this.from = from;
+    fun setFrom(from: Short) {
+        this.from = from
     }
 
-    public int getTo() {
-        return to;
+    fun getTo(): Int {
+        return to.toInt()
     }
 
-    public void setTo(short to) {
-        this.to = to;
+    fun setTo(to: Short) {
+        this.to = to
     }
 
-    public double getOffset() {
-        return offset;
+    fun getOffset(): Double {
+        return offset.toDouble()
     }
 
-    public void setOffset(int offset) {
-        this.offset = offset;
+    fun setOffset(offset: Int) {
+        this.offset = offset.toLong()
     }
 
-    public double getRawValue() {
-        return value;
+    fun setValue(value: Double) {
+        this.rawValue = value
+        if (!java.lang.Double.isNaN(value)) notifyFieldListeners()
     }
 
-    public void setValue(double value) {
-        this.value = value;
-        if (!Double.isNaN(value)) notifyFieldListeners();
+    fun setValue(value: String?) {
+        this.stringValue = value
+        notifyFieldListeners()
     }
 
-    public void setValue(String value) {
-        this.strVal = value;
-        notifyFieldListeners();
-    }
-
-    public void setCalculatedValue(double value) {
+    fun setCalculatedValue(value: Double) {
         // inverted conversion.
-        if (MainActivity.milesMode & !virtual) {
-            if (unit.toLowerCase().startsWith("km"))
-                value = value * 1.609344;
-            else if (unit.toLowerCase().endsWith("km"))
-                value = value / 1.609344;
+        var value = value
+        if (MainActivity.milesMode and !this.isVirtual) {
+            if (unit.lowercase(Locale.getDefault()).startsWith("km")) value = value * 1.609344
+            else if (unit.lowercase(Locale.getDefault()).endsWith("km")) value = value / 1.609344
         }
         // inverted calculation
-        setValue(value / resolution + offset);
+        setValue(value / resolution + offset)
     }
 
-    public int getId() {
-        return frame.getFromId();
+    val id: Int
+        get() = frame.fromId
+
+    val hexId: String
+        get() = frame.fromIdHex
+
+    fun getUnit(): String {
+        if (MainActivity.milesMode) return (unit + "").replace("km", "mi")
+        else return unit
     }
 
-    public String getHexId() {
-        return frame.getFromIdHex();
+    fun setUnit(unit: String) {
+        this.unit = unit
     }
 
-//    public void setId(int id) {
-//        this.id = id;
-//    }
+    val requestId: String
+        get() {
+            val rid = responseId
+            if (rid.isNullOrEmpty()) return ("")
+            val tmpChars = rid.toCharArray()
+            tmpChars[0] -= 0x20.toChar().code
+            return String(tmpChars)
+        }
 
-    public double getResolution() {
-        return resolution;
+    var car: Int
+        get() = (options.toInt() and 0x0f)
+        set(car) {
+            options = ((options.toInt() and 0xfe0) + (car and 0x1f)).toShort()
+        }
+
+    fun isCar(car: Int): Boolean {
+        return (options.toInt() and car) == car
     }
 
-    public void setResolution(double resolution) {
-        this.resolution = resolution;
-    }
+    val frequency: Int
+        get() = frame.interval
 
-    public String getUnit() {
-        if (MainActivity.milesMode)
-            return (unit + "").replace("km", "mi");
-        else
-            return unit;
-    }
+    val isSigned: Boolean
+        get() = (this.options.toInt() and MainActivity.FIELD_TYPE_MASK.toInt()) == MainActivity.FIELD_TYPE_SIGNED.toInt()
 
-    public void setUnit(String unit) {
-        this.unit = unit;
-    }
+    val isString: Boolean
+        get() = (this.options.toInt() and MainActivity.FIELD_TYPE_MASK.toInt()) == MainActivity.FIELD_TYPE_STRING.toInt()
 
-    public String getRequestId() {
-        if (responseId.compareTo("") == 0) return ("");
-        char[] tmpChars = responseId.toCharArray();
-        tmpChars[0] -= 0x20;
-        return String.valueOf(tmpChars);
-    }
+    val isHexString: Boolean
+        get() = (this.options.toInt() and MainActivity.FIELD_TYPE_MASK.toInt()) == MainActivity.FIELD_TYPE_HEXSTRING.toInt()
 
-    public String getResponseId() {
-        return responseId;
-    }
+    val isSelfPropelled: Boolean
+        get() = ((this.options.toInt() and MainActivity.FIELD_SELFPROPELLED.toInt()) == MainActivity.FIELD_SELFPROPELLED.toInt())
 
-    public void setResponseId(String responseId) {
-        this.responseId = responseId;
+    fun isList(): Boolean {
+        return list != null && list != ""
     }
-
-    public int getCar() {
-        return (options & 0x0f);
-    }
-
-    public boolean isCar(int car) {
-        return (options & car) == car;
-    }
-
-    public void setCar(int car) {
-        options = (short) ((options & 0xfe0) + (car & 0x1f));
-    }
-
-    public int getFrequency() {
-        return frame.getInterval();
-    }
-
-    public int getDecimals() {
-        return decimals;
-    }
-
-    public void setDecimals(int decimals) {
-        this.decimals = decimals;
-    }
-
-    public boolean isVirtual() {
-        return virtual;
-    }
-
-    boolean isSigned() {
-        return (this.options & MainActivity.FIELD_TYPE_MASK) == MainActivity.FIELD_TYPE_SIGNED;
-    }
-
-    public boolean isString() {
-        return (this.options & MainActivity.FIELD_TYPE_MASK) == MainActivity.FIELD_TYPE_STRING;
-    }
-
-    public boolean isHexString() {
-        return (this.options & MainActivity.FIELD_TYPE_MASK) == MainActivity.FIELD_TYPE_HEXSTRING;
-    }
-
-    public boolean isSelfPropelled() {
-        return ((this.options & MainActivity.FIELD_SELFPROPELLED) == MainActivity.FIELD_SELFPROPELLED);
-    }
-
-    public boolean isList() {
-        return list != null && !list.equals("");
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public Frame getFrame() {
-        return frame;
-    }
-
-    public void setFrame(Frame frame) {
-        this.frame = frame;
-    }
-
 }

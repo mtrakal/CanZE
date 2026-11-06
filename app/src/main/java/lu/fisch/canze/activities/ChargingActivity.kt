@@ -18,118 +18,105 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.activities
 
-package lu.fisch.canze.activities;
-
-import android.content.res.Resources;
-import android.os.Bundle;
-import android.util.TypedValue;
-import android.widget.TextView;
-
-import androidx.annotation.ColorInt;
-
-import java.util.Locale;
-
-import lu.fisch.canze.R;
-import lu.fisch.canze.classes.Sid;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.interfaces.DebugListener;
-import lu.fisch.canze.interfaces.FieldListener;
+import android.os.Bundle
+import android.util.TypedValue
+import android.widget.TextView
+import androidx.annotation.ColorInt
+import java.util.Locale
+import lu.fisch.canze.R
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.classes.Sid
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.interfaces.DebugListener
+import lu.fisch.canze.interfaces.FieldListener
 
 // If you want to monitor changes, you must add a FieldField to the fields.
 // For the simple activity, the easiest way is to implement it in the activity itself.
-public class ChargingActivity extends CanzeActivity implements FieldListener, DebugListener {
+class ChargingActivity : CanzeActivity(), FieldListener, DebugListener {
+    private var avChPwr = 0.0
 
-    private double avChPwr;
-    @ColorInt private int baseColor;
-    @ColorInt private int alarmColor;
-    private boolean dark;
+    @ColorInt
+    private var baseColor = 0
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_charging);
+    @ColorInt
+    private var alarmColor = 0
+    private var dark = false
 
-        TypedValue typedValue = new TypedValue();
-        Resources.Theme theme = this.getTheme();
-        theme.resolveAttribute(R.attr.colorButtonNormal, typedValue, true);
-        baseColor = typedValue.data;
-        dark = ((baseColor & 0xff0000) <= 0xa00000);
-        alarmColor = dark ? baseColor + 0x200000 : baseColor - 0x00002020;
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_charging)
+
+        val typedValue = TypedValue()
+        val theme = this.getTheme()
+        theme.resolveAttribute(R.attr.colorButtonNormal, typedValue, true)
+        baseColor = typedValue.data
+        dark = ((baseColor and 0xff0000) <= 0xa00000)
+        alarmColor = if (dark) baseColor + 0x200000 else baseColor - 0x00002020
     }
 
-    protected void initListeners() {
-        MainActivity.getInstance().setDebugListener(this);
-        if (MainActivity.isPh2()) addField("7ec.5003.0", 2000); // open EVC
-        addField(Sid.MaxCharge, 5000);
-        addField(Sid.UserSoC, 5000);
-        addField(Sid.RealSoC, 5000);
-        addField(Sid.SOH, 5000); // state of health gives continuous timeouts. This frame is send at a very low rate
-        addField(Sid.RangeEstimate, 5000);
-        addField(Sid.DcPowerIn, 5000);
-        addField(Sid.AvailableChargingPower, 5000);
-        addField(Sid.HvTemp, 5000);
+    override fun initListeners() {
+        MainActivity.getInstance().setDebugListener(this)
+        if (MainActivity.isPh2) addField("7ec.5003.0", 2000) // open EVC
+
+        addField(Sid.MaxCharge, 5000)
+        addField(Sid.UserSoC, 5000)
+        addField(Sid.RealSoC, 5000)
+        addField(Sid.SOH, 5000) // state of health gives continuous timeouts. This frame is send at a very low rate
+        addField(Sid.RangeEstimate, 5000)
+        addField(Sid.DcPowerIn, 5000)
+        addField(Sid.AvailableChargingPower, 5000)
+        addField(Sid.HvTemp, 5000)
     }
 
     // This is the event fired as soon as this the registered fields are
     // getting updated by the corresponding reader class.
-    @Override
-    public void onFieldUpdateEvent(final Field field) {
+    override fun onFieldUpdateEvent(field: Field) {
         // the update has to be done in a separate thread
         // otherwise the UI will not be repainted
-        runOnUiThread(new Runnable() {
-            @Override
-            public void run() {
-                String fieldId = field.getSID();
-                TextView tv = null;
+        runOnUiThread(object : Runnable {
+            override fun run() {
+                val fieldId = field.sID
+                var tv: TextView? = null
 
                 // get the text field
-                switch (fieldId) {
+                when (fieldId) {
+                    Sid.MaxCharge -> {
+                        val maxCharge = field.getValue()
+                        tv = findViewById<TextView?>(R.id.text_max_charge)
+                        tv?.setBackgroundColor(if (maxCharge < (avChPwr * 0.8) && avChPwr < 45.0) alarmColor else baseColor)
+                    }
 
-                    case Sid.MaxCharge:
-                        double maxCharge = field.getValue();
-                        tv = findViewById(R.id.text_max_charge);
-                        tv.setBackgroundColor((maxCharge < (avChPwr * 0.8) && avChPwr < 45.0) ? alarmColor : baseColor);
-                        break;
-                    case Sid.UserSoC:
-                        tv = findViewById(R.id.textUserSOC);
-                        break;
-                    case Sid.RealSoC:
-                        tv = findViewById(R.id.textRealSOC);
-                        break;
-                    case Sid.HvTemp:
-                        tv = findViewById(R.id.textHvTemp);
-                        break;
-                    case Sid.SOH:
-                        tv = findViewById(R.id.textSOH);
-                        break;
-                    case Sid.RangeEstimate:
-                        tv = findViewById(R.id.textKMA);
+                    Sid.UserSoC -> tv = findViewById<TextView?>(R.id.textUserSOC)
+                    Sid.RealSoC -> tv = findViewById<TextView?>(R.id.textRealSOC)
+                    Sid.HvTemp -> tv = findViewById<TextView?>(R.id.textHvTemp)
+                    Sid.SOH -> tv = findViewById<TextView?>(R.id.textSOH)
+                    Sid.RangeEstimate -> {
+                        tv = findViewById<TextView?>(R.id.textKMA)
                         if (field.getValue() >= 1023) {
-                            tv.setText("---");
+                            tv?.setText("---")
                         } else {
-                            tv.setText(String.format(Locale.getDefault(), "%.0f", field.getValue()));
+                            tv?.setText(String.format(Locale.getDefault(), "%.0f", field.getValue()))
                         }
-                        tv = null;
-                        break;
-                    case Sid.DcPowerIn:
-                        tv = findViewById(R.id.textDcPwr);
-                        break;
-                    case Sid.AvailableChargingPower:
-                        avChPwr = field.getValue();
-                        tv = findViewById(R.id.textAvChPwr);
+                        tv = null
+                    }
+
+                    Sid.DcPowerIn -> tv = findViewById<TextView?>(R.id.textDcPwr)
+                    Sid.AvailableChargingPower -> {
+                        avChPwr = field.getValue()
+                        tv = findViewById<TextView?>(R.id.textAvChPwr)
                         if (avChPwr > 45.0) {
-                            tv.setText("---");
-                            tv = null;
+                            tv?.setText("---")
+                            tv = null
                         }
-                        break;
+                    }
                 }
                 // set regular new content, all exceptions handled above
                 if (tv != null) {
-                    tv.setText(String.format(Locale.getDefault(), "%.1f", field.getValue()));
+                    tv.setText(String.format(Locale.getDefault(), "%.1f", field.getValue()))
                 }
             }
-        });
-
+        })
     }
 }

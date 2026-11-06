@@ -18,25 +18,20 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.activities
 
-package lu.fisch.canze.activities;
+import android.os.Bundle
+import lu.fisch.canze.R
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.interfaces.DebugListener
 
-import android.os.Bundle;
-
-import lu.fisch.canze.R;
-import lu.fisch.canze.interfaces.DebugListener;
-
-public class ChargingGraphActivity extends CanzeActivity implements DebugListener {
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_charging_graph);
+class ChargingGraphActivity : CanzeActivity(), DebugListener {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_charging_graph)
     }
 
-    protected void initListeners () {
-        if(MainActivity.getInstance()!=null)
-            MainActivity.getInstance().setDebugListener(this);
+    override fun initListeners() {
+        if (MainActivity.getInstance() != null) MainActivity.getInstance().setDebugListener(this)
     }
-
 }

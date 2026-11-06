@@ -18,238 +18,232 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.database
 
-package lu.fisch.canze.database;
+import android.content.ContentValues
+import android.content.Context
+import android.database.SQLException
+import android.database.sqlite.SQLiteDatabase
+import java.util.Calendar
+import kotlin.Exception
+import kotlin.Long
+import kotlin.String
+import kotlin.Throws
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.classes.TimePoint
+import lu.fisch.canze.interfaces.FieldListener
 
-import android.content.ContentValues;
-import android.content.Context;
-import android.database.Cursor;
-import android.database.SQLException;
-import android.database.sqlite.SQLiteDatabase;
-
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.HashMap;
-
-import lu.fisch.canze.activities.MainActivity;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.classes.TimePoint;
-import lu.fisch.canze.interfaces.FieldListener;
-
-public class CanzeDataSource implements FieldListener {
-
-    private static long LIMIT = 60 * 60 * 1000;  // 1 h
-
-    /*
-     * Singleton stuff
-     */
-    private static CanzeDataSource instance = null;
-
-    public static CanzeDataSource getInstance() {
-        // let it crash on the caller to see where it comes from
-        // if (instance == null) throw new Error("Must call at least once with given context!");
-        return instance;
-    }
-
-    public static CanzeDataSource getInstance(Context context) {
-        if (instance == null) instance = new CanzeDataSource(context);
-        return instance;
-    }
-
-    private CanzeDataSource(Context context) {
-        dbHelper = new CanzeOpenHelper(context);
-    }
-
+class CanzeDataSource private constructor(context: Context?) : FieldListener {
     // Database fields
-    private SQLiteDatabase database;
-    private CanzeOpenHelper dbHelper;
+    private var database: SQLiteDatabase? = null
+    private val dbHelper: CanzeOpenHelper
 
-    public void open() throws SQLException {
-        database = dbHelper.getWritableDatabase();
+    @Throws(SQLException::class)
+    fun open() {
+        database = dbHelper.writableDatabase
     }
 
-    public void close() {
-        dbHelper.close();
+    fun close() {
+        dbHelper.close()
     }
 
-    public void reinit() {
-        dbHelper.reinit(database);
+    fun reinit() {
+        dbHelper.reinit(database)
     }
 
-    private HashMap<String, TimePoint> lasts = new HashMap<>();
+    private val lasts = HashMap<String?, TimePoint?>()
 
-    public void insert(Field field) {
-        if (!Double.isNaN(field.getValue())) {
+    init {
+        dbHelper = CanzeOpenHelper(context)
+    }
+
+    fun insert(field: Field) {
+        if (!java.lang.Double.isNaN(field.getValue())) {
             //MainActivity.debug("CanzeDataSource: inserting "+field.getValue()+" for "+field.getSID());
-            ContentValues values = new ContentValues();
-            values.put("sid", field.getSID());
+            val values = ContentValues()
+            values.put("sid", field.sID)
             //values.put("moment", Calendar.getInstance().getTimeInMillis());
-            long iTime = Calendar.getInstance().getTimeInMillis();
+            var iTime = Calendar.getInstance().timeInMillis
             // with the new dongle, fields may come in too fast, so let's
             // make sure we do not get an overflow >> very slow app reaction
             // maximum each second a new value!
-            iTime = (iTime / 1000) * 1000;
-            values.put("moment", iTime);
-            values.put("value", field.getValue());
+            iTime = (iTime / 1000) * 1000
+            values.put("moment", iTime)
+            values.put("value", field.getValue())
 
             // if this is really a new point, insert it
             //if(getLastTime(field.getSID())!=iTime)
-            TimePoint lastTP = lasts.get(field.getSID());
+            val lastTP = lasts.get(field.sID)
             try {
-                if (lastTP == null || lastTP.date != iTime)
-                    database.insert("data", null, values);
-                    // but if not, insert the max ... so check if the inserted value is lower than the new one
-                    //else if(getLast(field.getSID())<field.getValue())
+                if (lastTP == null || lastTP.date != iTime) database!!.insert("data", null, values)
                 else if (lastTP.value < field.getValue()) {
                     // delete the value from the DB
-                    delete(field.getSID(), iTime);
+                    delete(field.sID, iTime)
                     // insert a new value into the DB
-                    database.insert("data", null, values);
+                    database?.insert("data", null, values)
                 }
-            } catch (Exception e) {
+            } catch (e: Exception) {
                 // do nothing
             }
-            lasts.put(field.getSID(), new TimePoint(iTime, field.getValue()));
+            lasts.put(field.sID, TimePoint(iTime, field.getValue()))
         }
     }
 
-    public void cleanUp() {
+    fun cleanUp() {
         try {
-            long limit = Calendar.getInstance().getTimeInMillis() - LIMIT;
-            Cursor c = database.rawQuery("DELETE FROM data WHERE moment<" + limit, null);
-            c.close();
-        } catch (Exception e) {
+            val limit: Long = Calendar.getInstance().timeInMillis - LIMIT
+            val c = database!!.rawQuery("DELETE FROM data WHERE moment<" + limit, null)
+            c.close()
+        } catch (e: Exception) {
             // do nothing
         }
     }
 
-    public void clear() {
+    fun clear() {
         try {
-            dbHelper.reinit(database);
+            dbHelper.reinit(database)
             //database.rawQuery("DELETE FROM data",null);
-        } catch (Exception e) {
+        } catch (e: Exception) {
             // do nothing
         }
     }
 
-    public void delete(String sid, long moment) {
+    fun delete(sid: String?, moment: Long) {
         try {
-            Cursor c = database.rawQuery("DELETE FROM data WHERE sid='" + sid + "' AND moment='" + moment + "'", null);
-            c.close();
-        } catch (Exception e) {
+            val c = database!!.rawQuery("DELETE FROM data WHERE sid='" + sid + "' AND moment='" + moment + "'", null)
+            c.close()
+        } catch (e: Exception) {
             // do nothing
         }
     }
 
-    public double getLast(String sid) {
-        double data = Double.NaN;
+    fun getLast(sid: String?): Double {
+        var data = Double.NaN
 
         try {
-            Cursor c = database.rawQuery("SELECT * FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null);
+            val c = database!!.rawQuery("SELECT * FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null)
             //MainActivity.debug("CanzeDataSource: getting last for "+sid);
-            c.moveToFirst();
-            if (!c.isAfterLast()) {
-                data = c.getDouble(c.getColumnIndex("value"));
+            c.moveToFirst()
+            if (!c.isAfterLast) {
+                data = c.getDouble(c.getColumnIndexOrThrow("value"))
                 //MainActivity.debug("CanzeDataSource: got value "+data);
             }
             // make sure to close the cursor
-            c.close();
-        } catch (Exception e) {
+            c.close()
+        } catch (e: Exception) {
             // do nothing
         }
 
-        return data;
+        return data
     }
 
-    public long getLastTime(String sid) {
-        long data = -1;
+    fun getLastTime(sid: String?): Long {
+        var data: Long = -1
 
         try {
-            Cursor c = database.rawQuery("SELECT * FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null);
+            val c = database!!.rawQuery("SELECT * FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null)
             //MainActivity.debug("CanzeDataSource: getting last for "+sid);
-            c.moveToFirst();
-            if (!c.isAfterLast()) {
-                data = c.getLong(c.getColumnIndex("moment"));
+            c.moveToFirst()
+            if (!c.isAfterLast) {
+                data = c.getLong(c.getColumnIndexOrThrow("moment"))
                 //MainActivity.debug("CanzeDataSource: got value "+data);
             }
             // make sure to close the cursor
-            c.close();
-        } catch (Exception e) {
+            c.close()
+        } catch (e: Exception) {
             // do nothing
         }
 
-        return data;
+        return data
     }
 
-    public double getMax(String sid) {
-        double data = Double.NaN;
+    fun getMax(sid: String?): Double {
+        var data = Double.NaN
 
         try {
-            Cursor c = database.rawQuery("SELECT MAX(value) FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null);
+            val c = database!!.rawQuery("SELECT MAX(value) FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null)
             //MainActivity.debug("CanzeDataSource: getting last for "+sid);
-            c.moveToFirst();
-            if (!c.isAfterLast()) {
-                data = c.getDouble(0);
+            c.moveToFirst()
+            if (!c.isAfterLast) {
+                data = c.getDouble(0)
                 //MainActivity.debug("CanzeDataSource: got value "+data);
             }
             // make sure to close the cursor
-            c.close();
-        } catch (Exception e) {
+            c.close()
+        } catch (e: Exception) {
             // do nothing
         }
 
-        return data;
+        return data
     }
 
-    public double getMin(String sid) {
-        double data = Double.NaN;
+    fun getMin(sid: String?): Double {
+        var data = Double.NaN
 
         try {
-            Cursor c = database.rawQuery("SELECT MIN(value) FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null);
+            val c = database!!.rawQuery("SELECT MIN(value) FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null)
             //MainActivity.debug("CanzeDataSource: getting last for "+sid);
-            c.moveToFirst();
-            if (!c.isAfterLast()) {
-                data = c.getDouble(0);
+            c.moveToFirst()
+            if (!c.isAfterLast) {
+                data = c.getDouble(0)
                 //MainActivity.debug("CanzeDataSource: got value "+data);
             }
             // make sure to close the cursor
-            c.close();
-        } catch (Exception e) {
+            c.close()
+        } catch (e: Exception) {
             // do nothing
         }
 
 
-        return data;
+        return data
     }
 
-    public ArrayList<TimePoint> getData(String sid) {
-        ArrayList<TimePoint> data = new ArrayList<>();
+    fun getData(sid: String?): ArrayList<TimePoint?> {
+        val data = ArrayList<TimePoint?>()
 
         try {
-            Cursor c = database.rawQuery("SELECT * FROM data WHERE sid='" + sid + "' ORDER BY moment ASC", null);
-            c.moveToFirst();
-            while (!c.isAfterLast()) {
-                TimePoint b = new TimePoint(
-                        c.getLong(c.getColumnIndex("moment")),
-                        c.getDouble(c.getColumnIndex("value"))
-                );
-                data.add(b);
-                c.moveToNext();
+            val c = database!!.rawQuery("SELECT * FROM data WHERE sid='" + sid + "' ORDER BY moment ASC", null)
+            c.moveToFirst()
+            while (!c.isAfterLast) {
+                val b = TimePoint(
+                    c.getLong(c.getColumnIndexOrThrow("moment")),
+                    c.getDouble(c.getColumnIndexOrThrow("value"))
+                )
+                data.add(b)
+                c.moveToNext()
             }
             // make sure to close the cursor
-            c.close();
-        } catch (Exception e) {
+            c.close()
+        } catch (e: Exception) {
             // do nothing
         }
 
-        return data;
+        return data
     }
 
     /*
      * FieldListener implementation
      */
-    @Override
-    public void onFieldUpdateEvent(Field field) {
-        insert(field);
+    override fun onFieldUpdateEvent(field: Field) {
+        insert(field)
+    }
+
+    companion object {
+        private val LIMIT = (60 * 60 * 1000 // 1 h
+                ).toLong()
+
+        // let it crash on the caller to see where it comes from
+        // if (instance == null) throw new Error("Must call at least once with given context!");
+        /*
+             * Singleton stuff
+             */
+        @JvmStatic
+        var instance: CanzeDataSource? = null
+            private set
+
+        @JvmStatic
+        fun getInstance(context: Context?): CanzeDataSource {
+            return instance ?: CanzeDataSource(context).also { instance = it }
+        }
     }
 }

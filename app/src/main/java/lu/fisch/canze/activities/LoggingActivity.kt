@@ -1,72 +1,77 @@
-package lu.fisch.canze.activities;
+package lu.fisch.canze.activities
 
-import androidx.appcompat.app.AppCompatActivity;
-import android.os.Bundle;
-import android.view.View;
-import android.widget.ArrayAdapter;
-import android.widget.Button;
-import android.widget.ListView;
-import android.widget.Spinner;
+import android.os.Bundle
+import android.view.View
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.ListView
+import android.widget.Spinner
+import androidx.appcompat.app.AppCompatActivity
+import lu.fisch.canze.R
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.actors.Fields
+import lu.fisch.canze.adapters.FieldAdapter
+import lu.fisch.canze.classes.LoggingLogger
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 
-import lu.fisch.canze.R;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.actors.Fields;
-import lu.fisch.canze.adapters.FieldAdapter;
-import lu.fisch.canze.classes.LoggingLogger;
+class LoggingActivity : AppCompatActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_logging)
+        SystemUiCompat.applySafeSystemBars(this)
 
-public class LoggingActivity extends AppCompatActivity {
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_logging);
-        SystemUiCompat.applySafeSystemBars(this);
-
-        MainActivity.debug("LoggingActivity: onCreate");
+        MainActivity.debug("LoggingActivity: onCreate")
 
         // load logging logger
-        LoggingLogger.getInstance();
-        updateList();
+        LoggingLogger.instance
+        updateList()
 
-        ArrayAdapter<Field> arrayFieldAdapter;
-        final Spinner field = findViewById(R.id.field);
-        arrayFieldAdapter = new ArrayAdapter<>(this,android.R.layout.simple_list_item_1);
-        arrayFieldAdapter.add(Fields.getInstance().getBySID("5d7.0"));       // speed
-        arrayFieldAdapter.add(Fields.getInstance().getBySID("800.6109.24"));      // power
-        field.setAdapter(arrayFieldAdapter);
+        val arrayFieldAdapter: ArrayAdapter<Field?>?
+        val field = findViewById<Spinner>(R.id.field)
+        arrayFieldAdapter = ArrayAdapter<Field?>(this, android.R.layout.simple_list_item_1)
+        arrayFieldAdapter.add(Fields.instance.getBySID("5d7.0")) // speed
+        arrayFieldAdapter.add(Fields.instance.getBySID("800.6109.24")) // power
+        field.setAdapter(arrayFieldAdapter)
 
-        ArrayAdapter<String> arrayStringAdapter;
-        final Spinner interval = findViewById(R.id.interval);
-        arrayStringAdapter = new ArrayAdapter<>(this,android.R.layout.simple_list_item_1);
-        for(int i = 5; i<30; i+=5)
-            arrayStringAdapter.add(i+" s");
-        for(int i = 30; i<=120; i+=30)
-            arrayStringAdapter.add(i+" s");
-        interval.setAdapter(arrayStringAdapter);
+        val arrayStringAdapter: ArrayAdapter<String?>?
+        val interval = findViewById<Spinner>(R.id.interval)
+        arrayStringAdapter = ArrayAdapter<String?>(this, android.R.layout.simple_list_item_1)
+        run {
+            var i = 5
+            while (i < 30) {
+                arrayStringAdapter.add(i.toString() + " s")
+                i += 5
+            }
+        }
+        var i = 30
+        while (i <= 120) {
+            arrayStringAdapter.add(i.toString() + " s")
+            i += 30
+        }
+        interval.setAdapter(arrayStringAdapter)
 
-        Button addButton = findViewById(R.id.addButton);
-        addButton.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View view) {
-                LoggingLogger loggingLogger = LoggingLogger.getInstance();
+        val addButton = findViewById<Button>(R.id.addButton)
+        addButton.setOnClickListener(object : View.OnClickListener {
+            override fun onClick(view: View?) {
+                val loggingLogger = LoggingLogger.instance
 
-                String intervalString = interval.getSelectedItem().toString();
-                intervalString = intervalString.replace(" s","");
-                int interval = Integer.valueOf(intervalString);
+                var intervalString = interval.getSelectedItem().toString()
+                intervalString = intervalString.replace(" s", "")
+                val interval = intervalString.toInt()
 
                 // add to logger
-                loggingLogger.add((Field) field.getSelectedItem(),interval);
-                updateList();
+                val selectedField = field.getSelectedItem() as? lu.fisch.canze.actors.Field
+                if (selectedField != null) loggingLogger.add(selectedField, interval)
+                updateList()
             }
-        });
+        })
     }
 
 
-    private void updateList()
-    {
-        ListView listView = findViewById(R.id.selectedFieldsList);
-        FieldAdapter fieldAdapter = new FieldAdapter(MainActivity.getInstance() ,R.layout.logger_field, LoggingLogger.getInstance().getLoggingFields());
-        listView.setAdapter(fieldAdapter);
+    private fun updateList() {
+        val listView = findViewById<ListView>(R.id.selectedFieldsList)
+        val fieldAdapter = FieldAdapter(MainActivity.getInstance(), R.layout.logger_field, LoggingLogger.instance.loggingFields)
+        listView.setAdapter(fieldAdapter)
 
         /*
         ArrayAdapter arrayAdapter = new ArrayAdapter<>(this,android.R.layout.simple_list_item_1);
@@ -79,5 +84,4 @@ public class LoggingActivity extends AppCompatActivity {
         listView.setAdapter(arrayAdapter);
         */
     }
-
 }

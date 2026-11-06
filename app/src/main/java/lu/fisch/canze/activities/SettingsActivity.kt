@@ -18,397 +18,153 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.activities
 
-package lu.fisch.canze.activities;
+import android.Manifest
+import android.annotation.SuppressLint
+import android.app.AlertDialog
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.le.ScanCallback
+import android.bluetooth.le.ScanResult
+import android.content.Context
+import android.content.DialogInterface
+import android.content.Intent
+import android.content.SharedPreferences
+import android.content.pm.PackageManager
+import android.content.res.Resources.NotFoundException
+import android.graphics.Point
+import android.hardware.usb.UsbManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
+import android.text.Html
+import android.view.Menu
+import android.view.MenuItem
+import android.widget.ArrayAdapter
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.content.ContextCompat
+import androidx.preference.EditTextPreference
+import androidx.preference.ListPreference
+import androidx.preference.Preference
+import androidx.preference.PreferenceFragmentCompat
+import androidx.preference.SwitchPreference
+import com.hoho.android.usbserial.driver.UsbSerialProber
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+import lu.fisch.canze.BuildConfig
+import lu.fisch.canze.R
+import lu.fisch.canze.R.string
+import lu.fisch.canze.actors.Utils.Companion.capitalizeString
+import lu.fisch.canze.actors.Utils.Companion.getResId
+import lu.fisch.canze.classes.ActivityRegistry
+import lu.fisch.canze.classes.Crashlytics
+import lu.fisch.canze.database.CanzeDataSource
+import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.devices.transport.BleTransport
+import lu.fisch.canze.devices.transport.WifiTransport
 
-import android.Manifest;
-import android.app.AlertDialog;
-import android.bluetooth.BluetoothAdapter;
-import android.bluetooth.BluetoothDevice;
-import android.bluetooth.le.BluetoothLeScanner;
-import android.bluetooth.le.ScanCallback;
-import android.bluetooth.le.ScanResult;
-import android.content.Context;
-import android.content.DialogInterface;
-import android.content.Intent;
-import android.content.SharedPreferences;
-import android.content.pm.PackageManager;
-import android.content.res.Resources;
-import android.graphics.Point;
-import android.os.Build;
-import android.os.Bundle;
-import android.os.Environment;
-import android.os.Handler;
-import android.os.Looper;
-import android.text.Html;
-import android.view.Display;
-import android.view.Menu;
-import android.view.MenuItem;
-import android.widget.ArrayAdapter;
+class SettingsActivity : AppCompatActivity() {
+    var settingsFragment: SettingsFragment? = null
 
-import androidx.appcompat.app.ActionBar;
-import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
-import androidx.core.content.ContextCompat;
-import androidx.preference.EditTextPreference;
-import androidx.preference.ListPreference;
-import androidx.preference.Preference;
-import androidx.preference.PreferenceFragmentCompat;
-import androidx.preference.PreferenceManager;
-import androidx.preference.SwitchPreference;
-
-import java.lang.reflect.Method;
-import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-
-import lu.fisch.canze.BuildConfig;
-import lu.fisch.canze.R;
-import lu.fisch.canze.actors.Utils;
-import lu.fisch.canze.classes.Activity;
-import lu.fisch.canze.classes.ActivityRegistry;
-import lu.fisch.canze.classes.Crashlytics;
-import lu.fisch.canze.database.CanzeDataSource;
-import lu.fisch.canze.devices.transport.BleTransport;
-import lu.fisch.canze.devices.transport.WifiTransport;
-
-public class SettingsActivity extends AppCompatActivity {
-
-    // Settings keys
-    // -> Device
-    public static final String SETTING_DEVICE_CHOICE = "btDeviceChoice";
-    public static final String SETTING_DEVICE_NAME = "btDeviceName";
-    public static final String SETTING_DEVICE_TYPE = "btDeviceType";
-    public static final String SETTING_DEVICE_ADDRESS = "btDeviceAddress";
-    public static final String SETTING_DEVICE_HTTP_GATEWAY = "btHttpGateway";
-    public static final String SETTING_DEVICE_USE_ISOTP_FIELDS = "btUseIsotp";
-    public static final String SETTING_DEVICE_USE_BACKGROUND_MODE = "btUseBackgroundMode";
-    // -> Car
-    public static final String SETTING_CAR_MODEL = "carModel";
-    public static final String SETTING_CAR_USE_MILES = "carUseMiles";
-    // -> Security
-    public static final String SETTING_SECURITY_SAFE_MODE = "securitySafeMode";
-    // -> Display
-    public static final String SETTING_DISPLAY_THEME = "displayTheme";
-    public static final String SETTING_DISPLAY_TOAST_LEVEL = "displayToastLevel";
-    public static final String SETTING_DISPLAY_STARTUP_ACTIVITY = "displayStartupActivity";
-    public static final String SETTING_DISPLAY_STARTUP_MENU = "displayStartupMenu";
-    // -> Logging
-    public static final String SETTING_LOGGING_DEBUG_LOG = "loggingDebugLog";
-    public static final String SETTING_LOGGING_FIELDS_LOG = "loggingFieldLog";
-    public static final String SETTING_LOGGING_USE_SD_CARD = "loggingUseSdCard";
-    // -> Info
-    public static final String INFO_APP_VERSION_LABEL = "lblVersionInfo";
-    // -> App
-    public static final String SETTING_APP_OLD_SETTINGS_MIGRATED = "appOldSettingsMigrated";
-    public static final String SETTING_APP_OLD_SETTINGS_VALUES = "appOldSettingsValues";
-    public static final String SETTING_APP_DISCLAIMER_SEEN = "appDisclaimerSeen";
-    public static final String SETTING_APP_VERSION = "appVersion";
-    // -> Actions & buttons
-    public static final String BTN_LOGGING_SETTINGS = "btnLoggingSettings";
-    public static final String BTN_CAN_SEE_SETTINGS = "btnCanSeeSettings";
-    public static final String BTN_CLEAR_CACHE = "btnClearCache";
-    public static final String BTN_CUSTOM_FRAGMENT = "btnCustomFragment";
-
-    // Bluetooth devices types
-    public static final String DEVICE_TYPE_HTTP_GATEWAY = "Http";
-    public static final String DEVICE_TYPE_ELM_327 = "ELM327";
-    public static final String DEVICE_TYPE_CAN_SEE = "CanSee";
-    public static final String DEVICE_TYPE_ELM_HTTP = "ELM327Http";
-    public static final String DEVICE_TYPE_BOB_DUE = "Bob Due";
-    public static final String DEVICE_TYPE_USB = "USB";
-
-    // Bluetooth devices names used to compare settings values
-    public static final String DEVICE_NAME_HTTP_GATEWAY = "http gateway";
-    public static final String DEVICE_NAME_CAN_SEE = "cansee";
-    public static final String DEVICE_NAME_USB = "usb";
-    public static final String DEVICE_TYPE_ELM_WIFI = "ELM327Wifi";
-    public static final String DEVICE_VALUE_WIFI = WifiTransport.ADDRESS_PREFIX + WifiTransport.DEFAULT_HOST + ":" + WifiTransport.DEFAULT_PORT;
-    public static final String DEVICE_VALUE_PAIR_NEW = "PAIR_NEW";
-    public static final String DEVICE_TYPE_ELM_BLE = "ELM327Ble";
-    public static final String DEVICE_VALUE_SCAN_BLE = "SCAN_BLE";
-
-    // Car models
-    public static final CharSequence[] CAR_MODELS_LABELS = {
-            "ZOE Q210 (ZE22)",
-            "ZOE R240 (ZE22)",
-            "ZOE Q90 (ZE40)",
-            "ZOE R90/R110 (ZE40)",
-            "ZOE Ph2 R110/R135 (ZE50)",
-            "DACIA SPRING",
-            "TWINGO 3 Ph2 (unsupported)",
-            "TWIZY (unsupported)"
-    };
-    public static final CharSequence[] CAR_MODELS_VALUES = {
-            String.valueOf(MainActivity.CAR_ZOE_Q210),
-            String.valueOf(MainActivity.CAR_ZOE_R240),
-            String.valueOf(MainActivity.CAR_ZOE_Q90),
-            String.valueOf(MainActivity.CAR_ZOE_R90),
-            String.valueOf(MainActivity.CAR_X10PH2),
-            String.valueOf(MainActivity.CAR_SPRING),
-            String.valueOf(MainActivity.CAR_TWINGO),
-            String.valueOf(MainActivity.CAR_TWIZY)
-    };
-
-    // Display contrast modes
-    public static final CharSequence[] DISPLAY_THEMES_VALUES = {
-            String.valueOf(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM),
-            String.valueOf(AppCompatDelegate.MODE_NIGHT_YES),
-            String.valueOf(AppCompatDelegate.MODE_NIGHT_NO),
-    };
-
-    // Display toast levels
-    public static final CharSequence[] DISPLAY_TOAST_LEVELS_VALUES = {
-            String.valueOf(MainActivity.TOAST_NONE),
-            String.valueOf(MainActivity.TOAST_ELM),
-            String.valueOf(MainActivity.TOAST_ELMCAR),
-    };
-
-    SettingsFragment settingsFragment;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        this.settingsFragment = new SettingsFragment();
-        setContentView(R.layout.activity_settings);
-        SystemUiCompat.applySafeSystemBars(this);
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        this.settingsFragment = SettingsFragment()
+        setContentView(R.layout.activity_settings)
+        SystemUiCompat.applySafeSystemBars(this)
         if (savedInstanceState == null) {
             getSupportFragmentManager()
-                    .beginTransaction()
-                    .replace(R.id.settings_list_main, settingsFragment)
-                    .commit();
+                .beginTransaction()
+                .replace(R.id.settings_list_main, settingsFragment!!)
+                .commit()
         }
-        ActionBar actionBar = getSupportActionBar();
+        val actionBar = getSupportActionBar()
         if (actionBar != null) {
-            actionBar.setDisplayHomeAsUpEnabled(true);
+            actionBar.setDisplayHomeAsUpEnabled(true)
         }
     }
 
-    @Override
-    public void onBackPressed() {
-        settingsFragment.saveSettings();
-        MainActivity.getInstance().handleDarkMode();
-        super.onBackPressed();
+    override fun onBackPressed() {
+        settingsFragment?.saveSettings()
+        MainActivity.getInstance().handleDarkMode()
+        super.onBackPressed()
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
+    override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         // Inflate the menu; this adds items to the action bar if it is present.
-        getMenuInflater().inflate(R.menu.menu_settings, menu);
-        return true;
+        getMenuInflater().inflate(R.menu.menu_settings, menu)
+        return true
     }
 
-    @Override
-    public boolean onOptionsItemSelected(MenuItem item) {
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
         // Handle action bar item clicks here. The action bar will
         // automatically handle clicks on the Home/Up button, so long
         // as you specify a parent activity in AndroidManifest.xml.
-        int id = item.getItemId();
+        val id = item.getItemId()
 
         if (id == android.R.id.home) {
-            settingsFragment.saveSettings();
-            MainActivity.getInstance().handleDarkMode();
-            finish();
-            return true;
+            settingsFragment?.saveSettings()
+            MainActivity.getInstance().handleDarkMode()
+            finish()
+            return true
         } else if (id == R.id.action_cancel) {
-            finish();
-            return true;
+            finish()
+            return true
         }
 
-        return super.onOptionsItemSelected(item);
+        return super.onOptionsItemSelected(item)
     }
 
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
 
         if (requestCode == MainActivity.REQUEST_ENABLE_BT) {
             // Refresh device list for Bluetooth
-            settingsFragment.fillDeviceList();
+            settingsFragment?.fillDeviceList()
         }
 
-        MainActivity.debug("Code = " + requestCode);
+        MainActivity.debug("Code = " + requestCode)
     }
 
-    public static void convertOldSettings(SharedPreferences settings) {
-        // Check if old settings have already been migrated
-        if (settings.getBoolean(SETTING_APP_OLD_SETTINGS_MIGRATED, false)) {
-            return;
-        }
-
-        MainActivity.debug("Migrating old settings...");
-
-        // Get the old settings for future use
-        SharedPreferences.Editor editor = settings.edit();
-        Map<String, ?> oldSettings = settings.getAll();
-        MainActivity.debug("Settings before migration: " + oldSettings.toString());
-
-        // Iterate over all the settings
-        boolean removeSetting;
-        for (Map.Entry<String, ?> entry : oldSettings.entrySet()) {
-            String oldValue = entry.getValue().toString();
-            removeSetting = false;
-            switch (entry.getKey()) {
-                // Map the old setting to the new one
-                case "deviceName":
-                    editor.putString(SETTING_DEVICE_NAME, oldValue);
-                    removeSetting = true;
-                    break;
-                case "gatewayUrl":
-                    editor.putString(SETTING_DEVICE_HTTP_GATEWAY, oldValue);
-                    removeSetting = true;
-                    break;
-                case "startActivity":
-                    editor.putInt(SETTING_DISPLAY_STARTUP_ACTIVITY, StrToIntDefault(oldValue, 0));
-                    removeSetting = true;
-                    break;
-                case "deviceAddress":
-                    editor.putString(SETTING_DEVICE_ADDRESS, oldValue);
-                    removeSetting = true;
-                    break;
-                case "device":
-                    editor.putString(SETTING_DEVICE_TYPE, oldValue);
-                    removeSetting = true;
-                    break;
-                case "car":
-                    short car = MainActivity.CAR_NONE;
-                    switch (oldValue) {
-                        case "None":
-                            car = MainActivity.CAR_NONE;
-                            break;
-                        case "Zoé":
-                        case "ZOE":
-                        case "ZOE Q210":
-                            car = MainActivity.CAR_ZOE_Q210;
-                            break;
-                        case "ZOE R240":
-                            car = MainActivity.CAR_ZOE_R240;
-                            break;
-                        case "ZOE Q90":
-                            car = MainActivity.CAR_ZOE_Q90;
-                            break;
-                        case "ZOE R90":
-                        case "ZOE R90/110":
-                            car = MainActivity.CAR_ZOE_R90;
-                            break;
-                        case "ZOE ZE50":
-                            car = MainActivity.CAR_X10PH2;
-                            break;
-                        case "DACIA SPRING":
-                            car = MainActivity.CAR_SPRING;
-                            break;
-                    }
-                    editor.putInt(SETTING_CAR_MODEL, car);
-                    removeSetting = true;
-                    break;
-                case "optDebugLog":
-                    editor.putBoolean(SETTING_LOGGING_DEBUG_LOG, Boolean.parseBoolean(oldValue));
-                    removeSetting = true;
-                    break;
-                case "optToast":
-                    editor.putInt(SETTING_DISPLAY_TOAST_LEVEL, StrToIntDefault(oldValue, MainActivity.TOAST_ELMCAR));
-                    removeSetting = true;
-                    break;
-                case "optBTBackground":
-                    editor.putBoolean(SETTING_DEVICE_USE_BACKGROUND_MODE, Boolean.parseBoolean(oldValue));
-                    removeSetting = true;
-                    break;
-                case "optSafe":
-                    editor.putBoolean(SETTING_SECURITY_SAFE_MODE, Boolean.parseBoolean(oldValue));
-                    removeSetting = true;
-                    break;
-                case "optMiles":
-                    editor.putBoolean(SETTING_CAR_USE_MILES, Boolean.parseBoolean(oldValue));
-                    removeSetting = true;
-                    break;
-                case "optAltFields":
-                    editor.putBoolean(SETTING_DEVICE_USE_ISOTP_FIELDS, Boolean.parseBoolean(oldValue));
-                    removeSetting = true;
-                    break;
-                case "optFieldLog":
-                    editor.putBoolean(SETTING_LOGGING_FIELDS_LOG, Boolean.parseBoolean(oldValue));
-                    removeSetting = true;
-                    break;
-                case "optDataExport":
-                    editor.putBoolean(SETTING_LOGGING_USE_SD_CARD, Boolean.parseBoolean(oldValue));
-                    removeSetting = true;
-                    break;
-                case "optDark":
-                    editor.putInt(SETTING_DISPLAY_THEME, StrToIntDefault(oldValue, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM));
-                    removeSetting = true;
-                    break;
-                case "disclaimer":
-                    editor.putBoolean(SETTING_APP_DISCLAIMER_SEEN, Boolean.parseBoolean(oldValue));
-                    removeSetting = true;
-                    break;
-                case "startMenu":
-                    editor.putInt(SETTING_DISPLAY_STARTUP_MENU, StrToIntDefault(oldValue, 0));
-                    removeSetting = true;
-                    break;
-            }
-
-            // Remove the old setting if needed
-            if (removeSetting) {
-                editor.remove(entry.getKey());
-            }
-        }
-
-        // Mark old settings as converted
-        editor.putBoolean(SETTING_APP_OLD_SETTINGS_MIGRATED, true);
-
-        // Save settings
-        editor.apply();
-
-        MainActivity.debug("Settings after migration: " + settings.getAll().toString());
-    }
-
-    private static int StrToIntDefault(String s, int defaultValue) {
-        try {
-            return Integer.parseInt(s);
-        } catch (Exception e) {
-            return defaultValue;
-        }
-    }
-
-    public static class SettingsFragment extends PreferenceFragmentCompat {
+    class SettingsFragment : PreferenceFragmentCompat() {
         // Settings object
-        SharedPreferences settings;
+        lateinit var settings: SharedPreferences
 
-        @Override
-        public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
+        override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
             // Load preferences file
-            PreferenceManager preferenceManager = getPreferenceManager();
-            preferenceManager.setSharedPreferencesName(MainActivity.PREFERENCES_FILE);
-            preferenceManager.setSharedPreferencesMode(0);
-            this.settings = preferenceManager.getSharedPreferences();
-            MainActivity.debug(this.settings.toString());
+            val preferenceManager = getPreferenceManager()
+            preferenceManager.setSharedPreferencesName(MainActivity.PREFERENCES_FILE)
+            preferenceManager.setSharedPreferencesMode(0)
+            this.settings = preferenceManager.getSharedPreferences()
+                ?: requireContext().getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
+            MainActivity.debug(this.settings.toString())
 
             // Check for non-migrated settings (from old settings version)
-            if (!this.settings.getBoolean(SettingsActivity.SETTING_APP_OLD_SETTINGS_MIGRATED, false)) {
-                convertOldSettings(settings);
+            if (!this.settings.getBoolean(SETTING_APP_OLD_SETTINGS_MIGRATED, false)) {
+                SettingsActivity.convertOldSettings(settings)
             }
 
             // Load views from settings fragment
-            setPreferencesFromResource(R.xml.fragment_settings_main, rootKey);
+            setPreferencesFromResource(R.xml.fragment_settings_main, rootKey)
 
-            MainActivity.debug("ALL SETTINGS " + this.settings.getAll().toString());
+            MainActivity.debug("ALL SETTINGS " + this.settings.getAll().toString())
 
             // Bind settings fields events
-            bindSettingsEvents();
+            bindSettingsEvents()
 
             // Bind buttons and actions
-            bindActionButtons();
+            bindActionButtons()
 
             // Load settings
-            loadDeviceSettings();
-            loadCarSettings();
-            loadSecuritySettings();
-            loadDisplaySettings();
-            loadInfo();
+            loadDeviceSettings()
+            loadCarSettings()
+            loadSecuritySettings()
+            loadDisplaySettings()
+            loadInfo()
         }
 
         /*
@@ -418,162 +174,161 @@ public class SettingsActivity extends AppCompatActivity {
                     // saveSettings();
                 }
         */
-        private void bindSettingsEvents() {
+        private fun bindSettingsEvents() {
             // On BT device choice
-            findPreference(SETTING_DEVICE_CHOICE).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
-                @Override
-                public boolean onPreferenceChange(Preference preference, Object newValue) {
-                    ListPreference devicesList = (ListPreference) preference;
-                    String choiceValue = newValue.toString();
-                    if (DEVICE_VALUE_PAIR_NEW.equals(choiceValue)) {
+            findPreference<Preference>(SETTING_DEVICE_CHOICE)?.setOnPreferenceChangeListener(object : Preference.OnPreferenceChangeListener {
+                override fun onPreferenceChange(preference: Preference, newValue: Any): Boolean {
+                    val devicesList = preference as ListPreference
+                    val choiceValue = newValue.toString()
+                    if (DEVICE_VALUE_PAIR_NEW == choiceValue) {
                         // pairing is done in the Android Bluetooth settings. The list is
                         // refreshed when the settings are opened again
-                        startActivity(new Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS));
-                        return false;
+                        startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+                        return false
                     }
-                    if (DEVICE_VALUE_SCAN_BLE.equals(choiceValue)) {
+                    if (DEVICE_VALUE_SCAN_BLE == choiceValue) {
                         // BLE dongles are not paired, they are found by a scan
-                        startBleScan();
-                        return false;
+                        startBleScan()
+                        return false
                     }
-                    String choiceLabel = devicesList.getEntries()[devicesList.findIndexOfValue(choiceValue)].toString();
+                    val choiceLabel = devicesList.getEntries()[devicesList.findIndexOfValue(choiceValue)].toString()
 
-                    applyDeviceSettings(choiceLabel, choiceValue, true); // true = user selection
+                    applyDeviceSettings(choiceLabel, choiceValue, true) // true = user selection
 
-                    return true;
+                    return true
                 }
-            });
+            })
 
             // On safe mode check
-            findPreference(SETTING_SECURITY_SAFE_MODE).setOnPreferenceChangeListener(new Preference.OnPreferenceChangeListener() {
-                @Override
-                public boolean onPreferenceChange(Preference preference, Object newValue) {
-                    MainActivity.debug("SAFE MODE VALUE CHANGED" + newValue);
-                    return true;
+            findPreference<Preference>(SETTING_SECURITY_SAFE_MODE)?.setOnPreferenceChangeListener(object : Preference.OnPreferenceChangeListener {
+                override fun onPreferenceChange(preference: Preference, newValue: Any): Boolean {
+                    MainActivity.debug("SAFE MODE VALUE CHANGED" + newValue)
+                    return true
                 }
-            });
-            findPreference(SETTING_SECURITY_SAFE_MODE).setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                @Override
-                public boolean onPreferenceClick(final Preference preference) {
-                    if (!((SwitchPreference) preference).isChecked()) {
+            })
+            findPreference<Preference>(SETTING_SECURITY_SAFE_MODE)?.setOnPreferenceClickListener(object : Preference.OnPreferenceClickListener {
+                override fun onPreferenceClick(preference: Preference): Boolean {
+                    if (!(preference as SwitchPreference).isChecked()) {
                         // set dialog message
-                        String yes = MainActivity.getStringSingle(R.string.prompt_YesIKnow);
-                        String no = MainActivity.getStringSingle(R.string.prompt_NoSecureWay);
+                        var yes: String = MainActivity.getStringSingle(string.prompt_YesIKnow)
+                        var no: String = MainActivity.getStringSingle(string.prompt_NoSecureWay)
 
-                        Display display = getActivity().getWindowManager().getDefaultDisplay();
-                        Point size = new Point();
-                        display.getSize(size);
-                        float width = size.x;
+                        val display = requireActivity().getWindowManager().getDefaultDisplay()
+                        val size = Point()
+                        display.getSize(size)
+                        var width = size.x.toFloat()
                         //int height = size.y;
-                        width = width / getResources().getDisplayMetrics().density * getResources().getDisplayMetrics().scaledDensity;
+                        width = width / getResources().getDisplayMetrics().density * getResources().getDisplayMetrics().scaledDensity
                         if (width <= 480) {
-                            yes = MainActivity.getStringSingle(R.string.default_Yes);
-                            no = MainActivity.getStringSingle(R.string.default_No);
+                            yes = MainActivity.getStringSingle(string.default_Yes)
+                            no = MainActivity.getStringSingle(string.default_No)
                         }
 
-                        final Context context = getActivity();
-                        AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(context);
+                        val context: Context? = getActivity()
+                        val alertDialogBuilder = AlertDialog.Builder(context)
 
                         // set title
-                        alertDialogBuilder.setTitle(R.string.prompt_Attention);
+                        alertDialogBuilder.setTitle(string.prompt_Attention)
 
                         // set dialog message
                         alertDialogBuilder
-                                .setMessage(MainActivity.getStringSingle(R.string.prompt_WarningDriving))
-                                .setCancelable(true)
-                                .setPositiveButton(yes, new DialogInterface.OnClickListener() {
-                                    public void onClick(DialogInterface dialog, int id) {
-                                        // if this button is clicked, close
-                                        // current activity
-                                        setSwitchPreferenceStatus(((SwitchPreference) preference), SETTING_SECURITY_SAFE_MODE, false);
-                                        dialog.cancel();
+                            .setMessage(MainActivity.getStringSingle(string.prompt_WarningDriving))
+                            .setCancelable(true)
+                            .setPositiveButton(yes, object : DialogInterface.OnClickListener {
+                                override fun onClick(dialog: DialogInterface, id: Int) {
+                                    // if this button is clicked, close
+                                    // current activity
+                                    setSwitchPreferenceStatus(preference, SETTING_SECURITY_SAFE_MODE, false)
+                                    dialog.cancel()
+                                }
+                            })
+                            .setNegativeButton(
+                                no,
+                                object : DialogInterface.OnClickListener {
+                                    override fun onClick(dialog: DialogInterface, id: Int) {
+                                        // if this button is clicked, just close
+                                        // the dialog box and do nothing
+                                        setSwitchPreferenceStatus(preference, SETTING_SECURITY_SAFE_MODE, true)
+                                        dialog.cancel()
                                     }
                                 })
-                                .setNegativeButton(no,
-                                        new DialogInterface.OnClickListener() {
-                                            public void onClick(DialogInterface dialog, int id) {
-                                                // if this button is clicked, just close
-                                                // the dialog box and do nothing
-                                                setSwitchPreferenceStatus(((SwitchPreference) preference), SETTING_SECURITY_SAFE_MODE, true);
-                                                dialog.cancel();
-                                            }
-                                        });
 
                         // create alert dialog
-                        AlertDialog alertDialog = alertDialogBuilder.create();
+                        val alertDialog = alertDialogBuilder.create()
 
                         // show it
-                        alertDialog.show();
+                        alertDialog.show()
 
                         // Block the click by default as the actual result is handled by the dialog
-                        return false;
+                        return false
                     }
 
-                    return true;
+                    return true
                 }
-            });
+            })
 
             // On BT background mode check
-            findPreference(SETTING_DEVICE_USE_BACKGROUND_MODE).setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                @Override
-                public boolean onPreferenceClick(final Preference preference) {
-                    if (((SwitchPreference) preference).isChecked()) {
+            findPreference<Preference>(SETTING_DEVICE_USE_BACKGROUND_MODE)?.setOnPreferenceClickListener(object : Preference.OnPreferenceClickListener {
+                override fun onPreferenceClick(preference: Preference): Boolean {
+                    if ((preference as SwitchPreference).isChecked()) {
                         // set dialog message
-                        String yes = MainActivity.getStringSingle(R.string.prompt_YesIKnow);
-                        String no = MainActivity.getStringSingle(R.string.prompt_NoThanks);
+                        var yes: String = MainActivity.getStringSingle(string.prompt_YesIKnow)
+                        var no: String = MainActivity.getStringSingle(string.prompt_NoThanks)
 
-                        Display display = getActivity().getWindowManager().getDefaultDisplay();
-                        Point size = new Point();
-                        display.getSize(size);
-                        float width = size.x;
+                        val display = requireActivity().getWindowManager().getDefaultDisplay()
+                        val size = Point()
+                        display.getSize(size)
+                        var width = size.x.toFloat()
                         //int height = size.y;
-                        width = width / getResources().getDisplayMetrics().scaledDensity;
+                        width = width / getResources().getDisplayMetrics().scaledDensity
                         if (width <= 480) {
-                            yes = MainActivity.getStringSingle(R.string.default_Yes);
-                            no = MainActivity.getStringSingle(R.string.default_No);
+                            yes = MainActivity.getStringSingle(string.default_Yes)
+                            no = MainActivity.getStringSingle(string.default_No)
                         }
 
-                        final Context context = getActivity();
-                        AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(context);
+                        val context: Context? = getActivity()
+                        val alertDialogBuilder = AlertDialog.Builder(context)
 
                         // set title
-                        alertDialogBuilder.setTitle("ATTENTION");
+                        alertDialogBuilder.setTitle("ATTENTION")
 
                         // set dialog message
                         alertDialogBuilder
-                                .setMessage(Html.fromHtml(MainActivity.getStringSingle(R.string.prompt_BluetoothOn)))
-                                .setCancelable(true)
-                                .setPositiveButton(yes, new DialogInterface.OnClickListener() {
-                                    public void onClick(DialogInterface dialog, int id) {
-                                        // if this button is clicked, close
-                                        // current activity
-                                        setSwitchPreferenceStatus(((SwitchPreference) preference), SETTING_DEVICE_USE_BACKGROUND_MODE, true);
-                                        dialog.cancel();
+                            .setMessage(Html.fromHtml(MainActivity.getStringSingle(string.prompt_BluetoothOn)))
+                            .setCancelable(true)
+                            .setPositiveButton(yes, object : DialogInterface.OnClickListener {
+                                override fun onClick(dialog: DialogInterface, id: Int) {
+                                    // if this button is clicked, close
+                                    // current activity
+                                    setSwitchPreferenceStatus(preference, SETTING_DEVICE_USE_BACKGROUND_MODE, true)
+                                    dialog.cancel()
+                                }
+                            })
+                            .setNegativeButton(
+                                no,
+                                object : DialogInterface.OnClickListener {
+                                    override fun onClick(dialog: DialogInterface, id: Int) {
+                                        // if this button is clicked, just close
+                                        // the dialog box and do nothing
+                                        setSwitchPreferenceStatus(preference, SETTING_DEVICE_USE_BACKGROUND_MODE, false)
+                                        dialog.cancel()
                                     }
                                 })
-                                .setNegativeButton(no,
-                                        new DialogInterface.OnClickListener() {
-                                            public void onClick(DialogInterface dialog, int id) {
-                                                // if this button is clicked, just close
-                                                // the dialog box and do nothing
-                                                setSwitchPreferenceStatus(((SwitchPreference) preference), SETTING_DEVICE_USE_BACKGROUND_MODE, false);
-                                                dialog.cancel();
-                                            }
-                                        });
 
                         // create alert dialog
-                        AlertDialog alertDialog = alertDialogBuilder.create();
+                        val alertDialog = alertDialogBuilder.create()
 
                         // show it
-                        alertDialog.show();
+                        alertDialog.show()
 
                         // Block the click by default as the actual result is handled by the dialog
-                        return false;
+                        return false
                     }
 
-                    return true;
+                    return true
                 }
-            });
+            })
+
             /*
             findPreference(SETTING_LOGGING_USE_SD_CARD).setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
                 @Override
@@ -614,732 +369,976 @@ public class SettingsActivity extends AppCompatActivity {
             });*/
 
             // On debug log check
-            findPreference(SETTING_LOGGING_DEBUG_LOG).setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                @Override
-                public boolean onPreferenceClick(final Preference preference) {
+            findPreference<Preference>(SETTING_LOGGING_DEBUG_LOG)?.setOnPreferenceClickListener(object : Preference.OnPreferenceClickListener {
+                override fun onPreferenceClick(preference: Preference): Boolean {
                     // add code here to check external SDcard is avail, writeable and has sufficient space
-                    final boolean sdcardCheck = Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState()); // check for space later
+                    val sdcardCheck = Environment.MEDIA_MOUNTED == Environment.getExternalStorageState() // check for space later
                     if (!sdcardCheck) {
-                        final Context context = getActivity();
-                        AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(context);
+                        val context: Context? = getActivity()
+                        val alertDialogBuilder = AlertDialog.Builder(context)
 
                         // set title
-                        alertDialogBuilder.setTitle(R.string.prompt_Sorry);
+                        alertDialogBuilder.setTitle(string.prompt_Sorry)
 
                         // set dialog message
                         alertDialogBuilder
-                                .setMessage(Html.fromHtml(MainActivity.getStringSingle(R.string.prompt_NoSd)))
-                                .setCancelable(true)
-                                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
-                                    public void onClick(DialogInterface dialog, int id) {
-                                        // if this button is clicked, close
-                                        // current activity
-                                        setSwitchPreferenceStatus(((SwitchPreference) preference), SETTING_LOGGING_DEBUG_LOG, false);
-                                        dialog.cancel();
-                                    }
-                                });
+                            .setMessage(Html.fromHtml(MainActivity.getStringSingle(string.prompt_NoSd)))
+                            .setCancelable(true)
+                            .setPositiveButton("OK", object : DialogInterface.OnClickListener {
+                                override fun onClick(dialog: DialogInterface, id: Int) {
+                                    // if this button is clicked, close
+                                    // current activity
+                                    setSwitchPreferenceStatus(((preference as androidx.preference.SwitchPreference?)!!), SETTING_LOGGING_DEBUG_LOG, false)
+                                    dialog.cancel()
+                                }
+                            })
 
                         // create alert dialog
-                        AlertDialog alertDialog = alertDialogBuilder.create();
+                        val alertDialog = alertDialogBuilder.create()
 
                         // show it
-                        alertDialog.show();
+                        alertDialog.show()
 
-                        return false;
+                        return false
                     }
 
-                    return true;
+                    return true
                 }
-            });
+            })
 
             // On debug fields check
-            findPreference(SETTING_LOGGING_FIELDS_LOG).setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                @Override
-                public boolean onPreferenceClick(final Preference preference) {
+            findPreference<Preference>(SETTING_LOGGING_FIELDS_LOG)?.setOnPreferenceClickListener(object : Preference.OnPreferenceClickListener {
+                override fun onPreferenceClick(preference: Preference): Boolean {
                     // add code here to check external SDcard is avail, writeable and has sufficient space
-                    final boolean sdcardCheck = Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState()); // check for space later
+                    val sdcardCheck = Environment.MEDIA_MOUNTED == Environment.getExternalStorageState() // check for space later
                     if (!sdcardCheck) {
-                        final Context context = getActivity();
-                        AlertDialog.Builder alertDialogBuilder = new AlertDialog.Builder(context);
+                        val context: Context? = getActivity()
+                        val alertDialogBuilder = AlertDialog.Builder(context)
 
                         // set title
-                        alertDialogBuilder.setTitle(R.string.prompt_Sorry);
+                        alertDialogBuilder.setTitle(string.prompt_Sorry)
 
                         // set dialog message
                         alertDialogBuilder
-                                .setMessage(Html.fromHtml(MainActivity.getStringSingle(R.string.prompt_NoSd)))
-                                .setCancelable(true)
-                                .setPositiveButton("OK", new DialogInterface.OnClickListener() {
-                                    public void onClick(DialogInterface dialog, int id) {
-                                        // if this button is clicked, close
-                                        // current activity
-                                        setSwitchPreferenceStatus(((SwitchPreference) preference), SETTING_LOGGING_FIELDS_LOG, false);
-                                        dialog.cancel();
-                                    }
-                                });
+                            .setMessage(Html.fromHtml(MainActivity.getStringSingle(string.prompt_NoSd)))
+                            .setCancelable(true)
+                            .setPositiveButton("OK", object : DialogInterface.OnClickListener {
+                                override fun onClick(dialog: DialogInterface, id: Int) {
+                                    // if this button is clicked, close
+                                    // current activity
+                                    setSwitchPreferenceStatus(((preference as androidx.preference.SwitchPreference?)!!), SETTING_LOGGING_FIELDS_LOG, false)
+                                    dialog.cancel()
+                                }
+                            })
 
                         // create alert dialog
-                        AlertDialog alertDialog = alertDialogBuilder.create();
+                        val alertDialog = alertDialogBuilder.create()
 
                         // show it
-                        alertDialog.show();
+                        alertDialog.show()
 
-                        return false;
+                        return false
                     }
 
-                    return true;
+                    return true
                 }
-            });
+            })
         }
 
-        private void loadDeviceSettings() {
+        private fun loadDeviceSettings() {
             // Device address
-            EditTextPreference deviceAddress = (EditTextPreference) findPreference(SETTING_DEVICE_ADDRESS);
-            deviceAddress.setText(settings.getString(SETTING_DEVICE_ADDRESS, ""));
+            val deviceAddress = findPreference<Preference?>(SETTING_DEVICE_ADDRESS) as EditTextPreference?
+            deviceAddress?.setText(settings.getString(SETTING_DEVICE_ADDRESS, ""))
 
             // Device type
-            ListPreference deviceType = (ListPreference) findPreference(SETTING_DEVICE_TYPE);
-            deviceType.setValue(settings.getString(SETTING_DEVICE_TYPE, DEVICE_TYPE_ELM_327));
+            val deviceType = findPreference<Preference?>(SETTING_DEVICE_TYPE) as ListPreference?
+            deviceType?.setValue(settings.getString(SETTING_DEVICE_TYPE, DEVICE_TYPE_ELM_327))
 
             // Use ISOTP
-            SwitchPreference btUseIsotp = (SwitchPreference) findPreference(SETTING_DEVICE_USE_ISOTP_FIELDS);
-            btUseIsotp.setChecked(settings.getBoolean(SETTING_DEVICE_USE_ISOTP_FIELDS, false));
+            val btUseIsotp = findPreference<Preference?>(SETTING_DEVICE_USE_ISOTP_FIELDS) as SwitchPreference?
+            btUseIsotp?.setChecked(settings.getBoolean(SETTING_DEVICE_USE_ISOTP_FIELDS, false))
 
             // Use background mode
-            SwitchPreference btUseBackground = (SwitchPreference) findPreference(SETTING_DEVICE_USE_BACKGROUND_MODE);
-            btUseBackground.setChecked(settings.getBoolean(SETTING_DEVICE_USE_BACKGROUND_MODE, false));
+            val btUseBackground = findPreference<Preference?>(SETTING_DEVICE_USE_BACKGROUND_MODE) as SwitchPreference?
+            btUseBackground?.setChecked(settings.getBoolean(SETTING_DEVICE_USE_BACKGROUND_MODE, false))
 
             // Device choice: load devices list
-            ListPreference devicesList = findPreference(SETTING_DEVICE_CHOICE);
-            tryTofillDeviceList();
-            String deviceAddressValue = settings.getString(SETTING_DEVICE_ADDRESS, "");
-            String deviceNameValue = settings.getString(SETTING_DEVICE_NAME, "");
-            String deviceTypeValue = settings.getString(SETTING_DEVICE_TYPE, "");
+            val devicesList = findPreference<ListPreference?>(SETTING_DEVICE_CHOICE)
+            tryTofillDeviceList()
+            val deviceAddressValue: String = settings.getString(SETTING_DEVICE_ADDRESS, "") ?: ""
+            val deviceNameValue: String = settings.getString(SETTING_DEVICE_NAME, "") ?: ""
+            val deviceTypeValue: String = settings.getString(SETTING_DEVICE_TYPE, "") ?: ""
 
-            if (deviceNameValue.toLowerCase().startsWith(DEVICE_NAME_HTTP_GATEWAY)) {
-                devicesList.setValue(DEVICE_TYPE_HTTP_GATEWAY);
+            if (deviceNameValue.lowercase(Locale.getDefault()).startsWith(DEVICE_NAME_HTTP_GATEWAY)) {
+                devicesList?.setValue(DEVICE_TYPE_HTTP_GATEWAY)
                 //deviceAddressValue = settings.getString(SETTING_DEVICE_HTTP_GATEWAY, "");
-            } else if (deviceTypeValue.equals(DEVICE_TYPE_ELM_WIFI) || deviceAddressValue.startsWith(WifiTransport.ADDRESS_PREFIX)) {
-                devicesList.setValue(DEVICE_VALUE_WIFI);
-            } else if (deviceTypeValue.equals(DEVICE_TYPE_USB) || deviceAddressValue.startsWith("USB:")) {
+            } else if (deviceTypeValue == DEVICE_TYPE_ELM_WIFI || deviceAddressValue.startsWith(WifiTransport.ADDRESS_PREFIX)) {
+                devicesList?.setValue(DEVICE_VALUE_WIFI)
+            } else if (deviceTypeValue == DEVICE_TYPE_USB || deviceAddressValue.startsWith("USB:")) {
                 // USB device selected - set the value to the stored USB device identifier
-                devicesList.setValue(deviceAddressValue);
+                devicesList?.setValue(deviceAddressValue)
             } else if (deviceAddressValue.isEmpty()) {
-                devicesList.setValueIndex(0);
+                devicesList?.setValueIndex(0)
             } else {
-                devicesList.setValue(deviceAddressValue);
+                devicesList?.setValue(deviceAddressValue)
             }
 
             // Propagate device settings to other fields (false = not user selection, don't open USB list)
             applyDeviceSettings(
-                    settings.getString(SETTING_DEVICE_NAME, ""),
-                    deviceAddressValue,
-                    false
-            );
+                settings.getString(SETTING_DEVICE_NAME, "") ?: "",
+                deviceAddressValue,
+                false
+            )
         }
 
-        private void loadCarSettings() {
+        private fun loadCarSettings() {
             // Car model
-            ListPreference carModel = (ListPreference) findPreference(SETTING_CAR_MODEL);
-            carModel.setEntryValues(CAR_MODELS_VALUES);
-            carModel.setEntries(CAR_MODELS_LABELS);
-            carModel.setValue(String.valueOf(settings.getInt(SETTING_CAR_MODEL, MainActivity.CAR_ZOE_Q210)));
+            val carModel = findPreference<Preference?>(SETTING_CAR_MODEL) as ListPreference?
+            carModel?.setEntryValues(CAR_MODELS_VALUES)
+            carModel?.setEntries(CAR_MODELS_LABELS)
+            carModel?.setValue(settings.getInt(SETTING_CAR_MODEL, MainActivity.CAR_ZOE_Q210.toInt()).toString())
         }
 
-        private void loadSecuritySettings() {
+        private fun loadSecuritySettings() {
             // Nothing for now
         }
 
-        private void loadDisplaySettings() {
+        private fun loadDisplaySettings() {
             // Display theme
-            ListPreference theme = (ListPreference) findPreference(SETTING_DISPLAY_THEME);
-            theme.setEntryValues(DISPLAY_THEMES_VALUES);
-            theme.setValue(String.valueOf(settings.getInt(SETTING_DISPLAY_THEME, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)));
+            val theme = findPreference<Preference?>(SETTING_DISPLAY_THEME) as ListPreference?
+            theme?.setEntryValues(DISPLAY_THEMES_VALUES)
+            theme?.setValue(settings.getInt(SETTING_DISPLAY_THEME, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM).toString())
 
             // Display toast level
-            ListPreference toastLevel = (ListPreference) findPreference(SETTING_DISPLAY_TOAST_LEVEL);
-            toastLevel.setEntryValues(DISPLAY_TOAST_LEVELS_VALUES);
-            toastLevel.setValue(String.valueOf(settings.getInt(SETTING_DISPLAY_TOAST_LEVEL, MainActivity.TOAST_NONE)));
+            val toastLevel = findPreference<Preference?>(SETTING_DISPLAY_TOAST_LEVEL) as ListPreference?
+            toastLevel?.setEntryValues(DISPLAY_TOAST_LEVELS_VALUES)
+            toastLevel?.setValue(settings.getInt(SETTING_DISPLAY_TOAST_LEVEL, MainActivity.TOAST_NONE.toInt()).toString())
 
             // Startup activity
-            fillStartupActivityList();
+            fillStartupActivityList()
         }
 
-        private void loadLoggingSettings() {
+        private fun loadLoggingSettings() {
             // Nothing for now
         }
 
-        private void loadInfo() {
+        private fun loadInfo() {
             // Display build version
-            EditTextPreference versionInfo = findPreference(INFO_APP_VERSION_LABEL);
+            val versionInfo = findPreference<EditTextPreference?>(INFO_APP_VERSION_LABEL)
 
             try {
                 // Gradle reuses the configured TIMESTAMP across local builds, so for debug builds
                 // the install time tells better which build is running
-                long buildTime = BuildConfig.DEBUG
-                        ? requireContext().getPackageManager().getPackageInfo(requireContext().getPackageName(), 0).lastUpdateTime
-                        : BuildConfig.TIMESTAMP;
-                Date buildDate = new Date(buildTime);
-                SimpleDateFormat sdf = new SimpleDateFormat(MainActivity.getStringSingle(R.string.format_YMDHM), Locale.getDefault());
-                String version = MainActivity.getStringSingle(R.string.version) + BuildConfig.VERSION_NAME + " (" + BuildConfig.BUILD_TYPE + "-" + BuildConfig.BRANCH + ") " + MainActivity.getStringSingle(R.string.build) + sdf.format(buildDate);
-                versionInfo.setTitle(version);
-            } catch (Exception e) {
-                Crashlytics.logException(e);
+                val buildTime = if (BuildConfig.DEBUG)
+                    requireContext().getPackageManager().getPackageInfo(requireContext().getPackageName(), 0).lastUpdateTime
+                else
+                    BuildConfig.TIMESTAMP
+                val buildDate = Date(buildTime)
+                val sdf = SimpleDateFormat(MainActivity.getStringSingle(string.format_YMDHM), Locale.getDefault())
+                val version: String =
+                    MainActivity.getStringSingle(string.version) + BuildConfig.VERSION_NAME + " (" + BuildConfig.BUILD_TYPE + "-" + BuildConfig.BRANCH + ") " + MainActivity.getStringSingle(
+                        string.build
+                    ) + sdf.format(buildDate)
+                versionInfo?.setTitle(version)
+            } catch (e: Exception) {
+                Crashlytics.logException(e)
             }
         }
 
-        private void saveCarSettings(SharedPreferences.Editor editor) {
+        private fun saveCarSettings(editor: SharedPreferences.Editor) {
             // Car model
-            editor.putInt(SETTING_CAR_MODEL, Integer.parseInt(((ListPreference) findPreference(SETTING_CAR_MODEL)).getValue()));
+            editor.putInt(SETTING_CAR_MODEL, (findPreference<Preference?>(SETTING_CAR_MODEL) as ListPreference).getValue().toInt())
         }
 
-        private void saveDisplaySettings(SharedPreferences.Editor editor) {
+        private fun saveDisplaySettings(editor: SharedPreferences.Editor) {
             // Display theme
-            editor.putInt(SETTING_DISPLAY_THEME, Integer.parseInt(((ListPreference) findPreference(SETTING_DISPLAY_THEME)).getValue()));
+            editor.putInt(SETTING_DISPLAY_THEME, (findPreference<Preference?>(SETTING_DISPLAY_THEME) as ListPreference).getValue().toInt())
 
             // Display toast level
-            editor.putInt(SETTING_DISPLAY_TOAST_LEVEL, Integer.parseInt(((ListPreference) findPreference(SETTING_DISPLAY_TOAST_LEVEL)).getValue()));
+            editor.putInt(SETTING_DISPLAY_TOAST_LEVEL, (findPreference<Preference?>(SETTING_DISPLAY_TOAST_LEVEL) as ListPreference).getValue().toInt())
 
             // Startup activity or menu
-            ListPreference activitiesList = (ListPreference) findPreference(SETTING_DISPLAY_STARTUP_ACTIVITY);
-            String startupChoice = activitiesList.getValue();
+            val activitiesList = findPreference<Preference?>(SETTING_DISPLAY_STARTUP_ACTIVITY) as ListPreference?
+            val startupChoice = activitiesList!!.getValue()
             if (startupChoice.startsWith("m")) {
-                editor.remove(SETTING_DISPLAY_STARTUP_ACTIVITY);
-                editor.putInt(SETTING_DISPLAY_STARTUP_MENU, Integer.parseInt(startupChoice.substring(1)));
+                editor.remove(SETTING_DISPLAY_STARTUP_ACTIVITY)
+                editor.putInt(SETTING_DISPLAY_STARTUP_MENU, startupChoice.substring(1).toInt())
             } else {
                 // Find the menu corresponding to the selected activity to add it as parent
-                boolean menuFound = false;
-                for (String menu : new String[]{"MAIN", "TECHNICAL", "EXPERIMENTAL", "CUSTOM"}) {
-                    int[] activityCategory;
+                var menuFound = false
+                for (menu in arrayOf<String>("MAIN", "TECHNICAL", "EXPERIMENTAL", "CUSTOM")) {
+                    val activityCategory: IntArray?
                     try {
-                        activityCategory = (int[]) ActivityRegistry.class.getField("ACTIVITIES_" + menu).get(null);
-                    } catch (NoSuchFieldException | IllegalAccessException e) {
+                        activityCategory = ActivityRegistry::class.java.getField("ACTIVITIES_" + menu).get(null) as IntArray?
+                    } catch (e: NoSuchFieldException) {
                         // If the activity group is not found, go to the next
-                        continue;
+                        continue
+                    } catch (e: IllegalAccessException) {
+                        continue
                     }
-                    for (int activity : activityCategory) {
-                        if (activity == Integer.parseInt(startupChoice)) {
-                            menuFound = true;
+                    for (activity in activityCategory!!) {
+                        if (activity == startupChoice.toInt()) {
+                            menuFound = true
                             try {
-                                editor.putInt(SETTING_DISPLAY_STARTUP_MENU, (Integer) MainActivity.class.getField("MENU_" + menu).get(null));
-                            } catch (IllegalAccessException | NoSuchFieldException e) {
+                                editor.putInt(SETTING_DISPLAY_STARTUP_MENU, (MainActivity::class.java.getField("MENU_" + menu).get(null) as Int?)!!)
+                            } catch (e: IllegalAccessException) {
                                 // Fail silently
+                            } catch (e: NoSuchFieldException) {
                             }
                         }
                     }
                 }
 
                 if (!menuFound) {
-                    editor.remove(SETTING_DISPLAY_STARTUP_MENU);
+                    editor.remove(SETTING_DISPLAY_STARTUP_MENU)
                 }
-                editor.putInt(SETTING_DISPLAY_STARTUP_ACTIVITY, Integer.parseInt(startupChoice));
+                editor.putInt(SETTING_DISPLAY_STARTUP_ACTIVITY, startupChoice.toInt())
             }
         }
 
-        private void bindActionButtons() {
+        private fun bindActionButtons() {
             // CanSee settings
-            Preference btnCanSeeSettings = findPreference(BTN_CAN_SEE_SETTINGS);
-            btnCanSeeSettings.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                @Override
-                public boolean onPreferenceClick(Preference preference) {
-                    Intent intent = new Intent(getActivity(), CanSeeActivity.class);
-                    startActivityForResult(intent, 4);
+            val btnCanSeeSettings = findPreference<Preference?>(BTN_CAN_SEE_SETTINGS)
+            btnCanSeeSettings?.setOnPreferenceClickListener(object : Preference.OnPreferenceClickListener {
+                override fun onPreferenceClick(preference: Preference): Boolean {
+                    val intent = Intent(getActivity(), CanSeeActivity::class.java)
+                    startActivityForResult(intent, 4)
 
-                    return true;
+                    return true
                 }
-            });
+            })
 
             // Log settings
-            Preference btnLoggingSettings = findPreference(BTN_LOGGING_SETTINGS);
-            btnLoggingSettings.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                @Override
-                public boolean onPreferenceClick(Preference preference) {
-                    Intent intent = new Intent(getActivity(), LoggingActivity.class);
-                    startActivityForResult(intent, 4);
+            val btnLoggingSettings = findPreference<Preference?>(BTN_LOGGING_SETTINGS)
+            btnLoggingSettings?.setOnPreferenceClickListener(object : Preference.OnPreferenceClickListener {
+                override fun onPreferenceClick(preference: Preference): Boolean {
+                    val intent = Intent(getActivity(), LoggingActivity::class.java)
+                    startActivityForResult(intent, 4)
 
-                    return true;
+                    return true
                 }
-            });
+            })
 
             // Clear cached data
-            Preference btnClearCache = findPreference(BTN_CLEAR_CACHE);
-            btnClearCache.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                @Override
-                public boolean onPreferenceClick(Preference preference) {
+            val btnClearCache = findPreference<Preference?>(BTN_CLEAR_CACHE)
+            btnClearCache?.setOnPreferenceClickListener(object : Preference.OnPreferenceClickListener {
+                override fun onPreferenceClick(preference: Preference): Boolean {
                     // Clear settings
-                    SharedPreferences.Editor editor = settings.edit();
-                    editor.clear();
-                    editor.apply();
+                    val editor = settings.edit()
+                    editor.clear()
+                    editor.apply()
 
                     // Clear data file
-                    PreferenceManager preferenceManager = getPreferenceManager();
-                    preferenceManager.setSharedPreferencesName(MainActivity.DATA_FILE);
-                    preferenceManager.setSharedPreferencesMode(0);
-                    SharedPreferences dataSettings = preferenceManager.getSharedPreferences();
-                    dataSettings.edit().clear().apply();
+                    val preferenceManager = getPreferenceManager()
+                    preferenceManager.setSharedPreferencesName(MainActivity.DATA_FILE)
+                    preferenceManager.setSharedPreferencesMode(0)
+                    val dataSettings = preferenceManager.getSharedPreferences()
+                    dataSettings?.edit()?.clear()?.apply()
 
                     // Clear database
-                    CanzeDataSource cds = CanzeDataSource.getInstance();
-                    if (cds != null) CanzeDataSource.getInstance().clear();
+                    val cds = CanzeDataSource.instance
+                    if (cds != null) CanzeDataSource.instance?.clear()
 
-                    MainActivity.fields.clearAllFields();
-                    MainActivity.toast(MainActivity.TOAST_NONE, R.string.toast_CacheCleared);
+                    MainActivity.fields.clearAllFields()
+                    MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.toast_CacheCleared)
 
-                    return true;
+                    return true
                 }
-            });
+            })
 
             // Configure custom fragment
-            Preference btnCustomFragment = findPreference(BTN_CUSTOM_FRAGMENT);
-            btnCustomFragment.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                @Override
-                public boolean onPreferenceClick(Preference preference) {
-                    Intent i = new Intent(getActivity(), SettingsCustomActivity.class);
-                    startActivity(i);
+            val btnCustomFragment = findPreference<Preference?>(BTN_CUSTOM_FRAGMENT)
+            btnCustomFragment?.setOnPreferenceClickListener(object : Preference.OnPreferenceClickListener {
+                override fun onPreferenceClick(preference: Preference): Boolean {
+                    val i = Intent(getActivity(), SettingsCustomActivity::class.java)
+                    startActivity(i)
 
-                    return true;
+                    return true
                 }
-            });
+            })
         }
 
-        private void applyDeviceSettings(String choiceLabel, String choiceValue) {
-            applyDeviceSettings(choiceLabel, choiceValue, false);
-        }
-
-        private void applyDeviceSettings(String choiceLabel, String choiceValue, boolean isUserSelection) {
-            EditTextPreference deviceAddress = (EditTextPreference) findPreference(SETTING_DEVICE_ADDRESS);
-            ListPreference deviceType = (ListPreference) findPreference(SETTING_DEVICE_TYPE);
-            SwitchPreference useIsotp = (SwitchPreference) findPreference(SETTING_DEVICE_USE_ISOTP_FIELDS);
+        private fun applyDeviceSettings(choiceLabel: String, choiceValue: String, isUserSelection: Boolean = false) {
+            val deviceAddress = findPreference<Preference?>(SETTING_DEVICE_ADDRESS) as EditTextPreference?
+            val deviceType = findPreference<Preference?>(SETTING_DEVICE_TYPE) as ListPreference?
+            val useIsotp = findPreference<Preference?>(SETTING_DEVICE_USE_ISOTP_FIELDS) as SwitchPreference?
 
             // Set fields depending on the detected dongle type
-            if (choiceLabel.toLowerCase().startsWith(DEVICE_NAME_HTTP_GATEWAY)) {
+            if (choiceLabel.lowercase(Locale.getDefault()).startsWith(DEVICE_NAME_HTTP_GATEWAY)) {
                 // Enable manual address selection
-                deviceAddress.setEnabled(true);
+                deviceAddress?.setEnabled(true)
                 // Set gateway address
-                deviceAddress.setText(settings.getString(SETTING_DEVICE_HTTP_GATEWAY, ""));
+                deviceAddress?.setText(settings.getString(SETTING_DEVICE_HTTP_GATEWAY, ""))
                 // Set device type and disable field
-                deviceType.setValue(DEVICE_TYPE_HTTP_GATEWAY);
-                deviceType.setEnabled(false);
+                deviceType?.setValue(DEVICE_TYPE_HTTP_GATEWAY)
+                deviceType?.setEnabled(false)
             } else if (choiceValue.startsWith(WifiTransport.ADDRESS_PREFIX)
-                    || (!isUserSelection && DEVICE_TYPE_ELM_WIFI.equals(settings.getString(SETTING_DEVICE_TYPE, "")))) {
+                || (!isUserSelection && DEVICE_TYPE_ELM_WIFI == settings.getString(SETTING_DEVICE_TYPE, ""))
+            ) {
                 // WiFi dongle selected. Keep an address the user has entered before
-                String storedAddress = settings.getString(SETTING_DEVICE_ADDRESS, "");
-                boolean storedIsWifi = DEVICE_TYPE_ELM_WIFI.equals(settings.getString(SETTING_DEVICE_TYPE, ""));
-                String address = storedIsWifi && !storedAddress.isEmpty() ? storedAddress : choiceValue;
+                val storedAddress: String = settings.getString(SETTING_DEVICE_ADDRESS, "") ?: ""
+                val storedIsWifi = DEVICE_TYPE_ELM_WIFI == settings.getString(SETTING_DEVICE_TYPE, "")
+                val address = if (storedIsWifi && !storedAddress.isEmpty()) storedAddress else choiceValue
 
-                deviceAddress.setText(address);
-                deviceAddress.setEnabled(true);
-                deviceType.setValue(DEVICE_TYPE_ELM_WIFI);
-                deviceType.setEnabled(false);
-                useIsotp.setChecked(true);
+                deviceAddress?.setText(address)
+                deviceAddress?.setEnabled(true)
+                deviceType?.setValue(DEVICE_TYPE_ELM_WIFI)
+                deviceType?.setEnabled(false)
+                useIsotp?.setChecked(true)
 
                 if (isUserSelection) {
-                    SharedPreferences.Editor editor = settings.edit();
-                    editor.putString(SETTING_DEVICE_NAME, choiceLabel);
-                    editor.putString(SETTING_DEVICE_ADDRESS, address);
-                    editor.putString(SETTING_DEVICE_TYPE, DEVICE_TYPE_ELM_WIFI);
-                    editor.apply();
+                    val editor = settings.edit()
+                    editor.putString(SETTING_DEVICE_NAME, choiceLabel)
+                    editor.putString(SETTING_DEVICE_ADDRESS, address)
+                    editor.putString(SETTING_DEVICE_TYPE, DEVICE_TYPE_ELM_WIFI)
+                    editor.apply()
                 }
             } else if (choiceValue.startsWith(BleTransport.ADDRESS_PREFIX)) {
                 // BLE dongle selected
-                deviceAddress.setText(choiceValue);
-                deviceAddress.setEnabled(false);
-                deviceType.setValue(DEVICE_TYPE_ELM_BLE);
-                deviceType.setEnabled(false);
-                useIsotp.setChecked(true);
+                deviceAddress?.setText(choiceValue)
+                deviceAddress?.setEnabled(false)
+                deviceType?.setValue(DEVICE_TYPE_ELM_BLE)
+                deviceType?.setEnabled(false)
+                useIsotp?.setChecked(true)
 
                 if (isUserSelection) {
-                    SharedPreferences.Editor editor = settings.edit();
-                    editor.putString(SETTING_DEVICE_NAME, choiceLabel);
-                    editor.putString(SETTING_DEVICE_ADDRESS, choiceValue);
-                    editor.putString(SETTING_DEVICE_TYPE, DEVICE_TYPE_ELM_BLE);
-                    editor.apply();
+                    val editor = settings.edit()
+                    editor.putString(SETTING_DEVICE_NAME, choiceLabel)
+                    editor.putString(SETTING_DEVICE_ADDRESS, choiceValue)
+                    editor.putString(SETTING_DEVICE_TYPE, DEVICE_TYPE_ELM_BLE)
+                    editor.apply()
                 }
             } else if (choiceValue.startsWith("USB:")) {
                 // USB device selected
-                MainActivity.debug("USB device selected: " + choiceLabel + " (" + choiceValue + ")");
+                MainActivity.debug("USB device selected: " + choiceLabel + " (" + choiceValue + ")")
 
                 // Set UI fields (setText persists the value, so it must be the address, not the label)
-                deviceAddress.setText(choiceValue);
-                deviceAddress.setEnabled(false);
-                deviceType.setValue(DEVICE_TYPE_USB);
-                deviceType.setEnabled(false);
-                useIsotp.setChecked(true);
+                deviceAddress?.setText(choiceValue)
+                deviceAddress?.setEnabled(false)
+                deviceType?.setValue(DEVICE_TYPE_USB)
+                deviceType?.setEnabled(false)
+                useIsotp?.setChecked(true)
 
                 // Save device info to preferences
                 if (isUserSelection) {
-                    SharedPreferences.Editor editor = settings.edit();
-                    editor.putString(SETTING_DEVICE_NAME, choiceLabel);
-                    editor.putString(SETTING_DEVICE_ADDRESS, choiceValue);
-                    editor.putString(SETTING_DEVICE_TYPE, DEVICE_TYPE_USB);
-                    editor.apply();
+                    val editor = settings.edit()
+                    editor.putString(SETTING_DEVICE_NAME, choiceLabel)
+                    editor.putString(SETTING_DEVICE_ADDRESS, choiceValue)
+                    editor.putString(SETTING_DEVICE_TYPE, DEVICE_TYPE_USB)
+                    editor.apply()
                 }
-            } else if (choiceLabel.toLowerCase().startsWith(DEVICE_NAME_CAN_SEE)) {
+            } else if (choiceLabel.lowercase(Locale.getDefault()).startsWith(DEVICE_NAME_CAN_SEE)) {
                 // Set device address
-                deviceAddress.setText(choiceValue);
+                deviceAddress?.setText(choiceValue)
                 // Disable manual address selection
-                deviceAddress.setEnabled(false);
+                deviceAddress?.setEnabled(false)
                 // Set device type and disable field
-                deviceType.setValue(DEVICE_TYPE_CAN_SEE);
-                deviceType.setEnabled(false);
+                deviceType?.setValue(DEVICE_TYPE_CAN_SEE)
+                deviceType?.setEnabled(false)
                 // Set ISOTP to false
-                useIsotp.setChecked(false);
+                useIsotp?.setChecked(false)
             } else {
                 // Set device address
-                deviceAddress.setText(choiceValue);
+                deviceAddress?.setText(choiceValue)
                 // Disable manual address selection
-                deviceAddress.setEnabled(false);
+                deviceAddress?.setEnabled(false)
                 // Set device type to ELM by default and disable field
-                deviceType.setValue(DEVICE_TYPE_ELM_327);
-                deviceType.setEnabled(false);
+                deviceType?.setValue(DEVICE_TYPE_ELM_327)
+                deviceType?.setEnabled(false)
                 // Set ISOTP to true
-                useIsotp.setChecked(true);
+                useIsotp?.setChecked(true)
             }
         }
 
-        private void tryTofillDeviceList() {
+        private fun tryTofillDeviceList() {
             // get the bluetooth adapter
-            BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+            val bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
             if (bluetoothAdapter == null) {
-                MainActivity.toast(MainActivity.TOAST_NONE, R.string.toast_NoBluetooth);
+                MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.toast_NoBluetooth)
             } else {
                 if (!bluetoothAdapter.isEnabled()) {
                     // launch the system activity
-                    Intent enableBtIntent = new Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE);
-                    startActivityForResult(enableBtIntent, MainActivity.REQUEST_ENABLE_BT);
+                    val enableBtIntent = Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)
+                    startActivityForResult(enableBtIntent, MainActivity.REQUEST_ENABLE_BT)
                 }
             }
-            fillDeviceList(); // if no BT, still allow the http devices
+            fillDeviceList() // if no BT, still allow the http devices
         }
 
-        private static final int REQUEST_BLE_SCAN_PERMISSIONS = 201;
-        private static final long BLE_SCAN_DURATION = 15000;
-
-        private String[] bleScanPermissions() {
-            return Build.VERSION.SDK_INT > Build.VERSION_CODES.R
-                    ? new String[]{Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT}
-                    : new String[]{Manifest.permission.ACCESS_FINE_LOCATION};
+        private fun bleScanPermissions(): Array<String> {
+            return if (Build.VERSION.SDK_INT > Build.VERSION_CODES.R)
+                arrayOf<String>(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+            else
+                arrayOf<String>(Manifest.permission.ACCESS_FINE_LOCATION)
         }
 
-        @Override
-        @SuppressWarnings("deprecation")
-        public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-            super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-            if (requestCode != REQUEST_BLE_SCAN_PERMISSIONS) return;
-            for (int result : grantResults) {
+        @Suppress("deprecation")
+        override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String?>, grantResults: IntArray) {
+            super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+            if (requestCode != REQUEST_BLE_SCAN_PERMISSIONS) return
+            for (result in grantResults) {
                 if (result != PackageManager.PERMISSION_GRANTED) {
-                    MainActivity.toast(MainActivity.TOAST_NONE, "Bluetooth scan permission is needed to find BLE dongles");
-                    return;
+                    MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Bluetooth scan permission is needed to find BLE dongles")
+                    return
                 }
             }
-            startBleScan();
-        }
-
-        private static boolean looksLikeObdDongle(String name) {
-            String upper = name.toUpperCase();
-            for (String hint : new String[]{"OBD", "ELM", "VLINK", "VGATE", "ICAR", "VEEPEAK", "KONNWEI", "CAR", "V-LINK", "IOS-", "ANDROID-"}) {
-                if (upper.contains(hint)) return true;
-            }
-            return false;
+            startBleScan()
         }
 
         /**
          * Scan for BLE dongles and let the user pick one. Likely OBD dongles are listed first.
          */
-        @SuppressWarnings("deprecation")
-        @android.annotation.SuppressLint("MissingPermission") // checked right below
-        private void startBleScan() {
-            final Context context = getActivity();
-            if (context == null) return;
-            BluetoothAdapter adapter = BluetoothAdapter.getDefaultAdapter();
+        @Suppress("deprecation")
+        @SuppressLint("MissingPermission") // checked right below
+        private fun startBleScan() {
+            val context: Context? = getActivity()
+            if (context == null) return
+            val adapter = BluetoothAdapter.getDefaultAdapter()
             if (adapter == null || !adapter.isEnabled()) {
-                MainActivity.toast(MainActivity.TOAST_NONE, R.string.toast_NoBluetooth);
-                return;
+                MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.toast_NoBluetooth)
+                return
             }
-            for (String permission : bleScanPermissions()) {
+            for (permission in bleScanPermissions()) {
                 if (ContextCompat.checkSelfPermission(context, permission) != PackageManager.PERMISSION_GRANTED) {
-                    requestPermissions(bleScanPermissions(), REQUEST_BLE_SCAN_PERMISSIONS);
-                    return;
+                    requestPermissions(bleScanPermissions(), REQUEST_BLE_SCAN_PERMISSIONS)
+                    return
                 }
             }
-            final BluetoothLeScanner scanner = adapter.getBluetoothLeScanner();
+            val scanner = adapter.getBluetoothLeScanner()
             if (scanner == null) {
-                MainActivity.toast(MainActivity.TOAST_NONE, R.string.toast_NoBluetooth);
-                return;
+                MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.toast_NoBluetooth)
+                return
             }
 
-            final List<String> labels = new ArrayList<>();
-            final List<String> addresses = new ArrayList<>();
-            final ArrayAdapter<String> listAdapter = new ArrayAdapter<>(context, android.R.layout.simple_list_item_1, labels);
-            final Handler handler = new Handler(Looper.getMainLooper());
-            final boolean[] scanning = {true};
+            val labels: MutableList<String?> = ArrayList<String?>()
+            val addresses: MutableList<String?> = ArrayList<String?>()
+            val listAdapter = ArrayAdapter<String?>(context, android.R.layout.simple_list_item_1, labels)
+            val handler = Handler(Looper.getMainLooper())
+            val scanning = booleanArrayOf(true)
 
-            final ScanCallback callback = new ScanCallback() {
-                @Override
-                public void onScanResult(int callbackType, final ScanResult result) {
-                    handler.post(() -> {
-                        String address = BleTransport.ADDRESS_PREFIX + result.getDevice().getAddress();
-                        if (addresses.contains(address)) return;
-                        String name = result.getScanRecord() != null ? result.getScanRecord().getDeviceName() : null;
+            val callback: ScanCallback = object : ScanCallback() {
+                override fun onScanResult(callbackType: Int, result: ScanResult) {
+                    handler.post(Runnable {
+                        val address = BleTransport.ADDRESS_PREFIX + result.getDevice().getAddress()
+                        if (addresses.contains(address)) return@Runnable
+                        var name = result.getScanRecord()?.getDeviceName()
                         if (name == null) {
                             try {
-                                name = result.getDevice().getName();
-                            } catch (SecurityException e) {
+                                name = result.getDevice().getName()
+                            } catch (e: SecurityException) {
                                 // keep it null
                             }
                         }
-                        if (name == null || name.trim().isEmpty()) return; // OBD dongles always advertise a name
-                        String label = name.trim() + " (BLE)\n" + result.getDevice().getAddress();
-                        int position = looksLikeObdDongle(name) ? 0 : labels.size();
-                        labels.add(position, label);
-                        addresses.add(position, address);
-                        listAdapter.notifyDataSetChanged();
-                    });
-                }
+                        if (name == null || name.trim { it <= ' ' }.isEmpty()) return@Runnable  // OBD dongles always advertise a name
 
-                @Override
-                public void onScanFailed(int errorCode) {
-                    MainActivity.debug("BLE scan failed: " + errorCode);
-                    MainActivity.toast(MainActivity.TOAST_NONE, "BLE scan failed (" + errorCode + ")");
-                }
-            };
-
-            final Runnable stopScan = () -> {
-                if (!scanning[0]) return;
-                scanning[0] = false;
-                try {
-                    scanner.stopScan(callback);
-                } catch (SecurityException | IllegalStateException e) {
-                    // Bluetooth was switched off or the permission revoked meanwhile
-                }
-            };
-
-            final AlertDialog dialog = new AlertDialog.Builder(context)
-                    .setTitle("Searching BLE dongles…")
-                    .setAdapter(listAdapter, (d, which) -> {
-                        stopScan.run();
-                        selectBleDongle(labels.get(which), addresses.get(which));
+                        val label = name.trim { it <= ' ' } + " (BLE)\n" + result.getDevice().getAddress()
+                        val position = if (looksLikeObdDongle(name)) 0 else labels.size
+                        labels.add(position, label)
+                        addresses.add(position, address)
+                        listAdapter.notifyDataSetChanged()
                     })
-                    .setNegativeButton(android.R.string.cancel, null)
-                    .setOnDismissListener(d -> stopScan.run())
-                    .create();
-            dialog.show();
+                }
 
-            scanner.startScan(callback);
-            handler.postDelayed(() -> {
-                stopScan.run();
-                if (dialog.isShowing()) dialog.setTitle("BLE dongles found: " + labels.size());
-            }, BLE_SCAN_DURATION);
+                override fun onScanFailed(errorCode: Int) {
+                    MainActivity.debug("BLE scan failed: " + errorCode)
+                    MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "BLE scan failed (" + errorCode + ")")
+                }
+            }
+
+            val stopScan = Runnable {
+                if (!scanning[0]) return@Runnable
+                scanning[0] = false
+                try {
+                    scanner.stopScan(callback)
+                } catch (e: SecurityException) {
+                    // Bluetooth was switched off or the permission revoked meanwhile
+                } catch (e: IllegalStateException) {
+                }
+            }
+
+            val dialog = AlertDialog.Builder(context)
+                .setTitle("Searching BLE dongles…")
+                .setAdapter(listAdapter, DialogInterface.OnClickListener { d: DialogInterface?, which: Int ->
+                    stopScan.run()
+                    selectBleDongle(labels.get(which)!!, addresses.get(which)!!)
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .setOnDismissListener(DialogInterface.OnDismissListener { d: DialogInterface? -> stopScan.run() })
+                .create()
+            dialog.show()
+
+            scanner.startScan(callback)
+            handler.postDelayed(Runnable {
+                stopScan.run()
+                if (dialog.isShowing()) dialog.setTitle("BLE dongles found: " + labels.size)
+            }, BLE_SCAN_DURATION)
         }
 
-        private void selectBleDongle(String label, String address) {
-            applyDeviceSettings(label, address, true);
-            fillDeviceList();
-            ListPreference devicesList = findPreference(SETTING_DEVICE_CHOICE);
-            if (devicesList != null) devicesList.setValue(address);
+        private fun selectBleDongle(label: String, address: String) {
+            applyDeviceSettings(label, address, true)
+            fillDeviceList()
+            val devicesList = findPreference<ListPreference?>(SETTING_DEVICE_CHOICE)
+            if (devicesList != null) devicesList.setValue(address)
         }
 
-        private void fillDeviceList() {
+        fun fillDeviceList() {
             // Get current device info
-            String deviceAddress = settings.getString(SETTING_DEVICE_ADDRESS, null);
-            String deviceName = settings.getString(SETTING_DEVICE_NAME, "");
-            MainActivity.debug("SELECT: deviceAddress = " + deviceAddress);
-            MainActivity.debug("SELECT: deviceName = " + deviceName);
+            val deviceAddress: String = (settings.getString(SETTING_DEVICE_ADDRESS, null) ?: "")
+            val deviceName: String = settings.getString(SETTING_DEVICE_NAME, "") ?: ""
+            MainActivity.debug("SELECT: deviceAddress = " + deviceAddress)
+            MainActivity.debug("SELECT: deviceName = " + deviceName)
 
             // Create labels and values arrays
-            List<CharSequence> listLabels = new ArrayList<>();
-            List<CharSequence> listValues = new ArrayList<>();
+            val listLabels: MutableList<CharSequence?> = ArrayList<CharSequence?>()
+            val listValues: MutableList<CharSequence?> = ArrayList<CharSequence?>()
 
-            int selectedIndex = -1;
+            val selectedIndex = -1
+
             //int i = 0; // activateing the selection is now done in loadDeviceSettings
 
             // Get the bluetooth adapter
-            BluetoothAdapter bluetoothAdapter = BluetoothAdapter.getDefaultAdapter();
+            val bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
             if (bluetoothAdapter != null) {
                 // get the devices
-                Set<BluetoothDevice> pairedDevices = bluetoothAdapter.getBondedDevices();
+                val pairedDevices = bluetoothAdapter.getBondedDevices()
                 // if there are paired devices
-                if (pairedDevices.size() > 0) {
+                if (pairedDevices.size > 0) {
                     // loop through paired devices
-                    for (BluetoothDevice device : pairedDevices) {
+                    for (device in pairedDevices) {
                         // add the name and address to an array adapter to show in a ListView
                         // see https://stackoverflow.com/questions/20658142/getting-the-renamed-name-of-an-android-bluetoothdevice
-                        String deviceAlias = device.getName();
+                        var deviceAlias = device.getName()
                         try {
                             // getAliasName is preferred as it returns the user naming. This simplifies
                             // identification if having several dongles, so you can name them "KONNWEI", "blue"
                             // etcetera in Android's Bluetooth settings.
                             // this will lint warning as getAliasName has @hide set.
-                            Method method = device.getClass().getMethod("getAliasName");
+                            val method = device.javaClass.getMethod("getAliasName")
                             // getMethod is supposed never to return null, but raise an exception instead
                             //if (method != null) {
-                            deviceAlias = (String) method.invoke(device);
+                            deviceAlias = method.invoke(device) as String?
                             //}
-                        } catch (Exception e) {
+                        } catch (e: Exception) {
                             // do nothing. Trapping here is no problem, as we already have the name
                         }
 
-                        listLabels.add(deviceAlias + "\n" + device.getAddress());
-                        listValues.add(device.getAddress());
+                        listLabels.add(deviceAlias + "\n" + device.getAddress())
+                        listValues.add(device.getAddress())
 
                         // Set selected index if the device equals the one in the settings
-                        if (deviceAlias != null && deviceAlias.equals(deviceName)) {
+                        if (deviceAlias != null && deviceAlias == deviceName) {
                             //selectedIndex = i; // plus one as HTTP is always first in list
                             //MainActivity.debug("SELECT: found = "+i+" ("+deviceAlias+")");
                         }
                         //i++;
                     }
-
                 }
             }
 
             // Add a static entry for the HTTP Gateway
-            listLabels.add("HTTP Gateway\n-");
-            listValues.add(DEVICE_TYPE_HTTP_GATEWAY);
+            listLabels.add("HTTP Gateway\n-")
+            listValues.add(DEVICE_TYPE_HTTP_GATEWAY)
 
             // WiFi ELM327 dongles: connect the phone to the dongle's WiFi network first. The
             // address (IP:port) can be changed in the device address field
-            listLabels.add("WiFi ELM327\n" + WifiTransport.DEFAULT_HOST + ":" + WifiTransport.DEFAULT_PORT);
-            listValues.add(DEVICE_VALUE_WIFI);
+            listLabels.add("WiFi ELM327\n" + WifiTransport.DEFAULT_HOST + ":" + WifiTransport.DEFAULT_PORT)
+            listValues.add(DEVICE_VALUE_WIFI)
 
             // the BLE dongle chosen earlier (BLE dongles are not paired, so they are not listed above)
-            String storedAddress = settings.getString(SETTING_DEVICE_ADDRESS, "");
+            val storedAddress: String = settings.getString(SETTING_DEVICE_ADDRESS, "") ?: ""
             if (storedAddress.startsWith(BleTransport.ADDRESS_PREFIX)) {
-                listLabels.add(settings.getString(SETTING_DEVICE_NAME, "BLE dongle"));
-                listValues.add(storedAddress);
+                listLabels.add(settings.getString(SETTING_DEVICE_NAME, "BLE dongle"))
+                listValues.add(storedAddress)
             }
 
-            listLabels.add("+ Scan for BLE dongles…\n");
-            listValues.add(DEVICE_VALUE_SCAN_BLE);
+            listLabels.add("+ Scan for BLE dongles…\n")
+            listValues.add(DEVICE_VALUE_SCAN_BLE)
 
             // shortcut to pair a new Bluetooth dongle (only paired devices are listed above)
-            listLabels.add("+ Pair new Bluetooth device…\n");
-            listValues.add(DEVICE_VALUE_PAIR_NEW);
+            listLabels.add("+ Pair new Bluetooth device…\n")
+            listValues.add(DEVICE_VALUE_PAIR_NEW)
 
             // Add all available USB devices
             try {
-                android.hardware.usb.UsbManager usbManager = (android.hardware.usb.UsbManager)
-                        getActivity().getSystemService(Context.USB_SERVICE);
+                val usbManager = requireActivity().getSystemService(USB_SERVICE) as UsbManager?
                 if (usbManager != null) {
-                    java.util.List<com.hoho.android.usbserial.driver.UsbSerialDriver> availableDrivers =
-                            com.hoho.android.usbserial.driver.UsbSerialProber.getDefaultProber().findAllDrivers(usbManager);
+                    val availableDrivers =
+                        UsbSerialProber.getDefaultProber().findAllDrivers(usbManager)
 
-                    for (com.hoho.android.usbserial.driver.UsbSerialDriver driver : availableDrivers) {
-                        for (com.hoho.android.usbserial.driver.UsbSerialPort port : driver.getPorts()) {
-                            android.hardware.usb.UsbDevice device = driver.getDevice();
-                            String usbDeviceName = String.format("USB: 0x%04x/0x%04x (Port %d)",
-                                    device.getVendorId(),
-                                    device.getProductId(),
-                                    port.getPortNumber());
-                            String usbDeviceValue = "USB:" + device.getDeviceId() + ":" + port.getPortNumber();
+                    for (driver in availableDrivers) {
+                        for (port in driver.getPorts()) {
+                            val device = driver.getDevice()
+                            val usbDeviceName = String.format(
+                                "USB: 0x%04x/0x%04x (Port %d)",
+                                device.getVendorId(),
+                                device.getProductId(),
+                                port.getPortNumber()
+                            )
+                            val usbDeviceValue = "USB:" + device.getDeviceId() + ":" + port.getPortNumber()
 
-                            listLabels.add(usbDeviceName + "\n" + driver.getClass().getSimpleName());
-                            listValues.add(usbDeviceValue);
+                            listLabels.add(usbDeviceName + "\n" + driver.javaClass.getSimpleName())
+                            listValues.add(usbDeviceValue)
                         }
                     }
                 }
-            } catch (Exception e) {
-                MainActivity.debug("Failed to enumerate USB devices: " + e.getMessage());
+            } catch (e: Exception) {
+                MainActivity.debug("Failed to enumerate USB devices: " + e.message)
             }
 
             //if ("HTTP Gateway".equals(deviceName))
             //    selectedIndex = i;
 
             // Map the labels/values to the list
-            ListPreference devicesList = (ListPreference) findPreference(SETTING_DEVICE_CHOICE);
-            devicesList.setEntries(listLabels.toArray(new CharSequence[listLabels.size()]));
-            devicesList.setEntryValues(listValues.toArray(new CharSequence[listValues.size()]));
+            val devicesList = findPreference<Preference?>(SETTING_DEVICE_CHOICE) as ListPreference?
+            devicesList?.setEntries(listLabels.toTypedArray<CharSequence?>())
+            devicesList?.setEntryValues(listValues.toTypedArray<CharSequence?>())
 
             // Select the actual device
             //devicesList.setValueIndex(selectedIndex == -1 ? i : selectedIndex);
         }
 
-        public void fillStartupActivityList() {
+        fun fillStartupActivityList() {
             // Get the ListPreference
-            ListPreference startupActivities = (ListPreference) findPreference(SETTING_DISPLAY_STARTUP_ACTIVITY);
+            val startupActivities = findPreference<Preference?>(SETTING_DISPLAY_STARTUP_ACTIVITY) as ListPreference?
 
             // Create labels and values arrays
-            List<CharSequence> listLabels = new ArrayList<>();
-            List<CharSequence> listValues = new ArrayList<>();
+            val listLabels: MutableList<CharSequence?> = ArrayList<CharSequence?>()
+            val listValues: MutableList<CharSequence?> = ArrayList<CharSequence?>()
 
             // Iterate over the different activity categories and add the list items
-            for (String menu : new String[]{"MAIN", "TECHNICAL", "EXPERIMENTAL", "CUSTOM"}) {
+            for (menu in arrayOf<String>("MAIN", "TECHNICAL", "EXPERIMENTAL", "CUSTOM")) {
                 // Add the menu item
                 try {
-                    int resId = Utils.getResId("menu_" + Utils.capitalizeString(menu), R.string.class);
-                    listValues.add("m" + MainActivity.class.getField("MENU_" + menu).get(null));
-                    listLabels.add("-- " + getString(resId) + " --");
-                } catch (NoSuchFieldException | SecurityException | IllegalAccessException | Resources.NotFoundException e) {
+                    val resId = getResId("menu_" + capitalizeString(menu), string::class.java)
+                    listValues.add("m" + MainActivity::class.java.getField("MENU_" + menu).get(null))
+                    listLabels.add("-- " + getString(resId) + " --")
+                } catch (e: NoSuchFieldException) {
                     // Fail silently as we won't add the menu if the field does not exist
+                } catch (e: SecurityException) {
+                } catch (e: IllegalAccessException) {
+                } catch (e: NotFoundException) {
                 }
 
                 // Add activity items from the menu
-                int[] activityCategory;
+                val activityCategory: IntArray?
                 try {
-                    activityCategory = (int[]) ActivityRegistry.class.getField("ACTIVITIES_" + menu).get(null);
-                } catch (NoSuchFieldException | IllegalAccessException e) {
+                    activityCategory = ActivityRegistry::class.java.getField("ACTIVITIES_" + menu).get(null) as IntArray?
+                } catch (e: NoSuchFieldException) {
                     // If the activity group is not found, go to the next
-                    continue;
+                    continue
+                } catch (e: IllegalAccessException) {
+                    continue
                 }
 
-                for (int i : activityCategory) {
-                    Activity activity = ActivityRegistry.getInstance().getById(i);
-                    listLabels.add(activity.getTitle());
-                    listValues.add(String.valueOf(i));
+                for (i in activityCategory!!) {
+                    val activity = ActivityRegistry.instance.getById(i) ?: continue
+                    listLabels.add(activity.title)
+                    listValues.add(i.toString())
                 }
             }
 
             // Load values
-            startupActivities.setEntries(listLabels.toArray(new CharSequence[listLabels.size()]));
-            startupActivities.setEntryValues(listValues.toArray(new CharSequence[listValues.size()]));
+            startupActivities?.setEntries(listLabels.toTypedArray<CharSequence?>())
+            startupActivities?.setEntryValues(listValues.toTypedArray<CharSequence?>())
 
             // Set selected value
-            int selectedStartupActivity = settings.getInt(SETTING_DISPLAY_STARTUP_ACTIVITY, -1);
-            int selectedStartupMenu = settings.getInt(SETTING_DISPLAY_STARTUP_MENU, -1);
+            val selectedStartupActivity = settings.getInt(SETTING_DISPLAY_STARTUP_ACTIVITY, -1)
+            val selectedStartupMenu = settings.getInt(SETTING_DISPLAY_STARTUP_MENU, -1)
             if (selectedStartupMenu > -1) {
-                startupActivities.setValue("m" + selectedStartupMenu);
+                startupActivities?.setValue("m" + selectedStartupMenu)
             } else if (selectedStartupActivity > -1) {
-                startupActivities.setValue(String.valueOf(selectedStartupActivity));
+                startupActivities?.setValue(selectedStartupActivity.toString())
             } else {
-                startupActivities.setValueIndex(0);
+                startupActivities?.setValueIndex(0)
             }
         }
 
-        public void saveSettings() {
+        fun saveSettings() {
             // double check if settings is set. We've seen crashes on that
-            if (settings == null) return;
+            if (settings == null) return
 
             // Using the fragment, all visible settings are automatically saved, we need to save
             // the "meta" (without View) settings
-            SharedPreferences.Editor editor = settings.edit();
-            ListPreference devicesList = (ListPreference) findPreference(SETTING_DEVICE_CHOICE);
+            val editor = settings.edit()
+            val devicesList = findPreference<Preference?>(SETTING_DEVICE_CHOICE) as ListPreference?
             if (devicesList != null && devicesList.getEntry() != null) {
-                String device = devicesList.getEntry().toString();
-                editor.putString(SETTING_DEVICE_NAME, device);
-                if (device.toLowerCase().startsWith(DEVICE_NAME_HTTP_GATEWAY)) {
-                    EditTextPreference url = findPreference(SETTING_DEVICE_ADDRESS);
-                    editor.putString(SETTING_DEVICE_HTTP_GATEWAY, url.getText().replace("http:", "https:"));
+                val device = devicesList.getEntry().toString()
+                editor.putString(SETTING_DEVICE_NAME, device)
+                if (device.lowercase(Locale.getDefault()).startsWith(DEVICE_NAME_HTTP_GATEWAY)) {
+                    val url = findPreference<EditTextPreference?>(SETTING_DEVICE_ADDRESS)
+                    editor.putString(SETTING_DEVICE_HTTP_GATEWAY, url?.getText()?.replace("http:", "https:"))
                 }
             }
 
             // As we use ListPreference that only accept string, we have to manually save some
             // non-string settings
-
-            saveCarSettings(editor);
-            saveDisplaySettings(editor);
+            saveCarSettings(editor)
+            saveDisplaySettings(editor)
 
             // Remove the visible "meta" fields from the settings as they are not needed there
-            editor.remove(SETTING_DEVICE_CHOICE);
+            editor.remove(SETTING_DEVICE_CHOICE)
 
             // Save to file
-            editor.apply();
+            editor.apply()
         }
 
-        private void setSwitchPreferenceStatus(SwitchPreference preference, String setting,
-                                               boolean status) {
-            SharedPreferences.Editor editor = settings.edit();
-            preference.setChecked(status);
-            editor.putBoolean(setting, status).apply();
+        private fun setSwitchPreferenceStatus(
+            preference: SwitchPreference, setting: String?,
+            status: Boolean
+        ) {
+            val editor = settings.edit()
+            preference.setChecked(status)
+            editor.putBoolean(setting, status).apply()
+        }
+
+        companion object {
+            private const val REQUEST_BLE_SCAN_PERMISSIONS = 201
+            private const val BLE_SCAN_DURATION: Long = 15000
+
+            private fun looksLikeObdDongle(name: String): Boolean {
+                val upper = name.uppercase(Locale.getDefault())
+                for (hint in arrayOf<String>("OBD", "ELM", "VLINK", "VGATE", "ICAR", "VEEPEAK", "KONNWEI", "CAR", "V-LINK", "IOS-", "ANDROID-")) {
+                    if (upper.contains(hint)) return true
+                }
+                return false
+            }
+        }
+    }
+
+    companion object {
+        // Settings keys
+        // -> Device
+        const val SETTING_DEVICE_CHOICE: String = "btDeviceChoice"
+        const val SETTING_DEVICE_NAME: String = "btDeviceName"
+        const val SETTING_DEVICE_TYPE: String = "btDeviceType"
+        const val SETTING_DEVICE_ADDRESS: String = "btDeviceAddress"
+        const val SETTING_DEVICE_HTTP_GATEWAY: String = "btHttpGateway"
+        const val SETTING_DEVICE_USE_ISOTP_FIELDS: String = "btUseIsotp"
+        const val SETTING_DEVICE_USE_BACKGROUND_MODE: String = "btUseBackgroundMode"
+
+        // -> Car
+        const val SETTING_CAR_MODEL: String = "carModel"
+        const val SETTING_CAR_USE_MILES: String = "carUseMiles"
+
+        // -> Security
+        const val SETTING_SECURITY_SAFE_MODE: String = "securitySafeMode"
+
+        // -> Display
+        const val SETTING_DISPLAY_THEME: String = "displayTheme"
+        const val SETTING_DISPLAY_TOAST_LEVEL: String = "displayToastLevel"
+        const val SETTING_DISPLAY_STARTUP_ACTIVITY: String = "displayStartupActivity"
+        const val SETTING_DISPLAY_STARTUP_MENU: String = "displayStartupMenu"
+
+        // -> Logging
+        const val SETTING_LOGGING_DEBUG_LOG: String = "loggingDebugLog"
+        const val SETTING_LOGGING_FIELDS_LOG: String = "loggingFieldLog"
+        const val SETTING_LOGGING_USE_SD_CARD: String = "loggingUseSdCard"
+
+        // -> Info
+        const val INFO_APP_VERSION_LABEL: String = "lblVersionInfo"
+
+        // -> App
+        const val SETTING_APP_OLD_SETTINGS_MIGRATED: String = "appOldSettingsMigrated"
+        const val SETTING_APP_OLD_SETTINGS_VALUES: String = "appOldSettingsValues"
+        const val SETTING_APP_DISCLAIMER_SEEN: String = "appDisclaimerSeen"
+        const val SETTING_APP_VERSION: String = "appVersion"
+
+        // -> Actions & buttons
+        const val BTN_LOGGING_SETTINGS: String = "btnLoggingSettings"
+        const val BTN_CAN_SEE_SETTINGS: String = "btnCanSeeSettings"
+        const val BTN_CLEAR_CACHE: String = "btnClearCache"
+        const val BTN_CUSTOM_FRAGMENT: String = "btnCustomFragment"
+
+        // Bluetooth devices types
+        const val DEVICE_TYPE_HTTP_GATEWAY: String = "Http"
+        const val DEVICE_TYPE_ELM_327: String = "ELM327"
+        const val DEVICE_TYPE_CAN_SEE: String = "CanSee"
+        const val DEVICE_TYPE_ELM_HTTP: String = "ELM327Http"
+        const val DEVICE_TYPE_BOB_DUE: String = "Bob Due"
+        const val DEVICE_TYPE_USB: String = "USB"
+
+        // Bluetooth devices names used to compare settings values
+        const val DEVICE_NAME_HTTP_GATEWAY: String = "http gateway"
+        const val DEVICE_NAME_CAN_SEE: String = "cansee"
+        const val DEVICE_NAME_USB: String = "usb"
+        const val DEVICE_TYPE_ELM_WIFI: String = "ELM327Wifi"
+        val DEVICE_VALUE_WIFI: String = WifiTransport.ADDRESS_PREFIX + WifiTransport.DEFAULT_HOST + ":" + WifiTransport.DEFAULT_PORT
+        const val DEVICE_VALUE_PAIR_NEW: String = "PAIR_NEW"
+        const val DEVICE_TYPE_ELM_BLE: String = "ELM327Ble"
+        const val DEVICE_VALUE_SCAN_BLE: String = "SCAN_BLE"
+
+        // Car models
+        val CAR_MODELS_LABELS: Array<CharSequence?> = arrayOf<CharSequence?>(
+            "ZOE Q210 (ZE22)",
+            "ZOE R240 (ZE22)",
+            "ZOE Q90 (ZE40)",
+            "ZOE R90/R110 (ZE40)",
+            "ZOE Ph2 R110/R135 (ZE50)",
+            "DACIA SPRING",
+            "TWINGO 3 Ph2 (unsupported)",
+            "TWIZY (unsupported)"
+        )
+        val CAR_MODELS_VALUES: Array<CharSequence?> = arrayOf<CharSequence?>(
+            MainActivity.CAR_ZOE_Q210.toInt().toString(),
+            MainActivity.CAR_ZOE_R240.toInt().toString(),
+            MainActivity.CAR_ZOE_Q90.toInt().toString(),
+            MainActivity.CAR_ZOE_R90.toInt().toString(),
+            MainActivity.CAR_X10PH2.toInt().toString(),
+            MainActivity.CAR_SPRING.toInt().toString(),
+            MainActivity.CAR_TWINGO.toInt().toString(),
+            MainActivity.CAR_TWIZY.toInt().toString()
+        )
+
+        // Display contrast modes
+        val DISPLAY_THEMES_VALUES: Array<CharSequence?> = arrayOf<CharSequence?>(
+            AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM.toString(),
+            AppCompatDelegate.MODE_NIGHT_YES.toString(),
+            AppCompatDelegate.MODE_NIGHT_NO.toString(),
+        )
+
+        // Display toast levels
+        val DISPLAY_TOAST_LEVELS_VALUES: Array<CharSequence?> = arrayOf<CharSequence?>(
+            MainActivity.TOAST_NONE.toInt().toString(),
+            MainActivity.TOAST_ELM.toInt().toString(),
+            MainActivity.TOAST_ELMCAR.toInt().toString(),
+        )
+
+        fun convertOldSettings(settings: SharedPreferences) {
+            // Check if old settings have already been migrated
+            if (settings.getBoolean(SETTING_APP_OLD_SETTINGS_MIGRATED, false)) {
+                return
+            }
+
+            MainActivity.debug("Migrating old settings...")
+
+            // Get the old settings for future use
+            val editor = settings.edit()
+            val oldSettings = settings.getAll()
+            MainActivity.debug("Settings before migration: " + oldSettings.toString())
+
+            // Iterate over all the settings
+            var removeSetting: Boolean
+            for (entry in oldSettings.entries) {
+                val oldValue = entry.value.toString()
+                removeSetting = false
+                when (entry.key) {
+                    "deviceName" -> {
+                        editor.putString(SETTING_DEVICE_NAME, oldValue)
+                        removeSetting = true
+                    }
+
+                    "gatewayUrl" -> {
+                        editor.putString(SETTING_DEVICE_HTTP_GATEWAY, oldValue)
+                        removeSetting = true
+                    }
+
+                    "startActivity" -> {
+                        editor.putInt(SETTING_DISPLAY_STARTUP_ACTIVITY, StrToIntDefault(oldValue, 0))
+                        removeSetting = true
+                    }
+
+                    "deviceAddress" -> {
+                        editor.putString(SETTING_DEVICE_ADDRESS, oldValue)
+                        removeSetting = true
+                    }
+
+                    "device" -> {
+                        editor.putString(SETTING_DEVICE_TYPE, oldValue)
+                        removeSetting = true
+                    }
+
+                    "car" -> {
+                        var car: Short = MainActivity.CAR_NONE
+                        when (oldValue) {
+                            "None" -> car = MainActivity.CAR_NONE
+                            "Zoé", "ZOE", "ZOE Q210" -> car = MainActivity.CAR_ZOE_Q210
+                            "ZOE R240" -> car = MainActivity.CAR_ZOE_R240
+                            "ZOE Q90" -> car = MainActivity.CAR_ZOE_Q90
+                            "ZOE R90", "ZOE R90/110" -> car = MainActivity.CAR_ZOE_R90
+                            "ZOE ZE50" -> car = MainActivity.CAR_X10PH2
+                            "DACIA SPRING" -> car = MainActivity.CAR_SPRING
+                        }
+                        editor.putInt(SETTING_CAR_MODEL, car.toInt())
+                        removeSetting = true
+                    }
+
+                    "optDebugLog" -> {
+                        editor.putBoolean(SETTING_LOGGING_DEBUG_LOG, oldValue.toBoolean())
+                        removeSetting = true
+                    }
+
+                    "optToast" -> {
+                        editor.putInt(SETTING_DISPLAY_TOAST_LEVEL, StrToIntDefault(oldValue, MainActivity.TOAST_ELMCAR.toInt()))
+                        removeSetting = true
+                    }
+
+                    "optBTBackground" -> {
+                        editor.putBoolean(SETTING_DEVICE_USE_BACKGROUND_MODE, oldValue.toBoolean())
+                        removeSetting = true
+                    }
+
+                    "optSafe" -> {
+                        editor.putBoolean(SETTING_SECURITY_SAFE_MODE, oldValue.toBoolean())
+                        removeSetting = true
+                    }
+
+                    "optMiles" -> {
+                        editor.putBoolean(SETTING_CAR_USE_MILES, oldValue.toBoolean())
+                        removeSetting = true
+                    }
+
+                    "optAltFields" -> {
+                        editor.putBoolean(SETTING_DEVICE_USE_ISOTP_FIELDS, oldValue.toBoolean())
+                        removeSetting = true
+                    }
+
+                    "optFieldLog" -> {
+                        editor.putBoolean(SETTING_LOGGING_FIELDS_LOG, oldValue.toBoolean())
+                        removeSetting = true
+                    }
+
+                    "optDataExport" -> {
+                        editor.putBoolean(SETTING_LOGGING_USE_SD_CARD, oldValue.toBoolean())
+                        removeSetting = true
+                    }
+
+                    "optDark" -> {
+                        editor.putInt(SETTING_DISPLAY_THEME, StrToIntDefault(oldValue, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM))
+                        removeSetting = true
+                    }
+
+                    "disclaimer" -> {
+                        editor.putBoolean(SETTING_APP_DISCLAIMER_SEEN, oldValue.toBoolean())
+                        removeSetting = true
+                    }
+
+                    "startMenu" -> {
+                        editor.putInt(SETTING_DISPLAY_STARTUP_MENU, StrToIntDefault(oldValue, 0))
+                        removeSetting = true
+                    }
+                }
+
+                // Remove the old setting if needed
+                if (removeSetting) {
+                    editor.remove(entry.key)
+                }
+            }
+
+            // Mark old settings as converted
+            editor.putBoolean(SETTING_APP_OLD_SETTINGS_MIGRATED, true)
+
+            // Save settings
+            editor.apply()
+
+            MainActivity.debug("Settings after migration: " + settings.getAll().toString())
+        }
+
+        private fun StrToIntDefault(s: String, defaultValue: Int): Int {
+            try {
+                return s.toInt()
+            } catch (e: Exception) {
+                return defaultValue
+            }
         }
     }
 }

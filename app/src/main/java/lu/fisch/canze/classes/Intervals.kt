@@ -18,46 +18,34 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.classes
 
-package lu.fisch.canze.classes;
-
-import com.google.gson.Gson;
-import com.google.gson.reflect.TypeToken;
-
-import java.lang.reflect.Type;
-import java.util.HashMap;
-
-import lu.fisch.awt.Color;
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 
 /**
  * Created by robertfisch on 07.11.2015.
  */
-public class Intervals {
+class Intervals {
+    private var intervals = HashMap<String?, Int?>()
 
-    private HashMap<String,Integer> intervals = new HashMap<>();
+    constructor()
 
-    public Intervals() {}
-
-    public Intervals(String json) {
-        Gson gson = new Gson();
-        Type tt = new TypeToken<HashMap<String,Integer>>() {}.getType();
-        intervals = gson.fromJson(json,tt);
+    constructor(json: String?) {
+        val gson = Gson()
+        val tt = object : TypeToken<HashMap<String?, Int?>?>() {}.type
+        intervals = gson.fromJson<HashMap<String?, Int?>>(json, tt)
     }
 
-    public int getInterval(String sid) {
-        if(intervals.containsKey(sid))
-            return intervals.get(sid);
-        else
-            return -1;
+    fun getInterval(sid: String?): Int {
+        if (intervals.containsKey(sid)) return intervals.get(sid)!!
+        else return -1
     }
 
-    public String getJson() {
+    val json: String
+        get() = (Gson()).toJson(intervals.clone())
 
-        return (new Gson()).toJson(intervals.clone());
-    }
-
-    public void add(String sid, int interval)
-    {
-        intervals.put(sid,interval);
+    fun add(sid: String?, interval: Int) {
+        intervals.put(sid, interval)
     }
 }

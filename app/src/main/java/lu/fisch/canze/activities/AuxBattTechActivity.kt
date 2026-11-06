@@ -34,7 +34,7 @@ import lu.fisch.canze.interfaces.FieldListener
 class AuxBattTechActivity : CanzeActivity(), FieldListener, DebugListener {
     //private final String[] charging_Status = MainActivity.getStringList(R.array.list_ChargingStatus2);
     private val vehicle_Status: Array<String?>? = MainActivity.getStringList(
-        if (MainActivity.isPh2() || MainActivity.isSpring())
+        if (MainActivity.isPh2 || MainActivity.isSpring)
             R.array.list_VehicleStatePh2
         else
             R.array.list_VehicleState
@@ -66,7 +66,7 @@ class AuxBattTechActivity : CanzeActivity(), FieldListener, DebugListener {
         // otherwise the UI will not be repainted
         runOnUiThread(object : Runnable {
             override fun run() {
-                val fieldId = field.getSID()
+                val fieldId = field.sID
                 var tv: TextView? = null
                 val value: Int
 

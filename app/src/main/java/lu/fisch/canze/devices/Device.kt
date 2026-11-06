@@ -18,408 +18,380 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.devices
 
-package lu.fisch.canze.devices;
-
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.Collections;
-import java.util.Comparator;
-
-import lu.fisch.canze.activities.MainActivity;
-import lu.fisch.canze.actors.Field;
-import lu.fisch.canze.actors.Fields;
-import lu.fisch.canze.actors.Frame;
-import lu.fisch.canze.actors.Message;
-import lu.fisch.canze.actors.VirtualField;
-import lu.fisch.canze.bluetooth.BluetoothManager;
-import lu.fisch.canze.database.CanzeDataSource;
+import java.util.Calendar
+import java.util.Collections
+import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.actors.Fields
+import lu.fisch.canze.actors.Frame
+import lu.fisch.canze.actors.Message
+import lu.fisch.canze.actors.VirtualField
+import lu.fisch.canze.bluetooth.BluetoothManager
+import lu.fisch.canze.database.CanzeDataSource
 
 /**
  * This class defines an abstract device. It has to manage the device related
  * decoding of the incoming data as well as the data flow to the device or
  * whatever is needed to "talk" to it.
- * <p>
+ * 
+ * 
  * Created by robertfisch on 07.09.2015.
  */
-
-public abstract class Device {
-
-    public static final int INTERVAL_ASAP = 0; // follows frame rate
-    public static final int INTERVAL_ASAPFAST = -1; // truly as fast as possible
-    public static final int INTERVAL_ONCE = -2; // one shot
-
-
-    protected static final int TOUGHNESS_HARD = 0;    // hardest reset possible (ie atz)
-    protected static final int TOUGHNESS_MEDIUM = 1;    // medium reset (i.e. atws)
-    protected static final int TOUGHNESS_SOFT = 2;    // softest reset (i.e atd for ELM)
-    protected static final int TOUGHNESS_NONE = 100;  // just clear error status
-
-    private final double minIntervalMultiplicator = 1.3;
-    private final double maxIntervalMultiplicator = 2.5;
-    double intervalMultiplicator = minIntervalMultiplicator;
-    private boolean deviceIsInitialized = false; // if true initConnection will only start a new pollerthread
+abstract class Device {
+    private val minIntervalMultiplicator = 1.3
+    private val maxIntervalMultiplicator = 2.5
+    var intervalMultiplicator: Double = minIntervalMultiplicator
+    private var deviceIsInitialized = false // if true initConnection will only start a new pollerthread
 
     /* ----------------------------------------------------------------
      * Attributes
      \ -------------------------------------------------------------- */
-
     /**
      * A device will "monitor" or "request" a given number of fields from
      * the connected CAN-device, so this is the list of all fields that
      * have to be read and updated.
      */
-    protected final ArrayList<Field> fields = new ArrayList<>();
+    protected val fields: ArrayList<Field> = ArrayList<Field>()
+
     /**
      * Some fields will be custom, activity based
      */
-    private ArrayList<Field> activityFieldsScheduled = new ArrayList<>();
-    private ArrayList<Field> activityFieldsAsFastAsPossible = new ArrayList<>();
+    private val activityFieldsScheduled = ArrayList<Field>()
+    private val activityFieldsAsFastAsPossible = ArrayList<Field>()
+
     /**
      * Some other fields will have to be queried anyway,
      * such as e.g. the speed --> safe mode driving
      */
-    private ArrayList<Field> applicationFields = new ArrayList<>();
+    private val applicationFields = ArrayList<Field>()
 
     /**
      * The index of the actual field to query.
      * Loops over ther "fields" array
      */
     //protected int fieldIndex = 0;
+    private var activityFieldIndex = 0
 
-    private int activityFieldIndex = 0;
-
-    private boolean pollerActive = false;
-    Thread pollerThread;
-    private final Object pollerLock = new Object();
+    internal var isPollerActive = false
+    var pollerThread: Thread? = null
+    private val pollerLock = Any()
 
     /**
      * lastInitProblem should be filled with a descriptive problem description by the initDevice implementation. In normal operation we don't care
      * because a device either initializes or not, but for testing a new device this can be very helpful.
      */
-    String lastInitProblem = "";
+    @JvmField
+    var lastInitProblem: String = ""
 
     /* ----------------------------------------------------------------
      * Connection. By default a device talks through the BluetoothManager. Devices with their
      * own transport (USB, WiFi) override these.
      \ -------------------------------------------------------------- */
-
     /**
      * @return true if the connection is set up and torn down by the BluetoothManager
      */
-    public boolean usesBluetoothManager() {
-        return true;
+    open fun usesBluetoothManager(): Boolean {
+        return true
     }
 
-    public boolean isConnected() {
-        return BluetoothManager.getInstance().isConnected();
-    }
+    open val isConnected: Boolean
+        get() = BluetoothManager.instance.isConnected
 
     /**
      * Open a connection that is not managed by the BluetoothManager. Blocking, never call this
      * from the UI thread.
      */
-    public boolean connect() {
-        return isConnected();
+    open fun connect(): Boolean {
+        return this.isConnected
     }
 
-    public void disconnect() {
-        BluetoothManager.getInstance().disconnect();
+    open fun disconnect() {
+        BluetoothManager.instance.disconnect()
     }
 
     /* ----------------------------------------------------------------
      * Abstract methods (to be implemented in each "real" device)
      \ -------------------------------------------------------------- */
-
     /**
      * A device may need some initialisation before data can be requested.
      */
-    public void initConnection() {
-        MainActivity.debug("Device.initConnection: start");
+    fun initConnection() {
+        MainActivity.debug("Device.initConnection: start")
 
-        if (isConnected()) {
-            MainActivity.debug("Device.initConnection: device is connected");
+        if (this.isConnected) {
+            MainActivity.debug("Device.initConnection: device is connected")
             // make sure we only have one poller task, also when two threads connect at once
             // (a separate lock: the poller itself holds the device lock while it talks to the dongle)
-            synchronized (pollerLock) {
-            if (pollerThread == null) {
-                MainActivity.debug("Device.initConnection: starting new poller");
-                // post a task to the UI thread
-                setPollerActive(true);
+            synchronized(pollerLock) {
+                if (pollerThread == null) {
+                    MainActivity.debug("Device.initConnection: starting new poller")
+                    // post a task to the UI thread
+                    this.isPollerActive = true
 
-                Runnable r = new Runnable() {
-                    @Override
-                    public void run() {
-                        // if the device has been initialised and we got an answer
-                        // TOUGHNESS_NONE does basically nothing
-                        if (initDevice(deviceIsInitialized ? TOUGHNESS_NONE : TOUGHNESS_HARD)) {
-                            deviceIsInitialized = true;
-                            while (isPollerActive()) {
-                                // MainActivity.debug("Device: inside poller thread");
-                                if (applicationFields.size() + activityFieldsScheduled.size() + activityFieldsAsFastAsPossible.size() == 0
-                                        || !isConnected()) {
-                                    // MainActivity.debug("Device.poller: no work");
-                                    try {
-                                        if (isPollerActive())
-                                            Thread.sleep(1000);
-                                        else return;
-                                    } catch (Exception e) {
-                                        // ignore a sleep exception
+                    val r: Runnable = object : Runnable {
+                        override fun run() {
+                            // if the device has been initialised and we got an answer
+                            // TOUGHNESS_NONE does basically nothing
+                            if (initDevice(if (deviceIsInitialized) TOUGHNESS_NONE else TOUGHNESS_HARD)) {
+                                deviceIsInitialized = true
+                                while (this@Device.isPollerActive) {
+                                    // MainActivity.debug("Device: inside poller thread");
+                                    if (applicationFields.size + activityFieldsScheduled.size + activityFieldsAsFastAsPossible.size == 0
+                                        || !this@Device.isConnected
+                                    ) {
+                                        // MainActivity.debug("Device.poller: no work");
+                                        try {
+                                            if (this@Device.isPollerActive) Thread.sleep(1000)
+                                            else return
+                                        } catch (e: Exception) {
+                                            // ignore a sleep exception
+                                        }
+                                    } else {
+                                        if (this@Device.isPollerActive) {
+                                            MainActivity.debug("Device.poller: Doing next query")
+                                            queryNextFilter()
+                                        } else return
                                     }
                                 }
-                                // query a field
-                                else {
-                                    if (isPollerActive()) {
-                                        MainActivity.debug("Device.poller: Doing next query");
-                                        queryNextFilter();
-                                    } else return;
+                                // dereference the poller thread (it i stopped now anyway!)
+                                MainActivity.debug("Device.poller stopped")
+                                pollerThread = null
+                            } else {
+                                MainActivity.debug("Device.poller: initDevice failed")
+                                deviceIsInitialized = false
+                                // first check if we have not yet been killed!
+                                if (this@Device.isPollerActive) {
+                                    MainActivity.debug("Device.poller: restarting Bluetooth")
+                                    // drop the BT connexion and try again
+                                    (Thread(object : Runnable {
+                                        override fun run() {
+                                            // stop the BT but don't reset the device registered fields
+                                            MainActivity.getInstance().stopBluetooth(false)
+                                            // reload the BT with filter registration
+                                            MainActivity.getInstance().reloadBluetooth(false)
+                                            //BluetoothManager.getInstance().connect();
+                                            pollerThread = null // but we are still quitting the poller thread
+                                        }
+                                    })).start()
                                 }
-                            }
-                            // dereference the poller thread (it i stopped now anyway!)
-                            MainActivity.debug("Device.poller stopped");
-                            pollerThread = null;
-                        } else {
-                            MainActivity.debug("Device.poller: initDevice failed");
-                            deviceIsInitialized = false;
-                            // first check if we have not yet been killed!
-                            if (isPollerActive()) {
-                                MainActivity.debug("Device.poller: restarting Bluetooth");
-                                // drop the BT connexion and try again
-                                (new Thread(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        // stop the BT but don't reset the device registered fields
-                                        MainActivity.getInstance().stopBluetooth(false);
-                                        // reload the BT with filter registration
-                                        MainActivity.getInstance().reloadBluetooth(false);
-                                        //BluetoothManager.getInstance().connect();
-                                        pollerThread = null; // but we are still quitting the poller thread
-                                    }
-                                })).start();
                             }
                         }
                     }
-                };
-                pollerThread = new Thread(r);
-                // start the thread
-                pollerThread.start();
-            } // never mind, the BT is active, and the poller thread is running. Nothing to do
+                    pollerThread = Thread(r)
+                    // start the thread
+                    pollerThread?.start()
+                } // never mind, the BT is active, and the poller thread is running. Nothing to do
             }
         } else {
-            MainActivity.debug("Device.initConnection: device is not connected");
-            if (pollerThread != null && pollerThread.isAlive()) {
-                MainActivity.debug("Device.initConnection: stopping poller");
-                setPollerActive(false);
+            MainActivity.debug("Device.initConnection: device is not connected")
+            if (pollerThread?.isAlive == true) {
+                MainActivity.debug("Device.initConnection: stopping poller")
+                this.isPollerActive = false
                 try {
-                    pollerThread.join();
-                } catch (Exception e) {
-                    e.printStackTrace();
+                    pollerThread?.join()
+                } catch (e: Exception) {
+                    e.printStackTrace()
                 }
             }
         }
     }
 
 
-    public Message injectRequest(String sid) {
-        Field field = Fields.getInstance().getBySID(sid);
-        if (field == null) return null;
-        return injectRequest(field.getFrame());
+    fun injectRequest(sid: String): Message? {
+        val field = Fields.instance.getBySID(sid)
+        if (field == null) return null
+        return injectRequest(field.frame)
     }
 
     // stop the poller and request a frame (new!)
-    public Message injectRequest(Frame frame) {
-        if (frame == null) return null;
+    fun injectRequest(frame: Frame?): Message? {
+        if (frame == null) return null
         // stop the poller and wait for it to become inactive
-        stopAndJoin();
+        stopAndJoin()
 
-        Message message = requestFrame(frame);
+        val message = requestFrame(frame)
 
         // restart the poller
-        initConnection();
+        initConnection()
 
         // return the captured message
-        return message;
+        return message
     }
 
     // stop the poller and request multiple frames (new!)
-    public Message injectRequests(Frame[] frames) {
-        return injectRequests(frames, false, false);
+    fun injectRequests(frames: Array<Frame?>): Message? {
+        return injectRequests(frames, false, false)
     }
 
 
     // stop the poller and request multiple frames (new!)
     // this variant will be very useful for ie LoadAllData
-    public Message injectRequests(Frame[] frames, boolean stopOnError, boolean callOnMessageComplete) {
+    fun injectRequests(frames: Array<Frame?>, stopOnError: Boolean, callOnMessageComplete: Boolean): Message? {
         // stop the poller and wait for it to become inactive
-        stopAndJoin();
+        stopAndJoin()
 
-        Message message = null;
-        for (Frame frame : frames) {
+        var message: Message? = null
+        for (frame in frames) {
             if (frame != null) {
-                message = requestFrame(frame);
-                if (stopOnError && (message == null || message.isError())) break;
+                message = requestFrame(frame)
+                if (stopOnError && (message == null || message.isError)) break
                 if (message != null && callOnMessageComplete) {
-                    if (!message.isError()) {
-                        message.onMessageCompleteEvent();
+                    if (!message.isError) {
+                        message.onMessageCompleteEvent()
                     } else {
-                        message.onMessageIncompleteEvent();
+                        message.onMessageIncompleteEvent()
                     }
                 }
             }
         }
 
         // restart the poller
-        initConnection();
+        initConnection()
 
         // return the last captured message
-        return message;
+        return message
     }
 
     // query the device for the next filter
-    private void queryNextFilter() {
-        if (applicationFields.size() + activityFieldsScheduled.size() + activityFieldsAsFastAsPossible.size() > 0) {
+    private fun queryNextFilter() {
+        if (applicationFields.size + activityFieldsScheduled.size + activityFieldsAsFastAsPossible.size > 0) {
             try {
-
-                Field field = getNextField();
+                val field = this.nextField
 
                 if (field == null) {
                     // MainActivity.debug("Device: got no next field --> sleeping");
                     // no next field ---> sleep
                     try {
-                        Thread.sleep(200);
-                    } catch (Exception e) {
+                        Thread.sleep(200)
+                    } catch (e: Exception) {
                         // ignore a sleep exception
                     }
                 } else {
                     // long start = Calendar.getInstance().getTimeInMillis();
                     // MainActivity.debug("Device: queryNextFilter: " + field.getSID());
-                    MainActivity.getInstance().dropDebugMessage(field.getSID());
+                    MainActivity.getInstance().dropDebugMessage(field.sID)
 
                     // get the data
-                    Message message = requestFrame(field.getFrame());
+                    var message = requestNonNullFrame(field.frame)
 
                     // test if we got something
-                    if (!message.isError()) {
-                        MainActivity.getInstance().appendDebugMessage("ok");
+                    if (!message.isError) {
+                        MainActivity.getInstance().appendDebugMessage("ok")
                         // trigger the compete event of the message. It will update all fields linked to it's corresponding frame
-                        message.onMessageCompleteEvent();
+                        message.onMessageCompleteEvent()
                         if (field.getInterval() == INTERVAL_ONCE) {
-                            removeActivityField(field);
+                            removeActivityField(field)
                         }
                     } else {
-                        if (message.isError7f()) {
-                            message.onMessageIncompleteEvent();
-                            return;
+                        if (message.isError7f) {
+                            message.onMessageIncompleteEvent()
+                            return
                         }
                         // one plain retry
-                        MainActivity.getInstance().appendDebugMessage("...");
-                        message = requestFrame(field.getFrame());
-                        if (!message.isError()) {
-                            MainActivity.getInstance().appendDebugMessage("ok");
-                            message.onMessageCompleteEvent();
+                        MainActivity.getInstance().appendDebugMessage("...")
+                        message = requestNonNullFrame(field.frame)
+                        if (!message.isError) {
+                            MainActivity.getInstance().appendDebugMessage("ok")
+                            message.onMessageCompleteEvent()
                             if (field.getInterval() == INTERVAL_ONCE) {
-                                removeActivityField(field);
+                                removeActivityField(field)
                             }
                         } else {
-                            if (message.isError7f()) {
-                                message.onMessageIncompleteEvent();
-                                return;
+                            if (message.isError7f) {
+                                message.onMessageIncompleteEvent()
+                                return
                             }
-                            MainActivity.getInstance().appendDebugMessage("fail");
+                            MainActivity.getInstance().appendDebugMessage("fail")
                             // failed after single retry. Mark underlying fields as updated to avoid
                             // queue clogging. The frame will have to get back to the end of the queue
-                            message.onMessageIncompleteEvent();
+                            message.onMessageIncompleteEvent()
                             // reset if something went wrong ...
                             // ... but only if we are not asked to stop!
-                            if (isConnected()) {
-                                MainActivity.debug("Device.queryNextFilter: Re-initializing");
-                                deviceIsInitialized = false; // force a true device init
-                                initDevice(TOUGHNESS_MEDIUM, 2); // toughness = 1, retries = 2
+                            if (this.isConnected) {
+                                MainActivity.debug("Device.queryNextFilter: Re-initializing")
+                                deviceIsInitialized = false // force a true device init
+                                initDevice(TOUGHNESS_MEDIUM, 2) // toughness = 1, retries = 2
                             }
                         }
                     }
                 }
-            }
-            // if any error occures, reset the fieldIndex
-            catch (Exception e) {
-                e.printStackTrace();
+            } // if any error occures, reset the fieldIndex
+            catch (e: Exception) {
+                e.printStackTrace()
             }
         }
     }
 
-    private Field getNextField() {
-        long referenceTime = Calendar.getInstance().getTimeInMillis();
+    private val nextField: Field?
+        get() {
+            val referenceTime = Calendar.getInstance().timeInMillis
 
-        synchronized (fields) {
-            if (applicationFields.size() > 0) {
-                // get the first field (the one with the smallest lastRequest time
-                Field field = Collections.min(applicationFields, new Comparator<Field>() {
-                    @Override
-                    public int compare(Field lhs, Field rhs) {
-                        return (int) (lhs.getLastRequest() + lhs.getInterval() - (rhs.getLastRequest() + rhs.getInterval()));
+            synchronized(fields) {
+                if (applicationFields.size > 0) {
+                    // get the first field (the one with the smallest lastRequest time
+                    val field = Collections.min(applicationFields) { lhs, rhs ->
+                        (lhs.lastRequest + lhs.getInterval() - (rhs.lastRequest + rhs.getInterval())).toInt()
                     }
-                });
 
-                // return it's index in the global registered field array
-                if (field.isDue(referenceTime)) {
-                    //MainActivity.debug(Calendar.getInstance().getTimeInMillis()/1000.+" > Chosing: "+field.getSID());
-                    MainActivity.debug("Device.getNextField (" + pollerThread.getId() + "): applicationFields, " + field.getSID());
-                    return field;
-                }
-            }
-
-            // take the next custom field
-            if (activityFieldsScheduled.size() > 0) {
-                // get the first field (the one with the smallest lastRequest time
-                Field field = Collections.min(activityFieldsScheduled, new Comparator<Field>() {
-                    @Override
-                    public int compare(Field lhs, Field rhs) {
-                        return (int) (lhs.getLastRequest() + lhs.getInterval() - (rhs.getLastRequest() + rhs.getInterval()));
+                    // return it's index in the global registered field array
+                    if (field.isDue(referenceTime)) {
+                        //MainActivity.debug(Calendar.getInstance().getTimeInMillis()/1000.+" > Chosing: "+field.getSID());
+                        MainActivity.debug("Device.getNextField (" + pollerThread?.id + "): applicationFields, " + field.sID)
+                        return field
                     }
-                });
-
-                // return it's index in the global registered field array
-                if (field.isDue(referenceTime)) {
-                    //MainActivity.debug(Calendar.getInstance().getTimeInMillis()/1000.+" > Chosing: "+field.getSID());
-                    MainActivity.debug("Device.getNextField (" + pollerThread.getId() + "): activityFieldsScheduled, " + field.getSID());
-                    return field;
                 }
+                // take the next custom field
+                if (activityFieldsScheduled.size > 0) {
+                    // get the first field (the one with the smallest lastRequest time
+                    val field =
+                        Collections.min<Field>(activityFieldsScheduled, object : Comparator<Field> {
+                            override fun compare(lhs: Field, rhs: Field): Int {
+                                return (lhs.lastRequest + lhs.getInterval() - (rhs.lastRequest + rhs.getInterval())).toInt()
+                            }
+                        })
+
+                    // return it's index in the global registered field array
+                    if (field.isDue(referenceTime)) {
+                        //MainActivity.debug(Calendar.getInstance().getTimeInMillis()/1000.+" > Chosing: "+field.getSID());
+                        MainActivity.debug("Device.getNextField (" + pollerThread?.id + "): activityFieldsScheduled, " + field.sID)
+                        return field
+                    }
+                }
+
+                if (activityFieldsAsFastAsPossible.size > 0) {
+                    activityFieldIndex = (activityFieldIndex + 1) % activityFieldsAsFastAsPossible.size
+                    val field = activityFieldsAsFastAsPossible.get(activityFieldIndex)
+                    MainActivity.debug("Device.getNextField (" + pollerThread?.id + "): activityFieldsAsFastAsPossible, " + field.sID)
+                    return field
+                }
+
+                MainActivity.debug("Device.getNextField (" + pollerThread?.id + "): empty:" + applicationFields.size + " / " + activityFieldsScheduled.size + " / " + activityFieldsAsFastAsPossible.size)
+                return null
             }
-
-            if (activityFieldsAsFastAsPossible.size() > 0) {
-                activityFieldIndex = (activityFieldIndex + 1) % activityFieldsAsFastAsPossible.size();
-                Field field = activityFieldsAsFastAsPossible.get(activityFieldIndex);
-                MainActivity.debug("Device.getNextField (" + pollerThread.getId() + "): activityFieldsAsFastAsPossible, " + field.getSID());
-                return field;
-            }
-
-            MainActivity.debug("Device.getNextField (" + pollerThread.getId() + "): empty:" + applicationFields.size() + " / " + activityFieldsScheduled.size() + " / " + activityFieldsAsFastAsPossible.size());
-
-            return null;
         }
-    }
 
-    public void join() throws InterruptedException {
-        if (pollerThread != null)
-            pollerThread.join();
+    @Throws(InterruptedException::class)
+    open fun join() {
+        pollerThread?.join()
     }
 
 
     /* ----------------------------------------------------------------
      * Methods (that will be inherited by any "real" device)
      \ -------------------------------------------------------------- */
-
     /**
      * This method clears the list of monitored fields,
      * but only the custom ones ...
      */
-    public void clearFields() {
-        MainActivity.debug("Device.clearFields: start");
-        synchronized (fields) {
-            activityFieldsScheduled.clear();
-            activityFieldsAsFastAsPossible.clear();
-            fields.clear();
-            fields.addAll(applicationFields);
+    open fun clearFields() {
+        MainActivity.debug("Device.clearFields: start")
+        synchronized(fields) {
+            activityFieldsScheduled.clear()
+            activityFieldsAsFastAsPossible.clear()
+            fields.clear()
+            fields.addAll(applicationFields)
         }
     }
 
@@ -428,84 +400,74 @@ public abstract class Device {
      * any field with the same ID and the same responseID will be updated.
      * For this reason we don't need to query these fields multiple times
      * in one turn.
-     *
+     * 
      * @param _field the field to be tested
      * @return boolean  true if field's frame is already monitored
      */
-    private boolean containsField(Field _field) {
-        for (int i = 0; i < fields.size(); i++) {
-            Field field = fields.get(i);
-            if (field.getId() == _field.getId() && field.getResponseId().equals(_field.getResponseId()))
-                return true;
+    private fun containsField(_field: Field): Boolean {
+        for (i in fields.indices) {
+            val field = fields.get(i)
+            if (field.id == _field.id && field.responseId == _field.responseId) return true
         }
-        return false;
+        return false
     }
 
-    private boolean containsApplicationField(Field _field) {
-        for (int i = 0; i < applicationFields.size(); i++) {
-            Field field = applicationFields.get(i);
-            if (field.getId() == _field.getId() && field.getResponseId().equals(_field.getResponseId()))
-                return true;
+    private fun containsApplicationField(_field: Field): Boolean {
+        for (i in applicationFields.indices) {
+            val field = applicationFields.get(i)
+            if (field.id == _field.id && field.responseId == _field.responseId) return true
         }
-        return false;
+        return false
     }
 
-    private boolean containsActivityFieldScheduled(Field _field) {
-        for (int i = 0; i < activityFieldsScheduled.size(); i++) {
-            Field field = activityFieldsScheduled.get(i);
-            if (field.getId() == _field.getId() && field.getResponseId().equals(_field.getResponseId()))
-                return true;
+    private fun containsActivityFieldScheduled(_field: Field): Boolean {
+        for (i in activityFieldsScheduled.indices) {
+            val field = activityFieldsScheduled.get(i)
+            if (field.id == _field.id && field.responseId == _field.responseId) return true
         }
-        return false;
+        return false
     }
 
-    private boolean containsActivityFieldAsFastAsPossible(Field _field) {
-        for (int i = 0; i < activityFieldsAsFastAsPossible.size(); i++) {
-            Field field = activityFieldsAsFastAsPossible.get(i);
-            if (field.getId() == _field.getId() && field.getResponseId().equals(_field.getResponseId()))
-                return true;
+    private fun containsActivityFieldAsFastAsPossible(_field: Field): Boolean {
+        for (i in activityFieldsAsFastAsPossible.indices) {
+            val field = activityFieldsAsFastAsPossible.get(i)
+            if (field.id == _field.id && field.responseId == _field.responseId) return true
         }
-        return false;
+        return false
     }
 
     /**
      * Method to add a field to the list of monitored field.
      * The field is also immediately registered onto the device.
-     *
+     * 
      * @param field the field to be added
      */
-    private void addActivityField(final Field field) {
+    private fun addActivityField(field: Field) {
         // ass already present listeners are no being re-registered, do this always
         // register it to be saved to the database
-        field.addListener(CanzeDataSource.getInstance());
+        CanzeDataSource.instance?.let { field.addListener(it) }
 
-        if (!field.isVirtual()) {
-
-            synchronized (fields) {
-
+        if (!field.isVirtual) {
+            synchronized(fields) {
                 if (!containsField(field)) {
                     // add it to the lists
-                    fields.add(field);
-                    activityFieldsAsFastAsPossible.add(field);
+                    fields.add(field)
+                    activityFieldsAsFastAsPossible.add(field)
                     // if the scheduled list constains the same frame id,
                     // it can be removed there
-                    if (containsActivityFieldScheduled(field))
-                        activityFieldsScheduled.remove(field);
+                    if (containsActivityFieldScheduled(field)) activityFieldsScheduled.remove(field)
                 }
                 if (!containsActivityFieldAsFastAsPossible(field)) {
-                    activityFieldsAsFastAsPossible.add(field);
+                    activityFieldsAsFastAsPossible.add(field)
                     // if the scheduled list constains the same frame id,
                     // it can be removed there
-                    if (containsActivityFieldScheduled(field))
-                        activityFieldsScheduled.remove(field);
+                    if (containsActivityFieldScheduled(field)) activityFieldsScheduled.remove(field)
                 }
             }
-        }
-        // register real fields on which a virtual field may depend
-        else {
-            VirtualField virtualField = (VirtualField) field;
-            for (Field realField : virtualField.getFields()) {
-                addActivityField(realField);
+        } else {
+            val virtualField = field as VirtualField
+            for (realField in virtualField.fields) {
+                addActivityField(realField)
             }
         }
     }
@@ -514,8 +476,7 @@ public abstract class Device {
     JM: I made addActivity without interval private, as to change the behavior with interval 0, which
     is used throughout the code to mean "we don't care, as fast as possible"
      */
-
-    public void addActivityField(final Field field, int interval) {
+    fun addActivityField(field: Field, interval: Int) {
         /*
         JM changed behavior
         interval > 0 is interval
@@ -527,113 +488,106 @@ public abstract class Device {
                 useful for i.e. tester present messages
         */
 
-        if (field.isSelfPropelled()) { //if self propelled, do not add to queue
-            return;
+        var interval = interval
+        if (field.isSelfPropelled) { //if self propelled, do not add to queue
+            return
         } else if (interval > INTERVAL_ASAP) { // interval is a ms value. Continue
             // Nothing
         } else if (interval == INTERVAL_ASAP) { // if INTERVAL_ASAP, get from the frame definition
-            interval = field.getFrame().getInterval();
+            interval = field.frame.interval
         } else if (interval == INTERVAL_ASAPFAST) { // if INTERVAL_ASAP, add to the ASAP queue
-            addActivityField(field);
-            return;
+            addActivityField(field)
+            return
         } else if (interval == INTERVAL_ONCE) { // if INTERVAL_ONCE. Continue
             // Nothing. The INTERVAL_ONCE will be picked up by the poller
         } else { // abort
-            return;
+            return
         }
 
         // ass already present listeners are no being re-registered, do this always
         // register it to be saved to the database
-        field.addListener(CanzeDataSource.getInstance());
+        CanzeDataSource.instance?.let { field.addListener(it) }
 
-        if (!field.isVirtual()) {
-            synchronized (fields) {
-
+        if (!field.isVirtual) {
+            synchronized(fields) {
                 if (!containsField(field)) {
                     // add it to the lists
-                    fields.add(field);
-                    activityFieldsScheduled.add(field);
+                    fields.add(field)
+                    activityFieldsScheduled.add(field)
                     // set the fields query interval
-                    field.setInterval(interval);
+                    field.setInterval(interval)
                 }
                 if (!containsActivityFieldScheduled(field)) {
                     // only add it this field id is not yet on the list of the
                     // request as fast as possible list.
-                    if (!containsActivityFieldAsFastAsPossible(field))
-                        activityFieldsScheduled.add(field);
+                    if (!containsActivityFieldAsFastAsPossible(field)) activityFieldsScheduled.add(field)
                     // the fields interval will be ignored as the one from the
                     // applicationFields has priority
                 } else {
                     // the smallest interval is the one to take
-                    if (interval < field.getInterval())
-                        field.setInterval(interval);
+                    if (interval < field.getInterval()) field.setInterval(interval)
                 }
             }
-        }
-        // register real fields on which a virtual field may depend
-        else {
-            VirtualField virtualField = (VirtualField) field;
-            for (Field realField : virtualField.getFields()) {
+        } else {
+            val virtualField = field as VirtualField
+            for (realField in virtualField.fields) {
                 // increase interval
-                addActivityField(realField, interval * virtualField.getFields().size());
+                addActivityField(realField, interval * virtualField.fields.size)
             }
         }
     }
 
-    public void removeActivityField(final Field field) {
-        synchronized (fields) {
+    fun removeActivityField(field: Field) {
+        synchronized(fields) {
             // only remove from the custom fields
             if (activityFieldsScheduled.remove(field)) {
                 //field.setInterval(Integer.MAX_VALUE);
                 //return; /*
                 // remove it from the database if it is not on the other list
                 if (!containsApplicationField(field) && !containsActivityFieldAsFastAsPossible(field)) {
-                    fields.remove(field);
-                    field.setInterval(Integer.MAX_VALUE);
+                    fields.remove(field)
+                    field.setInterval(Int.MAX_VALUE)
                     // un-register it ...
-                    field.removeListener(CanzeDataSource.getInstance());
+                    field.removeListener(CanzeDataSource.instance)
                 }
             }
         }
     }
 
-    public void addApplicationField(final Field field, int interval) {
+    fun addApplicationField(field: Field, interval: Int) {
         // as already present listeners are not being re-registered, do this always
         // register it to be saved to the database
-        field.addListener(CanzeDataSource.getInstance());
+        CanzeDataSource.instance?.let { field.addListener(it) }
 
-        if (!field.isVirtual()) {
-            synchronized (fields) {
+        if (!field.isVirtual) {
+            synchronized(fields) {
                 if (!containsField(field)) {
                     // set the fields query interval
-                    field.setInterval(interval);
+                    field.setInterval(interval)
                     // add it to the two lists
-                    fields.add(field);
-                    applicationFields.add(field);
+                    fields.add(field)
+                    applicationFields.add(field)
                 }
             }
-        }
-        // register real fields on which a virtual field may depend
-        else {
-            VirtualField virtualField = (VirtualField) field;
-            for (Field realField : virtualField.getFields()) {
+        } else {
+            val virtualField = field as VirtualField
+            for (realField in virtualField.fields) {
                 // increase interval
-                addApplicationField(realField, interval * virtualField.getFields().size());
+                addApplicationField(realField, interval * virtualField.fields.size)
             }
         }
-
     }
 
-    public void removeApplicationField(final Field field) {
-        synchronized (fields) {
+    fun removeApplicationField(field: Field) {
+        synchronized(fields) {
             // only remove from the custom fields
             if (applicationFields.remove(field)) {
                 // remove it from the database if it is not on the other list
                 if (!containsActivityFieldScheduled(field) && !containsActivityFieldAsFastAsPossible(field)) {
-                    fields.remove(field);
-                    field.setInterval(Integer.MAX_VALUE);
+                    fields.remove(field)
+                    field.setInterval(Int.MAX_VALUE)
                     // un-register it ...
-                    field.removeListener(CanzeDataSource.getInstance());
+                    field.removeListener(CanzeDataSource.instance)
                 }
             }
         }
@@ -646,110 +600,116 @@ public abstract class Device {
         //}
     }
 
+
     /* ----------------------------------------------------------------
      * Methods (that will be inherited by any "real" device)
      \ -------------------------------------------------------------- */
-
-
-    public void init(boolean reset) {
+    fun init(reset: Boolean) {
         // init the connection
-        initConnection();
+        initConnection()
 
         if (reset) {
             // clean all filters (just to make sure)
-            clearFields();
-            MainActivity.debug("Device.init: done, reset");
-        } else
-            MainActivity.debug("Device.init: done, noreset");
+            clearFields()
+            MainActivity.debug("Device.init: done, reset")
+        } else MainActivity.debug("Device.init: done, noreset")
     }
 
     /**
      * Stop the poller thread and wait for it to be finished
      */
-    public void stopAndJoin() {
-        MainActivity.debug("Device.stopAndJoin: start");
-        setPollerActive(false);
+    open fun stopAndJoin() {
+        MainActivity.debug("Device.stopAndJoin: start")
+        this.isPollerActive = false
         try {
-            if (pollerThread != null && pollerThread.isAlive()) {
-                MainActivity.debug("Device.stopAndJoin: poller informed. Joining thread");
-                if (pollerThread != null)
-                    pollerThread.join();
-                pollerThread = null;
-            } else MainActivity.debug("Device.stopAndJoin: pollerThread is null");
-        } catch (Exception e) {
-            e.printStackTrace();
+            if (pollerThread?.isAlive == true) {
+                MainActivity.debug("Device.stopAndJoin: poller informed. Joining thread")
+                pollerThread?.join()
+                pollerThread = null
+            } else MainActivity.debug("Device.stopAndJoin: pollerThread is null")
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
-        MainActivity.debug("Device.stopAndJoin: poller stopped");
-    }
-
-    private boolean isPollerActive() {
-        return pollerActive;
-    }
-
-    void setPollerActive(boolean pollerActive) {
-        this.pollerActive = pollerActive;
+        MainActivity.debug("Device.stopAndJoin: poller stopped")
     }
 
     /**
      * Request a field from the device depending on the
      * type of field.
-     *
+     * 
      * @param frame the field to be requested
      * @return Message  containing the response or an error
      */
-    public Message requestFrame(Frame frame) {
-        Message msg;
+    fun requestFrame(frame: Frame?): Message? {
+        if (frame == null) return null
+        return requestNonNullFrame(frame)
+    }
 
-        if (frame == null) return null;
+    private fun requestNonNullFrame(frame: Frame): Message {
+        val msg: Message
 
-        if (frame.isIsoTp()) {
-            msg = requestIsoTpFrame(frame);
+        if (frame.isIsoTp) {
+            msg = requestIsoTpFrame(frame)
         } else {
-            if (MainActivity.altFieldsMode) MainActivity.toast(MainActivity.TOAST_NONE, "Free frame in ISOTP mode:" + frame.getRID()); // MainActivity.debug("********* free frame in alt mode ********: " + frame.getRID());
-            msg = requestFreeFrame(frame);
+            if (MainActivity.altFieldsMode) MainActivity.toast(
+                MainActivity.TOAST_NONE.toInt(),
+                "Free frame in ISOTP mode:" + frame.rID
+            ) // MainActivity.debug("********* free frame in alt mode ********: " + frame.getRID());
+
+            msg = requestFreeFrame(frame)
         }
 
-        if (msg.isError()) {
-            MainActivity.debug("Device.requestframe: " + frame.getRID() + " returned error " + msg.getError());
+        if (msg.isError) {
+            MainActivity.debug("Device.requestframe: " + frame.rID + " returned error " + msg.getError())
             // when the answer is empty, the timeout is to low --> increase it!
             if (intervalMultiplicator < maxIntervalMultiplicator) {
-                intervalMultiplicator += 0.1;
-                MainActivity.debug("Device.requestframe: intervalMultiplicator+ = " + intervalMultiplicator);
+                intervalMultiplicator += 0.1
+                MainActivity.debug("Device.requestframe: intervalMultiplicator+ = " + intervalMultiplicator)
             }
         } else {
-            MainActivity.debug("Device.requestframe: request for " + frame.getRID() + " returned data " + msg.getData());
+            MainActivity.debug("Device.requestframe: request for " + frame.rID + " returned data " + msg.getData())
             // theory: when the answer is good, we might recover slowly --> decrease it!
             // jm: but never below 1 ----> 2015-12-14 changed 10 1.3
             if (intervalMultiplicator > minIntervalMultiplicator) {
-                intervalMultiplicator -= 0.01;
-                MainActivity.debug("Device.requestframe: intervalMultiplicator- = " + intervalMultiplicator);
+                intervalMultiplicator -= 0.01
+                MainActivity.debug("Device.requestframe: intervalMultiplicator- = " + intervalMultiplicator)
             }
         }
 
-        return msg;
+        return msg
     }
 
     /**
      * Request a free-frame type field from the device
-     *
+     * 
      * @param frame The frame requested
      * @return Message
      */
-    public abstract Message requestFreeFrame(Frame frame);
+    abstract fun requestFreeFrame(frame: Frame): Message
 
     /**
      * Request an ISO-TP frame type from the device
-     *
+     * 
      * @param frame The frame requested
      * @return Message
      */
-    public abstract Message requestIsoTpFrame(Frame frame);
+    abstract fun requestIsoTpFrame(frame: Frame): Message
 
-    public abstract boolean initDevice(int toughness);
+    abstract fun initDevice(toughness: Int): Boolean
 
-    protected abstract boolean initDevice(int toughness, int retries);
+    protected abstract fun initDevice(toughness: Int, retries: Int): Boolean
 
-    public String getLastInitProblem() {
-        return lastInitProblem;
+    companion object {
+        const val INTERVAL_ASAP: Int = 0 // follows frame rate
+        val INTERVAL_ASAPFAST: Int = -1 // truly as fast as possible
+
+        @JvmField
+        val INTERVAL_ONCE: Int = -2 // one shot
+
+
+        const val TOUGHNESS_HARD: Int = 0 // hardest reset possible (ie atz)
+        const val TOUGHNESS_MEDIUM: Int = 1 // medium reset (i.e. atws)
+        protected const val TOUGHNESS_SOFT: Int = 2 // softest reset (i.e atd for ELM)
+        protected const val TOUGHNESS_NONE: Int = 100 // just clear error status
     }
 }

@@ -18,41 +18,31 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+package lu.fisch.canze.androidauto
 
-package lu.fisch.canze.androidauto;
-
-import android.content.Intent;
-
-import androidx.annotation.NonNull;
-import androidx.car.app.CarAppService;
-import androidx.car.app.Screen;
-import androidx.car.app.Session;
-import androidx.car.app.validation.HostValidator;
+import android.content.Intent
+import androidx.car.app.CarAppService
+import androidx.car.app.Screen
+import androidx.car.app.Session
+import androidx.car.app.validation.HostValidator
 
 /**
  * Android Auto service for CanZE.
  * Displays EV data directly on the Android Auto screen.
  */
-public class CanZeCarAppService extends CarAppService {
-
-    @NonNull
-    @Override
-    public Session onCreateSession() {
-        return new Session() {
-            @NonNull
-            @Override
-            public Screen onCreateScreen(@NonNull Intent intent) {
-                return new CanZeCarScreen(getCarContext());
+class CanZeCarAppService : CarAppService() {
+    override fun onCreateSession(): Session {
+        return object : Session() {
+            override fun onCreateScreen(intent: Intent): Screen {
+                return CanZeCarScreen(carContext)
             }
-        };
+        }
     }
 
-    @NonNull
-    @Override
-    public HostValidator createHostValidator() {
+    override fun createHostValidator(): HostValidator {
         // Allow all hosts – Android Auto uses different signatures per device.
         // For production use, specific signature digests should be provided,
         // but that requires testing across multiple devices.
-        return HostValidator.ALLOW_ALL_HOSTS_VALIDATOR;
+        return HostValidator.ALLOW_ALL_HOSTS_VALIDATOR
     }
 }
