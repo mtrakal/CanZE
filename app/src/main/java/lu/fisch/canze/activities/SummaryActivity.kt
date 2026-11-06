@@ -47,7 +47,10 @@ import lu.fisch.canze.interfaces.FieldListener
  * the first one the car knows is used (e.g. the odometer comes from the cluster on the Spring
  * and from the EVC on the ZOE).
  */
-class SummaryActivity : CanzeActivity(), FieldListener, DebugListener {
+class SummaryActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     private class Row(val label: Int, val withUnit: Boolean, vararg val sids: String) {
         var value: TextView? = null
     }
@@ -64,7 +67,7 @@ class SummaryActivity : CanzeActivity(), FieldListener, DebugListener {
         Row(string.label_DcPwr, false, Sid.DcPowerOut),
         Row(string.label_TripDistance, true, Sid.TripMeterB),
         Row(string.label_TripEnergy, false, Sid.TripEnergyB),
-        Row(string.label_TripConsumption, true),  // computed from the two rows above
+        Row(string.label_TripConsumption, true), // computed from the two rows above
         Row(string.label_Odometer, true, Sid.RealOdometer, Sid.EVC_Odometer),
         Row(string.label_OutsideTemp, false, Sid.ExternalTemp, OUTSIDE_TEMP_HVAC),
     )
@@ -125,23 +128,25 @@ class SummaryActivity : CanzeActivity(), FieldListener, DebugListener {
     }
 
     override fun onFieldUpdateEvent(field: Field) {
-        runOnUiThread(Runnable {
-            val row = rowsBySid.get(field.sID)
-            if (row == null || row.value == null) return@Runnable
-            val value = field.getValue()
+        runOnUiThread(
+            Runnable {
+                val row = rowsBySid.get(field.sID)
+                if (row == null || row.value == null) return@Runnable
+                val value = field.getValue()
 
-            if (field.sID == Sid.TripMeterB) tripDistance = value
-            if (field.sID == Sid.TripEnergyB) tripEnergy = value
+                if (field.sID == Sid.TripMeterB) tripDistance = value
+                if (field.sID == Sid.TripEnergyB) tripEnergy = value
 
-            if (Double.isNaN(value) || (field.sID == Sid.RangeEstimate && value >= 1023)) {
-                row.value?.setText(string.default_Dash) // 1023 = range not available
-            } else {
-                val decimals = if (field.sID == Sid.RealOdometer || field.sID == Sid.EVC_Odometer) 0 else 1
-                val text = String.format(Locale.getDefault(), "%." + decimals + "f", value)
-                row.value?.text = if (row.withUnit) text + " " + field.getUnit() else text
-            }
-            updateTripConsumption()
-        })
+                if (Double.isNaN(value) || (field.sID == Sid.RangeEstimate && value >= 1023)) {
+                    row.value?.setText(string.default_Dash) // 1023 = range not available
+                } else {
+                    val decimals = if (field.sID == Sid.RealOdometer || field.sID == Sid.EVC_Odometer) 0 else 1
+                    val text = String.format(Locale.getDefault(), "%." + decimals + "f", value)
+                    row.value?.text = if (row.withUnit) text + " " + field.getUnit() else text
+                }
+                updateTripConsumption()
+            },
+        )
     }
 
     private fun updateTripConsumption() {

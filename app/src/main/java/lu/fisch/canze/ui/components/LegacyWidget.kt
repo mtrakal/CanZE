@@ -6,6 +6,8 @@ import android.graphics.PaintFlagsDrawFilter
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -20,6 +22,7 @@ import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import lu.fisch.awt.Color
@@ -29,6 +32,8 @@ import lu.fisch.canze.activities.WidgetActivity
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 import lu.fisch.canze.ui.theme.CanzeColors
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 import lu.fisch.canze.widgets.WidgetFactory
 import lu.fisch.canze.widgets.WidgetHost
 import lu.fisch.canze.widgets.WidgetSpec
@@ -44,7 +49,7 @@ import lu.fisch.canze.widgets.WidgetView
  * Theme colour references of the spec are resolved from [CanzeTheme] tokens.
  */
 @Composable
-fun LegacyWidget(spec: WidgetSpec, modifier: Modifier = Modifier) {
+fun LegacyWidget(spec: WidgetSpec, modifier: Modifier = Modifier, ioDispatcher: CoroutineDispatcher = Dispatchers.IO) {
     val colors = CanzeTheme.colors
     val context = LocalContext.current
     var frame by remember { mutableIntStateOf(0) }
@@ -63,7 +68,7 @@ fun LegacyWidget(spec: WidgetSpec, modifier: Modifier = Modifier) {
     }
     LaunchedEffect(built) {
         // as WidgetView.surfaceCreated: the plotters show the stored history at once
-        withContext(Dispatchers.IO) { built.drawable.loadValuesFromDatabase() }
+        withContext(ioDispatcher) { built.drawable.loadValuesFromDatabase() }
         frame++
     }
 
@@ -104,5 +109,30 @@ private fun colorOf(value: String, colors: CanzeColors): Color = when (value.sub
 
 private fun androidx.compose.ui.graphics.Color.toAwt(): Color {
     val argb = toArgb()
-    return Color((argb ushr 24) and 0xFF, (argb shr 16) and 0xFF, (argb shr 8) and 0xFF, argb and 0xFF)
+    return Color(
+        android.graphics.Color.alpha(argb),
+        android.graphics.Color.red(argb),
+        android.graphics.Color.green(argb),
+        android.graphics.Color.blue(argb),
+    )
 }
+
+@PreviewAll
+@Composable
+private fun LegacyWidgetPreview() = CanzePreview {
+    LegacyWidget(
+        WidgetSpec(
+            widget = "Plotter",
+            text = "Cell Voltages (V)",
+            axisMinY = "3",
+            axisMaxY = "5",
+            majorTicks = "1",
+            minorTicks = "0",
+            foregroundColor = "?android:attr/colorForeground",
+            backgroundColor = "?android:attr/colorBackground",
+        ),
+        Modifier.fillMaxWidth().height(CanzeTheme.dimens.appBarHeight * PREVIEW_HEIGHT_FACTOR),
+    )
+}
+
+private const val PREVIEW_HEIGHT_FACTOR = 4

@@ -33,7 +33,7 @@ class CanSeeActivity : AppCompatActivity() {
     }
 
     override fun onBackPressed() {
-        //toast(MainActivity.TOAST_NONE, R.string.toast_PleaseUseTop);
+        // toast(MainActivity.TOAST_NONE, R.string.toast_PleaseUseTop);
         saveOptions()
         super.onBackPressed()
     }

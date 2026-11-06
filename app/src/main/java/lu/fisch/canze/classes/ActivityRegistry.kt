@@ -39,7 +39,7 @@ class ActivityRegistry private constructor() {
         if (MainActivity.getInstance().baseContext == null) return
 
         val settings = MainActivity.getInstance().getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
-        //SharedPreferences.Editor editor = settings.edit();
+        // SharedPreferences.Editor editor = settings.edit();
         for (i in 0..<CustomFragment.BUTTONCOUNT) {
             val act = settings.getInt("buttonC" + i, -1)
             if (act != -1) {
@@ -47,7 +47,6 @@ class ActivityRegistry private constructor() {
             }
         }
     }
-
 
     init {
         /*// main
@@ -99,7 +98,9 @@ class ActivityRegistry private constructor() {
         activities.add(Activity(ACTIVITY_LEAK_CURRENTS, R.string.button_LeakCurrents, R.drawable.button_leak, LeakCurrentsActivity::class.java))
         activities.add(Activity(ACTIVITY_TIRES, R.string.button_Tires, R.drawable.button_tire, TiresActivity::class.java))
         activities.add(Activity(ACTIVITY_VOLTAGE_HEATMAP, R.string.button_HeatmapVoltage, R.drawable.button_lightning, HeatmapCellvoltageActivity::class.java))
-        activities.add(Activity(ACTIVITY_TEMPERATURE_HEATMAP, R.string.button_HeatmapTemperature, R.drawable.button_batterytemp, HeatmapBatcompActivity::class.java))
+        activities.add(
+            Activity(ACTIVITY_TEMPERATURE_HEATMAP, R.string.button_HeatmapTemperature, R.drawable.button_batterytemp, HeatmapBatcompActivity::class.java),
+        )
         activities.add(Activity(ACTIVITY_RANGE, R.string.button_Range, R.drawable.button_range, RangeActivity::class.java))
         activities.add(Activity(ACTIVITY_ALL_DATA, R.string.button_AllData, R.drawable.button_alldata, AllDataActivity::class.java))
         // experimental
@@ -134,18 +135,14 @@ class ActivityRegistry private constructor() {
         return null
     }
 
-    fun size(): Int {
-        return activities.size
-    }
+    fun size(): Int = activities.size
 
     fun selectedGet(index: Int): Activity? {
         if (index >= 0 && index < selected.size) return selected.get(index)
         return null
     }
 
-    fun selectedSize(): Int {
-        return selected.size
-    }
+    fun selectedSize(): Int = selected.size
 
     fun getActivities(): ArrayList<String?> {
         val result = ArrayList<String?>()
@@ -171,9 +168,7 @@ class ActivityRegistry private constructor() {
         if (index >= 0 && index < selected.size) selected.removeAt(index)
     }
 
-    fun getPos(a: Activity?): Int {
-        return activities.indexOf(a)
-    }
+    fun getPos(a: Activity?): Int = activities.indexOf(a)
 
     fun moveSelectedUp(index: Int): Boolean {
         if (index > 0 && index < selected.size) {
@@ -194,7 +189,6 @@ class ActivityRegistry private constructor() {
         }
         return false
     }
-
 
     companion object {
         private var registry: ActivityRegistry? = null
@@ -231,7 +225,7 @@ class ActivityRegistry private constructor() {
             ACTIVITY_DRIVING,
             ACTIVITY_CLIMATE,
             ACTIVITY_BRAKING,
-            ACTIVITY_AVERAGE_SPEED
+            ACTIVITY_AVERAGE_SPEED,
         )
         val ACTIVITIES_TECHNICAL: IntArray = intArrayOf(
             ACTIVITY_CHARGING_TECH,
@@ -247,12 +241,12 @@ class ActivityRegistry private constructor() {
             ACTIVITY_VOLTAGE_HEATMAP,
             ACTIVITY_TEMPERATURE_HEATMAP,
             ACTIVITY_RANGE,
-            ACTIVITY_ALL_DATA
+            ACTIVITY_ALL_DATA,
         )
         val ACTIVITIES_EXPERIMENTAL: IntArray = intArrayOf(
             ACTIVITY_DASH,
             ACTIVITY_RESEARCH,
-            ACTIVITY_FIELD_TEST
+            ACTIVITY_FIELD_TEST,
         )
 
         @JvmStatic

@@ -27,7 +27,7 @@ import kotlin.math.min
 /**
  * Android independent helpers for BLE "serial port" dongles: which GATT characteristics to use,
  * and how to split outgoing data into packets.
- * 
+ *
  * BLE OBD dongles have no standard serial profile. Each vendor exposes a UART-like service with
  * one characteristic to notify on (dongle -> phone) and one to write to (phone -> dongle),
  * sometimes the same one. The well known layouts are tried first, then any service that has
@@ -45,28 +45,26 @@ object BleUart {
     // {service, notify characteristic, write characteristic}
     private val KNOWN_LAYOUTS = arrayOf<Array<UUID?>?>(
         // most Chinese clones, Veepeak, Konnwei
-        arrayOf<UUID?>(shortUuid("fff0"), shortUuid("fff1"), shortUuid("fff2")),  // HM-10 style modules, one characteristic for both directions
-        arrayOf<UUID?>(shortUuid("ffe0"), shortUuid("ffe1"), shortUuid("ffe1")),  // vLinker and others
-        arrayOf<UUID?>(shortUuid("18f0"), shortUuid("2af0"), shortUuid("2af1")),  // Vgate iCar Pro BLE
+        arrayOf<UUID?>(shortUuid("fff0"), shortUuid("fff1"), shortUuid("fff2")), // HM-10 style modules, one characteristic for both directions
+        arrayOf<UUID?>(shortUuid("ffe0"), shortUuid("ffe1"), shortUuid("ffe1")), // vLinker and others
+        arrayOf<UUID?>(shortUuid("18f0"), shortUuid("2af0"), shortUuid("2af1")), // Vgate iCar Pro BLE
         arrayOf<UUID?>(
             UUID.fromString("e7810a71-73ae-499d-8c15-faa9aef0c3f2"),
             UUID.fromString("bef8d6c9-9c21-4c9e-b632-bd58c1009f9f"),
-            UUID.fromString("bef8d6c9-9c21-4c9e-b632-bd58c1009f9f")
+            UUID.fromString("bef8d6c9-9c21-4c9e-b632-bd58c1009f9f"),
         ),
     )
 
     // standard services that are never the data channel
     private val IGNORED_SERVICES = arrayOf<UUID>(
-        shortUuid("1800")!!,  // generic access
-        shortUuid("1801")!!,  // generic attribute
-        shortUuid("180a")!!,  // device information
-        shortUuid("180f")!!,  // battery
+        shortUuid("1800")!!, // generic access
+        shortUuid("1801")!!, // generic attribute
+        shortUuid("180a")!!, // device information
+        shortUuid("180f")!!, // battery
     )
 
     @JvmStatic
-    fun shortUuid(shortId: String?): UUID? {
-        return UUID.fromString("0000" + shortId + "-0000-1000-8000-00805f9b34fb")
-    }
+    fun shortUuid(shortId: String?): UUID? = UUID.fromString("0000" + shortId + "-0000-1000-8000-00805f9b34fb")
 
     /**
      * @return the channel to use, null if the device does not look like a BLE serial dongle
@@ -133,13 +131,9 @@ object BleUart {
      * A characteristic as found during service discovery.
      */
     class Characteristic(val service: UUID, val uuid: UUID, val properties: Int) {
-        fun canNotify(): Boolean {
-            return (properties and (PROPERTY_NOTIFY or PROPERTY_INDICATE)) != 0
-        }
+        fun canNotify(): Boolean = (properties and (PROPERTY_NOTIFY or PROPERTY_INDICATE)) != 0
 
-        fun canWrite(): Boolean {
-            return (properties and (PROPERTY_WRITE or PROPERTY_WRITE_NO_RESPONSE)) != 0
-        }
+        fun canWrite(): Boolean = (properties and (PROPERTY_WRITE or PROPERTY_WRITE_NO_RESPONSE)) != 0
     }
 
     /**

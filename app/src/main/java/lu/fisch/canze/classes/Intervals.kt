@@ -38,8 +38,11 @@ class Intervals {
     }
 
     fun getInterval(sid: String?): Int {
-        if (intervals.containsKey(sid)) return intervals.get(sid)!!
-        else return -1
+        if (intervals.containsKey(sid)) {
+            return intervals.get(sid)!!
+        } else {
+            return -1
+        }
     }
 
     val json: String

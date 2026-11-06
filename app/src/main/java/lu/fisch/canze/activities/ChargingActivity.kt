@@ -34,7 +34,10 @@ import lu.fisch.canze.interfaces.FieldListener
 
 // If you want to monitor changes, you must add a FieldField to the fields.
 // For the simple activity, the easiest way is to implement it in the activity itself.
-class ChargingActivity : CanzeActivity(), FieldListener, DebugListener {
+class ChargingActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     private var avChPwr = 0.0
 
     @ColorInt
@@ -89,9 +92,13 @@ class ChargingActivity : CanzeActivity(), FieldListener, DebugListener {
                     }
 
                     Sid.UserSoC -> tv = findViewById<TextView?>(R.id.textUserSOC)
+
                     Sid.RealSoC -> tv = findViewById<TextView?>(R.id.textRealSOC)
+
                     Sid.HvTemp -> tv = findViewById<TextView?>(R.id.textHvTemp)
+
                     Sid.SOH -> tv = findViewById<TextView?>(R.id.textSOH)
+
                     Sid.RangeEstimate -> {
                         tv = findViewById<TextView?>(R.id.textKMA)
                         if (field.getValue() >= 1023) {
@@ -103,6 +110,7 @@ class ChargingActivity : CanzeActivity(), FieldListener, DebugListener {
                     }
 
                     Sid.DcPowerIn -> tv = findViewById<TextView?>(R.id.textDcPwr)
+
                     Sid.AvailableChargingPower -> {
                         avChPwr = field.getValue()
                         tv = findViewById<TextView?>(R.id.textAvChPwr)

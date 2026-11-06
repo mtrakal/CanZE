@@ -26,9 +26,8 @@ package lu.fisch.canze.actors
 import java.util.Locale
 import lu.fisch.canze.activities.MainActivity
 
-
 /**
- * 
+ *
  * @author robertfisch
  */
 class Utils {
@@ -52,7 +51,7 @@ class Utils {
         fun toIntArray(hexString: String): IntArray {
             // make shure the string has an even length
             // cut the last symbol if length is odd
-            //if(hexString.length()%2==1) hexString=hexString.substring(0, hexString.length()-1);
+            // if(hexString.length()%2==1) hexString=hexString.substring(0, hexString.length()-1);
             return parseHexBinary(hexString)
         }
 
@@ -64,19 +63,13 @@ class Utils {
         }
 
         @JvmStatic
-        fun get8Bit(b: Int): String {
-            return String.format("%8s", Integer.toBinaryString(b and 0xFF)).replace(' ', '0')
-        }
+        fun get8Bit(b: Int): String = String.format("%8s", Integer.toBinaryString(b and 0xFF)).replace(' ', '0')
 
         @JvmStatic
-        fun getFirstNibble(b: Int): Int {
-            return (b shr 4)
-        }
+        fun getFirstNibble(b: Int): Int = (b shr 4)
 
         @JvmStatic
-        fun getLastNibble(b: Int): Int {
-            return (b and 0x0F)
-        }
+        fun getLastNibble(b: Int): Int = (b and 0x0F)
 
         @JvmStatic
         fun main(args: Array<String>) {
@@ -92,7 +85,6 @@ class Utils {
             value = getLastNibble(value)
             println("Last  = " + (value) + " / " + get8Bit(value))
         }
-
 
         // source: http://stackoverflow.com/questions/140131/convert-a-string-representation-of-a-hex-dump-to-a-byte-array-using-java
         @JvmStatic

@@ -25,7 +25,9 @@ import lu.fisch.canze.R
 import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.interfaces.DebugListener
 
-class ChargingGraphActivity : CanzeActivity(), DebugListener {
+class ChargingGraphActivity :
+    CanzeActivity(),
+    DebugListener {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_charging_graph)

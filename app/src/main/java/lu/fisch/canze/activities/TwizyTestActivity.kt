@@ -51,7 +51,10 @@ import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 
 // Jeroen
-class TwizyTestActivity : CanzeActivity(), FieldListener, DebugListener {
+class TwizyTestActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     // displays firmware version of an eCU, or
     // writes firmware version of all ECUs to a CSv
     private var queryThread: StoppableThread? = null
@@ -67,15 +70,16 @@ class TwizyTestActivity : CanzeActivity(), FieldListener, DebugListener {
         val btnCsvSave = findViewById<Button>(R.id.csvFirmware)
         btnCsvSave.setOnClickListener(View.OnClickListener { v: View? -> doGetAllFirmware() })
 
-        Thread(Runnable {
-            if (MainActivity.device != null) {
-                // stop the poller thread
-                // note tht for the ZE50, the gateway is now not triggered
-                MainActivity.device?.stopAndJoin()
-            }
-        }).start()
+        Thread(
+            Runnable {
+                if (MainActivity.device != null) {
+                    // stop the poller thread
+                    // note tht for the ZE50, the gateway is now not triggered
+                    MainActivity.device?.stopAndJoin()
+                }
+            },
+        ).start()
     }
-
 
     private fun doGetAllFirmware() {
         // try to stop previous thread
@@ -90,44 +94,46 @@ class TwizyTestActivity : CanzeActivity(), FieldListener, DebugListener {
             }
         }
 
-        queryThread = StoppableThread(Runnable {
-            freezeOrientation()
-            var frame: Frame?
+        queryThread = StoppableThread(
+            Runnable {
+                freezeOrientation()
+                var frame: Frame?
 
-            displayProgress(true, R.id.progressBar_cyclic3, R.id.csvFirmware)
-            // re-initialize the device
-            if (MainActivity.device?.initDevice(1) != true) {
-                return@Runnable
-            }
-
-            Ecus.instance.load("Twizy/_Ecus.csv")
-            Frames.instance.load("Twizy/_Frames.csv")
-            Fields.instance.load("Twizy/_Fields.csv")
-
-            createDump()
-            ticker = Calendar.getInstance().timeInMillis
-            log("ECU, Version Type, Version data")
-
-            if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
-                frame = getFrame(0x18daf1d2, "5003") // open the gateway, as the poller is stopped
-                queryFrame(frame)
-            }
-
-            for (ecu in Ecus.instance.allEcus) {
-                // see if we need to stop right now
-                if ((Thread.currentThread() as StoppableThread).isStopped) return@Runnable
-                if (ecu.fromId > 0 && (ecu.fromId < 0x800 || ecu.fromId >= 0x900)) {
-                    keepAlive()
-                    if (ecu.sessionRequired) {
-                        frame = getFrame(ecu.fromId, ecu.startDiag) // open the ecu, as the poller is stopped
-                        queryFrame(frame)
-                    }
-                    processOneEcu(ecu, 0, 0, 0, 0)
+                displayProgress(true, R.id.progressBar_cyclic3, R.id.csvFirmware)
+                // re-initialize the device
+                if (MainActivity.device?.initDevice(1) != true) {
+                    return@Runnable
                 }
-            }
-            closeDump()
-            displayProgress(false, R.id.progressBar_cyclic3, R.id.csvFirmware)
-        })
+
+                Ecus.instance.load("Twizy/_Ecus.csv")
+                Frames.instance.load("Twizy/_Frames.csv")
+                Fields.instance.load("Twizy/_Fields.csv")
+
+                createDump()
+                ticker = Calendar.getInstance().timeInMillis
+                log("ECU, Version Type, Version data")
+
+                if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
+                    frame = getFrame(0x18daf1d2, "5003") // open the gateway, as the poller is stopped
+                    queryFrame(frame)
+                }
+
+                for (ecu in Ecus.instance.allEcus) {
+                    // see if we need to stop right now
+                    if ((Thread.currentThread() as StoppableThread).isStopped) return@Runnable
+                    if (ecu.fromId > 0 && (ecu.fromId < 0x800 || ecu.fromId >= 0x900)) {
+                        keepAlive()
+                        if (ecu.sessionRequired) {
+                            frame = getFrame(ecu.fromId, ecu.startDiag) // open the ecu, as the poller is stopped
+                            queryFrame(frame)
+                        }
+                        processOneEcu(ecu, 0, 0, 0, 0)
+                    }
+                }
+                closeDump()
+                displayProgress(false, R.id.progressBar_cyclic3, R.id.csvFirmware)
+            },
+        )
         queryThread?.start()
     }
 
@@ -220,17 +226,19 @@ class TwizyTestActivity : CanzeActivity(), FieldListener, DebugListener {
             toDisplay = label + String.format(Locale.getDefault(), ":%04X", field.getValue().toInt())
         }
 
-        if (id == 0) { //log
+        if (id == 0) { // log
             log(toDisplay)
             return
         }
 
-        runOnUiThread(Runnable {
-            val tv = findViewById<TextView?>(id)
-            if (tv != null) {
-                tv.text = toDisplay
-            }
-        })
+        runOnUiThread(
+            Runnable {
+                val tv = findViewById<TextView?>(id)
+                if (tv != null) {
+                    tv.text = toDisplay
+                }
+            },
+        )
     }
 
     private fun log(text: String?) {
@@ -285,7 +293,7 @@ class TwizyTestActivity : CanzeActivity(), FieldListener, DebugListener {
         }
 
         try {
-            //BufferedWriter for performance, true to set append to file flag
+            // BufferedWriter for performance, true to set append to file flag
             bufferedDumpWriter = BufferedWriter(FileWriter(logFile, true))
             dumpInProgress = true
             MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(string.format_DumpWriting), exportdataFileName)
@@ -295,9 +303,9 @@ class TwizyTestActivity : CanzeActivity(), FieldListener, DebugListener {
     }
 
     private fun keepAlive() {
-        if (!MainActivity.isPh2) return  // quit ticker if no gateway and no session
+        if (!MainActivity.isPh2) return // quit ticker if no gateway and no session
 
-        if (Calendar.getInstance().timeInMillis < ticker) return  // then, quit if no timeout
+        if (Calendar.getInstance().timeInMillis < ticker) return // then, quit if no timeout
 
         if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
             // open the gateway
@@ -320,16 +328,18 @@ class TwizyTestActivity : CanzeActivity(), FieldListener, DebugListener {
     // UI elements
     private fun displayProgress(on: Boolean, id_spinner: Int, id_button: Int) {
         // remove progress spinners
-        runOnUiThread(Runnable {
-            val pb = findViewById<ProgressBar?>(id_spinner)
-            if (pb != null) {
-                pb.visibility = if (on) View.VISIBLE else View.GONE
-            }
-            val btn = findViewById<Button?>(id_button)
-            if (btn != null) {
-                btn.isEnabled = !on
-            }
-        })
+        runOnUiThread(
+            Runnable {
+                val pb = findViewById<ProgressBar?>(id_spinner)
+                if (pb != null) {
+                    pb.visibility = if (on) View.VISIBLE else View.GONE
+                }
+                val btn = findViewById<Button?>(id_button)
+                if (btn != null) {
+                    btn.isEnabled = !on
+                }
+            },
+        )
     }
 
     @SuppressLint("SourceLockedOrientationActivity") // this is done to avoid restarting the long running activity
@@ -349,7 +359,6 @@ class TwizyTestActivity : CanzeActivity(), FieldListener, DebugListener {
             }
         }
     }
-
 
     override fun onDestroy() {
         // stop the query thread if still running

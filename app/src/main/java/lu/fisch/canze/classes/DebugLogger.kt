@@ -17,8 +17,8 @@ import lu.fisch.canze.activities.MainActivity
  */
 class DebugLogger private constructor() {
     /* ****************************
-         * Datalogger stuff
-         * ****************************/
+     * Datalogger stuff
+     * ****************************/
     private var sdf = SimpleDateFormat(MainActivity.getStringSingle(R.string.format_YMDHMS), Locale.US)
     private var firstLog = true
     private var logFile: File? = null
@@ -67,7 +67,7 @@ class DebugLogger private constructor() {
         if (logFile == null) return false
 
         try {
-            //BufferedWriter for performance, true to set append to file flag
+            // BufferedWriter for performance, true to set append to file flag
             val fileWriter = FileWriter(logFile, true)
             val bufferedWriter = BufferedWriter(fileWriter)
 
@@ -87,7 +87,7 @@ class DebugLogger private constructor() {
 
     /**
      * Appends a line of text to the log file
-     * 
+     *
      * @param text the text line. A CR will be added automatically
      */
     fun log(text: String?) {
@@ -108,8 +108,8 @@ class DebugLogger private constructor() {
 
     companion object {
         /* ****************************
-     * Singleton stuff
-     * ****************************/
+         * Singleton stuff
+         * ****************************/
         @JvmField
         val instance: DebugLogger = DebugLogger()
     }

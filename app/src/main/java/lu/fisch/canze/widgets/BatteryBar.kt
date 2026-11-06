@@ -26,9 +26,8 @@ import lu.fisch.awt.Color
 import lu.fisch.awt.Graphics
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
-
 /**
- * 
+ *
  * @author robertfisch
  */
 class BatteryBar : Drawable {
@@ -75,8 +74,11 @@ class BatteryBar : Drawable {
         } else {
             g.setColor(Color.RED)
         }
-        if (isInverted) g.fillRect(x + 1 + width - barWidth, y + 1, barWidth - 1, fillHeight)
-        else g.fillRect(x + 1 + width - barWidth, y + height - fillHeight, barWidth - 1, fillHeight)
+        if (isInverted) {
+            g.fillRect(x + 1 + width - barWidth, y + 1, barWidth - 1, fillHeight)
+        } else {
+            g.fillRect(x + 1 + width - barWidth, y + height - fillHeight, barWidth - 1, fillHeight)
+        }
 
         // draw the ticks
         if (minorTicks > 0 || majorTicks > 0) {
@@ -147,8 +149,8 @@ class BatteryBar : Drawable {
             g.setTextSize(16f)
             val tw = g.stringWidth(title)
             val th = g.stringHeight(title)
-            val tx = x //x+width-barWidth/2-tw/2;
-            val ty = y + height //getY()+getHeight()-8;
+            val tx = x // x+width-barWidth/2-tw/2;
+            val ty = y + height // getY()+getHeight()-8;
             g.rotate(-90f, tx.toFloat(), ty.toFloat())
             g.drawString(title, tx + 4, ty + th - 2)
             g.rotate(90f, tx.toFloat(), ty.toFloat())
@@ -158,9 +160,7 @@ class BatteryBar : Drawable {
     /* --------------------------------
      * Serialization
      \ ------------------------------ */
-    override fun dataToJson(): String {
-        return ""
-    }
+    override fun dataToJson(): String = ""
 
     override fun dataFromJson(json: String?) {
     }

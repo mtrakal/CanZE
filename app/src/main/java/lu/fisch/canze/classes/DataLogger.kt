@@ -79,7 +79,6 @@ class DataLogger : FieldListener {
         return result
     }
 
-
     fun createNewLog(): Boolean {
         var result = false
 
@@ -112,15 +111,15 @@ class DataLogger : FieldListener {
         }
 
         try {
-            //BufferedWriter for performance, true to set append to file flag
+            // BufferedWriter for performance, true to set append to file flag
             val fileWriter = FileWriter(logFile, true)
             val bufferedWriter = BufferedWriter(fileWriter)
             // set global static BufferedWriter dataexportStream later
-            //if (true) {
+            // if (true) {
             //    bufferedWriter.append("this is just a test if stream is writeable");
             //    bufferedWriter.newLine();
             //    bufferedWriter.close();
-            //}
+            // }
             bufferedWriter.close()
             result = true
         } catch (e: IOException) {
@@ -133,7 +132,6 @@ class DataLogger : FieldListener {
     private val intervall = 5000
 
     private val handler = Handler()
-
 
     private val runnable: Runnable = object : Runnable {
         override fun run() {
@@ -154,22 +152,24 @@ class DataLogger : FieldListener {
             //    BufferedWriter bufferedWriter = new BufferedWriter(new FileWriter(logFile, true));
             //    bufferedWriter.append(data);
             //    bufferedWriter.close();
-            //}
-            //catch (IOException e) {
+            // }
+            // catch (IOException e) {
             //    e.printStackTrace();
-            //}
+            // }
             if (realSpeed + dcPwr > 0) { // only log while driving or charging
-                val dataWithNewLine = (timestamp
-                        + ";" + DateString
-                        + ";" + String.format(Locale.getDefault(), "%.3f", realSpeed) + ";" + String.format(Locale.getDefault(), "%.3f", dcPwr) + ";" + var_SoC
-                        + ";" + var_dcVolt
-                        + ";" + var_dcPwr
-                        + ";" + var_Pedal
-                        + ";" + var_MeanEffectiveTorque
-                        + ";" + var_Odometer
-                        + ";" + var_realSpeed
-                        + ";" + var_Consumption
-                        + ";" + var_rangeInBat)
+                val dataWithNewLine = (
+                    timestamp +
+                        ";" + DateString +
+                        ";" + String.format(Locale.getDefault(), "%.3f", realSpeed) + ";" + String.format(Locale.getDefault(), "%.3f", dcPwr) + ";" + var_SoC +
+                        ";" + var_dcVolt +
+                        ";" + var_dcPwr +
+                        ";" + var_Pedal +
+                        ";" + var_MeanEffectiveTorque +
+                        ";" + var_Odometer +
+                        ";" + var_realSpeed +
+                        ";" + var_Consumption +
+                        ";" + var_rangeInBat
+                    )
                 log(dataWithNewLine)
             }
             handler.postDelayed(this, intervall.toLong())
@@ -184,7 +184,7 @@ class DataLogger : FieldListener {
 
     /**
      * Appends a line of text to the log file
-     * 
+     *
      * @param text the text line. A CR will be added automatically
      */
     fun log(text: String?) {
@@ -261,7 +261,7 @@ class DataLogger : FieldListener {
         addListener(SID_SoC, intervall) // 3600
         addListener(SID_RangeEstimate, intervall) // 3600
 
-        //addListener(SID_EVC_SoC);
+        // addListener(SID_EVC_SoC);
         addListener(SID_EVC_Odometer, intervall) // 6000
         addListener(SID_EVC_TractionBatteryVoltage, intervall) // 5000
         addListener(SID_EVC_TractionBatteryCurrent, intervall) // 2000
@@ -273,9 +273,13 @@ class DataLogger : FieldListener {
         val fieldId = field.sID
         when (fieldId) {
             SID_SoC -> var_SoC = field.printValue
+
             SID_Pedal -> var_Pedal = field.printValue
+
             SID_MeanEffectiveTorque -> var_MeanEffectiveTorque = field.printValue
+
             SID_EVC_Odometer -> var_Odometer = "" + (field.getValue().toInt())
+
             SID_RealSpeed -> {
                 realSpeed = (Math.round(field.getValue() * 10.0) / 10.0)
                 var_realSpeed = "" + realSpeed
@@ -303,15 +307,17 @@ class DataLogger : FieldListener {
             }
 
             SID_RangeEstimate -> var_rangeInBat = "" + field.getValue().toInt()
+
             SID_DriverBrakeWheel_Torque_Request -> {}
+
             SID_ElecBrakeWheelsTorqueApplied -> {}
         }
     }
 
     companion object {
         /* ****************************
-     * Singleton stuff
-     * ****************************/
+         * Singleton stuff
+         * ****************************/
         private var dataLogger: DataLogger? = null
 
         val instance: DataLogger
@@ -321,19 +327,19 @@ class DataLogger : FieldListener {
             }
 
         /* ****************************
-    * Datalogger stuff
-    * ****************************/
+         * Datalogger stuff
+         * ****************************/
         // -------- Data Definitions copied from Driving Activity -- start ---
         // for ISO-TP optimization to work, group all identical CAN ID's together when calling addListener
         // free data
-        private const val SID_Consumption = "800.6109.24" //EVC
-        private const val SID_Pedal = "186.40" //EVC
+        private const val SID_Consumption = "800.6109.24" // EVC
+        private const val SID_Pedal = "186.40" // EVC
         private const val SID_MeanEffectiveTorque = "800.610b.24"
-        private const val SID_RealSpeed = "5d7.0" //ESC-ABS
-        private const val SID_SoC = "42e.0" //EVC
-        private const val SID_RangeEstimate = "654.42" //EVC
-        private const val SID_DriverBrakeWheel_Torque_Request = "130.44" //UBP braking wheel torque the driver wants
-        private const val SID_ElecBrakeWheelsTorqueApplied = "1f8.28" //UBP 10ms
+        private const val SID_RealSpeed = "5d7.0" // ESC-ABS
+        private const val SID_SoC = "42e.0" // EVC
+        private const val SID_RangeEstimate = "654.42" // EVC
+        private const val SID_DriverBrakeWheel_Torque_Request = "130.44" // UBP braking wheel torque the driver wants
+        private const val SID_ElecBrakeWheelsTorqueApplied = "1f8.28" // UBP 10ms
 
         // ISO-TP data
         //  private static final String SID_EVC_SoC                              = "7ec.622002.24"; //  (EVC)

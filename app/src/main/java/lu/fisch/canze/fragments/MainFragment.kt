@@ -52,7 +52,7 @@ import lu.fisch.canze.ui.navigation.ScreenIntents
 class MainFragment : Fragment() {
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
-        savedInstanceState: Bundle?
+        savedInstanceState: Bundle?,
     ): View? {
         // Inflate the layout for this fragment
 
@@ -104,46 +104,48 @@ class MainFragment : Fragment() {
 
     private fun getNews(view: View) {
         if (firstRun) {
-            (Thread(object : Runnable {
-                override fun run() {
-                    try {
-                        val url = URL("https://raw.githubusercontent.com/fesch/CanZE/Development/NEWS.json")
-                        val urlConnection = url.openConnection() as HttpURLConnection?
-                        if (urlConnection == null) return
+            (
+                Thread(object : Runnable {
+                    override fun run() {
                         try {
-                            urlConnection.connectTimeout = 10000
-                            val ips = urlConnection.getInputStream()
-                            val `in` = BufferedInputStream(ips)
-                            val reader = BufferedReader(InputStreamReader(`in`))
-                            val stringBuilder = StringBuilder(200)
-                            while ((reader.readLine().also { msg = it }) != null) {
-                                // MainActivity.debug("ELM327Http: httpGet append " + st);
-                                stringBuilder.append(msg)
-                            }
-
-                            val jsonElement = JsonParser.parseString(stringBuilder.toString())
-                            msg = ""
-                            val version = jsonElement.getAsJsonObject().get("version").asInt
-                            msg = jsonElement.getAsJsonObject().get("news").asString
-                            isHtml = msg?.contains("<") == true
-                            if (version > BuildConfig.VERSION_CODE) {
-                                if (isHtml) {
-                                    msg = "<p>Please upgrade CanZE</p>" + msg
-                                } else {
-                                    msg = "Please upgrade CanZE\n\n" + msg
+                            val url = URL("https://raw.githubusercontent.com/fesch/CanZE/Development/NEWS.json")
+                            val urlConnection = url.openConnection() as HttpURLConnection?
+                            if (urlConnection == null) return
+                            try {
+                                urlConnection.connectTimeout = 10000
+                                val ips = urlConnection.getInputStream()
+                                val `in` = BufferedInputStream(ips)
+                                val reader = BufferedReader(InputStreamReader(`in`))
+                                val stringBuilder = StringBuilder(200)
+                                while ((reader.readLine().also { msg = it }) != null) {
+                                    // MainActivity.debug("ELM327Http: httpGet append " + st);
+                                    stringBuilder.append(msg)
                                 }
+
+                                val jsonElement = JsonParser.parseString(stringBuilder.toString())
+                                msg = ""
+                                val version = jsonElement.getAsJsonObject().get("version").asInt
+                                msg = jsonElement.getAsJsonObject().get("news").asString
+                                isHtml = msg?.contains("<") == true
+                                if (version > BuildConfig.VERSION_CODE) {
+                                    if (isHtml) {
+                                        msg = "<p>Please upgrade CanZE</p>" + msg
+                                    } else {
+                                        msg = "Please upgrade CanZE\n\n" + msg
+                                    }
+                                }
+                            } catch (e: Exception) {
+                                // ignore offline situation
+                            } finally {
+                                urlConnection.disconnect()
                             }
                         } catch (e: Exception) {
                             // ignore offline situation
-                        } finally {
-                            urlConnection.disconnect()
                         }
-                    } catch (e: Exception) {
-                        // ignore offline situation
+                        displayNews(view)
                     }
-                    displayNews(view)
-                }
-            })).start()
+                })
+                ).start()
             firstRun = false
         } else {
             displayNews(view)
@@ -167,7 +169,6 @@ class MainFragment : Fragment() {
             }
         })
     }
-
 
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         MainActivity.getInstance().onActivityResult(requestCode, resultCode, data)

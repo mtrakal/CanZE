@@ -1,0 +1,33 @@
+# http://editorconfig.org
+root = true
+
+# end_of_line is not set: the repository mixes CRLF and LF files (see CLAUDE.md, line endings)
+[*]
+indent_style = space
+indent_size = 4
+charset = utf-8
+trim_trailing_whitespace = true
+insert_final_newline = true
+max_line_length = 160
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.{kt,kts}]
+ktlint_code_style = android_studio
+ktlint_function_naming_ignore_when_annotated_with = Composable
+ktlint_standard_string-template-indent = disabled
+ktlint_standard_function-signature = disabled
+ktlint_standard_multiline-expression-wrapping = disabled
+ktlint_standard_parameter-list-wrapping = disabled
+ktlint_standard_discouraged-comment-location = disabled
+ktlint_standard_blank-line-before-declaration = disabled
+ktlint_standard_annotation = disabled
+ktlint_standard_if-else-wrapping = disabled
+
+ktlint_compose_compositionlocal-allowlist = disabled
+ktlint_compose_modifier-composable-check = disabled
+ktlint_compose_multiple-emitters-check = disabled
+
+ij_kotlin_allow_trailing_comma = true
+ij_kotlin_allow_trailing_comma_on_call_site = true

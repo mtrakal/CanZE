@@ -28,7 +28,7 @@ import lu.fisch.canze.activities.MainActivity
 /**
  * DTC id's usually are 3 bytes long. The first 2 bytes are an ID, the third byte reperesent a test
  * The first nibble is often displayed in an alternative way
- * 
+ *
  */
 class Dtcs private constructor() {
     val allDtcs: ArrayList<Dtc> = ArrayList<Dtc>()
@@ -41,13 +41,13 @@ class Dtcs private constructor() {
     private fun fillOneDtcLine(line: String) {
         var line = line
         if (line.contains("#")) line = line.substring(0, line.indexOf('#'))
-        //Get all tokens available in line
+        // Get all tokens available in line
         val tokens: Array<String?> = line.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
         if (tokens.size == 2) {
-            //Create a new dtc object and fill his  data
+            // Create a new dtc object and fill his  data
             val dtc = Dtc(
                 tokens[0]!!.trim { it <= ' ' },
-                tokens[1]!!.trim { it <= ' ' }
+                tokens[1]!!.trim { it <= ' ' },
             )
             // add the dtc to the list of available fields
             addDtc(dtc)
@@ -57,22 +57,21 @@ class Dtcs private constructor() {
     private fun fillOneTestLine(line: String) {
         var line = line
         if (line.contains("#")) line = line.substring(0, line.indexOf('#'))
-        //Get all tokens available in line
+        // Get all tokens available in line
         val tokens: Array<String?> = line.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
         if (tokens.size == 2) {
-            //Create a new Test object and fill his  data
+            // Create a new Test object and fill his  data
             val test = Test(
                 tokens[0]!!.trim { it <= ' ' },
-                tokens[1]!!.trim { it <= ' ' }
+                tokens[1]!!.trim { it <= ' ' },
             )
             // add the test to the list of available fields
             addTest(test)
         }
     }
 
-
     private fun fillFromAsset(dtcsAssetName: String?, testsAssetName: String?) {
-        //Read text from asset
+        // Read text from asset
         var bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(dtcsAssetName)
         if (bufferedReader == null) {
             MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(R.string.format_NoAsset), dtcsAssetName)

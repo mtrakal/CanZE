@@ -41,25 +41,39 @@ class LegacyWidgetScreenshotTest {
         Column(Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LegacyWidget(
-                    WidgetSpec("Label", text = "State of health (%)", axisMinY = "0", axisMaxY = "0", majorTicks = "0", minorTicks = "0",
-                        foregroundColor = fg, backgroundColor = bg, titleColor = fg),
+                    WidgetSpec(
+                        "Label", text = "State of health (%)", axisMinY = "0", axisMaxY = "0", majorTicks = "0", minorTicks = "0",
+                        foregroundColor = fg, backgroundColor = bg, titleColor = fg,
+                    ),
                     Modifier.weight(1f).fillMaxSize(),
                 )
                 LegacyWidget(
-                    WidgetSpec("Timeplot", text = "SOC real/user (%)", axisMinY = "0", axisMaxY = "120", majorTicks = "10", minorTicks = "5",
-                        foregroundColor = fg, backgroundColor = bg),
+                    WidgetSpec(
+                        "Timeplot",
+                        text = "SOC real/user (%)",
+                        axisMinY = "0",
+                        axisMaxY = "120",
+                        majorTicks = "10",
+                        minorTicks = "5",
+                        foregroundColor = fg,
+                        backgroundColor = bg,
+                    ),
                     Modifier.weight(1f).fillMaxSize(),
                 )
             }
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 LegacyWidget(
-                    WidgetSpec("Plotter", text = "Cell Voltages (V)", axisMinY = "3", axisMaxY = "5", majorTicks = "1", minorTicks = "0",
-                        foregroundColor = fg, backgroundColor = bg, titleColor = fg),
+                    WidgetSpec(
+                        "Plotter", text = "Cell Voltages (V)", axisMinY = "3", axisMaxY = "5", majorTicks = "1", minorTicks = "0",
+                        foregroundColor = fg, backgroundColor = bg, titleColor = fg,
+                    ),
                     Modifier.weight(1f).fillMaxSize(),
                 )
                 LegacyWidget(
-                    WidgetSpec("Plotter", text = "Battery modules temperatures (°C)", axisMinY = "0", axisMaxY = "50", majorTicks = "10",
-                        minorTicks = "5", showValue = false, foregroundColor = fg, backgroundColor = bg, titleColor = fg),
+                    WidgetSpec(
+                        "Plotter", text = "Battery modules temperatures (°C)", axisMinY = "0", axisMaxY = "50", majorTicks = "10",
+                        minorTicks = "5", showValue = false, foregroundColor = fg, backgroundColor = bg, titleColor = fg,
+                    ),
                     Modifier.weight(1f).fillMaxSize(),
                 )
             }

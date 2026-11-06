@@ -54,7 +54,7 @@ class Http @JvmOverloads constructor(
 
         try {
             result = httpGet(urlLeader + command)
-            //logger.d("Http: jsonLineResult:" + jsonLine);
+            // logger.d("Http: jsonLineResult:" + jsonLine);
             if (result.compareTo("") == 0) {
                 return "-E-result from httpGet empty"
             }
@@ -122,7 +122,6 @@ class Http @JvmOverloads constructor(
         return responseToMessage(frame, command, TIMEOUT_DUMMMY)
     }
 
-
     private fun responseToMessage(frame: Frame, command: String?, timeout: Int): Message {
         // convert CanSee output to a Message object
         logger.d("Http.rtm.send [" + command + "]")
@@ -155,9 +154,7 @@ class Http @JvmOverloads constructor(
         return Message(frame, pieces[1]!!.trim { it <= ' ' }.lowercase(Locale.getDefault()), false)
     }
 
-    override fun initDevice(toughness: Int): Boolean {
-        return initDevice(toughness, 1)
-    }
+    override fun initDevice(toughness: Int): Boolean = initDevice(toughness, 1)
 
     override fun initDevice(toughness: Int, retries: Int): Boolean {
         urlLeader = MainActivity.getBluetoothDeviceAddress() + "?command="

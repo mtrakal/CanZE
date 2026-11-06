@@ -55,7 +55,10 @@ import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 
 // Jeroen
-class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
+class FirmwareActivity :
+    CanzeActivity(),
+    FieldListener,
+    DebugListener {
     // displays firmware version of an eCU, or
     // writes firmware version of all ECUs to a CSv
     private var queryThread: StoppableThread? = null
@@ -72,20 +75,25 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
         for (ecu in Ecus.instance.allEcus) {
             // ensure we are only selecting true (as in physical boxes) and reachable (as in, i.e. skipping R-LINK) ECU's
             if (ecu.fromId > 0 && ecu.fromId != 0x800 && ecu.fromId != 0x801 &&
-                (BuildConfig.BRANCH != "master" || (!ecu.aliases.contains("AIRBAG") &&
-                        !ecu.aliases.contains("ESC"))
+                (
+                    BuildConfig.BRANCH != "master" || (
+                        !ecu.aliases.contains("AIRBAG") &&
+                            !ecu.aliases.contains("ESC")
                         )
+                    )
             ) {
                 val tv: TextView?
                 tv = findViewById<TextView?>(resources.getIdentifier("lEcu" + index, "id", packageName))
                 if (tv != null) {
                     val thisEcu = ecu
                     tv.text = ecu.mnemonic + " (" + ecu.name + ")"
-                    tv.setOnClickListener(View.OnClickListener { v: View? ->
-                        if (dumpInProgress) return@OnClickListener
-                        showSelected(v!!) // clear out previous values an the selection bar, and set the new bar
-                        doGetOneFirmware(thisEcu) // get the new values and populate
-                    })
+                    tv.setOnClickListener(
+                        View.OnClickListener { v: View? ->
+                            if (dumpInProgress) return@OnClickListener
+                            showSelected(v!!) // clear out previous values an the selection bar, and set the new bar
+                            doGetOneFirmware(thisEcu) // get the new values and populate
+                        },
+                    )
                     index++
                 } else {
                     MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(string.format_NoView), "lEcu", index.toString())
@@ -100,13 +108,15 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
         textView.movementMethod = LinkMovementMethod.getInstance()
 
         setDoRestartQueueOnResume(false)
-        Thread(Runnable {
-            if (MainActivity.device != null) {
-                // stop the poller thread
-                // note tht for the ZE50, the gateway is now not triggered
-                MainActivity.device?.stopAndJoin()
-            }
-        }).start()
+        Thread(
+            Runnable {
+                if (MainActivity.device != null) {
+                    // stop the poller thread
+                    // note tht for the ZE50, the gateway is now not triggered
+                    MainActivity.device?.stopAndJoin()
+                }
+            },
+        ).start()
     }
 
     private fun showSelected(v: View) {
@@ -133,7 +143,7 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
                 }
             }
         }
- */
+         */
         // set bg selected ecu
         v.setBackgroundColor(-0x7f7f80) // selected color
 
@@ -143,7 +153,6 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
         setSoftwareValue(R.id.textSoft, null, "")
         setSoftwareValue(R.id.textVersion, null, "")
     }
-
 
     private fun doGetOneFirmware(ecu: Ecu) {
         // try to stop previous thread
@@ -164,18 +173,20 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
         setSoftwareValue(R.id.textSoft, null, null)
         setSoftwareValue(R.id.textVersion, null, null)
 
-        queryThread = StoppableThread(Runnable {
-            if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
-                // open the gateway, as the poller is stopped
-                queryFrame(getFrame(0x18daf1d2, "5003"))
-            }
-            if (ecu.sessionRequired) {
-                // open the ecu, as the poller is stopped
-                queryFrame(getFrame(ecu.fromId, ecu.startDiag))
-            }
-            // get the info
-            processOneEcu(ecu, R.id.textDiagVersion, R.id.textSupplier, R.id.textSoft, R.id.textVersion)
-        })
+        queryThread = StoppableThread(
+            Runnable {
+                if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
+                    // open the gateway, as the poller is stopped
+                    queryFrame(getFrame(0x18daf1d2, "5003"))
+                }
+                if (ecu.sessionRequired) {
+                    // open the ecu, as the poller is stopped
+                    queryFrame(getFrame(ecu.fromId, ecu.startDiag))
+                }
+                // get the info
+                processOneEcu(ecu, R.id.textDiagVersion, R.id.textSupplier, R.id.textSoft, R.id.textVersion)
+            },
+        )
         queryThread?.start()
     }
 
@@ -192,39 +203,41 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
             }
         }
 
-        queryThread = StoppableThread(Runnable {
-            freezeOrientation()
-            var frame: Frame?
+        queryThread = StoppableThread(
+            Runnable {
+                freezeOrientation()
+                var frame: Frame?
 
-            displayProgress(true, R.id.progressBar_cyclic3, R.id.csvFirmware)
-            // re-initialize the device
-            if (MainActivity.device?.initDevice(1) != true) {
-                return@Runnable
-            }
-            createDump()
-            ticker = Calendar.getInstance().timeInMillis
-            log("ECU, Version Type, Version data")
-
-            if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
-                frame = getFrame(0x18daf1d2, "5003") // open the gateway, as the poller is stopped
-                queryFrame(frame)
-            }
-
-            for (ecu in Ecus.instance.allEcus) {
-                // see if we need to stop right now
-                if ((Thread.currentThread() as StoppableThread).isStopped) return@Runnable
-                if (ecu.fromId > 0 && (ecu.fromId < 0x800 || ecu.fromId >= 0x900)) {
-                    keepAlive()
-                    if (ecu.sessionRequired) {
-                        frame = getFrame(ecu.fromId, ecu.startDiag) // open the ecu, as the poller is stopped
-                        queryFrame(frame)
-                    }
-                    processOneEcu(ecu, 0, 0, 0, 0)
+                displayProgress(true, R.id.progressBar_cyclic3, R.id.csvFirmware)
+                // re-initialize the device
+                if (MainActivity.device?.initDevice(1) != true) {
+                    return@Runnable
                 }
-            }
-            closeDump()
-            displayProgress(false, R.id.progressBar_cyclic3, R.id.csvFirmware)
-        })
+                createDump()
+                ticker = Calendar.getInstance().timeInMillis
+                log("ECU, Version Type, Version data")
+
+                if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
+                    frame = getFrame(0x18daf1d2, "5003") // open the gateway, as the poller is stopped
+                    queryFrame(frame)
+                }
+
+                for (ecu in Ecus.instance.allEcus) {
+                    // see if we need to stop right now
+                    if ((Thread.currentThread() as StoppableThread).isStopped) return@Runnable
+                    if (ecu.fromId > 0 && (ecu.fromId < 0x800 || ecu.fromId >= 0x900)) {
+                        keepAlive()
+                        if (ecu.sessionRequired) {
+                            frame = getFrame(ecu.fromId, ecu.startDiag) // open the ecu, as the poller is stopped
+                            queryFrame(frame)
+                        }
+                        processOneEcu(ecu, 0, 0, 0, 0)
+                    }
+                }
+                closeDump()
+                displayProgress(false, R.id.progressBar_cyclic3, R.id.csvFirmware)
+            },
+        )
         queryThread?.start()
     }
 
@@ -317,17 +330,19 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
             toDisplay = label + String.format(Locale.getDefault(), ":%04X", field.getValue().toInt())
         }
 
-        if (id == 0) { //log
+        if (id == 0) { // log
             log(toDisplay)
             return
         }
 
-        runOnUiThread(Runnable {
-            val tv = findViewById<TextView?>(id)
-            if (tv != null) {
-                tv.text = toDisplay
-            }
-        })
+        runOnUiThread(
+            Runnable {
+                val tv = findViewById<TextView?>(id)
+                if (tv != null) {
+                    tv.text = toDisplay
+                }
+            },
+        )
     }
 
     private fun log(text: String?) {
@@ -382,7 +397,7 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
         }
 
         try {
-            //BufferedWriter for performance, true to set append to file flag
+            // BufferedWriter for performance, true to set append to file flag
             bufferedDumpWriter = BufferedWriter(FileWriter(logFile, true))
             dumpInProgress = true
             if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(string.format_DumpWriting), exportdataFileName)
@@ -392,9 +407,9 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
     }
 
     private fun keepAlive() {
-        if (!MainActivity.isPh2) return  // quit ticker if no gateway and no session
+        if (!MainActivity.isPh2) return // quit ticker if no gateway and no session
 
-        if (Calendar.getInstance().timeInMillis < ticker) return  // then, quit if no timeout
+        if (Calendar.getInstance().timeInMillis < ticker) return // then, quit if no timeout
 
         if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
             // open the gateway
@@ -417,16 +432,18 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
     // UI elements
     private fun displayProgress(on: Boolean, id_spinner: Int, id_button: Int) {
         // remove progress spinners
-        runOnUiThread(Runnable {
-            val pb = findViewById<ProgressBar?>(id_spinner)
-            if (pb != null) {
-                pb.visibility = if (on) View.VISIBLE else View.GONE
-            }
-            val btn = findViewById<Button?>(id_button)
-            if (btn != null) {
-                btn.isEnabled = !on
-            }
-        })
+        runOnUiThread(
+            Runnable {
+                val pb = findViewById<ProgressBar?>(id_spinner)
+                if (pb != null) {
+                    pb.visibility = if (on) View.VISIBLE else View.GONE
+                }
+                val btn = findViewById<Button?>(id_button)
+                if (btn != null) {
+                    btn.isEnabled = !on
+                }
+            },
+        )
     }
 
     @SuppressLint("SourceLockedOrientationActivity") // this is done to avoid restarting the long running activity
@@ -446,7 +463,6 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
             }
         }
     }
-
 
     override fun onDestroy() {
         // stop the query thread if still running

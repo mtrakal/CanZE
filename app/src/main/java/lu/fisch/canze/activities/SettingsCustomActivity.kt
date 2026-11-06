@@ -1,7 +1,6 @@
 package lu.fisch.canze.activities
 
 import android.os.Bundle
-import androidx.activity.OnBackPressedCallback
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
@@ -9,6 +8,7 @@ import android.widget.AdapterView
 import android.widget.AdapterView.OnItemClickListener
 import android.widget.ArrayAdapter
 import android.widget.ListView
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import lu.fisch.canze.R
 import lu.fisch.canze.classes.ActivityRegistry
@@ -31,20 +31,23 @@ class SettingsCustomActivity : AppCompatActivity() {
         setContentView(R.layout.activity_settings_custom)
         SystemUiCompat.applySafeSystemBars(this)
         // targetSdk 36 does not call onBackPressed (predictive back): save on the back gesture here
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                saveSettings()
-                MainActivity.getInstance().handleDarkMode()
-                finish()
-            }
-        })
+        onBackPressedDispatcher.addCallback(
+            this,
+            object : OnBackPressedCallback(true) {
+                override fun handleOnBackPressed() {
+                    saveSettings()
+                    MainActivity.getInstance().handleDarkMode()
+                    finish()
+                }
+            },
+        )
 
         all = findViewById<View?>(R.id.lstAll) as ListView
         all?.choiceMode = ListView.CHOICE_MODE_SINGLE
         val adapter: ArrayAdapter<*> = ArrayAdapter<String?>(
             applicationContext,
             R.layout.spinner_item,
-            registry.getActivities()
+            registry.getActivities(),
         )
         all?.adapter = adapter
         all?.isClickable = true
@@ -121,7 +124,7 @@ class SettingsCustomActivity : AppCompatActivity() {
         val adapter: ArrayAdapter<*> = ArrayAdapter<String?>(
             applicationContext,
             R.layout.spinner_item,
-            registry.getSelected()
+            registry.getSelected(),
         )
         selected?.adapter = adapter
     }
@@ -131,8 +134,11 @@ class SettingsCustomActivity : AppCompatActivity() {
         val settings = getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
         val editor = settings.edit()
         for (i in 0..<CustomFragment.BUTTONCOUNT) {
-            if (i < registry.selectedSize()) editor.putInt("buttonC" + i, registry.getPos(registry.selectedGet(i)))
-            else editor.putInt("buttonC" + i, -1)
+            if (i < registry.selectedSize()) {
+                editor.putInt("buttonC" + i, registry.getPos(registry.selectedGet(i)))
+            } else {
+                editor.putInt("buttonC" + i, -1)
+            }
         }
         editor.apply()
     }
@@ -145,7 +151,7 @@ class SettingsCustomActivity : AppCompatActivity() {
 
         if (id == android.R.id.home) {
             saveSettings()
-            //MainActivity.getInstance().handleDarkMode();
+            // MainActivity.getInstance().handleDarkMode();
             finish()
             return true
         } else if (id == R.id.action_cancel) {
