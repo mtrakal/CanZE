@@ -24,6 +24,7 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import lu.fisch.awt.Color
 import lu.fisch.awt.Color.Companion.decode
+import lu.fisch.canze.domain.logging.AppLog
 
 /**
  * Created by robertfisch on 26.10.2015.
@@ -83,8 +84,8 @@ class ColorRanges {
             //debug+=", "+colors.get(i).toString();
             result[i] = colors.get(i)!!
         }
-        //MainActivity.debug(debug);
-        //MainActivity.debug("Colors "+result.length);
+        //AppLog.d(debug);
+        //AppLog.d("Colors "+result.length);
         return result
     }
 
@@ -118,7 +119,7 @@ class ColorRanges {
             result[i] = (float) (values.get(i)-min)/(max-min);
             //spacings+=", "+result[i];
         }
-        //MainActivity.debug(spacings);
+        //AppLog.d(spacings);
         return result;
     }
     */
@@ -150,8 +151,8 @@ class ColorRanges {
             result[i] = (values.get(i)!! - min) / (max - min)
             //debug+=", "+values.get(i);
         }
-        //MainActivity.debug(debug);
-        //MainActivity.debug("Spacings "+result.length);
+        //AppLog.d(debug);
+        //AppLog.d("Spacings "+result.length);
         return result
     }
 

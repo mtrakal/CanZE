@@ -12,6 +12,7 @@ import java.util.Locale
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Field
+import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.FieldListener
 
 /**
@@ -61,7 +62,7 @@ class DataLogger : FieldListener {
 
     fun activate(state: Boolean): Boolean {
         var result = state
-        MainActivity.debug("DataLogger: activate > request = " + state)
+        AppLog.d("DataLogger: activate > request = " + state)
 
         if (activated != state) {
             if (state) { // now need to activate, open file, start timer
@@ -74,7 +75,7 @@ class DataLogger : FieldListener {
                 // debug("DataLogger: stop ");
             }
         }
-        MainActivity.debug("DataLogger: activate > return " + result)
+        AppLog.d("DataLogger: activate > return " + result)
         return result
     }
 
@@ -84,7 +85,7 @@ class DataLogger : FieldListener {
 
         // ensure that there is a CanZE Folder in SDcard
         if (!MainActivity.getInstance().isExternalStorageWritable) {
-            MainActivity.debug("DataLogger: SDcard not writeable")
+            AppLog.w("DataLogger: SDcard not writeable")
             return false
         }
         val file_path = MainActivity.getInstance().externalFolder
@@ -92,7 +93,7 @@ class DataLogger : FieldListener {
         if (!dir.exists()) {
             dir.mkdirs()
         }
-        MainActivity.debug("DataLogger: file_path:" + file_path)
+        AppLog.d("DataLogger: file_path:" + file_path)
 
         // SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss");
         val exportdataFileName = file_path + "data-" + sdf.format(Calendar.getInstance().getTime()) + ".log"
@@ -101,7 +102,7 @@ class DataLogger : FieldListener {
         if (!logFile!!.exists()) {
             try {
                 if (!logFile!!.createNewFile()) {
-                    MainActivity.debug("Datalogger:createNewLog: can't create file:" + exportdataFileName)
+                    AppLog.w("Datalogger:createNewLog: can't create file:" + exportdataFileName)
                     logFile = null
                     return false
                 }
@@ -178,7 +179,7 @@ class DataLogger : FieldListener {
     // SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd-HH-mm-ss", Locale.getDefault());
     // Checks if external storage is available for read and write
     init {
-        MainActivity.debug("DataLogger: constructor called")
+        AppLog.d("DataLogger: constructor called")
     }
 
     /**
@@ -189,7 +190,7 @@ class DataLogger : FieldListener {
     fun log(text: String?) {
         if (!this.isCreated) createNewLog()
         if (logFile == null) return
-        MainActivity.debug("DataLogger - log: " + text)
+        AppLog.d("DataLogger - log: " + text)
 
         try {
             val bufferedWriter = BufferedWriter(FileWriter(logFile, true))
@@ -203,7 +204,7 @@ class DataLogger : FieldListener {
     fun start(): Boolean {
         // open logfile
         // start timer
-        MainActivity.debug("DataLogger: start")
+        AppLog.d("DataLogger: start")
         handler.postDelayed(runnable, 400)
         initListeners()
         return createNewLog()
@@ -212,7 +213,7 @@ class DataLogger : FieldListener {
     fun stop(): Boolean {
         // flush and close logfile
         // stop timer
-        MainActivity.debug("DataLogger: stop")
+        AppLog.d("DataLogger: stop")
         logFile = null
         handler.removeCallbacks(runnable)
 
@@ -223,7 +224,7 @@ class DataLogger : FieldListener {
             }
             subscribedFields?.clear()
         }
-        MainActivity.debug("DataLogger: stop - and logFile = null")
+        AppLog.d("DataLogger: stop - and logFile = null")
         return true
     }
 
@@ -248,7 +249,7 @@ class DataLogger : FieldListener {
     private fun initListeners() {
         subscribedFields = ArrayList<Field>()
 
-        MainActivity.debug("DataLogger: initListeners")
+        AppLog.d("DataLogger: initListeners")
 
         // Make sure to add ISO-TP listeners grouped by ID
         addListener(SID_Consumption, intervall) // 2000

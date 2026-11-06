@@ -4,6 +4,7 @@ import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.adapters.LoggerField
+import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.FieldListener
 
 /**
@@ -83,7 +84,7 @@ class LoggingLogger private constructor() : FieldListener {
             val result = java.util.HashSet<String?>()
             for (i in 0..<size()) {
                 result.add(loggingFields.get(i).field.sID)
-                MainActivity.debug("LoggerSize Save Field " + i + " = " + loggingFields.get(i).field.sID)
+                AppLog.d("LoggerSize Save Field " + i + " = " + loggingFields.get(i).field.sID)
             }
             return result
         }
@@ -93,7 +94,7 @@ class LoggingLogger private constructor() : FieldListener {
             val result = java.util.HashSet<String?>()
             for (i in 0..<size()) {
                 result.add(loggingFields.get(i).interval.toString() + "")
-                MainActivity.debug("LoggerSize Save Interval " + i + " = " + loggingFields.get(i).interval)
+                AppLog.d("LoggerSize Save Interval " + i + " = " + loggingFields.get(i).interval)
             }
             return result
         }
@@ -101,7 +102,7 @@ class LoggingLogger private constructor() : FieldListener {
     fun setFieldsIntervals(fields: MutableSet<String?>, intervalls: MutableSet<String?>) {
         clear()
 
-        MainActivity.debug("LoggerSize Load = " + fields.size)
+        AppLog.d("LoggerSize Load = " + fields.size)
 
         val fieldArray = fields.toTypedArray<String?>()
         val intervalArray = intervalls.toTypedArray<String?>()
@@ -111,7 +112,7 @@ class LoggingLogger private constructor() : FieldListener {
                 val field = Fields.instance.getBySID(fieldArray[i]) ?: continue // SID no longer known
                 add(field, intervalArray[i]!!.toInt())
             }
-        } else MainActivity.debug("LoggingLogger: list of SID's (" + fieldArray.size + ") has different size than list of intervals (" + intervalArray.size + ").")
+        } else AppLog.d("LoggingLogger: list of SID's (" + fieldArray.size + ") has different size than list of intervals (" + intervalArray.size + ").")
     }
 
     /* ****************************

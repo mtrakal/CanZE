@@ -9,6 +9,7 @@ import java.util.Calendar
 import java.util.Locale
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.domain.logging.AppLog
 
 /**
  * Created by Chris Mattheis on 03/11/15.
@@ -27,11 +28,11 @@ class FieldLogger private constructor() {
 
     private fun createNewLog(): Boolean {
         if (!MainActivity.storageIsAvailable) {
-            MainActivity.debug("AllDataActivity.createDump: SDcard not available")
+            AppLog.w("AllDataActivity.createDump: SDcard not available")
             return false
         }
         if (!MainActivity.getInstance().isExternalStorageWritable) {
-            MainActivity.debug("DiagDump: SDcard not writeable")
+            AppLog.w("DiagDump: SDcard not writeable")
             return false
         }
         val file_path = MainActivity.getInstance().externalFolder
@@ -47,7 +48,7 @@ class FieldLogger private constructor() {
         if (!logFile!!.exists()) {
             try {
                 if (!logFile!!.createNewFile()) {
-                    MainActivity.debug("FieldLogger.CreateNewLog: can't create file:" + exportdataFileName)
+                    AppLog.w("FieldLogger.CreateNewLog: can't create file:" + exportdataFileName)
                     logFile = null
                     return false
                 }
