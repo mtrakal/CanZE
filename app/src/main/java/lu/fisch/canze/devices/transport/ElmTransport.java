@@ -50,4 +50,12 @@ public interface ElmTransport {
 
     /** human readable name for logs */
     String getName();
+
+    /**
+     * Extra time (ms) to wait for the first byte of an answer on slow links, on top of the
+     * protocol timeout.
+     */
+    default int extraLatency() {
+        return 0;
+    }
 }

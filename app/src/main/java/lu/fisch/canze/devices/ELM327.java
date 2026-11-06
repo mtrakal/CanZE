@@ -115,7 +115,7 @@ public class ELM327 extends Device {
     }
 
     @Override
-    public boolean connect() {
+    public synchronized boolean connect() {
         if (usesBluetoothManager()) return isConnected();
         // e.g. the USB permission result and onResume both connect: init the device only once
         if (isConnected()) return true;
@@ -175,7 +175,7 @@ public class ELM327 extends Device {
         return false;
     }
 
-    public boolean initDevice(int toughness) {
+    public synchronized boolean initDevice(int toughness) {
 
         MainActivity.debug("ELM327: initDevice (" + toughness + ") over " + transport.getName());
 
@@ -518,7 +518,8 @@ public class ELM327 extends Device {
         StringBuilder readBuffer = new StringBuilder();
         StringBuilder line = new StringBuilder();
         // wait for answer
-        long end = System.currentTimeMillis() + generalTimeout;
+        // slow links (BLE) need more time before the first byte arrives
+        long end = System.currentTimeMillis() + generalTimeout + transport.extraLatency();
         boolean timedOut = false;
         boolean stop = false;
         try {
@@ -594,7 +595,7 @@ public class ELM327 extends Device {
      * the dongle builds the frames, as most other apps do)? All answers are reported as they are.
      * The poller must be stopped. The dongle is initialised again at the end.
      */
-    public void runDiagnostics(Consumer<String> report) {
+    public synchronized void runDiagnostics(Consumer<String> report) {
         diag(report, "atz", RESET_TIMEOUT);
         for (String command : new String[]{"ate0", "atl0", "ats1", "ath1", "ati", "atrv", "atsp6", "atdp", "atcs"})
             diag(report, command, AT_TIMEOUT);
@@ -692,7 +693,7 @@ public class ELM327 extends Device {
     }
 
     @Override
-    public Message requestFreeFrame(Frame frame) {
+    public synchronized Message requestFreeFrame(Frame frame) {
 
         if (!deviceIsInitialized) {
             return new Message(frame, "-E-Re-initialisation needed", true);
@@ -745,7 +746,7 @@ public class ELM327 extends Device {
     }
 
     @Override
-    public Message requestIsoTpFrame(Frame frame) {
+    public synchronized Message requestIsoTpFrame(Frame frame) {
 
         if (!deviceIsInitialized) {
             return new Message(frame, "-E-Re-initialisation needed", true);

@@ -60,6 +60,8 @@ public class BleTransport implements ElmTransport {
     private static final int CONNECT_TIMEOUT = 10000;
     private static final int STEP_TIMEOUT = 5000;
     private static final int WRITE_TIMEOUT = 1000;
+    private static final int WRITE_ATTEMPTS = 5;
+    private static final int WRITE_RETRY_DELAY = 20;
     // the default ATT MTU of 23 leaves 20 bytes per packet. Ask for more, accept what we get
     private static final int DESIRED_MTU = 185;
 
@@ -282,20 +284,25 @@ public class BleTransport implements ElmTransport {
 
     @Override
     @SuppressWarnings("deprecation")
-    public void write(String message) {
+    public synchronized void write(String message) {
         BluetoothGatt g = gatt;
         BluetoothGattCharacteristic characteristic = writeCharacteristic;
         if (!connected || g == null || characteristic == null) return;
         try {
             for (byte[] packet : BleUart.chunk(message.getBytes(), packetSize)) {
                 writeDone.drainPermits();
-                boolean started;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    started = g.writeCharacteristic(characteristic, packet, writeType) == BluetoothStatusCodes.SUCCESS;
-                } else {
-                    characteristic.setWriteType(writeType);
-                    characteristic.setValue(packet);
-                    started = g.writeCharacteristic(characteristic);
+                boolean started = false;
+                // the GATT queue refuses a write while it is busy (e.g. a notification is
+                // being delivered), so retry a few times before giving up
+                for (int attempt = 0; attempt < WRITE_ATTEMPTS && !started; attempt++) {
+                    if (attempt > 0) Thread.sleep(WRITE_RETRY_DELAY);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        started = g.writeCharacteristic(characteristic, packet, writeType) == BluetoothStatusCodes.SUCCESS;
+                    } else {
+                        characteristic.setWriteType(writeType);
+                        characteristic.setValue(packet);
+                        started = g.writeCharacteristic(characteristic);
+                    }
                 }
                 if (!started) {
                     MainActivity.debug("BLE: write not started");
@@ -315,5 +322,11 @@ public class BleTransport implements ElmTransport {
     @Override
     public String getName() {
         return "BLE " + macAddress;
+    }
+
+    @Override
+    public int extraLatency() {
+        // connection interval + notification delivery: multi frame answers came ~750 ms late
+        return 1000;
     }
 }

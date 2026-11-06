@@ -91,6 +91,7 @@ public abstract class Device {
 
     private boolean pollerActive = false;
     Thread pollerThread;
+    private final Object pollerLock = new Object();
 
     /**
      * lastInitProblem should be filled with a descriptive problem description by the initDevice implementation. In normal operation we don't care
@@ -138,7 +139,9 @@ public abstract class Device {
 
         if (isConnected()) {
             MainActivity.debug("Device.initConnection: device is connected");
-            // make sure we only have one poller task
+            // make sure we only have one poller task, also when two threads connect at once
+            // (a separate lock: the poller itself holds the device lock while it talks to the dongle)
+            synchronized (pollerLock) {
             if (pollerThread == null) {
                 MainActivity.debug("Device.initConnection: starting new poller");
                 // post a task to the UI thread
@@ -201,6 +204,7 @@ public abstract class Device {
                 // start the thread
                 pollerThread.start();
             } // never mind, the BT is active, and the poller thread is running. Nothing to do
+            }
         } else {
             MainActivity.debug("Device.initConnection: device is not connected");
             if (pollerThread != null && pollerThread.isAlive()) {
