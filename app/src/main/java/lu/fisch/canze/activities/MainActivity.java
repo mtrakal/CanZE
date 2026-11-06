@@ -75,6 +75,7 @@ import java.util.concurrent.ExecutionException;
 import lu.fisch.canze.BuildConfig;
 import lu.fisch.canze.R;
 import lu.fisch.canze.androidauto.AaDemoManager;
+import lu.fisch.canze.androidauto.CanZeCarScreen;
 import lu.fisch.canze.actors.Ecus;
 import lu.fisch.canze.actors.Field;
 import lu.fisch.canze.actors.Fields;
@@ -962,8 +963,9 @@ public class MainActivity extends AppCompatActivity implements FieldListener /*,
         debug("MainActivity.onPause > leaveBluetoothOn = " + leaveBluetoothOn);
         visible = false;
 
-        // stop here if BT should stay on!
-        if (bluetoothBackgroundMode) {
+        // stop here if BT should stay on! (also while Android Auto shows CanZE: the phone is
+        // usually locked then)
+        if (bluetoothBackgroundMode || CanZeCarScreen.isActive()) {
             super.onPause();
             return;
         }

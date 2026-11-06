@@ -40,6 +40,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 
 import lu.fisch.canze.R;
+import lu.fisch.canze.androidauto.CanZeCarScreen;
 import lu.fisch.canze.actors.Field;
 import lu.fisch.canze.actors.Fields;
 import lu.fisch.canze.bluetooth.BluetoothManager;
@@ -130,8 +131,8 @@ public abstract class CanzeActivity extends AppCompatActivity implements FieldLi
         // stop here if we are in an activity with a halted poller
         if (!doReStartQueueOnResume) return;
 
-        // stop here if BT should stay on!
-        if (MainActivity.bluetoothBackgroundMode) {
+        // stop here if BT should stay on! (also while Android Auto shows CanZE)
+        if (MainActivity.bluetoothBackgroundMode || CanZeCarScreen.isActive()) {
             return;
         }
 

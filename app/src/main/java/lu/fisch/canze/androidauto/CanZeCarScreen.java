@@ -21,42 +21,80 @@
 
 package lu.fisch.canze.androidauto;
 
+import android.os.Handler;
+import android.os.Looper;
+
 import androidx.annotation.NonNull;
 import androidx.car.app.CarContext;
 import androidx.car.app.Screen;
 import androidx.car.app.model.Action;
-import androidx.car.app.model.Pane;
-import androidx.car.app.model.PaneTemplate;
+import androidx.car.app.model.ItemList;
+import androidx.car.app.model.ListTemplate;
 import androidx.car.app.model.Row;
 import androidx.car.app.model.Template;
 import androidx.lifecycle.DefaultLifecycleObserver;
 import androidx.lifecycle.LifecycleOwner;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 import lu.fisch.canze.R;
 import lu.fisch.canze.activities.MainActivity;
 import lu.fisch.canze.actors.Field;
 import lu.fisch.canze.actors.Fields;
+import lu.fisch.canze.actors.VirtualField;
 import lu.fisch.canze.classes.Sid;
-import lu.fisch.canze.interfaces.FieldListener;
+import lu.fisch.canze.devices.Device;
 
 /**
  * Main Android Auto screen for CanZE.
  * Displays key vehicle information on the Android Auto display.
+ *
+ * The fields are registered with the device as application fields (so they are polled whatever
+ * screen the phone shows) and read once a second on the main thread. Reading instead of listening
+ * survives MainActivity replacing the device and the field objects (every loadSettings).
  */
-public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManager.DemoDataListener {
+public class CanZeCarScreen extends Screen implements AaDemoManager.DemoDataListener {
 
+    private static final int REFRESH_INTERVAL = 1000;
+    // how often the device should query the fields shown in the car
+    private static final int FIELD_INTERVAL = 2000;
 
-    // Dynamic field values map - stores all active SID values
-    private final java.util.Map<String, Double> fieldValues = new java.util.HashMap<>();
+    // number of started car screens: while > 0 the phone keeps the dongle connected in the background
+    private static volatile int startedScreens = 0;
 
-    private boolean isRegistered = false;
+    // Dynamic field values map - stores the SID values received so far (main thread only)
+    private final Map<String, Double> fieldValues = new HashMap<>();
+
+    // the fields registered with registeredDevice, by SID
+    private final Map<String, Field> registeredFields = new HashMap<>();
+    private Device registeredDevice = null;
+
     // True once at least one real field value has been received from the device
     private boolean hasRealData = false;
+    private boolean connected = false;
+    private String lastShown = null;
 
     // SIDs to monitor (default or from Custom page)
     private String[] activeSids = null;
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Runnable refresh = new Runnable() {
+        @Override
+        public void run() {
+            refreshValues();
+            handler.postDelayed(this, REFRESH_INTERVAL);
+        }
+    };
+
+    /**
+     * @return true while Android Auto shows CanZE, so the connection must survive the phone
+     * activity going to the background
+     */
+    public static boolean isActive() {
+        return startedScreens > 0;
+    }
 
     public CanZeCarScreen(@NonNull CarContext carContext) {
         super(carContext);
@@ -67,9 +105,21 @@ public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManag
         AaDemoManager.getInstance().addListener(this);
         getLifecycle().addObserver(new DefaultLifecycleObserver() {
             @Override
+            public void onStart(@NonNull LifecycleOwner owner) {
+                startedScreens++;
+                handler.post(refresh);
+            }
+
+            @Override
+            public void onStop(@NonNull LifecycleOwner owner) {
+                startedScreens--;
+                handler.removeCallbacks(refresh);
+            }
+
+            @Override
             public void onDestroy(@NonNull LifecycleOwner owner) {
                 AaDemoManager.getInstance().removeListener(CanZeCarScreen.this);
-                unregisterFieldListeners();
+                unregisterFields();
             }
         });
     }
@@ -100,59 +150,35 @@ public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManag
             };
         }
 
-        // Initialize all field values to 0
-        for (String sid : activeSids) {
-            fieldValues.put(sid, 0.0);
-        }
-
-        // Default SOH to 100 if included
-        if (fieldValues.containsKey(Sid.SOH)) {
-            fieldValues.put(Sid.SOH, 100.0);
-        }
+        // values are not known until they arrive: no defaults, missing ones are shown as "–"
     }
 
     @NonNull
     @Override
     public Template onGetTemplate() {
-        Pane.Builder paneBuilder = new Pane.Builder();
-
-        // Check vehicle connection and demo state.
-        // device != null is not enough for HTTP gateway – it is always instantiated even
-        // when no address is configured. We require a non-empty address as well.
-        boolean isConnected = MainActivity.device != null
-                && MainActivity.fields != null
-                && MainActivity.getBluetoothDeviceAddress() != null
-                && !MainActivity.getBluetoothDeviceAddress().isEmpty();
+        // a pane shows only about 4 rows in most cars, a list shows more
+        ItemList.Builder listBuilder = new ItemList.Builder();
         boolean isDemoActive = AaDemoManager.getInstance().isDemoActive();
 
-        // Register field listeners as soon as a real device is available
-        if (isConnected && !isRegistered) {
-            registerFieldListeners();
-        }
-
-        // Show welcome screen until demo is active or real data starts arriving
-        if (!isDemoActive && !hasRealData) {
-            paneBuilder.addRow(new Row.Builder()
+        // Show welcome screen until demo is active, the dongle is connected or data arrives
+        if (!isDemoActive && !connected && !hasRealData) {
+            listBuilder.addItem(new Row.Builder()
                     .setTitle(getCarContext().getString(R.string.aa_connection_status_title))
                     .addText(getCarContext().getString(R.string.aa_connection_status_disconnected))
                     .build());
-            paneBuilder.addRow(new Row.Builder()
+            listBuilder.addItem(new Row.Builder()
                     .setTitle(getCarContext().getString(R.string.aa_connection_instructions_title))
                     .addText(getCarContext().getString(R.string.aa_connection_instructions_text))
                     .build());
-            return new PaneTemplate.Builder(paneBuilder.build())
-                    .setTitle(getCarContext().getString(R.string.app_name))
-                    .setHeaderAction(Action.APP_ICON)
-                    .build();
+            return list(listBuilder, getCarContext().getString(R.string.app_name));
         }
-
 
         // Dynamically build rows based on active SIDs from Custom page
         if (activeSids != null) {
             for (String sid : activeSids) {
                 Row row = buildRowForSid(sid);
                 if (row != null) {
-                    paneBuilder.addRow(row);
+                    listBuilder.addItem(row);
                 }
             }
         }
@@ -160,8 +186,13 @@ public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManag
         String title = isDemoActive
                 ? getCarContext().getString(R.string.app_name) + " " + getCarContext().getString(R.string.aa_demo_badge)
                 : getCarContext().getString(R.string.app_name);
+        return list(listBuilder, title);
+    }
 
-        return new PaneTemplate.Builder(paneBuilder.build())
+    @SuppressWarnings("deprecation") // setTitle/setHeaderAction: Header needs car API level 7
+    private Template list(ItemList.Builder listBuilder, String title) {
+        return new ListTemplate.Builder()
+                .setSingleList(listBuilder.build())
                 .setTitle(title)
                 .setHeaderAction(Action.APP_ICON)
                 .build();
@@ -174,7 +205,7 @@ public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManag
     private Row buildRowForSid(String sid) {
         Double value = fieldValues.get(sid);
         if (value == null) {
-            value = 0.0; // Fallback
+            value = Double.NaN; // not received yet, shown as "–"
         }
 
         switch (sid) {
@@ -330,16 +361,20 @@ public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManag
             default:
                 return new Row.Builder()
                         .setTitle("SID: " + sid)
-                        .addText(fmt("%.2f", value))
+                        .addText(Double.isNaN(value) ? NO_VALUE : fmt("%.2f", value))
                         .build();
         }
     }
+
+    private static final String NO_VALUE = "–";
 
     /** Builds a Row using a label string resource and a format string resource with a double value. */
     private Row row(int titleRes, int formatRes, double value) {
         return new Row.Builder()
                 .setTitle(getCarContext().getString(titleRes))
-                .addText(String.format(Locale.getDefault(), getCarContext().getString(formatRes), value))
+                .addText(Double.isNaN(value)
+                        ? NO_VALUE
+                        : String.format(Locale.getDefault(), getCarContext().getString(formatRes), value))
                 .build();
     }
 
@@ -359,48 +394,72 @@ public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManag
         return String.format(Locale.getDefault(), format, args);
     }
 
-    private void registerFieldListeners() {
+    /**
+     * Registers the shown fields with the current device (again, when MainActivity replaced the
+     * device or the fields), reads their values and redraws when something changed.
+     */
+    private void refreshValues() {
         try {
+            Device device = MainActivity.device;
             Fields fields = MainActivity.fields;
-            if (fields != null && activeSids != null) {
+            connected = device != null && device.isConnected();
+            if (device != null && fields != null && activeSids != null) {
+                if (device != registeredDevice) {
+                    unregisterFields();
+                    registeredDevice = device;
+                }
+                boolean demo = AaDemoManager.getInstance().isDemoActive();
                 for (String sid : activeSids) {
                     Field field = fields.getBySID(sid);
-                    if (field != null) {
-                        field.addListener(this);
+                    if (field == null) continue;
+                    if (registeredFields.get(sid) != field) {
+                        // also registers the real fields a virtual field is computed from
+                        device.addApplicationField(field, FIELD_INTERVAL);
+                        registeredFields.put(sid, field);
+                    }
+                    double value = field.getValue();
+                    if (!demo && !Double.isNaN(value)) {
+                        fieldValues.put(sid, value);
+                        hasRealData = true;
                     }
                 }
-                isRegistered = true;
             }
         } catch (Exception e) {
-            MainActivity.debug("CanZeCarScreen: Error registering listeners: " + e.getMessage());
+            MainActivity.debug("CanZeCarScreen: refresh failed: " + e.getMessage());
         }
+        invalidateIfChanged();
     }
 
-    private void unregisterFieldListeners() {
-        try {
-            if (isRegistered && MainActivity.fields != null && activeSids != null) {
-                Fields fields = MainActivity.fields;
-                for (String sid : activeSids) {
-                    Field field = fields.getBySID(sid);
-                    if (field != null) {
-                        field.removeListener(this);
+    private void unregisterFields() {
+        Device device = registeredDevice;
+        if (device != null) {
+            for (Field field : registeredFields.values()) {
+                if (field instanceof VirtualField) {
+                    for (Field realField : ((VirtualField) field).getFields()) {
+                        device.removeApplicationField(realField);
                     }
+                } else {
+                    device.removeApplicationField(field);
                 }
-                isRegistered = false;
             }
-        } catch (Exception e) {
-            MainActivity.debug("CanZeCarScreen: Error unregistering listeners: " + e.getMessage());
+            // MainActivity's own application fields (speed for the safe driving mode) may have
+            // been among them
+            MainActivity mainActivity = MainActivity.getInstance();
+            if (mainActivity != null) mainActivity.registerApplicationFields();
         }
+        registeredFields.clear();
+        registeredDevice = null;
     }
 
-    // --- FieldListener ---
-
-    @Override
-    public void onFieldUpdateEvent(Field field) {
-        if (field == null) return;
-        fieldValues.put(field.getSID(), field.getValue());
-        hasRealData = true;
-        invalidate();
+    /**
+     * Redraw only on a change: the host limits how often templates may be updated.
+     */
+    private void invalidateIfChanged() {
+        String shown = connected + " " + hasRealData + " " + AaDemoManager.getInstance().isDemoActive() + " " + fieldValues;
+        if (!shown.equals(lastShown)) {
+            lastShown = shown;
+            invalidate();
+        }
     }
 
     // --- AaDemoManager.DemoDataListener ---
@@ -408,18 +467,16 @@ public class CanZeCarScreen extends Screen implements FieldListener, AaDemoManag
     @Override
     public void onDemoDataUpdate(String sid, double value) {
         fieldValues.put(sid, value);
-        invalidate();
+        invalidateIfChanged();
     }
 
     @Override
     public void onDemoStateChanged(boolean active) {
         if (!active) {
-            // Demo stopped – clear all values and return to welcome screen
-            for (String key : fieldValues.keySet()) {
-                fieldValues.put(key, 0.0);
-            }
+            // Demo stopped – forget the demo values, real ones are read again
+            fieldValues.clear();
             hasRealData = false;
         }
-        invalidate();
+        invalidateIfChanged();
     }
 }
