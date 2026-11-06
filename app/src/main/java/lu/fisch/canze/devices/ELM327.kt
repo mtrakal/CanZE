@@ -45,8 +45,8 @@ import lu.fisch.canze.interfaces.BluetoothEvent
  */
 class ELM327 @JvmOverloads constructor(
     private val transport: ElmTransport = BluetoothTransport(),
-    private val logger: Logger = AppLog,
-) : Device() {
+    logger: Logger = AppLog,
+) : Device(logger) {
     private var generalTimeout: Int = DEFAULT_TIMEOUT
 
     private var deviceIsInitialized = false

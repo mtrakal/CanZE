@@ -30,8 +30,10 @@ import lu.fisch.canze.BuildConfig
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
+import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.logging.Logger
 
-class Http : Device() {
+class Http @JvmOverloads constructor(logger: Logger = AppLog) : Device(logger) {
     private var urlLeader: String? = null
 
     @Throws(InterruptedException::class)
@@ -44,22 +46,22 @@ class Http : Device() {
 
         try {
             result = httpGet(urlLeader + command)
-            //MainActivity.debug("Http: jsonLineResult:" + jsonLine);
+            //logger.d("Http: jsonLineResult:" + jsonLine);
             if (result.compareTo("") == 0) {
                 return "-E-result from httpGet empty"
             }
 
             if (result.compareTo("") == 0) {
-                MainActivity.debug("Http: getMessageResult is empty")
+                logger.d("Http: getMessageResult is empty")
                 return "-E-result from json element R empty"
             }
 
             if (result.substring(0, 1).compareTo("-") == 0) {
-                MainActivity.debug("Http: getMessageResult is an error or warning")
+                logger.w("Http: getMessageResult is an error or warning")
                 return result
             }
         } catch (e: Exception) {
-            MainActivity.debug("Http: Exception")
+            logger.w("Http: Exception")
             return "-E-Exception"
         }
         return result
@@ -67,24 +69,24 @@ class Http : Device() {
 
     private fun httpGet(urlString: String?): String {
         try {
-            // MainActivity.debug("Http: httpGet url:" + urlString);
+            // logger.d("Http: httpGet url:" + urlString);
             val url = URL(urlString)
             val urlConnection = url.openConnection() as HttpURLConnection
             try {
                 urlConnection.connectTimeout = 10000
-                // MainActivity.debug("Http: httpGet start connection and get result");
+                // logger.i("Http: httpGet start connection and get result");
                 val ips = urlConnection.getInputStream()
-                // MainActivity.debug("Http: httpGet ips opened");
+                // logger.i("Http: httpGet ips opened");
                 val `in` = BufferedInputStream(ips)
-                // MainActivity.debug("Http: httpGet in opened");
+                // logger.i("Http: httpGet in opened");
                 val reader = BufferedReader(InputStreamReader(`in`))
                 var st: String?
                 val stringBuilder = StringBuilder(200)
                 while ((reader.readLine().also { st = it }) != null) {
-                    // MainActivity.debug("Http: httpGet append " + st);
+                    // logger.d("Http: httpGet append " + st);
                     stringBuilder.append(st)
                 }
-                // MainActivity.debug("Http: httpGet return " + stringBuilder.toString());
+                // logger.d("Http: httpGet return " + stringBuilder.toString());
                 return stringBuilder.toString()
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -115,9 +117,9 @@ class Http : Device() {
 
     private fun responseToMessage(frame: Frame, command: String?, timeout: Int): Message {
         // convert CanSee output to a Message object
-        MainActivity.debug("Http.rtm.send [" + command + "]")
+        logger.d("Http.rtm.send [" + command + "]")
         val text = sendAndWaitForAnswer(command, 0, timeout) // send and wait for an answer, no delay
-        MainActivity.debug("Http.rtm.receive [" + text + "]")
+        logger.d("Http.rtm.receive [" + text + "]")
         if (text.length == 0) {
             return Message(frame, "-E-Http.rtm.empty", true)
         }
@@ -125,7 +127,7 @@ class Http : Device() {
         // split up the fields
         val pieces: Array<String?> = text.trim { it <= ' ' }.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
         if (pieces.size < 2) {
-            MainActivity.debug("Http.rtm.nocomma [" + text + "]")
+            logger.d("Http.rtm.nocomma [" + text + "]")
             return Message(frame, "-E-Http.rtm.nocomma:" + text, true)
         }
 
@@ -133,12 +135,12 @@ class Http : Device() {
         try {
             id = pieces[0]!!.trim { it <= ' ' }.toInt(16)
         } catch (e: NumberFormatException) {
-            MainActivity.debug("Http.rtm.Nan [" + text + "]")
+            logger.d("Http.rtm.Nan [" + text + "]")
             return Message(frame, "-E-Http.rtm.Nan:" + text, true)
         }
 
         if (id != frame.fromId) {
-            MainActivity.debug("Http.rtm.diffid [" + text + "]")
+            logger.d("Http.rtm.diffid [" + text + "]")
             return Message(frame, "-E-Http.rtm.diffid:" + text, true)
         }
 

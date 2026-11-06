@@ -35,6 +35,8 @@ import com.hoho.android.usbserial.util.SerialInputOutputManager
 import java.io.IOException
 import java.util.ArrayDeque
 import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.logging.Logger
 
 /**
  * USB serial transport (FTDI, CH340, CP210x, PL2303, CDC-ACM through usb-serial-for-android).
@@ -43,7 +45,10 @@ import lu.fisch.canze.activities.MainActivity
  * ELM327 clones do not agree on a baud rate (38400 is the ELM default, but 9600, 57600,
  * 115200 and others are common), so the rate is detected by probing for the ELM prompt.
  */
-class UsbTransport(private val address: String?) : ElmTransport {
+class UsbTransport @JvmOverloads constructor(
+    private val address: String?,
+    private val logger: Logger = AppLog,
+) : ElmTransport {
     private var usbPort: UsbSerialPort? = null
     private var connection: UsbDeviceConnection? = null
     private var ioManager: SerialInputOutputManager? = null
@@ -54,7 +59,7 @@ class UsbTransport(private val address: String?) : ElmTransport {
         if (isConnected) return true
         try {
             if (address == null || !address.startsWith(ADDRESS_PREFIX)) {
-                MainActivity.debug("USB: No USB device configured in settings")
+                logger.d("USB: No USB device configured in settings")
                 return false
             }
             // "USB:deviceId:port"; older versions stored the label here, which then falls back to
@@ -66,13 +71,13 @@ class UsbTransport(private val address: String?) : ElmTransport {
                 savedDeviceId = parts[1]!!.trim { it <= ' ' }.toInt()
                 savedPortNumber = parts[2]!!.trim { it <= ' ' }.toInt()
             } catch (e: RuntimeException) {
-                MainActivity.debug("USB: Invalid USB device address format: " + address)
+                logger.w("USB: Invalid USB device address format: " + address)
             }
 
             val context: Context = MainActivity.getInstance()
             val usbManager = context.getSystemService(Context.USB_SERVICE) as UsbManager?
             if (usbManager == null) {
-                MainActivity.debug("USB: UsbManager not available")
+                logger.w("USB: UsbManager not available")
                 return false
             }
 
@@ -86,11 +91,11 @@ class UsbTransport(private val address: String?) : ElmTransport {
             }
             // device ids change on every re-plug, so fall back to the only serial device present
             if (selectedPort == null && drivers.size == 1 && !drivers.get(0).ports.isEmpty()) {
-                MainActivity.debug("USB: configured device id not found, using the only USB serial device present")
+                logger.d("USB: configured device id not found, using the only USB serial device present")
                 selectedPort = drivers.get(0).ports.get(0)
             }
             if (selectedPort == null) {
-                MainActivity.debug("USB: Configured USB device not found (deviceId=" + savedDeviceId + ", port=" + savedPortNumber + ")")
+                logger.d("USB: Configured USB device not found (deviceId=" + savedDeviceId + ", port=" + savedPortNumber + ")")
                 return false
             }
 
@@ -102,7 +107,7 @@ class UsbTransport(private val address: String?) : ElmTransport {
                 val now = System.currentTimeMillis()
                 if (now - lastPermissionRequest > PERMISSION_REQUEST_INTERVAL) {
                     lastPermissionRequest = now
-                    MainActivity.debug("USB: No permission for device, requesting permission")
+                    logger.i("USB: No permission for device, requesting permission")
                     registerPermissionReceiver(context)
                     // mutable, so the system can add EXTRA_PERMISSION_GRANTED
                     val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) PendingIntent.FLAG_MUTABLE else 0
@@ -113,14 +118,14 @@ class UsbTransport(private val address: String?) : ElmTransport {
                     usbManager.requestPermission(usbDevice, permissionIntent)
                 } else {
                     // the dialog is still open, or was answered moments ago: do not open another one
-                    MainActivity.debug("USB: No permission yet, waiting for the permission dialog")
+                    logger.i("USB: No permission yet, waiting for the permission dialog")
                 }
                 return false
             }
 
             connection = usbManager.openDevice(usbDevice)
             if (connection == null) {
-                MainActivity.debug("USB: Failed to open device connection")
+                logger.w("USB: Failed to open device connection")
                 return false
             }
             usbPort = selectedPort
@@ -131,9 +136,9 @@ class UsbTransport(private val address: String?) : ElmTransport {
                 usbPort?.dtr = true
                 usbPort?.rts = true
             } catch (e: IOException) {
-                MainActivity.debug("USB: DTR/RTS not supported: " + e.message)
+                logger.w("USB: DTR/RTS not supported: " + e.message)
             } catch (e: UnsupportedOperationException) {
-                MainActivity.debug("USB: DTR/RTS not supported: " + e.message)
+                logger.w("USB: DTR/RTS not supported: " + e.message)
             }
 
             ioManager = SerialInputOutputManager(usbPort, object : SerialInputOutputManager.Listener {
@@ -144,17 +149,17 @@ class UsbTransport(private val address: String?) : ElmTransport {
                 }
 
                 override fun onRunError(e: Exception) {
-                    MainActivity.debug("USB: IO error: " + e.message)
+                    logger.w("USB: IO error: " + e.message)
                     disconnect()
                 }
             })
             ioManager?.start()
 
             detectBaudRate()
-            MainActivity.debug("USB: Connected (deviceId=" + savedDeviceId + ", port=" + savedPortNumber + ", baud=" + lastWorkingBaudRate + ")")
+            logger.i("USB: Connected (deviceId=" + savedDeviceId + ", port=" + savedPortNumber + ", baud=" + lastWorkingBaudRate + ")")
             return true
         } catch (e: Exception) {
-            MainActivity.debug("USB: Connection error: " + e.message)
+            logger.w("USB: Connection error: " + e.message)
             disconnect()
             return false
         }
@@ -170,7 +175,7 @@ class UsbTransport(private val address: String?) : ElmTransport {
         for (baud in BAUD_RATES) {
             if (baud != lastWorkingBaudRate && probe(baud)) return
         }
-        MainActivity.debug("USB: no ELM prompt at any baud rate, keeping " + lastWorkingBaudRate)
+        logger.d("USB: no ELM prompt at any baud rate, keeping " + lastWorkingBaudRate)
         usbPort?.setParameters(lastWorkingBaudRate, 8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE)
     }
 
@@ -186,7 +191,7 @@ class UsbTransport(private val address: String?) : ElmTransport {
             synchronized(rxQueue) {
                 for (b in rxQueue) {
                     if (b == '>'.code.toByte()) {
-                        MainActivity.debug("USB: ELM prompt found at " + baud + " baud")
+                        logger.d("USB: ELM prompt found at " + baud + " baud")
                         lastWorkingBaudRate = baud
                         rxQueue.clear()
                         return true
@@ -214,7 +219,7 @@ class UsbTransport(private val address: String?) : ElmTransport {
         try {
             if (usbPort?.isOpen == true) usbPort?.close()
         } catch (e: IOException) {
-            MainActivity.debug("USB: Disconnect error: " + e.message)
+            logger.w("USB: Disconnect error: " + e.message)
         }
         usbPort = null
         if (connection != null) {
@@ -246,7 +251,7 @@ class UsbTransport(private val address: String?) : ElmTransport {
         try {
             port.write(message.toByteArray(), WRITE_TIMEOUT)
         } catch (e: IOException) {
-            MainActivity.debug("USB: Write error: " + e.message)
+            logger.w("USB: Write error: " + e.message)
         }
     }
 
@@ -276,7 +281,7 @@ class UsbTransport(private val address: String?) : ElmTransport {
             ContextCompat.registerReceiver(context.applicationContext, object : BroadcastReceiver() {
                 override fun onReceive(ctx: Context?, intent: Intent) {
                     val granted = intent.getBooleanExtra(UsbManager.EXTRA_PERMISSION_GRANTED, false)
-                    MainActivity.debug("USB: permission " + (if (granted) "granted" else "denied"))
+                    AppLog.i("USB: permission " + (if (granted) "granted" else "denied")) // static receiver: no instance logger
                     if (!granted) {
                         MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "USB permission denied. CanZE can't use the dongle.")
                         return

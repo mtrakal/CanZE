@@ -38,6 +38,8 @@ import java.util.concurrent.TimeUnit
 import kotlin.concurrent.Volatile
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.devices.transport.BleUart.Characteristic
+import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.logging.Logger
 
 /**
  * Bluetooth Low Energy transport for BLE ELM327 dongles (Vgate iCar Pro BLE, Veepeak BLE,
@@ -48,7 +50,10 @@ import lu.fisch.canze.devices.transport.BleUart.Characteristic
  * written packet waits for its callback.
  */
 @SuppressLint("MissingPermission") // BLUETOOTH_CONNECT is requested by MainActivity, SecurityException is caught
-class BleTransport(address: String?) : ElmTransport {
+class BleTransport @JvmOverloads constructor(
+    address: String?,
+    private val logger: Logger = AppLog,
+) : ElmTransport {
     private val macAddress: String
 
     @Volatile
@@ -84,7 +89,7 @@ class BleTransport(address: String?) : ElmTransport {
 
     private val callback: BluetoothGattCallback = object : BluetoothGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt?, status: Int, newState: Int) {
-            MainActivity.debug("BLE: connection state " + newState + ", status " + status)
+            logger.i("BLE: connection state " + newState + ", status " + status)
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
                 finishStep(true)
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
@@ -104,7 +109,7 @@ class BleTransport(address: String?) : ElmTransport {
 
         override fun onMtuChanged(g: BluetoothGatt?, mtu: Int, status: Int) {
             if (status == BluetoothGatt.GATT_SUCCESS) packetSize = mtu - 3
-            MainActivity.debug("BLE: MTU " + mtu + ", status " + status + ", packet size " + packetSize)
+            logger.d("BLE: MTU " + mtu + ", status " + status + ", packet size " + packetSize)
             finishStep(status == BluetoothGatt.GATT_SUCCESS)
         }
 
@@ -165,7 +170,7 @@ class BleTransport(address: String?) : ElmTransport {
         cancelled = false
         val adapter = BluetoothAdapter.getDefaultAdapter()
         if (adapter == null || !adapter.isEnabled) {
-            MainActivity.debug("BLE: Bluetooth not available or not enabled")
+            logger.w("BLE: Bluetooth not available or not enabled")
             return false
         }
         try {
@@ -173,7 +178,7 @@ class BleTransport(address: String?) : ElmTransport {
             val device = adapter.getRemoteDevice(macAddress)
             adapter.cancelDiscovery()
 
-            MainActivity.debug("BLE: connecting to " + macAddress)
+            logger.i("BLE: connecting to " + macAddress)
             startStep()
             // work on a local reference: a parallel disconnect() may clear the field
             val g = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
@@ -190,11 +195,11 @@ class BleTransport(address: String?) : ElmTransport {
             for (service in g.services) {
                 for (c in service.characteristics) {
                     found.add(Characteristic(service.uuid, c.uuid, c.properties))
-                    MainActivity.debug("BLE: service " + service.uuid + " characteristic " + c.uuid + " properties " + c.properties)
+                    logger.d("BLE: service " + service.uuid + " characteristic " + c.uuid + " properties " + c.properties)
                 }
             }
             val channel = BleUart.pickChannel(found) ?: return fail("no serial service found, is this an OBD dongle?")
-            MainActivity.debug("BLE: notify " + channel.notify.uuid + ", write " + channel.write.uuid)
+            logger.d("BLE: notify " + channel.notify.uuid + ", write " + channel.write.uuid)
 
             val notifyCharacteristic = g.getService(channel.notify.service)?.getCharacteristic(channel.notify.uuid)
                 ?: return fail("notify characteristic disappeared")
@@ -214,7 +219,7 @@ class BleTransport(address: String?) : ElmTransport {
 
             clear()
             connected = true
-            MainActivity.debug("BLE: connected")
+            logger.i("BLE: connected")
             return true
         } catch (e: SecurityException) {
             return fail("missing Bluetooth permission: " + e.message)
@@ -248,7 +253,7 @@ class BleTransport(address: String?) : ElmTransport {
     }
 
     private fun fail(reason: String?): Boolean {
-        MainActivity.debug("BLE: " + reason)
+        logger.d("BLE: " + reason)
         closeGatt()
         return false
     }
@@ -279,7 +284,7 @@ class BleTransport(address: String?) : ElmTransport {
                 g.disconnect()
                 g.close()
             } catch (e: SecurityException) {
-                MainActivity.debug("BLE: disconnect failed: " + e.message)
+                logger.w("BLE: disconnect failed: " + e.message)
             }
         }
         writeDone.release()
@@ -331,19 +336,19 @@ class BleTransport(address: String?) : ElmTransport {
                     attempt++
                 }
                 if (!started) {
-                    MainActivity.debug("BLE: write not started")
+                    logger.d("BLE: write not started")
                     return
                 }
                 // one write at a time, GATT drops writes issued while another one is pending
                 if (!writeDone.tryAcquire(WRITE_TIMEOUT.toLong(), TimeUnit.MILLISECONDS)) {
-                    MainActivity.debug("BLE: write timeout")
+                    logger.d("BLE: write timeout")
                     return
                 }
             }
         } catch (e: SecurityException) {
-            MainActivity.debug("BLE: write failed: " + e.message)
+            logger.w("BLE: write failed: " + e.message)
         } catch (e: InterruptedException) {
-            MainActivity.debug("BLE: write failed: " + e.message)
+            logger.w("BLE: write failed: " + e.message)
         }
     }
 

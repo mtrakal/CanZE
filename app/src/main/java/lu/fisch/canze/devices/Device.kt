@@ -30,6 +30,8 @@ import lu.fisch.canze.actors.Message
 import lu.fisch.canze.actors.VirtualField
 import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.database.CanzeDataSource
+import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.logging.Logger
 
 /**
  * This class defines an abstract device. It has to manage the device related
@@ -39,7 +41,8 @@ import lu.fisch.canze.database.CanzeDataSource
  * 
  * Created by robertfisch on 07.09.2015.
  */
-abstract class Device {
+// the logger is injected; subclasses pass theirs on (default: AppLog)
+abstract class Device(protected val logger: Logger = AppLog) {
     private val minIntervalMultiplicator = 1.3
     private val maxIntervalMultiplicator = 2.5
     var intervalMultiplicator: Double = minIntervalMultiplicator
@@ -118,15 +121,15 @@ abstract class Device {
      * A device may need some initialisation before data can be requested.
      */
     fun initConnection() {
-        MainActivity.debug("Device.initConnection: start")
+        logger.i("Device.initConnection: start")
 
         if (this.isConnected) {
-            MainActivity.debug("Device.initConnection: device is connected")
+            logger.i("Device.initConnection: device is connected")
             // make sure we only have one poller task, also when two threads connect at once
             // (a separate lock: the poller itself holds the device lock while it talks to the dongle)
             synchronized(pollerLock) {
                 if (pollerThread == null) {
-                    MainActivity.debug("Device.initConnection: starting new poller")
+                    logger.i("Device.initConnection: starting new poller")
                     // post a task to the UI thread
                     this.isPollerActive = true
 
@@ -137,11 +140,11 @@ abstract class Device {
                             if (initDevice(if (deviceIsInitialized) TOUGHNESS_NONE else TOUGHNESS_HARD)) {
                                 deviceIsInitialized = true
                                 while (this@Device.isPollerActive) {
-                                    // MainActivity.debug("Device: inside poller thread");
+                                    // logger.i("Device: inside poller thread");
                                     if (applicationFields.size + activityFieldsScheduled.size + activityFieldsAsFastAsPossible.size == 0
                                         || !this@Device.isConnected
                                     ) {
-                                        // MainActivity.debug("Device.poller: no work");
+                                        // logger.i("Device.poller: no work");
                                         try {
                                             if (this@Device.isPollerActive) Thread.sleep(1000)
                                             else return
@@ -150,20 +153,20 @@ abstract class Device {
                                         }
                                     } else {
                                         if (this@Device.isPollerActive) {
-                                            MainActivity.debug("Device.poller: Doing next query")
+                                            logger.d("Device.poller: Doing next query")
                                             queryNextFilter()
                                         } else return
                                     }
                                 }
                                 // dereference the poller thread (it i stopped now anyway!)
-                                MainActivity.debug("Device.poller stopped")
+                                logger.i("Device.poller stopped")
                                 pollerThread = null
                             } else {
-                                MainActivity.debug("Device.poller: initDevice failed")
+                                logger.w("Device.poller: initDevice failed")
                                 deviceIsInitialized = false
                                 // first check if we have not yet been killed!
                                 if (this@Device.isPollerActive) {
-                                    MainActivity.debug("Device.poller: restarting Bluetooth")
+                                    logger.i("Device.poller: restarting Bluetooth")
                                     // drop the BT connexion and try again
                                     (Thread(object : Runnable {
                                         override fun run() {
@@ -185,9 +188,9 @@ abstract class Device {
                 } // never mind, the BT is active, and the poller thread is running. Nothing to do
             }
         } else {
-            MainActivity.debug("Device.initConnection: device is not connected")
+            logger.i("Device.initConnection: device is not connected")
             if (pollerThread?.isAlive == true) {
-                MainActivity.debug("Device.initConnection: stopping poller")
+                logger.i("Device.initConnection: stopping poller")
                 this.isPollerActive = false
                 try {
                     pollerThread?.join()
@@ -261,7 +264,7 @@ abstract class Device {
                 val field = this.nextField
 
                 if (field == null) {
-                    // MainActivity.debug("Device: got no next field --> sleeping");
+                    // logger.d("Device: got no next field --> sleeping");
                     // no next field ---> sleep
                     try {
                         Thread.sleep(200)
@@ -270,7 +273,7 @@ abstract class Device {
                     }
                 } else {
                     // long start = Calendar.getInstance().getTimeInMillis();
-                    // MainActivity.debug("Device: queryNextFilter: " + field.getSID());
+                    // logger.d("Device: queryNextFilter: " + field.getSID());
                     MainActivity.getInstance().dropDebugMessage(field.sID)
 
                     // get the data
@@ -310,7 +313,7 @@ abstract class Device {
                             // reset if something went wrong ...
                             // ... but only if we are not asked to stop!
                             if (this.isConnected) {
-                                MainActivity.debug("Device.queryNextFilter: Re-initializing")
+                                logger.d("Device.queryNextFilter: Re-initializing")
                                 deviceIsInitialized = false // force a true device init
                                 initDevice(TOUGHNESS_MEDIUM, 2) // toughness = 1, retries = 2
                             }
@@ -337,8 +340,8 @@ abstract class Device {
 
                     // return it's index in the global registered field array
                     if (field.isDue(referenceTime)) {
-                        //MainActivity.debug(Calendar.getInstance().getTimeInMillis()/1000.+" > Chosing: "+field.getSID());
-                        MainActivity.debug("Device.getNextField (" + pollerThread?.id + "): applicationFields, " + field.sID)
+                        //logger.d(Calendar.getInstance().getTimeInMillis()/1000.+" > Chosing: "+field.getSID());
+                        logger.d("Device.getNextField (" + pollerThread?.id + "): applicationFields, " + field.sID)
                         return field
                     }
                 }
@@ -354,8 +357,8 @@ abstract class Device {
 
                     // return it's index in the global registered field array
                     if (field.isDue(referenceTime)) {
-                        //MainActivity.debug(Calendar.getInstance().getTimeInMillis()/1000.+" > Chosing: "+field.getSID());
-                        MainActivity.debug("Device.getNextField (" + pollerThread?.id + "): activityFieldsScheduled, " + field.sID)
+                        //logger.d(Calendar.getInstance().getTimeInMillis()/1000.+" > Chosing: "+field.getSID());
+                        logger.d("Device.getNextField (" + pollerThread?.id + "): activityFieldsScheduled, " + field.sID)
                         return field
                     }
                 }
@@ -363,11 +366,11 @@ abstract class Device {
                 if (activityFieldsAsFastAsPossible.size > 0) {
                     activityFieldIndex = (activityFieldIndex + 1) % activityFieldsAsFastAsPossible.size
                     val field = activityFieldsAsFastAsPossible.get(activityFieldIndex)
-                    MainActivity.debug("Device.getNextField (" + pollerThread?.id + "): activityFieldsAsFastAsPossible, " + field.sID)
+                    logger.d("Device.getNextField (" + pollerThread?.id + "): activityFieldsAsFastAsPossible, " + field.sID)
                     return field
                 }
 
-                MainActivity.debug("Device.getNextField (" + pollerThread?.id + "): empty:" + applicationFields.size + " / " + activityFieldsScheduled.size + " / " + activityFieldsAsFastAsPossible.size)
+                logger.d("Device.getNextField (" + pollerThread?.id + "): empty:" + applicationFields.size + " / " + activityFieldsScheduled.size + " / " + activityFieldsAsFastAsPossible.size)
                 return null
             }
         }
@@ -386,7 +389,7 @@ abstract class Device {
      * but only the custom ones ...
      */
     open fun clearFields() {
-        MainActivity.debug("Device.clearFields: start")
+        logger.d("Device.clearFields: start")
         synchronized(fields) {
             activityFieldsScheduled.clear()
             activityFieldsAsFastAsPossible.clear()
@@ -611,26 +614,26 @@ abstract class Device {
         if (reset) {
             // clean all filters (just to make sure)
             clearFields()
-            MainActivity.debug("Device.init: done, reset")
-        } else MainActivity.debug("Device.init: done, noreset")
+            logger.i("Device.init: done, reset")
+        } else logger.i("Device.init: done, noreset")
     }
 
     /**
      * Stop the poller thread and wait for it to be finished
      */
     open fun stopAndJoin() {
-        MainActivity.debug("Device.stopAndJoin: start")
+        logger.i("Device.stopAndJoin: start")
         this.isPollerActive = false
         try {
             if (pollerThread?.isAlive == true) {
-                MainActivity.debug("Device.stopAndJoin: poller informed. Joining thread")
+                logger.i("Device.stopAndJoin: poller informed. Joining thread")
                 pollerThread?.join()
                 pollerThread = null
-            } else MainActivity.debug("Device.stopAndJoin: pollerThread is null")
+            } else logger.i("Device.stopAndJoin: pollerThread is null")
         } catch (e: Exception) {
             e.printStackTrace()
         }
-        MainActivity.debug("Device.stopAndJoin: poller stopped")
+        logger.i("Device.stopAndJoin: poller stopped")
     }
 
     /**
@@ -654,25 +657,25 @@ abstract class Device {
             if (MainActivity.altFieldsMode) MainActivity.toast(
                 MainActivity.TOAST_NONE.toInt(),
                 "Free frame in ISOTP mode:" + frame.rID
-            ) // MainActivity.debug("********* free frame in alt mode ********: " + frame.getRID());
+            ) // logger.d("********* free frame in alt mode ********: " + frame.getRID());
 
             msg = requestFreeFrame(frame)
         }
 
         if (msg.isError) {
-            MainActivity.debug("Device.requestframe: " + frame.rID + " returned error " + msg.getError())
+            logger.w("Device.requestframe: " + frame.rID + " returned error " + msg.getError())
             // when the answer is empty, the timeout is to low --> increase it!
             if (intervalMultiplicator < maxIntervalMultiplicator) {
                 intervalMultiplicator += 0.1
-                MainActivity.debug("Device.requestframe: intervalMultiplicator+ = " + intervalMultiplicator)
+                logger.d("Device.requestframe: intervalMultiplicator+ = " + intervalMultiplicator)
             }
         } else {
-            MainActivity.debug("Device.requestframe: request for " + frame.rID + " returned data " + msg.getData())
+            logger.d("Device.requestframe: request for " + frame.rID + " returned data " + msg.getData())
             // theory: when the answer is good, we might recover slowly --> decrease it!
             // jm: but never below 1 ----> 2015-12-14 changed 10 1.3
             if (intervalMultiplicator > minIntervalMultiplicator) {
                 intervalMultiplicator -= 0.01
-                MainActivity.debug("Device.requestframe: intervalMultiplicator- = " + intervalMultiplicator)
+                logger.d("Device.requestframe: intervalMultiplicator- = " + intervalMultiplicator)
             }
         }
 

@@ -28,11 +28,13 @@ import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
 import lu.fisch.canze.bluetooth.BluetoothManager
+import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.logging.Logger
 
 /**
  * Created by robertfisch on 07.09.2015.
  */
-class CanSee : Device() {
+class CanSee @JvmOverloads constructor(logger: Logger = AppLog) : Device(logger) {
     private var wrongCount = 0
 
     // the actual filter
@@ -57,7 +59,7 @@ class CanSee : Device() {
         if (command != null)  // prefix fir EOM to make sure the previous command is done!
         //BluetoothManager.getInstance().write("\r\n"+command + "\r\n");
             BluetoothManager.instance.write(command + "\n")
-        //MainActivity.debug("Send > "+command);
+        //logger.d("Send > "+command);
         // wait if needed
         if (waitMillis > 0) try {
             Thread.sleep(waitMillis.toLong())
@@ -73,11 +75,11 @@ class CanSee : Device() {
         val start = Calendar.getInstance().timeInMillis
         var runtime: Long = 0
         while (!stop && runtime < timeout) {
-            //MainActivity.debug("Delta = "+(Calendar.getInstance().getTimeInMillis()-start));
+            //logger.d("Delta = "+(Calendar.getInstance().getTimeInMillis()-start));
             try {
                 if (BluetoothManager.instance.available() > 0) { // read a byte
                     val data = BluetoothManager.instance.read()
-                    //MainActivity.debug("Received byte:" + Integer.toHexString(data));
+                    //logger.d("Received byte:" + Integer.toHexString(data));
                     if (data != -1) {              // if it is a real one
                         val ch = data.toChar() // convert it to a character
                         if (ch == EOM) {           // stop if we reached the end or if no more data is available
@@ -95,7 +97,7 @@ class CanSee : Device() {
             }
             runtime = Calendar.getInstance().timeInMillis - start
         }
-        //MainActivity.debug("Recv < " + readBuffer + ", runtime:" + runtime);
+        //logger.d("Recv < " + readBuffer + ", runtime:" + runtime);
         return readBuffer.toString().replace("\\s".toRegex(), "") // all whitespace is removed
     }
 
@@ -116,9 +118,9 @@ class CanSee : Device() {
 
     private fun responseToMessage(frame: Frame, command: String?, timeout: Int): Message {
         // convert CanSee output to a Message object
-        MainActivity.debug("CanSee.rtm.send [" + command + "]")
+        logger.d("CanSee.rtm.send [" + command + "]")
         val text = sendAndWaitForAnswer(command, 0, timeout) // send and wait for an answer, no delay
-        MainActivity.debug("CanSee.rtm.receive [" + text + "]")
+        logger.d("CanSee.rtm.receive [" + text + "]")
         if (text.length == 0) {
             //wrongCount++;
             if (wrongCount > WRONG_THRESHOLD) {
@@ -134,7 +136,7 @@ class CanSee : Device() {
         // split up the fields
         val pieces: Array<String?> = text.trim { it <= ' ' }.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
         if (pieces.size < 2) {
-            MainActivity.debug("CanSee.rtm.nocomma [" + text + "]")
+            logger.d("CanSee.rtm.nocomma [" + text + "]")
             return Message(frame, "-E-CanSee.rtm.nocomma:" + text, true)
         }
 
@@ -142,12 +144,12 @@ class CanSee : Device() {
         try {
             id = pieces[0]!!.trim { it <= ' ' }.toInt(16)
         } catch (e: NumberFormatException) {
-            MainActivity.debug("CanSee.rtm.Nan [" + text + "]")
+            logger.d("CanSee.rtm.Nan [" + text + "]")
             return Message(frame, "-E-CanSee.rtm.Nan:" + text, true)
         }
 
         if (id != frame.fromId) {
-            MainActivity.debug("CanSee.rtm.diffid [" + text + "]")
+            logger.d("CanSee.rtm.diffid [" + text + "]")
             return Message(frame, "-E-CanSee.rtm.diffid:" + text, true)
         }
 

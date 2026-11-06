@@ -27,12 +27,17 @@ import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.Locale
 import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.logging.Logger
 
 /**
  * WiFi ELM327 dongles are a raw TCP socket. Almost all clones use 192.168.0.10:35000,
  * some 192.168.0.123:35000 or 192.168.1.10:35000.
  */
-class WifiTransport(address: String?) : ElmTransport {
+class WifiTransport @JvmOverloads constructor(
+    address: String?,
+    private val logger: Logger = AppLog,
+) : ElmTransport {
     private val host: String
     private val port: Int
     private var socket: Socket? = null
@@ -67,21 +72,21 @@ class WifiTransport(address: String?) : ElmTransport {
     override fun connect(): Boolean {
         if (isConnected) return true
         try {
-            MainActivity.debug("WiFi: connecting to " + host + ":" + port)
+            logger.i("WiFi: connecting to " + host + ":" + port)
             val s = Socket()
             socket = s
             s.tcpNoDelay = true
             s.connect(InetSocketAddress(host, port), CONNECT_TIMEOUT)
             inputStream = s.getInputStream()
             outputStream = s.getOutputStream()
-            MainActivity.debug("WiFi: connected")
+            logger.i("WiFi: connected")
             return true
         } catch (e: IOException) {
-            MainActivity.debug("WiFi: connect failed: " + e.message)
+            logger.w("WiFi: connect failed: " + e.message)
             disconnect()
             return false
         } catch (e: IllegalArgumentException) {
-            MainActivity.debug("WiFi: connect failed: " + e.message)
+            logger.w("WiFi: connect failed: " + e.message)
             disconnect()
             return false
         }
@@ -124,7 +129,7 @@ class WifiTransport(address: String?) : ElmTransport {
             out.write(message.toByteArray())
             out.flush()
         } catch (e: IOException) {
-            MainActivity.debug("WiFi: write failed: " + e.message)
+            logger.w("WiFi: write failed: " + e.message)
             disconnect()
         }
     }
