@@ -170,7 +170,14 @@ data/          Repository (ObdRepository, SettingsRepository, …), implementace
       (DTC, firmware, AllData) = `requestFrame`. `updateFields` = `onMessageCompleteEvent` (dekóduje do
       fieldů jako `FirmwareActivity.queryFrame`). Rámec z definic, jinak (s response id) postavený pro
       ECU na `canId` (jako zápis v `TiresActivity`). Odpověď `7f…` je `Error`.
-- [ ] **3.3 [vzor]** UseCase vzor: `ObserveBatteryUseCase` (vrací doménový model, ne Field).
+- [x] **3.3 [vzor]** UseCase vzor: `ObserveBatteryUseCase` (vrací doménový model, ne Field).
+      Hotovo: `domain.battery.ObserveBatteryUseCase(obd, car)` → `Flow<BatteryStatus>` (SOH, reálné
+      a uživatelské SOC, napětí článků, teploty modulů). SID zná jen use case (stejné jako
+      `activity_battery*.xml`, Spring 72 článků, ZOE 96), obrazovka dostane doménový model.
+      `domain.car.Car` (model auta z nastavení) + `data.settings.carFromCode`; `AppContainer` má
+      `currentCar` a `observeBattery`. Testy přes `FakeObdRepository` (src/test, `domain.obd`).
+      Sériové číslo baterie (`Sid.BatterySerial`, na Springu text) zatím ne – `ObdRepository` vrací
+      jen čísla; doplnit ve 4.3 (např. `observeText`).
 - [ ] **3.4** UseCase pro každou obrazovku z tabulky fáze 4 (1 úloha = 1–2 use casy).
 - [ ] **3.5** `DtcRepository` (čtení/mazání DTC z `DtcActivity` logiky).
 
