@@ -118,8 +118,13 @@ data/          Repository (ObdRepository, SettingsRepository, …), implementace
       celou dobu života (ne jen ve stavu STARTED: toasty se ukazují i nad ostatními obrazovkami)
       a zobrazuje přes stávající `toast()` – stejný filtr „úroveň toastů“. Toasty v aktivitách
       zůstávají `MainActivity.toast` (zmizí s Compose).
-- [ ] **2.4** `CanZeApplication` + `AppContainer` (drží `Fields`, `Ecus`, `Device`, nastavení).
+- [x] **2.4** `CanZeApplication` + `AppContainer` (drží `Fields`, `Ecus`, `Device`, nastavení).
       `MainActivity.device`/`fields` se stanou gettery do containeru.
+      Hotovo: `CanZeApplication.onCreate` volá `AppLog.init(AndroidLogger())` (dřív companion
+      `MainActivity`) a vytvoří `AppContainer` – `fields`/`ecus` (zatím singletony), `device`
+      (`@Volatile`), `settings` (líně, `SharedPreferences` ze `PREFERENCES_FILE`), `logger` a
+      `messages` (zatím `AppLog`/`AppMessages`). Bez `Application` (JVM testy) vznikne container bez
+      nastavení. `MainActivity.device`/`fields`/`settings` delegují do containeru, volající beze změny.
 - [ ] **2.5** `SettingsRepository` (zatím nad `SharedPreferences`, klíče ze `SettingsActivity`);
       `MainActivity.loadSettings` čte z něj. Výběr zařízení/transportu přesunout do
       `DeviceFactory.create(settings)`.

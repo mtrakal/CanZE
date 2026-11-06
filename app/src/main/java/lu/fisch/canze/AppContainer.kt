@@ -1,0 +1,36 @@
+package lu.fisch.canze
+
+import android.content.SharedPreferences
+import lu.fisch.canze.actors.Ecus
+import lu.fisch.canze.actors.Fields
+import lu.fisch.canze.devices.Device
+import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.logging.Logger
+import lu.fisch.canze.domain.messages.AppMessages
+import lu.fisch.canze.domain.messages.UserMessages
+
+/**
+ * The app-wide objects in one place (composition root), created by [CanZeApplication].
+ * `MainActivity.device` / `fields` delegate here; new code should get these passed in.
+ *
+ * [fields] and [ecus] are still the `Fields` / `Ecus` singletons, the container only hands them out.
+ * [settings] are read on first use, so a container without an Android context (unit tests) works
+ * as long as nobody asks for them.
+ */
+class AppContainer(
+    settingsProvider: () -> SharedPreferences,
+    val logger: Logger = AppLog,
+    val messages: UserMessages = AppMessages,
+) {
+    val fields: Fields
+        get() = Fields.instance
+
+    val ecus: Ecus
+        get() = Ecus.instance
+
+    /** The configured dongle; null while none is configured. Set by `MainActivity.loadSettings`. */
+    @Volatile
+    var device: Device? = null
+
+    val settings: SharedPreferences by lazy(settingsProvider)
+}

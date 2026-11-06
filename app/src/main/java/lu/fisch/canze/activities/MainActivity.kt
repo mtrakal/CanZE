@@ -67,6 +67,7 @@ import java.util.Locale
 import java.util.concurrent.ExecutionException
 import kotlinx.coroutines.launch
 import lu.fisch.canze.BuildConfig
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.R.string
 import lu.fisch.canze.actors.Ecus
@@ -81,7 +82,6 @@ import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.classes.DataLogger
 import lu.fisch.canze.classes.DebugLogger
 import lu.fisch.canze.classes.ForegroundCheckTask
-import lu.fisch.canze.data.logging.AndroidLogger
 import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.devices.CanSee
@@ -107,7 +107,8 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     // private String buffer = "";
     // private int count;
     // private long start;
-    private val settings: SharedPreferences by lazy { getSharedPreferences(PREFERENCES_FILE, 0) }
+    private val settings: SharedPreferences
+        get() = CanZeApplication.container.settings
 
     private var visible = true
     var leaveBluetoothOn: Boolean = false
@@ -1209,12 +1210,6 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     companion object {
         const val TAG: String = "CanZE"
 
-        // Runs when the class is loaded, before any instance: some fields log while they are
-        // created (before onCreate). Moves to CanZeApplication with the AppContainer (task 2.4).
-        init {
-            AppLog.init(AndroidLogger())
-        }
-
         // SPP UUID service
         // private static final UUID MY_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
         const val PREFERENCES_FILE: String = "lu.fisch.canze.settings"
@@ -1272,9 +1267,15 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
 
         var screenOrientation: Int = 0
 
-        val fields: Fields = Fields.instance
+        // Held by the AppContainer; kept here so the existing callers keep working.
+        val fields: Fields
+            get() = CanZeApplication.container.fields
 
-        var device: Device? = null
+        var device: Device?
+            get() = CanZeApplication.container.device
+            set(value) {
+                CanZeApplication.container.device = value
+            }
 
         private var instance: MainActivity? = null
 
