@@ -13,6 +13,7 @@ import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.charging.ObserveChargingHistoryUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingTechUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.logging.AppLog
@@ -80,4 +81,6 @@ class AppContainer(
             setFieldResolution = { sid, resolution -> fields.getBySID(sid)?.resolution = resolution },
         )
     }
+
+    val observeChargingHistory: ObserveChargingHistoryUseCase by lazy { ObserveChargingHistoryUseCase(obdRepository, currentCar) }
 }
