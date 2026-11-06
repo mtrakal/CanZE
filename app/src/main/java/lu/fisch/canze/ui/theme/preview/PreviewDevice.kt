@@ -1,0 +1,35 @@
+package lu.fisch.canze.ui.theme.preview
+
+import androidx.compose.ui.tooling.preview.Devices
+import androidx.compose.ui.tooling.preview.Preview
+
+@Preview(group = PreviewGroup.DEVICE, name = "NEXUS_7", device = Devices.NEXUS_7)
+@Preview(group = PreviewGroup.DEVICE, name = "NEXUS_7_2013", device = Devices.NEXUS_7_2013)
+@Preview(group = PreviewGroup.DEVICE, name = "NEXUS_5", device = Devices.NEXUS_5)
+@Preview(group = PreviewGroup.DEVICE, name = "NEXUS_6", device = Devices.NEXUS_6)
+@Preview(group = PreviewGroup.DEVICE, name = "NEXUS_9", device = Devices.NEXUS_9)
+@Preview(group = PreviewGroup.DEVICE, name = "NEXUS_10", device = Devices.NEXUS_10)
+@Preview(group = PreviewGroup.DEVICE, name = "NEXUS_5X", device = Devices.NEXUS_5X)
+@Preview(group = PreviewGroup.DEVICE, name = "NEXUS_6P", device = Devices.NEXUS_6P)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_C", device = Devices.PIXEL_C)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL", device = Devices.PIXEL)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_XL", device = Devices.PIXEL_XL)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_2", device = Devices.PIXEL_2)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_2_XL", device = Devices.PIXEL_2_XL)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_3", device = Devices.PIXEL_3)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_3_XL", device = Devices.PIXEL_3_XL)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_3A", device = Devices.PIXEL_3A)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_3A_XL", device = Devices.PIXEL_3A_XL)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_4", device = Devices.PIXEL_4)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_4_XL", device = Devices.PIXEL_4_XL)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_4A", device = Devices.PIXEL_4A)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_5", device = Devices.PIXEL_5)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_6", device = Devices.PIXEL_6)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_6_PRO", device = Devices.PIXEL_6_PRO)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_6A", device = Devices.PIXEL_6A)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_7", device = Devices.PIXEL_7)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_7_PRO", device = Devices.PIXEL_7_PRO)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_7A", device = Devices.PIXEL_7A)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_FOLD", device = Devices.PIXEL_FOLD)
+@Preview(group = PreviewGroup.DEVICE, name = "PIXEL_TABLET", device = Devices.PIXEL_TABLET)
+annotation class PreviewDevice

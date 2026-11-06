@@ -21,6 +21,7 @@ import lu.fisch.canze.R
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase.Companion.INTERVAL_SLOW
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase.Companion.INTERVAL_SOC
+import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
 import lu.fisch.canze.ui.components.HtmlInfoBar
@@ -28,6 +29,8 @@ import lu.fisch.canze.ui.components.LegacyWidget
 import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 import lu.fisch.canze.widgets.WidgetSpec
 
 /**
@@ -67,9 +70,15 @@ fun BatteryScreen(state: BatteryState, onIntent: (BatteryIntent) -> Unit, debugT
     val soc = listOf(ObserveBatteryUseCase.REAL_SOC, ObserveBatteryUseCase.USER_SOC)
     val soh = listOf(ObserveBatteryUseCase.STATE_OF_HEALTH)
 
-    Column(Modifier.fillMaxSize().padding(spacing.screen)) {
-        Column(Modifier.fillMaxWidth().weight(1f)) {
-            Row(Modifier.fillMaxWidth().weight(1f)) {
+    Column(Modifier
+        .fillMaxSize()
+        .padding(spacing.screen)) {
+        Column(Modifier
+            .fillMaxWidth()
+            .weight(1f)) {
+            Row(Modifier
+                .fillMaxWidth()
+                .weight(1f)) {
                 LegacyWidget(
                     WidgetSpec(
                         widget = "Label", fieldSID = fields(soh), text = stringResource(R.string.graph_SOH),
@@ -77,7 +86,9 @@ fun BatteryScreen(state: BatteryState, onIntent: (BatteryIntent) -> Unit, debugT
                         foregroundColor = FOREGROUND, backgroundColor = BACKGROUND, titleColor = FOREGROUND,
                         intervals = intervals(soh, INTERVAL_SLOW),
                     ),
-                    Modifier.weight(1f).fillMaxHeight(),
+                    Modifier
+                        .weight(1f)
+                        .fillMaxHeight(),
                 )
                 LegacyWidget(
                     WidgetSpec(
@@ -87,15 +98,22 @@ fun BatteryScreen(state: BatteryState, onIntent: (BatteryIntent) -> Unit, debugT
                         colorRanges = "[{'sid':'${ObserveBatteryUseCase.USER_SOC}','color':'$FOREGROUND','from':-40,'to':100}]",
                         intervals = intervals(soc, INTERVAL_SOC),
                     ),
-                    Modifier.padding(start = spacing.widget).weight(1f).fillMaxHeight(),
+                    Modifier
+                        .padding(start = spacing.widget)
+                        .weight(1f)
+                        .fillMaxHeight(),
                 )
             }
             HtmlInfoBar(
                 R.string.help_QA,
                 onLink = { onIntent(BatteryIntent.OpenLink(it)) },
-                Modifier.fillMaxWidth().padding(vertical = spacing.tiny),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = spacing.tiny),
             )
-            Row(Modifier.fillMaxWidth().weight(1f)) {
+            Row(Modifier
+                .fillMaxWidth()
+                .weight(1f)) {
                 LegacyWidget(
                     WidgetSpec(
                         widget = "Plotter", fieldSID = fields(cells), text = stringResource(R.string.graph_CellVoltages),
@@ -103,7 +121,10 @@ fun BatteryScreen(state: BatteryState, onIntent: (BatteryIntent) -> Unit, debugT
                         foregroundColor = FOREGROUND, backgroundColor = BACKGROUND, titleColor = FOREGROUND,
                         intervals = intervals(cells, INTERVAL_SLOW),
                     ),
-                    Modifier.padding(bottom = spacing.widget).weight(1f).fillMaxHeight(),
+                    Modifier
+                        .padding(bottom = spacing.widget)
+                        .weight(1f)
+                        .fillMaxHeight(),
                 )
                 LegacyWidget(
                     WidgetSpec(
@@ -112,12 +133,17 @@ fun BatteryScreen(state: BatteryState, onIntent: (BatteryIntent) -> Unit, debugT
                         foregroundColor = FOREGROUND, backgroundColor = BACKGROUND, titleColor = FOREGROUND,
                         intervals = intervals(temperatures, INTERVAL_SLOW),
                     ),
-                    Modifier.padding(start = spacing.widget, bottom = spacing.widget).weight(1f).fillMaxHeight(),
+                    Modifier
+                        .padding(start = spacing.widget, bottom = spacing.widget)
+                        .weight(1f)
+                        .fillMaxHeight(),
                 )
             }
             Text(
                 state.serial,
-                Modifier.fillMaxWidth().padding(vertical = spacing.tiny),
+                Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = spacing.tiny),
                 color = CanzeTheme.colors.textSecondary,
                 style = CanzeTheme.text.body,
                 textAlign = TextAlign.Center,
@@ -132,3 +158,14 @@ private const val BACKGROUND = "?android:attr/colorBackground"
 
 /** The `custom:intervals` JSON of a widget: every field at [ms]. */
 private fun intervals(sids: List<String>, ms: Int) = sids.joinToString(",", "{", "}") { "'$it':$ms" }
+
+@PreviewAll
+@Composable
+private fun BatteryScreenPreview() = CanzePreview {
+    BatteryScreen(
+        state = BatteryState(car = Car.SPRING, serial = "Serial: VF100000000000000"),
+        onIntent = {},
+        debugText = "#Debug",
+        pollFields = false,
+    )
+}
