@@ -6,12 +6,14 @@ import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.data.connection.ConnectionManager
 import lu.fisch.canze.data.device.DeviceFactory
+import lu.fisch.canze.data.dtc.DeviceDtcRepository
 import lu.fisch.canze.data.obd.DeviceObdRepository
 import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
@@ -56,6 +58,14 @@ class AppContainer(
     val currentCar: () -> Car = { carFromCode(MainActivity.car) }
 
     val observeBattery: ObserveBatteryUseCase by lazy { ObserveBatteryUseCase(obdRepository, currentCar) }
+
+    val dtcRepository: DtcRepository by lazy {
+        DeviceDtcRepository(
+            device = { device },
+            obd = obdRepository,
+            registerApplicationFields = { MainActivity.getInstance().registerApplicationFields() },
+        )
+    }
 
     val connectionManager: ConnectionManager by lazy {
         ConnectionManager(device = { device }, messages = messages, logger = logger)

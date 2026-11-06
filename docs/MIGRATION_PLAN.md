@@ -179,7 +179,18 @@ data/          Repository (ObdRepository, SettingsRepository, …), implementace
       Sériové číslo baterie (`Sid.BatterySerial`, na Springu text) zatím ne – `ObdRepository` vrací
       jen čísla; doplnit ve 4.3 (např. `observeText`).
 - [ ] **3.4** UseCase pro každou obrazovku z tabulky fáze 4 (1 úloha = 1–2 use casy).
-- [ ] **3.5** `DtcRepository` (čtení/mazání DTC z `DtcActivity` logiky).
+      **Přesunuto do 4.4:** use case vzniká spolu s obrazovkou (vzor 3.3, šablona 4.3 už use case
+      obsahuje), aby nevznikaly use casy bez odběratele a obrazovka se neprocházela dvakrát.
+- [x] **3.5** `DtcRepository` (čtení/mazání DTC z `DtcActivity` logiky).
+      Hotovo: `domain.dtc` – `DtcRepository` (`ecus()`, `startDiagnostics()`, `read(mnemonic)`,
+      `clear(mnemonic)`, `endDiagnostics()`) a modely (`Dtc`, `DtcReadResult`/`DtcClearResult`,
+      `DtcFailure`, průběžné `DtcProblem`y místo textového výpisu). `data.dtc.DeviceDtcRepository`
+      = logika `DtcActivity` (načtení definic ECU, `initDevice(1)`, diagnostická session + keepalive
+      po 3 s, bloky odpovědi `59…` bez kódů s příznakem 0x50/0x10, mazání `54ffffff` → `54…`) nad
+      `ObdRepository.request(pausePoller = false)`; definice přes rozhraní `EcuDefinitions`
+      (`AssetEcuDefinitions` = singletony). V `AppContainer` jako `dtcRepository`. `DtcActivity`
+      zatím beze změny – na repozitář přejde s obrazovkou Dtc ve 4.4 (výpis + dump do souboru
+      zůstávají v UI).
 
 ## Fáze 4 – Compose + Single Activity + MVI (vzhled 1:1, bez redesignu)
 
@@ -207,7 +218,8 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
 - [ ] **4.3 [vzor]** První obrazovka kompletně: `BatteryActivity` → `BatteryScreen` +
       `BatteryViewModel` (`BatteryState`, `BatteryIntent`, `BatteryEffect`) + use case + test VM.
       **Tohle je šablona pro všechny další.**
-- [ ] **4.4** Převést obrazovky podle šablony 4.3 (1 obrazovka = 1 úloha, od nejmenších):
+- [ ] **4.4** Převést obrazovky podle šablony 4.3 (1 obrazovka = 1 úloha, od nejmenších), každou
+      včetně jejího use case podle 3.3 (SID z layoutu/aktivity → doménový model, test s `FakeObdRepository`):
   - [ ] ChargingGraph · [ ] CanSee · [ ] LeakCurrents · [ ] Widget · [ ] Logging · [ ] Dash
   - [ ] Braking · [ ] AuxBattTech · [ ] FieldTest · [ ] Charging · [ ] HeatmapBatcomp
   - [ ] Range · [ ] ChargingHist · [ ] Consumption · [ ] ClimaTech · [ ] HeatmapCellvoltage
