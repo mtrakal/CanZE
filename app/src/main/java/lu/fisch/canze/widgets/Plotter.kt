@@ -32,6 +32,7 @@ import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.database.CanzeDataSource
+import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
 /**
@@ -174,9 +175,9 @@ open class Plotter : Drawable {
         */
 
         /*
-        MainActivity.debug("Values "+values.size());
-        MainActivity.debug("Values min "+minValues.size());
-        MainActivity.debug("Values max "+maxValues.size());/ **/
+        AppLog.d("Values "+values.size());
+        AppLog.d("Values min "+minValues.size());
+        AppLog.d("Values max "+maxValues.size());/ **/
 
         // draw the graph
         g.drawRect(x + width - barWidth, y, barWidth, height)
@@ -236,7 +237,7 @@ open class Plotter : Drawable {
         }
         */
         // values
-        //MainActivity.debug("PLOTTER SIZE: "+values.size());
+        //AppLog.d("PLOTTER SIZE: "+values.size());
         if (values.size > 0) {
             val w = barWidth.toDouble() / values.size
             val h = height.toDouble() / (max - min)
@@ -256,8 +257,8 @@ open class Plotter : Drawable {
                 if (values.get(i)!! > max) max = values.get(i)!!
 
                 try {
-                    //MainActivity.debug("Value "+i+": "+values.get(i));
-                    //MainActivity.debug("Value "+i+": "+values.get(i)+" Max: "+getMax()+" Min: "+getMin()+" height: "+getHeight()+" h: "+h);
+                    //AppLog.d("Value "+i+": "+values.get(i));
+                    //AppLog.d("Value "+i+": "+values.get(i)+" Max: "+getMax()+" Min: "+getMin()+" height: "+getHeight()+" h: "+h);
                     val mx = w / 2 + i * w
                     val my = height - (values.get(i)!! - min) * h
                     val rayon = 2
@@ -312,13 +313,13 @@ open class Plotter : Drawable {
 
     override fun onFieldUpdateEvent(field: Field) {
         // only take data fofr valid cars
-        //MainActivity.debug("Plotter: "+field.getSID()+" --> "+field.getValue());
-        //MainActivity.debug("Car = "+MainActivity.car+" / "+field.getCar()+" / "+field.isCar(MainActivity.car));
+        //AppLog.d("Plotter: "+field.getSID()+" --> "+field.getValue());
+        //AppLog.d("Car = "+MainActivity.car+" / "+field.getCar()+" / "+field.isCar(MainActivity.car));
 
         if (field.isCar(MainActivity.car)) {
             val sid = field.sID
 
-            //MainActivity.debug("!! Plotter: "+sid+" --> "+field.getValue());
+            //AppLog.d("!! Plotter: "+sid+" --> "+field.getValue());
             val index = plotSids.indexOf(sid)
             if (index == -1) {
                 values.add(field.getValue())

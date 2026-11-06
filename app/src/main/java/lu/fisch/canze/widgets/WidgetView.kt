@@ -48,6 +48,7 @@ import lu.fisch.canze.classes.ColorRanges
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.classes.Intervals
 import lu.fisch.canze.classes.Options
+import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
 class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, OnTouchListener {
@@ -138,7 +139,7 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
                 val widgetIndex = attributes.getInt(R.styleable.WidgetView_widget, 0)
                 if (widgetIndex < widgets.size) {
                     val widget = widgets[widgetIndex]
-                    //MainActivity.debug("WidgetView: I am a "+widget);
+                    //AppLog.d("WidgetView: I am a "+widget);
                     val clazz = Class.forName("lu.fisch.canze.widgets." + widget)
                     //Constructor<?> constructor = clazz.getConstructor(null);
                     val constructor: Constructor<*> = clazz.getConstructor()
@@ -198,7 +199,7 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
                         for (s in sids.indices) {
                             val field = MainActivity.fields.getBySID(sids[s]!!)
                             if (field == null) {
-                                //MainActivity.debug("WidgetView: init: Field with SID <" + sids[s] + "> (index <" + s + "> in <" + R.styleable.WidgetView_text + "> not found!");
+                                //AppLog.i("WidgetView: init: Field with SID <" + sids[s] + "> (index <" + s + "> in <" + R.styleable.WidgetView_text + "> not found!");
                                 MainActivity.toast(MainActivity.TOAST_NONE.toInt(), String.format(Locale.getDefault(), MainActivity.getStringSingle(R.string.format_NoSid), "Widget", sids[s]))
                             } else if (field.responseId == "999999") {
                                 //do nothing for temporary disabled fields
@@ -215,10 +216,10 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
                         }
                     }
 
-                    //MainActivity.debug("WidgetView: My SID is "+fieldSID);
+                    //AppLog.d("WidgetView: My SID is "+fieldSID);
                     if (MainActivity.milesMode) d.title = d.title.replace("km", "mi")
                 } else {
-                    MainActivity.debug("WidgetView: init: WidgetIndex " + widgetIndex + " is wrong!? Not registered in <WidgetView>?")
+                    AppLog.w("WidgetView: init: WidgetIndex " + widgetIndex + " is wrong!? Not registered in <WidgetView>?")
                 }
             } catch (e: Exception) {
                 Crashlytics.logException(e)
@@ -253,7 +254,7 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
         // get masked (not specific to a pointer) action
         val maskedAction = event.actionMasked
 
-        MainActivity.debug("WidgetView: maskedAction = " + maskedAction)
+        AppLog.d("WidgetView: maskedAction = " + maskedAction)
 
         when (maskedAction) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {

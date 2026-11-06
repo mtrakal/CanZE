@@ -43,6 +43,7 @@ import lu.fisch.canze.actors.Field
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.classes.TimePoint
 import lu.fisch.canze.database.CanzeDataSource
+import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
 /**
@@ -78,7 +79,7 @@ class Timeplot : Drawable {
         // maximum each second a new value!
         iTime = (iTime / 1000) * 1000
 
-        //MainActivity.debug(values.size()+"");
+        //AppLog.d(values.size()+"");
         if (!values.containsKey(fieldSID)) values.put(fieldSID, ArrayList<TimePoint?>())
 
         // don't add every point, but check if for the given second we already have this point
@@ -121,7 +122,7 @@ class Timeplot : Drawable {
         var barWidth = width - max(g.stringWidth(min.toString() + ""), g.stringWidth(max.toString() + "")) - 10 - 10
         var spaceAlt = max(g.stringWidth(minAlt.toString() + ""), g.stringWidth(maxAlt.toString() + "")) + 10 + 10
         // reduce with if second y-axe is used
-        //MainActivity.debug("Alt: "+minAlt+" - "+maxAlt);
+        //AppLog.d("Alt: "+minAlt+" - "+maxAlt);
         if (minAlt == 0 && maxAlt == 0) {
             spaceAlt = 0
         }
@@ -258,7 +259,7 @@ class Timeplot : Drawable {
                 }
             }
         } catch (e: Exception) {
-            //MainActivity.debug("Exception: "+e.getMessage());
+            //AppLog.w("Exception: "+e.getMessage());
             run {
                 var x = width - (start % interval) - spaceAlt
                 while (x >= width - barWidth - spaceAlt) {
@@ -415,7 +416,7 @@ class Timeplot : Drawable {
                                                 g.fillPolygon(p)
                                                 g.clearGradient()
 
-                                                //else MainActivity.debug("size not equal: "+colors.length+"=="+spacings.length);
+                                                //else AppLog.d("size not equal: "+colors.length+"=="+spacings.length);
                                             }
                                         }
                                     } else {
@@ -478,7 +479,7 @@ class Timeplot : Drawable {
 
                                 val rayon = 2
 
-                                //MainActivity.debug("HERE: "+sid+" / "+getOptions().getOption(sid));
+                                //AppLog.d("HERE: "+sid+" / "+getOptions().getOption(sid));
                                 if (options.getOption(sid) == null ||
                                     (options.getOption(sid) != null &&
                                             (options.getOption(sid)!!.isEmpty() || options.getOption(sid)!!.contains("dot")))
@@ -545,7 +546,7 @@ class Timeplot : Drawable {
                                             g.fillPolygon(p)
                                             g.clearGradient()
 
-                                            //else MainActivity.debug("size not equal: "+colors.length+"=="+spacings.length);
+                                            //else AppLog.d("size not equal: "+colors.length+"=="+spacings.length);
                                         }
                                         //}
                                     } else {
@@ -590,7 +591,7 @@ class Timeplot : Drawable {
                 }
             }
             //long newStart = start*1000;
-            //MainActivity.debug("Start 2: "+sdf.format(newStart));
+            //AppLog.d("Start 2: "+sdf.format(newStart));
             run {
                 var x = width - (start % interval) - spaceAlt
                 while (x >= width - barWidth - spaceAlt) {
@@ -619,7 +620,7 @@ class Timeplot : Drawable {
                     }
                 }
             }
-            //MainActivity.debug("START: "+sdf.format(start));
+            //AppLog.i("START: "+sdf.format(start));
             //long newStart = start*1000;
             run {
                 var x = (width - barWidth - spaceAlt).toLong()

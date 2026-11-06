@@ -25,6 +25,7 @@ import lu.fisch.awt.Color
 import lu.fisch.awt.Graphics
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Field
+import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
 /**
@@ -164,7 +165,7 @@ class BarGraph : Plotter {
         if (field.car == 0 || field.car == MainActivity.car) {
             val sid = field.sID
 
-            //MainActivity.debug("Plotter: "+sid+" --> "+field.getValue());
+            //AppLog.d("Plotter: "+sid+" --> "+field.getValue());
             val index = sids.indexOf(sid)
             if (index == -1) {
                 sids.add(sid)
