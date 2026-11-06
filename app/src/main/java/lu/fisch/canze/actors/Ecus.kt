@@ -94,7 +94,7 @@ class Ecus private constructor() {
 
     fun getByMnemonic(mnemonic: String): Ecu? {
         for (ecu in this.allEcus) {
-            if (ecu.mnemonic == mnemonic || (mnemonic != null && ecu.aliases?.contains(mnemonic) == true)) return ecu
+            if (ecu.mnemonic == mnemonic || (mnemonic != null && ecu.aliases.contains(mnemonic) == true)) return ecu
         }
         return null
     }

@@ -31,7 +31,7 @@ class LoggingActivity : AppCompatActivity() {
         arrayFieldAdapter = ArrayAdapter<Field?>(this, android.R.layout.simple_list_item_1)
         arrayFieldAdapter.add(Fields.instance.getBySID("5d7.0")) // speed
         arrayFieldAdapter.add(Fields.instance.getBySID("800.6109.24")) // power
-        field.setAdapter(arrayFieldAdapter)
+        field.adapter = arrayFieldAdapter
 
         val arrayStringAdapter: ArrayAdapter<String?>?
         val interval = findViewById<Spinner>(R.id.interval)
@@ -48,19 +48,19 @@ class LoggingActivity : AppCompatActivity() {
             arrayStringAdapter.add(i.toString() + " s")
             i += 30
         }
-        interval.setAdapter(arrayStringAdapter)
+        interval.adapter = arrayStringAdapter
 
         val addButton = findViewById<Button>(R.id.addButton)
         addButton.setOnClickListener(object : View.OnClickListener {
             override fun onClick(view: View?) {
                 val loggingLogger = LoggingLogger.instance
 
-                var intervalString = interval.getSelectedItem().toString()
+                var intervalString = interval.selectedItem.toString()
                 intervalString = intervalString.replace(" s", "")
                 val interval = intervalString.toInt()
 
                 // add to logger
-                val selectedField = field.getSelectedItem() as? lu.fisch.canze.actors.Field
+                val selectedField = field.selectedItem as? Field
                 if (selectedField != null) loggingLogger.add(selectedField, interval)
                 updateList()
             }
@@ -71,7 +71,7 @@ class LoggingActivity : AppCompatActivity() {
     private fun updateList() {
         val listView = findViewById<ListView>(R.id.selectedFieldsList)
         val fieldAdapter = FieldAdapter(MainActivity.getInstance(), R.layout.logger_field, LoggingLogger.instance.loggingFields)
-        listView.setAdapter(fieldAdapter)
+        listView.adapter = fieldAdapter
 
         /*
         ArrayAdapter arrayAdapter = new ArrayAdapter<>(this,android.R.layout.simple_list_item_1);

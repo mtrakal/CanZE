@@ -371,9 +371,7 @@ class BluetoothManager private constructor() {
 
     val isConnected: Boolean
         get() {
-            if (this.isDummyMode) return true
-
-            return bluetoothSocket?.isConnected == true
+            return this.isDummyMode || bluetoothSocket?.isConnected == true
         }
 
     /* --------------------------------

@@ -178,7 +178,7 @@ class ElmTestActivity : CanzeActivity() {
     private fun clearResult() {
         runOnUiThread(object : Runnable {
             override fun run() {
-                textView?.setText("")
+                textView?.text = ""
             }
         })
     }

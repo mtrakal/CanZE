@@ -68,14 +68,14 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
         setContentView(R.layout.activity_tires)
 
         val typedValue = TypedValue()
-        val theme = this.getTheme()
+        val theme = this.theme
         theme.resolveAttribute(R.attr.colorButtonNormal, typedValue, true)
         baseColor = typedValue.data
         val dark = ((baseColor and 0xff0000) <= 0xa00000)
         alarmColor = if (dark) baseColor + 0x200000 else baseColor - 0x00002020
 
         // do not display the keyboard immediately
-        getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN)
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_HIDDEN)
 
         // set the two button handlers
         var button = findViewById<Button>(R.id.button_TiresRead)
@@ -234,7 +234,7 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
                 }
 
                 tv = findViewById<TextView?>(R.id.textDebug)
-                tv?.setText(fieldId)
+                tv?.text = fieldId
             }
         })
     }
@@ -245,31 +245,31 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
         val isEnabled = (state == 1)
         var edittext: EditText
         edittext = findViewById<EditText>(R.id.text_TireFLId)
-        edittext.setEnabled(isEnabled)
+        edittext.isEnabled = isEnabled
         edittext = findViewById<EditText>(R.id.text_TireFRId)
-        edittext.setEnabled(isEnabled)
+        edittext.isEnabled = isEnabled
         edittext = findViewById<EditText>(R.id.text_TireRLId)
-        edittext.setEnabled(isEnabled)
+        edittext.isEnabled = isEnabled
         edittext = findViewById<EditText>(R.id.text_TireRRId)
-        edittext.setEnabled(isEnabled)
+        edittext.isEnabled = isEnabled
         var button: Button
         button = findViewById<Button>(R.id.button_TiresRead)
-        button.setEnabled(isEnabled)
+        button.isEnabled = isEnabled
         button = findViewById<Button>(R.id.button_TiresWrite)
-        button.setEnabled(isEnabled)
+        button.isEnabled = isEnabled
         button = findViewById<Button>(R.id.button_TiresSaveA)
-        button.setEnabled(isEnabled)
+        button.isEnabled = isEnabled
         button = findViewById<Button>(R.id.button_TiresLoadA)
-        button.setEnabled(isEnabled)
+        button.isEnabled = isEnabled
         button = findViewById<Button>(R.id.button_TiresSaveB)
-        button.setEnabled(isEnabled)
+        button.isEnabled = isEnabled
         button = findViewById<Button>(R.id.button_TiresLoadB)
-        button.setEnabled(isEnabled)
+        button.isEnabled = isEnabled
         button = findViewById<Button>(R.id.button_TiresSwap)
-        button.setEnabled(isEnabled)
+        button.isEnabled = isEnabled
         // do not use !enabled as a rotate will reinitialize the activity, setting state to -1
         if (state == 0) {
-            if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Your car has no TPMS system")
+            if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Your car has no TPMS system")
         } else if (state == 1) {
             (Thread(object : Runnable {
                 override fun run() {
@@ -311,9 +311,9 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
             displayId(R.id.text_TireRRId, idsRead[2])
             displayId(R.id.text_TireRLId, idsRead[3])
         } catch (e: IOException) {
-            if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Can't access file " + filename)
+            if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Can't access file " + filename)
         } catch (e: ArrayIndexOutOfBoundsException) {
-            if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Wrong format in file " + filename)
+            if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Wrong format in file " + filename)
         }
     }
 
@@ -328,7 +328,7 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
             bufferedWriter.append(line)
             bufferedWriter.close()
         } catch (e: IOException) {
-            if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Can't access file " + filename)
+            if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Can't access file " + filename)
         }
     }
 
@@ -359,11 +359,11 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
 
         val message: Message? = MainActivity.device?.injectRequest(frame) // return result message of last request (get TPMS ids)
         if (message == null) {
-            if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Could not read TPMS sensors")
+            if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Could not read TPMS sensors")
             return
         }
         if (message.isError) {
-            if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Could not read TPMS sensors:" + message.getError())
+            if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Could not read TPMS sensors:" + message.getError())
             return
         }
 
@@ -388,7 +388,7 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
         val idsRead = IntArray(4)
         readTpms(idsRead)
 
-        if (!isFinishing()) {
+        if (!isFinishing) {
             // display the fetched values
             displayId(R.id.text_TireFLId, idsRead[0])
             displayId(R.id.text_TireFRId, idsRead[1])
@@ -409,7 +409,7 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
     private fun simpleStringParse(fieldId: Int): String {
         val et = findViewById<EditText?>(fieldId)
         if (et != null) {
-            return et.getText().toString()
+            return et.text.toString()
         } else {
             return "-1"
         }
@@ -455,13 +455,13 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
 
                     val message: Message? = MainActivity.device?.injectRequest(frame)
                     if (message == null) {
-                        if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Could not write TPMS valve " + i)
+                        if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Could not write TPMS valve " + i)
                     } else if (message.isError) {
-                        if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Could not write TPMS valve " + i + ":" + message.getError())
+                        if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Could not write TPMS valve " + i + ":" + message.getError())
                     } else if (!message.getData().startsWith("7b5e")) {
-                        if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Could not write TPMS valve " + i + ":" + message.getData())
+                        if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Could not write TPMS valve " + i + ":" + message.getData())
                     } else {
-                        if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Wrote TPMS valve " + i)
+                        if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Wrote TPMS valve " + i)
                     }
                     try {
                         Thread.sleep(250)
@@ -474,7 +474,7 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
             // now read the values
             readTpms(idsRead)
             if (compareTpms(idsRead, idsWrite)) {
-                if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "TPMS sensors written. Read again to verify")
+                if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "TPMS sensors written. Read again to verify")
                 return
             }
             try {
@@ -483,7 +483,7 @@ class TiresActivity : CanzeActivity(), FieldListener, DebugListener {
                 // ignore a sleep exception
             }
         }
-        if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Failed to write all TPMS sensors")
+        if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Failed to write all TPMS sensors")
     }
 
     private fun buttonSwap() {

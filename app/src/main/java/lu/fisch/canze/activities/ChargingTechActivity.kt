@@ -66,7 +66,7 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
         if (MainActivity.isPh2) {
             val tl: TableLayout
             tl = findViewById<TableLayout>(R.id.tableLayoutEVSE)
-            tl.setVisibility(View.VISIBLE)
+            tl.visibility = View.VISIBLE
         }
     }
 
@@ -155,7 +155,7 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
                     Sid.ACPilot -> {
                         pilot = field.getValue() // save pilot amps
                         tv = findViewById<TextView?>(R.id.text_max_pilot)
-                        tv?.setText(String.format(Locale.getDefault(), "%.0f", field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), "%.0f", field.getValue())
                         tv = null
                     }
 
@@ -167,16 +167,16 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
                     Sid.RealSoC -> tv = findViewById<TextView?>(R.id.textRealSOC)
                     Sid.SOH -> {
                         tv = findViewById<TextView?>(R.id.textSOH)
-                        tv?.setText(String.format(Locale.getDefault(), "%.0f", field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), "%.0f", field.getValue())
                         tv = null
                     }
 
                     Sid.RangeEstimate -> {
                         tv = findViewById<TextView?>(R.id.textKMA)
                         if (field.getValue() >= 1023) {
-                            tv?.setText("---")
+                            tv?.text = "---"
                         } else {
-                            tv?.setText(String.format(Locale.getDefault(), "%.0f", field.getValue()))
+                            tv?.text = String.format(Locale.getDefault(), "%.0f", field.getValue())
                         }
                         tv = null
                     }
@@ -192,7 +192,7 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
                         // calculate DC power
                         val dcPwr = dcVolt * field.getValue() / 1000.0
                         tv = findViewById<TextView?>(R.id.textDcPwr)
-                        tv?.setText(String.format(Locale.getDefault(), "%.1f", dcPwr))
+                        tv?.text = String.format(Locale.getDefault(), "%.1f", dcPwr)
                         // continue
                         tv = findViewById<TextView?>(R.id.textAmps)
                     }
@@ -201,7 +201,7 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
                         val avChPwr = field.getValue()
                         tv = findViewById<TextView?>(R.id.textAvChPwr)
                         if (avChPwr > 45.0) {
-                            tv?.setText("-")
+                            tv?.text = "-"
                             tv = null
                         }
                     }
@@ -209,14 +209,14 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
                     Sid.AvailableEnergy -> {
                         if (usoc > 0) {
                             tv = findViewById<TextView?>(R.id.textETF)
-                            tv?.setText(String.format(Locale.getDefault(), "%.1f", field.getValue() * (1 - usoc) / usoc))
+                            tv?.text = String.format(Locale.getDefault(), "%.1f", field.getValue() * (1 - usoc) / usoc)
                         }
                         tv = findViewById<TextView?>(R.id.textAvEner)
                     }
 
                     Sid.HvKilometers -> {
                         tv = findViewById<TextView?>(R.id.textHKM)
-                        tv?.setText(String.format(Locale.getDefault(), "%.0f", field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), "%.0f", field.getValue())
                         tv = null
                     }
 
@@ -229,145 +229,145 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
 
                     Sid.Preamble_CompartmentTemperatures + "32" -> {
                         tv = findViewById<TextView?>(R.id.text_comp_1_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue())
                         tv = null
                     }
 
                     Sid.Preamble_CompartmentTemperatures + "56" -> {
                         tv = findViewById<TextView?>(R.id.text_comp_2_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue())
                         tv = null
                     }
 
                     Sid.Preamble_CompartmentTemperatures + "80" -> {
                         tv = findViewById<TextView?>(R.id.text_comp_3_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue())
                         tv = null
                     }
 
                     Sid.Preamble_CompartmentTemperatures + "104" -> {
                         tv = findViewById<TextView?>(R.id.text_comp_4_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue())
                         tv = null
                     }
 
                     Sid.Preamble_CompartmentTemperatures + "128" -> {
                         tv = findViewById<TextView?>(R.id.text_comp_5_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue())
                         tv = null
                     }
 
                     Sid.Preamble_CompartmentTemperatures + "152" -> {
                         tv = findViewById<TextView?>(R.id.text_comp_6_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue())
                         tv = null
                     }
 
                     Sid.Preamble_CompartmentTemperatures + "176" -> {
                         tv = findViewById<TextView?>(R.id.text_comp_7_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue())
                         tv = null
                     }
 
                     Sid.Preamble_CompartmentTemperatures + "200" -> {
                         tv = findViewById<TextView?>(R.id.text_comp_8_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue())
                         tv = null
                     }
 
                     Sid.Preamble_CompartmentTemperatures + "224" -> {
                         tv = findViewById<TextView?>(R.id.text_comp_9_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue())
                         tv = null
                     }
 
                     Sid.Preamble_CompartmentTemperatures + "248" -> {
                         tv = findViewById<TextView?>(R.id.text_comp_10_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue())
                         tv = null
                     }
 
                     Sid.Preamble_CompartmentTemperatures + "272" -> {
                         tv = findViewById<TextView?>(R.id.text_comp_11_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue())
                         tv = null
                     }
 
                     Sid.Preamble_CompartmentTemperatures + "296" -> {
                         tv = findViewById<TextView?>(R.id.text_comp_12_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatTemperature, field.getValue())
                         tv = null
                     }
 
                     Sid.Preamble_BalancingBytes + "16" -> {
                         tv = findViewById<TextView?>(R.id.text_bala_1_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt())
                         tv = null
                     }
 
                     Sid.Preamble_BalancingBytes + "24" -> {
                         tv = findViewById<TextView?>(R.id.text_bala_2_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt())
                         tv = null
                     }
 
                     Sid.Preamble_BalancingBytes + "32" -> {
                         tv = findViewById<TextView?>(R.id.text_bala_3_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt())
                         tv = null
                     }
 
                     Sid.Preamble_BalancingBytes + "40" -> {
                         tv = findViewById<TextView?>(R.id.text_bala_4_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt())
                         tv = null
                     }
 
                     Sid.Preamble_BalancingBytes + "48" -> {
                         tv = findViewById<TextView?>(R.id.text_bala_5_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt())
                         tv = null
                     }
 
                     Sid.Preamble_BalancingBytes + "56" -> {
                         tv = findViewById<TextView?>(R.id.text_bala_6_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt())
                         tv = null
                     }
 
                     Sid.Preamble_BalancingBytes + "64" -> {
                         tv = findViewById<TextView?>(R.id.text_bala_7_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt())
                         tv = null
                     }
 
                     Sid.Preamble_BalancingBytes + "72" -> {
                         tv = findViewById<TextView?>(R.id.text_bala_8_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt())
                         tv = null
                     }
 
                     Sid.Preamble_BalancingBytes + "80" -> {
                         tv = findViewById<TextView?>(R.id.text_bala_9_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt())
                         tv = null
                     }
 
                     Sid.Preamble_BalancingBytes + "88" -> {
                         tv = findViewById<TextView?>(R.id.text_bala_10_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt())
                         tv = null
                     }
 
                     Sid.Preamble_BalancingBytes + "96" -> {
                         tv = findViewById<TextView?>(R.id.text_bala_11_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt())
                         tv = null
                     }
 
                     Sid.Preamble_BalancingBytes + "104" -> {
                         tv = findViewById<TextView?>(R.id.text_bala_12_temp)
-                        tv?.setText(String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt()))
+                        tv?.text = String.format(Locale.getDefault(), DefaultFormatBalancing, field.getValue().toInt())
                         tv = null
                     }
 
@@ -479,7 +479,7 @@ class ChargingTechActivity : CanzeActivity(), FieldListener, DebugListener {
                 // set regular new content, all exceptions handled above
                 if (tv != null) {
                     val `val` = field.getValue()
-                    tv.setText(if (Double.isNaN(`val`)) "" else String.format(Locale.getDefault(), "%.1f", `val`))
+                    tv.text = if (Double.isNaN(`val`)) "" else String.format(Locale.getDefault(), "%.1f", `val`)
                 }
             }
         })

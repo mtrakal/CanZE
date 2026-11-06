@@ -94,7 +94,7 @@ class AuxBattTechActivity : CanzeActivity(), FieldListener, DebugListener {
                 }
                 // set regular new content, all exeptions handled above
                 if (tv != null) {
-                    tv.setText(String.format(Locale.getDefault(), "%.1f", field.getValue()))
+                    tv.text = String.format(Locale.getDefault(), "%.1f", field.getValue())
                 }
             }
         })

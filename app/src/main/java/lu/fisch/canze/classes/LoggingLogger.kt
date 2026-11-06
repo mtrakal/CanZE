@@ -51,7 +51,7 @@ class LoggingLogger private constructor() : FieldListener {
     }
 
     fun remove(field: Field?) {
-        loggingFields.removeAll { it?.field == field }
+        loggingFields.removeAll { it.field == field }
         save()
     }
 
@@ -73,9 +73,9 @@ class LoggingLogger private constructor() : FieldListener {
 
     fun load() {
         val settings = MainActivity.getInstance().getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
-        val loggingFields: MutableSet<String?> = settings.getStringSet("loggingFields", java.util.HashSet<String?>()) ?: java.util.HashSet<String?>()
-        val loggingIntervals: MutableSet<String?> = settings.getStringSet("loggingIntervals", java.util.HashSet<String?>()) ?: java.util.HashSet<String?>()
-        setFieldsIntervals(loggingFields, loggingIntervals)
+        val storedFields: MutableSet<String?> = settings.getStringSet("loggingFields", java.util.HashSet<String?>()) ?: java.util.HashSet<String?>()
+        val storedIntervals: MutableSet<String?> = settings.getStringSet("loggingIntervals", java.util.HashSet<String?>()) ?: java.util.HashSet<String?>()
+        setFieldsIntervals(storedFields, storedIntervals)
     }
 
     val fields: HashSet<String?>

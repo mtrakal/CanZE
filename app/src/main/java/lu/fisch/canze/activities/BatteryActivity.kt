@@ -38,8 +38,8 @@ class BatteryActivity : CanzeActivity(), DebugListener {
         setContentView(if (MainActivity.isSpring) R.layout.activity_battery_spring else R.layout.activity_battery)
 
         val textView = findViewById<TextView>(R.id.link)
-        textView.setText(Html.fromHtml(MainActivity.getStringSingle(string.help_QA)))
-        textView.setMovementMethod(LinkMovementMethod.getInstance())
+        textView.text = Html.fromHtml(MainActivity.getStringSingle(string.help_QA))
+        textView.movementMethod = LinkMovementMethod.getInstance()
     }
 
     override fun initListeners() {
@@ -63,7 +63,7 @@ class BatteryActivity : CanzeActivity(), DebugListener {
                             // the Spring LBC gives no serial, the Spring field definitions read the VIN instead
                             tv.setText(field.stringValue)
                         } else {
-                            tv.setText(String.format(Locale.getDefault(), "Serial: %X", field.getValue().toLong()).replace(" 26", "F"))
+                            tv.text = String.format(Locale.getDefault(), "Serial: %X", field.getValue().toLong()).replace(" 26", "F")
                         }
                     }
                 }

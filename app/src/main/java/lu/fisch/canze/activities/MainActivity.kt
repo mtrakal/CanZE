@@ -111,7 +111,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
 
     var localTheme: Theme? = null
         get() {
-            if (field == null) return this.getTheme() // we can't do better than this. So still default to something in the Color.decode
+            if (field == null) return this.theme // we can't do better than this. So still default to something in the Color.decode
 
             return field
         }
@@ -129,7 +129,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     //The BroadcastReceiver that listens for bluetooth broadcasts
     private val broadcastReceiver: BroadcastReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent) {
-            val action = intent.getAction()
+            val action = intent.action
 
             // BluetoothDevice bluetoothDevice = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
             if (BluetoothDevice.ACTION_ACL_DISCONNECTED == action) {
@@ -146,7 +146,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                 // inform user
                 // setTitle(TAG + " - disconnected");
                 showBluetoothState(BLUETOOTH_DISCONNECTED)
-                if (!isFinishing()) {
+                if (!isFinishing) {
                     toast(string.toast_BluetoothLost)
                 }
 
@@ -164,7 +164,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                                 reloadBluetooth(false)
                             }
                         })).start()
-                    } else Companion.toast("CanZE is sleeping ...")
+                    } else toast("CanZE is sleeping ...")
                 } catch (e: ExecutionException) {
                     toast(e.message ?: e.toString())
                 } catch (e: InterruptedException) {
@@ -291,7 +291,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     }
 
     private fun updateActionBar() {
-        when (viewPager!!.getCurrentItem()) {
+        when (viewPager!!.currentItem) {
             0 -> actionBar?.setIcon(R.mipmap.ic_launcher)
             1 -> actionBar?.setIcon(R.drawable.fragment_technical)
             2 -> actionBar?.setIcon(R.drawable.fragment_experimental)
@@ -348,7 +348,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
 
         // detect hardware status
         val BT_STATE = BluetoothManager.instance.hardwareState
-        if (BT_STATE == BluetoothManager.STATE_BLUETOOTH_NOT_AVAILABLE) Companion.toast("Sorry, but your device doesn't seem to have Bluetooth support!")
+        if (BT_STATE == BluetoothManager.STATE_BLUETOOTH_NOT_AVAILABLE) toast("Sorry, but your device doesn't seem to have Bluetooth support!")
         else if (BT_STATE == BluetoothManager.STATE_BLUETOOTH_NOT_ACTIVE) {
             val enableBtIntent = Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)
             startActivityForResult(enableBtIntent, 1)
@@ -447,7 +447,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         instance = this
 
         // needed to get strings from resources in non-Activity classes
-        res = getResources()
+        res = resources
 
         handleDarkMode()
 
@@ -457,15 +457,15 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         debug("MainActivity: onCreate")
 
         //MainActivity.context = getApplicationContext();
-        getWindow().requestFeature(Window.FEATURE_ACTION_BAR)
+        window.requestFeature(Window.FEATURE_ACTION_BAR)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         SystemUiCompat.applySafeSystemBars(this)
 
         // navigation bar
-        val appSectionsPagerAdapter = AppSectionsPagerAdapter(getSupportFragmentManager())
-        actionBar = getSupportActionBar()
-        actionBar?.setDisplayOptions(ActionBar.DISPLAY_SHOW_HOME or ActionBar.DISPLAY_SHOW_TITLE)
+        val appSectionsPagerAdapter = AppSectionsPagerAdapter(supportFragmentManager)
+        actionBar = supportActionBar
+        actionBar?.displayOptions = ActionBar.DISPLAY_SHOW_HOME or ActionBar.DISPLAY_SHOW_TITLE
         //actionBar.setNavigationMode(ActionBar.NAVIGATION_MODE_TABS);
         viewPager = findViewById<ViewPager>(R.id.main)
         viewPager?.setAdapter(appSectionsPagerAdapter)
@@ -508,7 +508,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         showBluetoothState(BLUETOOTH_DISCONNECTED)
 
         // open the database
-        getInstance(getBaseContext()).open()
+        getInstance(baseContext).open()
         // cleanup
         CanzeDataSource.instance?.cleanUp()
 
@@ -559,10 +559,10 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         if (instance == null) return
 
         // this is another check against NPE
-        if (instance?.getBaseContext() == null) return
+        if (instance?.baseContext == null) return
 
         // due to a few NullPointerExceptions on getSharedPreferences, now explicitely using the application context jm20191223
-        val c: Context = instance?.getApplicationContext() ?: return
+        val c: Context = instance?.applicationContext ?: return
 
         val set = c.getSharedPreferences(PREFERENCES_FILE, 0)
         var darkModeSetting: Int
@@ -602,11 +602,11 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         runOnUiThread(Runnable {
             var pb: ProgressBar?
             pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic0)
-            if (pb != null) pb.setVisibility(View.GONE)
+            if (pb != null) pb.visibility = View.GONE
             pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic1)
-            if (pb != null) pb.setVisibility(View.GONE)
+            if (pb != null) pb.visibility = View.GONE
             pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic2)
-            if (pb != null) pb.setVisibility(View.GONE)
+            if (pb != null) pb.visibility = View.GONE
         })
 
         // load/reload settings if they have not been loaded yet
@@ -630,14 +630,14 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             var yes: String = getStringSingle(string.prompt_Accept)
             var no: String = getStringSingle(string.prompt_Decline)
 
-            val display = getWindowManager().getDefaultDisplay()
+            val display = windowManager.defaultDisplay
             val size = Point()
             display.getSize(size)
             var width = size.x.toFloat()
             var height = size.y.toFloat()
             // int height = size.y;
-            width = width / getResources().getDisplayMetrics().scaledDensity
-            height = height / getResources().getDisplayMetrics().scaledDensity
+            width = width / resources.displayMetrics.scaledDensity
+            height = height / resources.displayMetrics.scaledDensity
             if (width <= 480 || height <= 480) {
                 yes = getStringSingle(string.default_Yes)
                 no = getStringSingle(string.default_No)
@@ -841,7 +841,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         mOptionsMenu = menu
         // Inflate the menu; this adds items to the action bar if it is present.
-        getMenuInflater().inflate(R.menu.menu_main, menu)
+        menuInflater.inflate(R.menu.menu_main, menu)
         mBtState = BLUETOOTH_DISCONNECTED
 
         // Only enable the force crash option when we're in the debug variant
@@ -888,13 +888,13 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     private fun setForceCrash(menu: Menu?) {
         if (menu == null) return
         val crasher = menu.findItem(R.id.action_crash)
-        crasher.setVisible(true)
+        crasher.isVisible = true
     }
 
     private fun setDemoAa(menu: Menu?) {
         if (menu == null) return
         val crasher = menu.findItem(R.id.action_aa_demo)
-        crasher.setVisible(true)
+        crasher.isVisible = true
     }
 
 
@@ -919,11 +919,11 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                     if (directDevice != null && !directDevice.usesBluetoothManager()) {
                         if (directDevice.isConnected) {
                             debug("MainActivity: direct device is connected, disconnecting...")
-                            Companion.toast("Disconnecting...")
+                            toast("Disconnecting...")
                             stopBluetooth(false) // This will call disconnect via event
                         } else {
                             debug("MainActivity: direct device is disconnected, connecting...")
-                            Companion.toast(getStringSingle(string.toast_Reconnecting))
+                            toast(getStringSingle(string.toast_Reconnecting))
                             stopBluetooth(false) // Stop any previous state
 
                             // a successful connect fires onAfterConnect, which starts the poller
@@ -933,7 +933,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                         }
                     } else {
                         // Bluetooth - use original behavior (reconnect)
-                        Companion.toast(getStringSingle(string.toast_Reconnecting))
+                        toast(getStringSingle(string.toast_Reconnecting))
                         stopBluetooth(false) // do NOT clear the activity queue
                         reloadBluetooth(false) // no need to reload settings
                     }
@@ -951,9 +951,9 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             runOnUiThread(Runnable {
                 // stop the animation if there is one running
                 var frameAnimation: AnimationDrawable? = null
-                if (imageView.getBackground() is AnimationDrawable) {
-                    frameAnimation = imageView.getBackground() as AnimationDrawable?
-                    if (frameAnimation?.isRunning() == true) frameAnimation.stop()
+                if (imageView.background is AnimationDrawable) {
+                    frameAnimation = imageView.background as AnimationDrawable?
+                    if (frameAnimation?.isRunning == true) frameAnimation.stop()
                 }
                 when (btState) {
                     BLUETOOTH_DISCONNECTED -> imageView.setBackgroundResource(R.drawable.bluetooth_none) // 21, white icon
@@ -971,7 +971,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        val id = item.getItemId()
+        val id = item.itemId
 
         // start the settings activity
         if (id == R.id.action_settings) {
@@ -983,14 +983,14 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
 
                 runOnUiThread(Runnable {
                     var pb: ProgressBar? = null
-                    if (viewPager!!.getCurrentItem() == 0) {
+                    if (viewPager!!.currentItem == 0) {
                         pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic0)
-                    } else if (viewPager!!.getCurrentItem() == 1) {
+                    } else if (viewPager!!.currentItem == 1) {
                         pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic1)
-                    } else if (viewPager!!.getCurrentItem() == 2) {
+                    } else if (viewPager!!.currentItem == 2) {
                         pb = findViewById<ProgressBar?>(R.id.progressBar_cyclic2)
                     }
-                    if (pb != null) pb.setVisibility(View.VISIBLE)
+                    if (pb != null) pb.visibility = View.VISIBLE
                 })
 
                 (Thread(Runnable {
@@ -1010,7 +1010,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                         (ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED &&
                                 Build.VERSION.SDK_INT <= 30)
                     ) {
-                        Companion.toast("Can't open settings without having the permission to use bluetooth. Sorry!")
+                        toast("Can't open settings without having the permission to use bluetooth. Sorry!")
                     } else {
                         val intent = Intent(this@MainActivity, SettingsActivity::class.java)
                         startActivityForResult(intent, SETTINGS_ACTIVITY)
@@ -1039,9 +1039,9 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             alertDialog.show()
 
             val btnPositive = alertDialog.getButton(AlertDialog.BUTTON_POSITIVE) // get the button
-            val layoutParams = btnPositive.getLayoutParams() as LinearLayout.LayoutParams // get its layout
+            val layoutParams = btnPositive.layoutParams as LinearLayout.LayoutParams // get its layout
             layoutParams.width = ViewGroup.LayoutParams.MATCH_PARENT // adjust it
-            btnPositive.setLayoutParams(layoutParams) // apply it
+            btnPositive.layoutParams = layoutParams // apply it
         } else if (id == R.id.action_custom) {
             viewPager?.setCurrentItem(3, true)
             updateActionBar()
@@ -1082,7 +1082,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         var previousVersion: String = settings.getString(SettingsActivity.SETTING_APP_VERSION, "") ?: ""
         var currentVersion: String? = ""
         try {
-            val pInfo = getPackageManager().getPackageInfo(getPackageName(), 0)
+            val pInfo = packageManager.getPackageInfo(packageName, 0)
             currentVersion = pInfo.versionName
         } catch (e: Exception) {
             // ignore this error, currentVersion = ""
@@ -1124,38 +1124,30 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         debugListener?.appendDebugMessage(msg)
     }
 
-    private val screenOrientation: Int
-        get() {
-            val wm = getWindowManager()
-            if (wm == null) return Configuration.ORIENTATION_PORTRAIT
-            val screenOrientation = wm.getDefaultDisplay()
-            if (screenOrientation == null) return Configuration.ORIENTATION_PORTRAIT
+    // Java: getScreenOrientation(). A function, so it cannot be mixed up with the cached
+    // companion value screenOrientation used by isLandscape / isPortrait.
+    private fun readScreenOrientation(): Int {
+        val wm = windowManager ?: return Configuration.ORIENTATION_PORTRAIT
+        val display = wm.defaultDisplay ?: return Configuration.ORIENTATION_PORTRAIT
 
-            val point = Point()
-            screenOrientation.getSize(point)
-            if (point.x > point.y) {
-                return Configuration.ORIENTATION_LANDSCAPE
-            }
-            /*
-             if (screenOrientation.getWidth() == screenOrientation.getHeight()) {
-                 return Configuration.ORIENTATION_SQUARE;
-             } else if (screenOrientation.getWidth() > screenOrientation.getHeight()) {
-                 return Configuration.ORIENTATION_LANDSCAPE;
-             }
-     */
-            return Configuration.ORIENTATION_PORTRAIT
+        val point = Point()
+        display.getSize(point)
+        if (point.x > point.y) {
+            return Configuration.ORIENTATION_LANDSCAPE
         }
+        return Configuration.ORIENTATION_PORTRAIT
+    }
 
     val isLandscape: Boolean
         get() {
-            if (Companion.screenOrientation == 0) Companion.screenOrientation = this.screenOrientation
-            return Companion.screenOrientation == Configuration.ORIENTATION_LANDSCAPE
+            if (screenOrientation == 0) screenOrientation = readScreenOrientation()
+            return screenOrientation == Configuration.ORIENTATION_LANDSCAPE
         }
 
     val isPortrait: Boolean
         get() {
-            if (Companion.screenOrientation == 0) Companion.screenOrientation = this.screenOrientation
-            return Companion.screenOrientation == Configuration.ORIENTATION_PORTRAIT
+            if (screenOrientation == 0) screenOrientation = readScreenOrientation()
+            return screenOrientation == Configuration.ORIENTATION_PORTRAIT
         }
 
     val isExternalStorageWritable: Boolean
@@ -1189,7 +1181,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
                 Environment.getExternalStoragePublicDirectory("CanZE")
             //debug("Datalogger: "+Environment.DIRECTORY_DCIM);
             path.mkdirs()
-            return path.getAbsolutePath() + "/"
+            return path.absolutePath + "/"
 
             //return getExternalFilesDir(null).getAbsolutePath() + "/";
         }
@@ -1317,11 +1309,11 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         fun toast(level: Int, message: String) {
             // the lower the level is set, the higer the prio by convension. TOAST_NONE is the highest prio possible
             if (level > toastLevel) return
-            if (instance?.isFinishing() == false) {
+            if (instance?.isFinishing == false) {
                 instance?.runOnUiThread(object : Runnable {
                     override fun run() {
                         try {
-                            val c: Context? = instance!!.getApplicationContext()
+                            val c: Context? = instance!!.applicationContext
                             if (c != null) {
                                 ToastCompat.makeText(c, message, Toast.LENGTH_SHORT).show()
                             }
@@ -1343,7 +1335,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
 
         fun toast(level: Int, format: String, vararg arguments: Any?) {
             val finalMessage = String.format(Locale.getDefault(), format, *arguments)
-            Companion.toast(level, finalMessage)
+            toast(level, finalMessage)
         }
 
         private fun toast(format: String, vararg arguments: Any?) {
@@ -1352,7 +1344,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
 
         fun toast(level: Int, resource: Int) {
             val finalMessage: String = getStringSingle(resource)
-            Companion.toast(level, finalMessage)
+            toast(level, finalMessage)
         }
 
         private fun toast(resource: Int) {

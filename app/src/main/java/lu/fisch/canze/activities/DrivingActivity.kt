@@ -79,10 +79,10 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
         if (MainActivity.milesMode) {
             var tv: TextView
             tv = findViewById<TextView>(R.id.textSpeedUnit)
-            tv.setText(MainActivity.getStringSingle(string.unit_SpeedMi))
+            tv.text = MainActivity.getStringSingle(string.unit_SpeedMi)
             tv = findViewById<TextView>(R.id.textConsumptionUnit)
             //tv.setText(MainActivity.getStringSingle(R.string.unit_ConsumptionMi));
-            tv.setText(MainActivity.getStringSingle(string.unit_ConsumptionMiAlt))
+            tv.text = MainActivity.getStringSingle(string.unit_ConsumptionMiAlt)
         }
     }
 
@@ -113,7 +113,7 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
         if (odo == 0f) return
         val context: Context = this@DrivingActivity
         val alertDialogBuilder = AlertDialog.Builder(context)
-        val inflater = getLayoutInflater()
+        val inflater = layoutInflater
         // we allow this SuppressLint as this is a pop up Dialog
         @SuppressLint("InflateParams") val distToDestView = inflater.inflate(R.layout.alert_dist_to_dest, null)
 
@@ -131,7 +131,7 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
                     val dialogDistToDest = distToDestView.findViewById<EditText?>(R.id.dialog_dist_to_dest)
                     if (dialogDistToDest != null) {
                         try {
-                            saveDestOdo(odo + dialogDistToDest.getText().toString().toInt())
+                            saveDestOdo(odo + dialogDistToDest.text.toString().toInt())
                         } catch (e: NumberFormatException) {
                             /* do nothing if nonsense is entered */
                         }
@@ -146,7 +146,7 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
                     val dialogDistToDest = distToDestView.findViewById<EditText?>(R.id.dialog_dist_to_dest)
                     if (dialogDistToDest != null) {
                         try {
-                            saveDestOdo(odo + 2 * dialogDistToDest.getText().toString().toInt())
+                            saveDestOdo(odo + 2 * dialogDistToDest.text.toString().toInt())
                         } catch (e: NumberFormatException) {
                             /* do nothing if nonsense is entered */
                         }
@@ -199,17 +199,17 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
     private fun displayDistToDest(distance1: Int, distance2: Int) {
         var tv: TextView
         tv = findViewById<TextView>(R.id.textDistToDest)
-        tv.setText(distance1.toString())
+        tv.text = distance1.toString()
         tv = findViewById<TextView>(R.id.textDistAVailAtDest)
-        tv.setText(distance2.toString())
+        tv.text = distance2.toString()
     }
 
     private fun displayDistToDest() {
         var tv: TextView
         tv = findViewById<TextView>(R.id.textDistToDest)
-        tv.setText("-")
+        tv.text = "-"
         tv = findViewById<TextView>(R.id.textDistAVailAtDest)
-        tv.setText("-")
+        tv.text = "-"
     }
 
     private fun setSavedTripStart() {
@@ -243,23 +243,23 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
     private fun displayTripData() {
         var tv = findViewById<TextView>(R.id.textTripConsumption)
         if ((odo - tripBdistance - 1) > savedTripStart) {
-            tv.setText(MainActivity.getStringSingle(string.default_Reset))
+            tv.text = MainActivity.getStringSingle(string.default_Reset)
             tv = findViewById<TextView>(R.id.textTripDistance)
-            tv.setText("")
+            tv.text = ""
             tv = findViewById<TextView>(R.id.textTripEnergy)
-            tv.setText("")
+            tv.text = ""
         } else if (tripEnergy <= 0 || tripDistance <= 0) {
-            tv.setText("...")
+            tv.text = "..."
             tv = findViewById<TextView>(R.id.textTripDistance)
-            tv.setText("...")
+            tv.text = "..."
             tv = findViewById<TextView>(R.id.textTripEnergy)
-            tv.setText("...")
+            tv.text = "..."
         } else {
-            tv.setText(String.format(Locale.getDefault(), "%.1f", if (MainActivity.milesMode) (tripDistance / tripEnergy).toDouble() else (tripEnergy * 100.0 / tripDistance)))
+            tv.text = String.format(Locale.getDefault(), "%.1f", if (MainActivity.milesMode) (tripDistance / tripEnergy).toDouble() else (tripEnergy * 100.0 / tripDistance))
             tv = findViewById<TextView>(R.id.textTripDistance)
-            tv.setText(String.format(Locale.getDefault(), "%.1f", tripDistance))
+            tv.text = String.format(Locale.getDefault(), "%.1f", tripDistance)
             tv = findViewById<TextView>(R.id.textTripEnergy)
-            tv.setText(String.format(Locale.getDefault(), "%.1f", tripEnergy))
+            tv.text = String.format(Locale.getDefault(), "%.1f", tripEnergy)
         }
     }
 
@@ -280,12 +280,12 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
                     Sid.SoC -> tv = findViewById<TextView?>(R.id.textSOC)
                     Sid.Pedal -> {
                         pb = findViewById<ProgressBar?>(R.id.pedalBar)
-                        pb?.setProgress(field.getValue().toInt())
+                        pb?.progress = field.getValue().toInt()
                     }
 
                     Sid.TotalPositiveTorque -> {
                         pb = findViewById<ProgressBar?>(R.id.MeanEffectiveAccTorque)
-                        pb?.setProgress(field.getValue().toInt()) // --> translate from motor torque to wheel torque
+                        pb?.progress = field.getValue().toInt() // --> translate from motor torque to wheel torque
                     }
 
                     Sid.EVC_Odometer -> {
@@ -317,12 +317,12 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
                         val dcPwr = field.getValue()
                         tv = findViewById<TextView?>(R.id.textConsumption)
                         if (!MainActivity.milesMode && realSpeed > 5) {
-                            tv?.setText(String.format(Locale.getDefault(), "%.1f", 100.0 * dcPwr / realSpeed))
+                            tv?.text = String.format(Locale.getDefault(), "%.1f", 100.0 * dcPwr / realSpeed)
                         } else if (MainActivity.milesMode && dcPwr != 0.0) {
                             // real speed has already been returned in miles, so no conversions should be done
-                            tv?.setText(String.format(Locale.getDefault(), "%.2f", realSpeed / dcPwr))
+                            tv?.text = String.format(Locale.getDefault(), "%.2f", realSpeed / dcPwr)
                         } else {
-                            tv?.setText("-")
+                            tv?.text = "-"
                         }
                         tv = null
                     }
@@ -345,19 +345,19 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
                     Sid.TotalPotentialResistiveWheelsTorque -> {
                         val tprwt = -(field.getValue().toInt())
                         pb = findViewById<ProgressBar?>(R.id.MaxBrakeTorque)
-                        if (pb != null) pb.setProgress(if (tprwt < 2047) tprwt else 10)
+                        if (pb != null) pb.progress = if (tprwt < 2047) tprwt else 10
                         tv = null // findViewById(R.id.textTPRWT);
                     }
 
                     Sid.TotalNegativeTorque -> {
                         pb = findViewById<ProgressBar?>(R.id.pb_driver_torque_request)
-                        if (pb != null) pb.setProgress(field.getValue().toInt())
+                        if (pb != null) pb.progress = field.getValue().toInt()
                         tv = null
                     }
                 }
                 // set regular new content, all exeptions handled above
                 if (tv != null) {
-                    tv.setText(String.format(Locale.getDefault(), "%.1f", field.getValue()))
+                    tv.text = String.format(Locale.getDefault(), "%.1f", field.getValue())
                 }
             }
         })
@@ -367,7 +367,7 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
         // Inflate the menu; this adds items to the action bar if it is present. This menu
         // is another way to set the distance
         mOptionsMenu = menu
-        getMenuInflater().inflate(R.menu.menu_driving, menu)
+        menuInflater.inflate(R.menu.menu_driving, menu)
         MainActivity.getInstance().setBluetoothMenuItem(menu)
         return true
     }
@@ -376,7 +376,7 @@ class DrivingActivity : CanzeActivity(), FieldListener, DebugListener {
         // Handle action bar item clicks here. The action bar will
         // automatically handle clicks on the Home/Up button, so long
         // as you specify a parent activity in AndroidManifest.xml.
-        val id = item.getItemId()
+        val id = item.itemId
 
         if (id == R.id.action_setDistanceToDestination) {
             setDistanceToDestination()

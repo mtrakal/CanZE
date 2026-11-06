@@ -33,12 +33,12 @@ class WidgetActivity : CanzeActivity() {
         setContentView(R.layout.activity_widget)
 
         val wv = findViewById<WidgetView>(R.id.selectedWidget)
-        wv.setClickable(false)
+        wv.isClickable = false
         val selected = WidgetView.selectedDrawable
         if (selected != null) {
             wv.setDrawable(selected)
             selected.field?.let { wv.fieldSID = it.sID }
-            setTitle(selected.title)
+            title = selected.title
         }
     }
 

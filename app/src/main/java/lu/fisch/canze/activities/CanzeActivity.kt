@@ -66,10 +66,10 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener {
         SystemUiCompat.applySafeSystemBars(this)
 
         // save the local theme do it can be used decoding colors for the graphs
-        MainActivity.getInstance().localTheme = this.getTheme()
+        MainActivity.getInstance().localTheme = this.theme
 
         // display the home button (it will automatically act as a menu tap (onOption)
-        val actionBar = getSupportActionBar()
+        val actionBar = supportActionBar
         if (actionBar != null) actionBar.setDisplayHomeAsUpEnabled(true)
 
         // reconnect device if needed (Bluetooth or USB)
@@ -84,20 +84,20 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener {
                             if (!device.usesBluetoothManager()) {
                                 // USB / WiFi connect directly
                                 if (!device.connect()) {
-                                    if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.message_CantConnect)
+                                    if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.message_CantConnect)
                                 }
                             } else {
                                 // For Bluetooth
                                 BluetoothManager.instance.connect()
                             }
                         } catch (e: InvalidParameterException) {
-                            if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.message_CantConnect)
+                            if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.message_CantConnect)
                         }
                     }
                 })).start()
             }
         }
-        MainActivity.debug("CanzeActivity: onCreate (" + this.javaClass.getSimpleName() + ")")
+        MainActivity.debug("CanzeActivity: onCreate (" + this.javaClass.simpleName + ")")
     }
 
     fun setDoRestartQueueOnResume(start: Boolean) {
@@ -140,7 +140,7 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener {
         MainActivity.getInstance().setBluetoothMenuItem(mOptionsMenu)
         MainActivity.debug("CanzeActivity: onResume")
         // save the local theme do it can be used decoding colors for the graphs
-        MainActivity.getInstance().localTheme = this.getTheme()
+        MainActivity.getInstance().localTheme = this.theme
 
         // when initlisteners is called, the activity adds the fields to the device queue
         // moved up because sef propelled fields need to already be added to subscribedFields
@@ -181,7 +181,7 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener {
             freeWidgetListeners()
             // remove this activity from being a listener to field updates it subscribed itself to
             removeFieldListeners()
-            if (isFinishing()) {
+            if (isFinishing) {
                 MainActivity.debug("CanzeActivity: onDestroy (finishing)")
                 // clear filters
                 MainActivity.device?.clearFields()
@@ -205,7 +205,7 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener {
         mOptionsMenu = menu
         // inflate the menu; this adds items to the action bar if it is present. Empty contains
         // only the bluetooth icon.
-        getMenuInflater().inflate(R.menu.menu_empty, menu)
+        menuInflater.inflate(R.menu.menu_empty, menu)
         // set the menu globally
         MainActivity.getInstance().setBluetoothMenuItem(mOptionsMenu)
         return true
@@ -217,7 +217,7 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener {
         // Handle action bar item clicks here. The action bar will
         // automatically handle clicks on the Home/Up button, so long
         // as you specify a parent activity in AndroidManifest.xml.
-        val id = item.getItemId()
+        val id = item.itemId
         if (id == android.R.id.home) {
             back = true
             finish()
@@ -274,7 +274,7 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener {
     private fun getWidgetViewArrayList(viewGroup: ViewGroup?): ArrayList<WidgetView> {
         val result = ArrayList<WidgetView>()
         if (viewGroup != null) {
-            for (i in 0..<viewGroup.getChildCount()) {
+            for (i in 0..<viewGroup.childCount) {
                 val v = viewGroup.getChildAt(i)
                 if (v is ViewGroup) {
                     result.addAll(getWidgetViewArrayList(v))
@@ -296,10 +296,10 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener {
                 addField(field, intervalMs)
             }
         } else {
-            MainActivity.debug(this.javaClass.getSimpleName() + " (CanzeActivity): SID " + sid + " does not exist in class Fields")
-            if (!isFinishing()) MainActivity.toast(
+            MainActivity.debug(this.javaClass.simpleName + " (CanzeActivity): SID " + sid + " does not exist in class Fields")
+            if (!isFinishing) MainActivity.toast(
                 MainActivity.TOAST_NONE.toInt(),
-                String.format(Locale.getDefault(), MainActivity.getStringSingle(string.format_NoSid), this.javaClass.getSimpleName(), sid)
+                String.format(Locale.getDefault(), MainActivity.getStringSingle(string.format_NoSid), this.javaClass.simpleName, sid)
             )
         }
     }
@@ -337,8 +337,8 @@ abstract class CanzeActivity : AppCompatActivity(), FieldListener {
             override fun run() {
                 val tv = findViewById<TextView?>(R.id.textDebug)
                 if (tv != null) {
-                    val newMsg = tv.getText().toString() + " " + msg
-                    tv.setText(newMsg)
+                    val newMsg = tv.text.toString() + " " + msg
+                    tv.text = newMsg
                 }
             }
         })

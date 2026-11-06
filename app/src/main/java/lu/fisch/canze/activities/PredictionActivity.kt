@@ -178,7 +178,7 @@ class PredictionActivity : CanzeActivity(), FieldListener, DebugListener {
         runOnUiThread(object : Runnable {
             override fun run() {
                 val tv: TextView?
-                tv = findViewById<TextView?>(getResources().getIdentifier(id, "id", getPackageName()))
+                tv = findViewById<TextView?>(resources.getIdentifier(id, "id", packageName))
                 if (tv != null) {
                     tv.setText(msg)
                 }

@@ -89,10 +89,10 @@ class FieldTestActivity : CanzeActivity(), FieldListener, DebugListener {
                 }
                 // set regular new content, all exceptions handled above
                 if (tv != null) {
-                    tv.setText(String.format(Locale.getDefault(), "%s:%." + field.decimals + "f%s\n", field.name, field.getValue(), field.getUnit()))
+                    tv.text = String.format(Locale.getDefault(), "%s:%." + field.decimals + "f%s\n", field.name, field.getValue(), field.getUnit())
                 }
                 if (pb != null) {
-                    pb.setProgress((`val`).toInt())
+                    pb.progress = (`val`).toInt()
                 }
             }
         })

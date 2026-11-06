@@ -54,19 +54,19 @@ class DashActivity : CanzeActivity() {
                     Sid.TotalPotentialResistiveWheelsTorque -> {
                         val tprwt = -(field.getValue().toInt())
                         pb = findViewById<ProgressBar?>(R.id.MaxBrakeTorque)
-                        if (pb != null) pb.setProgress(if (tprwt < 2047) tprwt else 10)
+                        if (pb != null) pb.progress = if (tprwt < 2047) tprwt else 10
                         tv = null // findViewById(R.id.textTPRWT);
                     }
 
                     Sid.TotalNegativeTorque -> {
                         pb = findViewById<ProgressBar?>(R.id.pb_driver_torque_request)
-                        if (pb != null) pb.setProgress(field.getValue().toInt())
+                        if (pb != null) pb.progress = field.getValue().toInt()
                         tv = null
                     }
 
                     Sid.TotalPositiveTorque -> {
                         pb = findViewById<ProgressBar?>(R.id.MeanEffectiveAccTorque)
-                        pb?.setProgress(field.getValue().toInt()) // --> translate from motor torque to wheel torque
+                        pb?.progress = field.getValue().toInt() // --> translate from motor torque to wheel torque
                     }
                 }
             }

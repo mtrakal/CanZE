@@ -154,7 +154,7 @@ class HeatmapCellvoltageActivity : CanzeActivity(), FieldListener, DebugListener
         setContentView(if (MainActivity.isSpring) R.layout.activity_heatmap_cellvoltage_spring else R.layout.activity_heatmap_cellvoltage)
 
         val typedValue = TypedValue()
-        val theme = this.getTheme()
+        val theme = this.theme
         theme.resolveAttribute(R.attr.colorButtonNormal, typedValue, true)
         baseColor = typedValue.data
         dark = ((baseColor and 0xff0000) <= 0xa00000)
@@ -222,15 +222,15 @@ class HeatmapCellvoltageActivity : CanzeActivity(), FieldListener, DebugListener
                 runOnUiThread(object : Runnable {
                     override fun run() {
                         for (i in 1..lastCell) {
-                            val tv = findViewById<TextView?>(getResources().getIdentifier("text_cell_" + i + "_voltage", "id", getPackageName()))
+                            val tv = findViewById<TextView?>(resources.getIdentifier("text_cell_" + i + "_voltage", "id", packageName))
                             if (tv != null) {
                                 // tv.setText(String.format("%.3f", lastVoltage[i]));
                                 if (balancingBits[i]) {
-                                    tv.setPaintFlags(tv.getPaintFlags() or Paint.UNDERLINE_TEXT_FLAG)
+                                    tv.paintFlags = tv.paintFlags or Paint.UNDERLINE_TEXT_FLAG
                                 } else {
-                                    tv.setPaintFlags(tv.getPaintFlags() and (Paint.UNDERLINE_TEXT_FLAG.inv()))
+                                    tv.paintFlags = tv.paintFlags and (Paint.UNDERLINE_TEXT_FLAG.inv())
                                 }
-                                tv.setText(String.format(Locale.getDefault(), "%.3f", lastVoltage[i]))
+                                tv.text = String.format(Locale.getDefault(), "%.3f", lastVoltage[i])
                                 val delta = (5000 * (lastVoltage[i] - mean)).toInt() // color is temp minus mean. 1mV difference is 5 color ticks
                                 tv.setBackgroundColor(makeColor(delta))
                             }
@@ -240,15 +240,15 @@ class HeatmapCellvoltageActivity : CanzeActivity(), FieldListener, DebugListener
                         if (highest >= lowest) {
                             var tv = findViewById<TextView?>(R.id.text_CellVoltageTop)
                             if (tv != null) {
-                                tv.setText(String.format("%.3f", highest))
+                                tv.text = String.format("%.3f", highest)
                             }
                             tv = findViewById<TextView?>(R.id.text_CellVoltageBottom)
                             if (tv != null) {
-                                tv.setText(String.format("%.3f", lowest))
+                                tv.text = String.format("%.3f", lowest)
                             }
                             tv = findViewById<TextView?>(R.id.text_CellVoltageDelta)
                             if (tv != null) {
-                                tv.setText(String.format("%d", Math.round(1000 * (highest - lowest))))
+                                tv.text = String.format("%d", Math.round(1000 * (highest - lowest)))
                             }
                         }
                     }

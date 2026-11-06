@@ -57,13 +57,13 @@ class ConsumptionActivity : CanzeActivity(), FieldListener, DebugListener {
         super.onCreate(savedInstanceState)
 
         // dash = 1280x400
-        val display = getWindowManager().getDefaultDisplay()
+        val display = windowManager.defaultDisplay
         val size = Point()
         display.getSize(size)
         val width = size.x.toFloat()
         var height = size.y.toFloat()
         //width = width / getResources().getDisplayMetrics().scaledDensity;
-        height = height / getResources().getDisplayMetrics().scaledDensity
+        height = height / resources.displayMetrics.scaledDensity
 
         if (height < 480 || width < 480) {
             setContentView(R.layout.activity_consumption_dash)
@@ -73,16 +73,16 @@ class ConsumptionActivity : CanzeActivity(), FieldListener, DebugListener {
                 if (MainActivity.isPh2) {
                     val tr: TableRow
                     tr = findViewById<TableRow>(R.id.tableRowRangeMi)
-                    tr.setVisibility(View.GONE)
-                    tr.setEnabled(false)
+                    tr.visibility = View.GONE
+                    tr.isEnabled = false
                 }
             } else {
                 setContentView(R.layout.activity_consumption)
                 if (MainActivity.isPh2) {
                     val tr: TableRow
                     tr = findViewById<TableRow>(R.id.tableRowRange)
-                    tr.setVisibility(View.GONE)
-                    tr.setEnabled(false)
+                    tr.visibility = View.GONE
+                    tr.isEnabled = false
                 }
             }
         }
@@ -102,23 +102,23 @@ class ConsumptionActivity : CanzeActivity(), FieldListener, DebugListener {
                     Sid.TotalPositiveTorque -> {
                         posTorque = (field.getValue()).toInt()
                         pb = findViewById<ProgressBar?>(R.id.MeanEffectiveAccTorque)
-                        pb?.setProgress(posTorque)
+                        pb?.progress = posTorque
                         tv = findViewById<TextView?>(R.id.text_wheel_torque)
-                        if (tv != null) tv.setText((posTorque - negTorque).toString() + " " + field.getUnit())
+                        if (tv != null) tv.text = (posTorque - negTorque).toString() + " " + field.getUnit()
                     }
 
                     Sid.TotalNegativeTorque -> {
                         negTorque = (field.getValue()).toInt()
                         pb = findViewById<ProgressBar?>(R.id.pb_driver_torque_request)
-                        pb?.setProgress(negTorque)
+                        pb?.progress = negTorque
                         tv = findViewById<TextView?>(R.id.text_wheel_torque)
-                        if (tv != null) tv.setText((posTorque - negTorque).toString() + " " + field.getUnit())
+                        if (tv != null) tv.text = (posTorque - negTorque).toString() + " " + field.getUnit()
                     }
 
                     Sid.TotalPotentialResistiveWheelsTorque -> {
                         val tprwt = -(field.getValue().toInt())
                         pb = findViewById<ProgressBar?>(R.id.MaxBreakTorque)
-                        if (pb != null) pb.setProgress(if (tprwt < 2047) tprwt else 10)
+                        if (pb != null) pb.progress = if (tprwt < 2047) tprwt else 10
                     }
 
                     Sid.Instant_Consumption -> {
@@ -127,18 +127,18 @@ class ConsumptionActivity : CanzeActivity(), FieldListener, DebugListener {
                         tv = findViewById<TextView?>(R.id.text_instant_consumption_negative)
                         if (!Double.isNaN(consumptionDbl)) {
                             // progress bars are rescaled to miles by the layout
-                            (findViewById<View?>(R.id.pb_instant_consumption_negative) as ProgressBar).setProgress(-(min(0, consumptionInt)))
-                            (findViewById<View?>(R.id.pb_instant_consumption_positive) as ProgressBar).setProgress(max(0, consumptionInt))
+                            (findViewById<View?>(R.id.pb_instant_consumption_negative) as ProgressBar).progress = -(min(0, consumptionInt))
+                            (findViewById<View?>(R.id.pb_instant_consumption_positive) as ProgressBar).progress = max(0, consumptionInt)
                             if (!MainActivity.milesMode) {
-                                tv?.setText(consumptionInt.toString() + " " + field.getUnit())
+                                tv?.text = consumptionInt.toString() + " " + field.getUnit()
                             } else if (consumptionDbl != 0.0) { // consumption is now in kWh/100mi, so rescale progress bar
                                 // display the value in imperial format (100 / consumption, meaning mi/kwh)
-                                tv?.setText(String.format(Locale.getDefault(), "%.2f %s", (100.0 / consumptionDbl), MainActivity.getStringSingle(string.unit_ConsumptionMiAlt)))
+                                tv?.text = String.format(Locale.getDefault(), "%.2f %s", (100.0 / consumptionDbl), MainActivity.getStringSingle(string.unit_ConsumptionMiAlt))
                             } else {
-                                tv?.setText("-")
+                                tv?.text = "-"
                             }
                         } else {
-                            tv?.setText("-")
+                            tv?.text = "-"
                         }
                     }
                 }

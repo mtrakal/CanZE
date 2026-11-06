@@ -64,31 +64,31 @@ class BrakingActivity : CanzeActivity(), FieldListener, DebugListener {
                     Sid.TotalPotentialResistiveWheelsTorque -> {
                         val tprwt = -(field.getValue().toInt())
                         pb = findViewById<ProgressBar?>(R.id.MaxBreakTorque)
-                        if (pb != null) pb.setProgress(if (tprwt < 2047) tprwt else 20)
+                        if (pb != null) pb.progress = if (tprwt < 2047) tprwt else 20
                     }
 
                     Sid.FrictionTorque -> {
                         frictionTorque = field.getValue()
                         pb = findViewById<ProgressBar?>(R.id.pb_diff_friction_torque)
-                        pb?.setProgress(frictionTorque.toInt())
+                        pb?.progress = frictionTorque.toInt()
                         tv = findViewById<TextView?>(R.id.text_diff_friction_torque)
-                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), frictionTorque))
+                        if (tv != null) tv.text = String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), frictionTorque)
                         pb = findViewById<ProgressBar?>(R.id.pb_driver_torque_request)
-                        pb?.setProgress((frictionTorque + elecBrakeTorque).toInt())
+                        pb?.progress = (frictionTorque + elecBrakeTorque).toInt()
                         tv = findViewById<TextView?>(R.id.text_driver_torque_request)
-                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), frictionTorque + elecBrakeTorque))
+                        if (tv != null) tv.text = String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), frictionTorque + elecBrakeTorque)
                     }
 
                     Sid.ElecBrakeTorque -> {
                         elecBrakeTorque = field.getValue()
                         pb = findViewById<ProgressBar?>(R.id.pb_ElecBrakeWheelsTorqueApplied)
-                        pb?.setProgress(elecBrakeTorque.toInt())
+                        pb?.progress = elecBrakeTorque.toInt()
                         tv = findViewById<TextView?>(R.id.text_ElecBrakeWheelsTorqueApplied)
-                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), elecBrakeTorque))
+                        if (tv != null) tv.text = String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), elecBrakeTorque)
                         pb = findViewById<ProgressBar?>(R.id.pb_driver_torque_request)
-                        pb?.setProgress((frictionTorque + elecBrakeTorque).toInt())
+                        pb?.progress = (frictionTorque + elecBrakeTorque).toInt()
                         tv = findViewById<TextView?>(R.id.text_driver_torque_request)
-                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), frictionTorque + elecBrakeTorque))
+                        if (tv != null) tv.text = String.format(Locale.getDefault(), "%.0f" + MainActivity.getStringSingle(string.unit_Nm), frictionTorque + elecBrakeTorque)
                     }
                 }
             }

@@ -82,10 +82,10 @@ class ClimaTechActivity : CanzeActivity(), FieldListener, DebugListener {
         val tv = findViewById<TextView>(R.id.textLabel_climatePower)
         if (MainActivity.isPh2) {
             addField(Sid.ThermalComfortPower, 0)
-            tv.setText(getResources().getString(string.label_ThermalComfortPower))
+            tv.text = resources.getString(string.label_ThermalComfortPower)
         } else {
             addField(Sid.DcPowerOut, 0)
-            tv.setText(getResources().getString(string.label_DcPwr))
+            tv.text = resources.getString(string.label_DcPwr)
         }
     }
 
@@ -127,9 +127,9 @@ class ClimaTechActivity : CanzeActivity(), FieldListener, DebugListener {
             // list entries look like "1:Enable"
             val text = field.listValue ?: ""
             val colon = text.indexOf(':')
-            tv.setText(if (colon >= 0) text.substring(colon + 1) else text)
+            tv.text = if (colon >= 0) text.substring(colon + 1) else text
         } else {
-            tv.setText(String.format(Locale.getDefault(), "%." + field.decimals + "f", value))
+            tv.text = String.format(Locale.getDefault(), "%." + field.decimals + "f", value)
         }
     }
 
@@ -180,7 +180,7 @@ class ClimaTechActivity : CanzeActivity(), FieldListener, DebugListener {
                 }
                 // set regular new content, all exeptions handled above
                 if (tv != null) {
-                    tv.setText(String.format(Locale.getDefault(), "%.1f", field.getValue()))
+                    tv.text = String.format(Locale.getDefault(), "%.1f", field.getValue())
                 }
 
                 //tv = (TextView) findViewById(R.id.textDebug);

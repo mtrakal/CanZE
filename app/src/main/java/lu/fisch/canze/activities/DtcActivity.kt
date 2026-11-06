@@ -66,7 +66,7 @@ class DtcActivity : CanzeActivity() {
         // add all ECUs to the pull down list
         val arrayAdapter = ArrayAdapter<String?>(this, android.R.layout.simple_list_item_1)
         for (ecu in Ecus.instance.allEcus) {
-            if (ecu.fromId > 0 && ecu.fromId !== 0x800 && ecu.fromId !== 0x801 &&
+            if (ecu.fromId > 0 && ecu.fromId != 0x800 && ecu.fromId != 0x801 &&
                 (BuildConfig.BRANCH != "master" || (!ecu.aliases.contains("AIRBAG") &&
                         !ecu.aliases.contains("ESC"))
                         )
@@ -76,14 +76,14 @@ class DtcActivity : CanzeActivity() {
         }
         // display the list
         val spinnerEcu = findViewById<Spinner>(R.id.ecuList)
-        spinnerEcu.setAdapter(arrayAdapter)
+        spinnerEcu.adapter = arrayAdapter
 
         // bind code to button2
         val btnQuery = findViewById<Button>(R.id.ecuQuery)
-        btnQuery.setOnClickListener(View.OnClickListener { v: View? -> doQueryEcu(Ecus.instance.getByMnemonic(spinnerEcu.getSelectedItem().toString())) })
+        btnQuery.setOnClickListener(View.OnClickListener { v: View? -> doQueryEcu(Ecus.instance.getByMnemonic(spinnerEcu.selectedItem.toString())) })
 
         val btnClear = findViewById<Button>(R.id.ecuClear)
-        btnClear.setOnClickListener(View.OnClickListener { v: View? -> doClearEcu(Ecus.instance.getByMnemonic(spinnerEcu.getSelectedItem().toString())) })
+        btnClear.setOnClickListener(View.OnClickListener { v: View? -> doClearEcu(Ecus.instance.getByMnemonic(spinnerEcu.selectedItem.toString())) })
 
         // stop the poller
         Thread(Runnable {
@@ -107,14 +107,14 @@ class DtcActivity : CanzeActivity() {
 
     // initialize the keeplive timer
     private fun testerKeepalive() {
-        ticker = Calendar.getInstance().getTimeInMillis()
+        ticker = Calendar.getInstance().timeInMillis
     }
 
     // check if we need to ie keep the gateway open, keep diadnostic sessions, testerpresent, etc
     private fun testerKeepalive(ecu: Ecu) {
         if (!ecu.sessionRequired && !MainActivity.isPh2) return  // quit ticker if no gateway and no session
 
-        if (Calendar.getInstance().getTimeInMillis() < ticker) return  // then, quit if no timeout
+        if (Calendar.getInstance().timeInMillis < ticker) return  // then, quit if no timeout
 
         if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
             // open the gateway
@@ -185,7 +185,7 @@ class DtcActivity : CanzeActivity() {
         appendResult(string.message_SendingInit)
 
         // try to stop previous thread
-        if (queryThread?.isAlive() == true) {
+        if (queryThread?.isAlive == true) {
             queryThread?.tryToStop()
             try {
                 queryThread?.join()
@@ -314,7 +314,7 @@ class DtcActivity : CanzeActivity() {
         appendResult(string.message_SendingInit)
 
         // try to stop previous thread
-        if (queryThread?.isAlive() == true) {
+        if (queryThread?.isAlive == true) {
             queryThread?.tryToStop()
             try {
                 queryThread?.join()
@@ -370,7 +370,7 @@ class DtcActivity : CanzeActivity() {
 
     // Ensure all UI updates are done on the UiThread
     private fun clearResult() {
-        runOnUiThread(Runnable { textView?.setText("") })
+        runOnUiThread(Runnable { textView?.text = "" })
     }
 
     private fun appendResult(str: String?) {
@@ -445,7 +445,7 @@ class DtcActivity : CanzeActivity() {
         try {
             if (dumpInProgress) {
                 bufferedDumpWriter?.close()
-                if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Done.") // resources
+                if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Done.") // resources
             }
         } catch (e: IOException) {
             e.printStackTrace()
@@ -457,7 +457,7 @@ class DtcActivity : CanzeActivity() {
     override fun onDestroy() {
         // stop the query thread if still running
 
-        if (queryThread?.isAlive() == true) {
+        if (queryThread?.isAlive == true) {
             queryThread?.tryToStop()
             try {
                 queryThread?.join()

@@ -12,12 +12,13 @@ import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.ActivityRegistry.Companion.instance
 
 class CustomFragment : Fragment() {
-    private var view: View? = null
+    // own reference to the inflated layout (the Java field "view" hid Fragment.getView())
+    private var rootView: View? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         // Inflate the layout for this fragment
         val view = inflater.inflate(R.layout.fragment_custom, container, false)
-        this.view = view
+        this.rootView = view
         loadButtons()
         return view
     }
@@ -29,7 +30,7 @@ class CustomFragment : Fragment() {
 
     fun loadButtons() {
         val registry = instance
-        val root = view ?: return
+        val root = rootView ?: return
 
         for (i in 0..<BUTTONCOUNT) {
             val buttonId = resources.getIdentifier("buttonC" + i, "id", MainActivity.getInstance().applicationContext.packageName)

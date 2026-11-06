@@ -50,7 +50,7 @@ class HeatmapBatcompActivity : CanzeActivity(), FieldListener, DebugListener {
         setContentView(R.layout.activity_heatmap_batcomp)
 
         val typedValue = TypedValue()
-        val theme = this.getTheme()
+        val theme = this.theme
         theme.resolveAttribute(R.attr.colorButtonNormal, typedValue, true)
         baseColor = typedValue.data
         dark = ((baseColor and 0xff0000) <= 0xa00000)
@@ -90,10 +90,10 @@ class HeatmapBatcompActivity : CanzeActivity(), FieldListener, DebugListener {
                 runOnUiThread(object : Runnable {
                     override fun run() {
                         for (i in 1..lastCell) {
-                            val tv = findViewById<TextView?>(getResources().getIdentifier("text_comp_" + i + "_temp", "id", getPackageName()))
+                            val tv = findViewById<TextView?>(resources.getIdentifier("text_comp_" + i + "_temp", "id", packageName))
                             if (tv != null) {
                                 // tv.setText("" + lastVal[i]);
-                                tv.setText(String.format(Locale.getDefault(), "%.0f", lastVal[i]))
+                                tv.text = String.format(Locale.getDefault(), "%.0f", lastVal[i])
                                 val delta = (50 * (lastVal[i] - mean)).toInt() // color is temp minus mean
                                 tv.setBackgroundColor(makeColor(delta))
                             }

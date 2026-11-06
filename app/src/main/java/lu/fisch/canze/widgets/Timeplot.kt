@@ -274,7 +274,8 @@ class Timeplot : Drawable {
             val sid = sids.get(s)
             //ArrayList<TimePoint> tmpValues = this.values.get(sid);
             // make a shallow copy. this avoids array size changes and thus out of bounds while drawing
-            var tmpValues = ArrayList<TimePoint?>(this.values.get(sid))
+            // (Java copied a null list and threw before the empty-list check below could run)
+            var tmpValues = this.values.get(sid)?.let { ArrayList<TimePoint?>(it) }
 
             // setup an empty list if no list has been found
             if (tmpValues == null) {
@@ -652,8 +653,8 @@ class Timeplot : Drawable {
             for (s in sids.indices) {
                 val sid = sids.get(s)
                 //ArrayList<TimePoint> tmpValues = this.values.get(sid);tmpValues =
-                val tmpValues = ArrayList<TimePoint?>(this.values.get(sid))
-                if (tmpValues == null) continue
+                // no data for this SID yet: nothing to draw (copying null threw in Java too)
+                val tmpValues = ArrayList<TimePoint?>(this.values.get(sid) ?: continue)
 
                 val th = g.stringHeight(title)
                 val ty = y + th + 4
@@ -695,8 +696,8 @@ class Timeplot : Drawable {
             for (s in sids.indices) {
                 val sid = sids.get(s)
                 // ArrayList<TimePoint> tmpValues = this.values.get(sid);
-                val tmpValues = ArrayList<TimePoint?>(this.values.get(sid))
-                if (tmpValues == null) continue
+                // no data for this SID yet: nothing to draw (copying null threw in Java too)
+                val tmpValues = ArrayList<TimePoint?>(this.values.get(sid) ?: continue)
 
                 val field = Fields.instance.getBySID(sid)
 

@@ -34,7 +34,7 @@ class RangeActivity : CanzeActivity(), FieldListener, DebugListener {
         MainActivity.debug("LOSS (load): " + loss)
 
         val seekBar = findViewById<SeekBar>(R.id.seekBar)
-        seekBar.setProgress((loss * 100).toInt() + 50)
+        seekBar.progress = (loss * 100).toInt() + 50
         //((TextView) findViewById(R.id.lossView)).setText(seekBar.getProgress()+"%");
         //((TextView) findViewById(R.id.lossView)).setText(String.format(Locale.getDefault(), "%d%%", seekBar.getProgress()));
         updateSeekBar(seekBar)
@@ -71,16 +71,16 @@ class RangeActivity : CanzeActivity(), FieldListener, DebugListener {
     }
 
     private fun updateSeekBar(seekBar: SeekBar) {
-        val progressPosition = seekBar.getProgress()
+        val progressPosition = seekBar.progress
         loss = (progressPosition - 50) / 100.0
-        (findViewById<View?>(R.id.lossView) as TextView).setText(String.format(Locale.getDefault(), "%d%%", progressPosition - 50))
+        (findViewById<View?>(R.id.lossView) as TextView).text = String.format(Locale.getDefault(), "%d%%", progressPosition - 50)
         updateRange()
     }
 
     private fun updateRange() {
         val tv: TextView?
         tv = findViewById<TextView?>(R.id.canzeRange)
-        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.1f - %.1f - %.1f", rangeWorst, range * (1 - loss), rangeBest))
+        if (tv != null) tv.text = String.format(Locale.getDefault(), "%.1f - %.1f - %.1f", rangeWorst, range * (1 - loss), rangeBest)
         /*
         ((TextView) findViewById(R.id.canzeRange)).setText(
                 (Math.floor(rangeWorst*100))/100. +" > "+
@@ -103,7 +103,7 @@ class RangeActivity : CanzeActivity(), FieldListener, DebugListener {
                     Sid.RangeEstimate -> {
                         distance = field.getValue()
                         tv = findViewById<TextView?>(R.id.carRange)
-                        if (tv != null) tv.setText(String.format(Locale.getDefault(), "%.1f", distance))
+                        if (tv != null) tv.text = String.format(Locale.getDefault(), "%.1f", distance)
                     }
 
                     Sid.AvailableEnergy -> {

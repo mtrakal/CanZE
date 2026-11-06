@@ -224,15 +224,15 @@ open class Tacho : Drawable {
     override var value: Int
         get() = super.value
         set(newValue) {
-            var value = newValue
+            var clamped = newValue
             if (autoRange) {
-                if (value < min) min = value
-                else if (value > max) max = value
+                if (clamped < min) min = clamped
+                else if (clamped > max) max = clamped
             } else {
-                if (value < min) value = min
-                else if (value > max) value = max
+                if (clamped < min) clamped = min
+                else if (clamped > max) clamped = max
             }
-            super.value = value
+            super.value = clamped
         }
 
 

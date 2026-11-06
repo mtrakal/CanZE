@@ -68,7 +68,7 @@ class AllDataActivity : CanzeActivity() {
 
         val arrayAdapter = ArrayAdapter<String?>(this, android.R.layout.simple_list_item_1)
         for (ecu in Ecus.instance.allEcus) {
-            if (ecu.fromId > 0 && ecu.fromId !== 0x800 && ecu.fromId !== 0x801 &&
+            if (ecu.fromId > 0 && ecu.fromId != 0x800 && ecu.fromId != 0x801 &&
                 (BuildConfig.BRANCH != "master" || (!ecu.aliases.contains("AIRBAG") &&
                         !ecu.aliases.contains("ESC"))
                         )
@@ -79,11 +79,11 @@ class AllDataActivity : CanzeActivity() {
 
         // display the list
         val spinnerEcu = findViewById<Spinner>(R.id.ecuList)
-        spinnerEcu.setAdapter(arrayAdapter)
+        spinnerEcu.adapter = arrayAdapter
 
         val btnDiag = findViewById<Button>(R.id.allData)
         btnDiag.setOnClickListener(View.OnClickListener { v: View? ->
-            val mne = spinnerEcu.getSelectedItem().toString()
+            val mne = spinnerEcu.selectedItem.toString()
             val ecu = Ecus.instance.getByMnemonic(mne)
             if (ecu != null) {
                 dogetAllData(ecu)
@@ -114,13 +114,13 @@ class AllDataActivity : CanzeActivity() {
     }
 
     private fun testerKeepalive() {
-        ticker = Calendar.getInstance().getTimeInMillis()
+        ticker = Calendar.getInstance().timeInMillis
     }
 
     private fun testerKeepalive(ecu: Ecu) {
         if (!ecu.sessionRequired && !MainActivity.isPh2) return  // quit ticker if no gateway and no session
 
-        if (Calendar.getInstance().getTimeInMillis() < ticker) return  // then, quit if no timeout
+        if (Calendar.getInstance().timeInMillis < ticker) return  // then, quit if no timeout
 
         if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
             // open the gateway
@@ -164,7 +164,7 @@ class AllDataActivity : CanzeActivity() {
         // try to stop previous thread
 
         if (queryThread != null) {
-            if (queryThread?.isAlive() == true) {
+            if (queryThread?.isAlive == true) {
                 queryThread?.tryToStop()
                 try {
                     queryThread?.join()
@@ -218,7 +218,7 @@ class AllDataActivity : CanzeActivity() {
 
                     testerKeepalive(ecu) // may need to set a keepalive/session
 
-                    if (frame.containingFrame != null || ecu?.fromId == 0x801) { // only use subframes and free frames
+                    if (frame.containingFrame != null || ecu.fromId == 0x801) { // only use subframes and free frames
 
                         // query the Frame
 
@@ -234,7 +234,7 @@ class AllDataActivity : CanzeActivity() {
                         } else {
                             // for readability output all contained fields, but instead of the field value state the frame error
                             for (field in frame.allFields) {
-                                appendResultBuffered(field?.getDebugValue(message?.getError() ?: "no device") ?: "")
+                                appendResultBuffered(field.getDebugValue(message?.getError() ?: "no device"))
                             }
                             if (message?.isError7f != true) { // it makes no sense to re-initialize the device if a 7f is returned
                                 if (MainActivity.device?.initDevice(1) != true) {
@@ -248,17 +248,17 @@ class AllDataActivity : CanzeActivity() {
             }
             appendResultBuffered("") // empty buffer
             closeDump()
-            if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.message_DumpDone)
+            if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), string.message_DumpDone)
             displayProgressSpinner(false, R.id.progressBar_cyclic)
             // allow rotation again
-            setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED)
+            requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         })
         queryThread?.start()
     }
 
     // Ensure all UI updates are done on the UiThread
     private fun clearResult() {
-        runOnUiThread(Runnable { textView?.setText("") })
+        runOnUiThread(Runnable { textView?.text = "" })
     }
 
     private fun appendResultBuffered(str: String) {
@@ -340,7 +340,7 @@ class AllDataActivity : CanzeActivity() {
             //BufferedWriter for performance, true to set append to file flag
             bufferedDumpWriter = BufferedWriter(FileWriter(logFile, true))
             dumpInProgress = true
-            if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(string.format_DumpWriting), exportdataFileName)
+            if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(string.format_DumpWriting), exportdataFileName)
         } catch (e: IOException) {
             e.printStackTrace()
         }
@@ -351,7 +351,7 @@ class AllDataActivity : CanzeActivity() {
         try {
             if (dumpInProgress) {
                 bufferedDumpWriter?.close()
-                if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Done.")
+                if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Done.")
             }
         } catch (e: IOException) {
             e.printStackTrace()
@@ -363,24 +363,24 @@ class AllDataActivity : CanzeActivity() {
         // remove progress spinners
         runOnUiThread(Runnable {
             val pb = findViewById<ProgressBar?>(id)
-            if (pb != null) pb.setVisibility(if (on) View.VISIBLE else View.GONE)
+            if (pb != null) pb.visibility = if (on) View.VISIBLE else View.GONE
         })
     }
 
     @SuppressLint("SourceLockedOrientationActivity") // this is done to avoid restarting the long running activity
     private fun freezeOrientation() {
-        val rotation = getWindowManager().getDefaultDisplay().getRotation()
-        when (getResources().getConfiguration().orientation) {
+        val rotation = windowManager.defaultDisplay.rotation
+        when (resources.configuration.orientation) {
             Configuration.ORIENTATION_PORTRAIT -> if (rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_180) {
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT)
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT
             } else {
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             }
 
             Configuration.ORIENTATION_LANDSCAPE -> if (rotation == Surface.ROTATION_0 || rotation == Surface.ROTATION_90) {
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             } else {
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE)
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
             }
         }
     }
@@ -388,7 +388,7 @@ class AllDataActivity : CanzeActivity() {
     override fun onDestroy() {
         // stop the query thread if still running
 
-        if (queryThread?.isAlive() == true) {
+        if (queryThread?.isAlive == true) {
             queryThread?.tryToStop()
             try {
                 queryThread?.join()

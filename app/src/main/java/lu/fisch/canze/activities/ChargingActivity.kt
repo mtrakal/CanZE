@@ -49,7 +49,7 @@ class ChargingActivity : CanzeActivity(), FieldListener, DebugListener {
         setContentView(R.layout.activity_charging)
 
         val typedValue = TypedValue()
-        val theme = this.getTheme()
+        val theme = this.theme
         theme.resolveAttribute(R.attr.colorButtonNormal, typedValue, true)
         baseColor = typedValue.data
         dark = ((baseColor and 0xff0000) <= 0xa00000)
@@ -95,9 +95,9 @@ class ChargingActivity : CanzeActivity(), FieldListener, DebugListener {
                     Sid.RangeEstimate -> {
                         tv = findViewById<TextView?>(R.id.textKMA)
                         if (field.getValue() >= 1023) {
-                            tv?.setText("---")
+                            tv?.text = "---"
                         } else {
-                            tv?.setText(String.format(Locale.getDefault(), "%.0f", field.getValue()))
+                            tv?.text = String.format(Locale.getDefault(), "%.0f", field.getValue())
                         }
                         tv = null
                     }
@@ -107,14 +107,14 @@ class ChargingActivity : CanzeActivity(), FieldListener, DebugListener {
                         avChPwr = field.getValue()
                         tv = findViewById<TextView?>(R.id.textAvChPwr)
                         if (avChPwr > 45.0) {
-                            tv?.setText("---")
+                            tv?.text = "---"
                             tv = null
                         }
                     }
                 }
                 // set regular new content, all exceptions handled above
                 if (tv != null) {
-                    tv.setText(String.format(Locale.getDefault(), "%.1f", field.getValue()))
+                    tv.text = String.format(Locale.getDefault(), "%.1f", field.getValue())
                 }
             }
         })

@@ -24,37 +24,37 @@ class SettingsCustomActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val actionBar = getSupportActionBar()
+        val actionBar = supportActionBar
         if (actionBar != null) actionBar.setDisplayHomeAsUpEnabled(true)
 
         setContentView(R.layout.activity_settings_custom)
         SystemUiCompat.applySafeSystemBars(this)
 
         all = findViewById<View?>(R.id.lstAll) as ListView
-        all?.setChoiceMode(ListView.CHOICE_MODE_SINGLE)
+        all?.choiceMode = ListView.CHOICE_MODE_SINGLE
         val adapter: ArrayAdapter<*> = ArrayAdapter<String?>(
-            getApplicationContext(),
+            applicationContext,
             R.layout.spinner_item,
             registry.getActivities()
         )
-        all?.setAdapter(adapter)
-        all?.setClickable(true)
-        all?.setOnItemClickListener(object : OnItemClickListener {
+        all?.adapter = adapter
+        all?.isClickable = true
+        all?.onItemClickListener = object : OnItemClickListener {
             override fun onItemClick(arg0: AdapterView<*>?, arg1: View?, position: Int, arg3: Long) {
                 allPos = position
             }
-        })
+        }
 
         loadSelected()
 
         selected = findViewById<View?>(R.id.lstSelected) as ListView
-        selected?.setChoiceMode(ListView.CHOICE_MODE_SINGLE)
-        selected?.setClickable(true)
-        selected?.setOnItemClickListener(object : OnItemClickListener {
+        selected?.choiceMode = ListView.CHOICE_MODE_SINGLE
+        selected?.isClickable = true
+        selected?.onItemClickListener = object : OnItemClickListener {
             override fun onItemClick(arg0: AdapterView<*>?, arg1: View?, position: Int, arg3: Long) {
                 selPos = position
             }
-        })
+        }
 
         // add Button
         findViewById<View>(R.id.btnAdd)?.setOnClickListener(object : View.OnClickListener {
@@ -110,11 +110,11 @@ class SettingsCustomActivity : AppCompatActivity() {
     private fun loadSelected() {
         selected = findViewById<View?>(R.id.lstSelected) as ListView
         val adapter: ArrayAdapter<*> = ArrayAdapter<String?>(
-            getApplicationContext(),
+            applicationContext,
             R.layout.spinner_item,
             registry.getSelected()
         )
-        selected?.setAdapter(adapter)
+        selected?.adapter = adapter
     }
 
     private fun saveSettings() {
@@ -139,7 +139,7 @@ class SettingsCustomActivity : AppCompatActivity() {
         // Handle action bar item clicks here. The action bar will
         // automatically handle clicks on the Home/Up button, so long
         // as you specify a parent activity in AndroidManifest.xml.
-        val id = item.getItemId()
+        val id = item.itemId
 
         if (id == android.R.id.home) {
             saveSettings()
@@ -156,7 +156,7 @@ class SettingsCustomActivity : AppCompatActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu?): Boolean {
         // Inflate the menu; this adds items to the action bar if it is present.
-        getMenuInflater().inflate(R.menu.menu_settings, menu)
+        menuInflater.inflate(R.menu.menu_settings, menu)
         return true
     }
 }

@@ -88,36 +88,36 @@ class ChargingHistActivity : CanzeActivity(), FieldListener, DebugListener {
 
                 // get the text column, select the row through the bit position
                 when (sidPreamble) {
-                    Sid.Preamble_KM -> tv = findViewById<TextView?>(getResources().getIdentifier("textKM" + ((264 - startBit.toInt()) / 24), "id", getPackageName()))
+                    Sid.Preamble_KM -> tv = findViewById<TextView?>(resources.getIdentifier("textKM" + ((264 - startBit.toInt()) / 24), "id", packageName))
                     Sid.Preamble_END -> {
-                        tv = findViewById<TextView?>(getResources().getIdentifier("textEND" + ((104 - startBit.toInt()) / 8), "id", getPackageName()))
+                        tv = findViewById<TextView?>(resources.getIdentifier("textEND" + ((104 - startBit.toInt()) / 8), "id", packageName))
                         value = `val`.toInt()
                         if (tv != null) {
                             if (!Double.isNaN(`val`) && charging_HistEnd != null && value >= 0 && value < charging_HistEnd.size) {
                                 tv.setText(charging_HistEnd[value])
                             } else {
-                                tv.setText("---")
+                                tv.text = "---"
                             }
                         }
                         tv = null
                     }
 
                     Sid.Preamble_TYP -> {
-                        tv = findViewById<TextView?>(getResources().getIdentifier("textTYP" + ((104 - startBit.toInt()) / 8), "id", getPackageName()))
+                        tv = findViewById<TextView?>(resources.getIdentifier("textTYP" + ((104 - startBit.toInt()) / 8), "id", packageName))
                         value = `val`.toInt()
                         if (tv != null) {
                             if (!Double.isNaN(`val`) && charging_HistTyp != null && value >= 0 && value < charging_HistTyp.size) {
                                 tv.setText(charging_HistTyp[value])
                             } else {
-                                tv.setText("---")
+                                tv.text = "---"
                             }
                         }
                         tv = null
                     }
 
-                    Sid.Preamble_SOC -> tv = findViewById<TextView?>(getResources().getIdentifier("textSOC" + ((184 - startBit.toInt()) / 16), "id", getPackageName()))
-                    Sid.Preamble_TMP -> tv = findViewById<TextView?>(getResources().getIdentifier("textTMP" + ((104 - startBit.toInt()) / 8), "id", getPackageName()))
-                    Sid.Preamble_DUR -> tv = findViewById<TextView?>(getResources().getIdentifier("textDUR" + ((184 - startBit.toInt()) / 16), "id", getPackageName()))
+                    Sid.Preamble_SOC -> tv = findViewById<TextView?>(resources.getIdentifier("textSOC" + ((184 - startBit.toInt()) / 16), "id", packageName))
+                    Sid.Preamble_TMP -> tv = findViewById<TextView?>(resources.getIdentifier("textTMP" + ((104 - startBit.toInt()) / 8), "id", packageName))
+                    Sid.Preamble_DUR -> tv = findViewById<TextView?>(resources.getIdentifier("textDUR" + ((184 - startBit.toInt()) / 16), "id", packageName))
                     else -> when (field.sID) {
                         Sid.Total_kWh -> tv = findViewById<TextView?>(R.id.textTotKwh)
                         Sid.Total_Regen_kWh, Sid.Total_Spring_Regen_kWh -> tv = findViewById<TextView?>(R.id.textTotKwhRegen)
@@ -128,7 +128,7 @@ class ChargingHistActivity : CanzeActivity(), FieldListener, DebugListener {
                 }
                 // set regular new content, all exeptions handled above
                 if (tv != null) {
-                    tv.setText(if (Double.isNaN(`val`)) "" else String.format(Locale.getDefault(), "%.0f", `val`))
+                    tv.text = if (Double.isNaN(`val`)) "" else String.format(Locale.getDefault(), "%.0f", `val`)
                 }
             }
         })

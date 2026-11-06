@@ -80,7 +80,7 @@ class TwizyTestActivity : CanzeActivity(), FieldListener, DebugListener {
     private fun doGetAllFirmware() {
         // try to stop previous thread
         if (queryThread != null) {
-            if (queryThread?.isAlive() == true) {
+            if (queryThread?.isAlive == true) {
                 queryThread?.tryToStop()
                 try {
                     queryThread?.join()
@@ -105,7 +105,7 @@ class TwizyTestActivity : CanzeActivity(), FieldListener, DebugListener {
             Fields.instance.load("Twizy/_Fields.csv")
 
             createDump()
-            ticker = Calendar.getInstance().getTimeInMillis()
+            ticker = Calendar.getInstance().timeInMillis
             log("ECU, Version Type, Version data")
 
             if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
@@ -228,7 +228,7 @@ class TwizyTestActivity : CanzeActivity(), FieldListener, DebugListener {
         runOnUiThread(Runnable {
             val tv = findViewById<TextView?>(id)
             if (tv != null) {
-                tv.setText(toDisplay)
+                tv.text = toDisplay
             }
         })
     }
@@ -297,7 +297,7 @@ class TwizyTestActivity : CanzeActivity(), FieldListener, DebugListener {
     private fun keepAlive() {
         if (!MainActivity.isPh2) return  // quit ticker if no gateway and no session
 
-        if (Calendar.getInstance().getTimeInMillis() < ticker) return  // then, quit if no timeout
+        if (Calendar.getInstance().timeInMillis < ticker) return  // then, quit if no timeout
 
         if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
             // open the gateway
@@ -323,29 +323,29 @@ class TwizyTestActivity : CanzeActivity(), FieldListener, DebugListener {
         runOnUiThread(Runnable {
             val pb = findViewById<ProgressBar?>(id_spinner)
             if (pb != null) {
-                pb.setVisibility(if (on) View.VISIBLE else View.GONE)
+                pb.visibility = if (on) View.VISIBLE else View.GONE
             }
             val btn = findViewById<Button?>(id_button)
             if (btn != null) {
-                btn.setEnabled(!on)
+                btn.isEnabled = !on
             }
         })
     }
 
     @SuppressLint("SourceLockedOrientationActivity") // this is done to avoid restarting the long running activity
     private fun freezeOrientation() {
-        val rotation = getWindowManager().getDefaultDisplay().getRotation()
-        when (getResources().getConfiguration().orientation) {
+        val rotation = windowManager.defaultDisplay.rotation
+        when (resources.configuration.orientation) {
             Configuration.ORIENTATION_PORTRAIT -> if (rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_180) {
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT)
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT
             } else {
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             }
 
             Configuration.ORIENTATION_LANDSCAPE -> if (rotation == Surface.ROTATION_0 || rotation == Surface.ROTATION_90) {
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             } else {
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE)
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
             }
         }
     }
@@ -354,7 +354,7 @@ class TwizyTestActivity : CanzeActivity(), FieldListener, DebugListener {
     override fun onDestroy() {
         // stop the query thread if still running
 
-        if (queryThread?.isAlive() == true) {
+        if (queryThread?.isAlive == true) {
             queryThread?.tryToStop()
             try {
                 queryThread?.join()

@@ -71,16 +71,16 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
         var index = 0
         for (ecu in Ecus.instance.allEcus) {
             // ensure we are only selecting true (as in physical boxes) and reachable (as in, i.e. skipping R-LINK) ECU's
-            if (ecu.fromId > 0 && ecu.fromId !== 0x800 && ecu.fromId !== 0x801 &&
+            if (ecu.fromId > 0 && ecu.fromId != 0x800 && ecu.fromId != 0x801 &&
                 (BuildConfig.BRANCH != "master" || (!ecu.aliases.contains("AIRBAG") &&
                         !ecu.aliases.contains("ESC"))
                         )
             ) {
                 val tv: TextView?
-                tv = findViewById<TextView?>(getResources().getIdentifier("lEcu" + index, "id", getPackageName()))
+                tv = findViewById<TextView?>(resources.getIdentifier("lEcu" + index, "id", packageName))
                 if (tv != null) {
                     val thisEcu = ecu
-                    tv.setText(ecu.mnemonic + " (" + ecu.name + ")")
+                    tv.text = ecu.mnemonic + " (" + ecu.name + ")"
                     tv.setOnClickListener(View.OnClickListener { v: View? ->
                         if (dumpInProgress) return@OnClickListener
                         showSelected(v!!) // clear out previous values an the selection bar, and set the new bar
@@ -96,8 +96,8 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
         val btnCsvSave = findViewById<Button>(R.id.csvFirmware)
         btnCsvSave.setOnClickListener(View.OnClickListener { v: View? -> doGetAllFirmware() })
         val textView = findViewById<TextView>(R.id.link)
-        textView.setText(Html.fromHtml(MainActivity.getStringSingle(string.help_Ecus)))
-        textView.setMovementMethod(LinkMovementMethod.getInstance())
+        textView.text = Html.fromHtml(MainActivity.getStringSingle(string.help_Ecus))
+        textView.movementMethod = LinkMovementMethod.getInstance()
 
         setDoRestartQueueOnResume(false)
         Thread(Runnable {
@@ -113,14 +113,14 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
         var tv: View?
         var bgColor = -0xc0c0d
         val a = TypedValue()
-        getTheme().resolveAttribute(android.R.attr.windowBackground, a, true)
+        theme.resolveAttribute(android.R.attr.windowBackground, a, true)
         if (a.type >= TypedValue.TYPE_FIRST_COLOR_INT && a.type <= TypedValue.TYPE_LAST_COLOR_INT) {
             bgColor = a.data
         }
 
         // deselect bg color ecu list
         var index = 0
-        while ((findViewById<View?>(getResources().getIdentifier("lEcu" + index, "id", getPackageName())).also { tv = it }) != null) {
+        while ((findViewById<View?>(resources.getIdentifier("lEcu" + index, "id", packageName)).also { tv = it }) != null) {
             tv?.setBackgroundColor(bgColor)
             index++
         }
@@ -148,7 +148,7 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
     private fun doGetOneFirmware(ecu: Ecu) {
         // try to stop previous thread
         if (queryThread != null) {
-            if (queryThread?.isAlive() == true) {
+            if (queryThread?.isAlive == true) {
                 queryThread?.tryToStop()
                 try {
                     queryThread?.join()
@@ -182,7 +182,7 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
     private fun doGetAllFirmware() {
         // try to stop previous thread
         if (queryThread != null) {
-            if (queryThread?.isAlive() == true) {
+            if (queryThread?.isAlive == true) {
                 queryThread?.tryToStop()
                 try {
                     queryThread?.join()
@@ -202,7 +202,7 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
                 return@Runnable
             }
             createDump()
-            ticker = Calendar.getInstance().getTimeInMillis()
+            ticker = Calendar.getInstance().timeInMillis
             log("ECU, Version Type, Version data")
 
             if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
@@ -325,7 +325,7 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
         runOnUiThread(Runnable {
             val tv = findViewById<TextView?>(id)
             if (tv != null) {
-                tv.setText(toDisplay)
+                tv.text = toDisplay
             }
         })
     }
@@ -385,7 +385,7 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
             //BufferedWriter for performance, true to set append to file flag
             bufferedDumpWriter = BufferedWriter(FileWriter(logFile, true))
             dumpInProgress = true
-            if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(string.format_DumpWriting), exportdataFileName)
+            if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(string.format_DumpWriting), exportdataFileName)
         } catch (e: IOException) {
             e.printStackTrace()
         }
@@ -394,7 +394,7 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
     private fun keepAlive() {
         if (!MainActivity.isPh2) return  // quit ticker if no gateway and no session
 
-        if (Calendar.getInstance().getTimeInMillis() < ticker) return  // then, quit if no timeout
+        if (Calendar.getInstance().timeInMillis < ticker) return  // then, quit if no timeout
 
         if (MainActivity.isPh2 && MainActivity.pokeSecureGateway) {
             // open the gateway
@@ -407,7 +407,7 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
         try {
             if (dumpInProgress) {
                 bufferedDumpWriter?.close()
-                if (!isFinishing()) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Done.")
+                if (!isFinishing) MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Done.")
             }
         } catch (e: IOException) {
             e.printStackTrace()
@@ -420,29 +420,29 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
         runOnUiThread(Runnable {
             val pb = findViewById<ProgressBar?>(id_spinner)
             if (pb != null) {
-                pb.setVisibility(if (on) View.VISIBLE else View.GONE)
+                pb.visibility = if (on) View.VISIBLE else View.GONE
             }
             val btn = findViewById<Button?>(id_button)
             if (btn != null) {
-                btn.setEnabled(!on)
+                btn.isEnabled = !on
             }
         })
     }
 
     @SuppressLint("SourceLockedOrientationActivity") // this is done to avoid restarting the long running activity
     private fun freezeOrientation() {
-        val rotation = getWindowManager().getDefaultDisplay().getRotation()
-        when (getResources().getConfiguration().orientation) {
+        val rotation = windowManager.defaultDisplay.rotation
+        when (resources.configuration.orientation) {
             Configuration.ORIENTATION_PORTRAIT -> if (rotation == Surface.ROTATION_90 || rotation == Surface.ROTATION_180) {
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT)
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT
             } else {
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT)
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             }
 
             Configuration.ORIENTATION_LANDSCAPE -> if (rotation == Surface.ROTATION_0 || rotation == Surface.ROTATION_90) {
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE)
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE
             } else {
-                setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE)
+                requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
             }
         }
     }
@@ -451,7 +451,7 @@ class FirmwareActivity : CanzeActivity(), FieldListener, DebugListener {
     override fun onDestroy() {
         // stop the query thread if still running
 
-        if (queryThread?.isAlive() == true) {
+        if (queryThread?.isAlive == true) {
             queryThread?.tryToStop()
             try {
                 queryThread?.join()

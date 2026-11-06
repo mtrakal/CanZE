@@ -105,7 +105,7 @@ class SummaryActivity : CanzeActivity(), FieldListener, DebugListener {
 
     private fun addRow(table: TableLayout, label: Int): TextView {
         val tableRow = TableRow(this)
-        val padding = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 4f, getResources().getDisplayMetrics()).toInt()
+        val padding = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 4f, resources.displayMetrics).toInt()
         tableRow.setPadding(0, padding, 0, padding)
 
         val labelView = TextView(this)
@@ -116,7 +116,7 @@ class SummaryActivity : CanzeActivity(), FieldListener, DebugListener {
         val valueView = TextView(this)
         valueView.setText(string.default_Dash)
         valueView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
-        valueView.setGravity(Gravity.END)
+        valueView.gravity = Gravity.END
         valueView.setPadding(padding * 4, 0, 0, 0)
         tableRow.addView(valueView)
 
@@ -138,7 +138,7 @@ class SummaryActivity : CanzeActivity(), FieldListener, DebugListener {
             } else {
                 val decimals = if (field.sID == Sid.RealOdometer || field.sID == Sid.EVC_Odometer) 0 else 1
                 val text = String.format(Locale.getDefault(), "%." + decimals + "f", value)
-                row.value?.setText(if (row.withUnit) text + " " + field.getUnit() else text)
+                row.value?.text = if (row.withUnit) text + " " + field.getUnit() else text
             }
             updateTripConsumption()
         })
@@ -150,9 +150,9 @@ class SummaryActivity : CanzeActivity(), FieldListener, DebugListener {
             tripConsumption?.value?.setText(string.default_Dash)
         } else if (MainActivity.milesMode) {
             // trip distance is already converted to miles
-            tripConsumption?.value?.setText(String.format(Locale.getDefault(), "%.1f mi/kWh", tripDistance / tripEnergy))
+            tripConsumption?.value?.text = String.format(Locale.getDefault(), "%.1f mi/kWh", tripDistance / tripEnergy)
         } else {
-            tripConsumption?.value?.setText(String.format(Locale.getDefault(), "%.1f kWh/100 km", tripEnergy * 100 / tripDistance))
+            tripConsumption?.value?.text = String.format(Locale.getDefault(), "%.1f kWh/100 km", tripEnergy * 100 / tripDistance)
         }
     }
 

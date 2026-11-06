@@ -82,7 +82,7 @@ class Message(frame: Frame, data: String, error: Boolean) {
     fun onMessageIncompleteEvent() {
         // simply update the fields last request datetime to send them to the back end of the queue
         for (field in frame.allFields) {
-            field?.updateLastRequest()
+            field.updateLastRequest()
             //field.setValue(Double.NaN);
         }
     }

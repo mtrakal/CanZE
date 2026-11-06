@@ -114,7 +114,7 @@ class ResearchActivity : CanzeActivity(), FieldListener, DebugListener {
                 // we only display the first 20, but note if there are more, they are logged
                 if (firstEmptyRow <= 19) {
                     fillView("textResL" + ("0" + firstEmptyRow).substring(if (firstEmptyRow < 10) 0 else 1), field.name + " (" + field.getUnit() + ")")
-                    tv = findViewById<TextView?>(getResources().getIdentifier("textResV" + ("0" + firstEmptyRow).substring(if (firstEmptyRow < 10) 0 else 1), "id", getPackageName()))
+                    tv = findViewById<TextView?>(resources.getIdentifier("textResV" + ("0" + firstEmptyRow).substring(if (firstEmptyRow < 10) 0 else 1), "id", packageName))
                     fillView(tv, "-")
                     viewsBySid.put(field.sID, tv)
                 }
@@ -136,7 +136,7 @@ class ResearchActivity : CanzeActivity(), FieldListener, DebugListener {
 
     // helper function to put a msg in a textview, identified by it's id string
     private fun fillView(id: String?, msg: String?) {
-        val tv = findViewById<TextView?>(getResources().getIdentifier(id, "id", getPackageName()))
+        val tv = findViewById<TextView?>(resources.getIdentifier(id, "id", packageName))
         fillView(tv, msg)
     }
 
@@ -159,7 +159,7 @@ class ResearchActivity : CanzeActivity(), FieldListener, DebugListener {
         // frames were not cleared, but should not happen anymore
         if (tv == null && firstEmptyRow <= 19) {
             fillView("textResL" + ("0" + firstEmptyRow).substring(if (firstEmptyRow < 10) 0 else 1), field.name + "(" + field.getUnit() + ")")
-            tv = findViewById<TextView?>(getResources().getIdentifier("textResV" + ("0" + firstEmptyRow).substring(if (firstEmptyRow < 10) 0 else 1), "id", getPackageName()))
+            tv = findViewById<TextView?>(resources.getIdentifier("textResV" + ("0" + firstEmptyRow).substring(if (firstEmptyRow < 10) 0 else 1), "id", packageName))
             viewsBySid.put(field.sID, tv)
             firstEmptyRow++
         }

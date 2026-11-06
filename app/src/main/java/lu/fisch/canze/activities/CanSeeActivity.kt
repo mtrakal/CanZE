@@ -8,7 +8,7 @@ import lu.fisch.canze.R
 class CanSeeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        getSupportActionBar()!!.setDisplayHomeAsUpEnabled(true)
+        supportActionBar!!.setDisplayHomeAsUpEnabled(true)
         setContentView(R.layout.activity_can_see)
         SystemUiCompat.applySafeSystemBars(this)
     }
@@ -17,7 +17,7 @@ class CanSeeActivity : AppCompatActivity() {
         // Handle action bar item clicks here. The action bar will
         // automatically handle clicks on the Home/Up button, so long
         // as you specify a parent activity in AndroidManifest.xml.
-        val id = item.getItemId()
+        val id = item.itemId
 
         if (id == android.R.id.home) {
             saveOptions()

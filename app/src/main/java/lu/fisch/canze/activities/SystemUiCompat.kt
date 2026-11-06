@@ -24,14 +24,13 @@ internal object SystemUiCompat {
      * @param isLight True for light status bar (dark icons), false for dark status bar (light icons)
      */
     fun applySafeSystemBars(activity: AppCompatActivity, isLight: Boolean) {
-        ViewCompat.setOnApplyWindowInsetsListener(activity.getWindow().getDecorView(), object : OnApplyWindowInsetsListener {
+        ViewCompat.setOnApplyWindowInsetsListener(activity.window.decorView, object : OnApplyWindowInsetsListener {
             override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
                 val bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars()
                             or WindowInsetsCompat.Type.displayCutout()
                 )
-                WindowCompat.getInsetsController(activity.getWindow(), activity.getWindow().getDecorView())
-                    .setAppearanceLightStatusBars(isLight)
+                WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightStatusBars = isLight
                 v.setPadding(
                     bars.left,
                     bars.top,
@@ -42,7 +41,7 @@ internal object SystemUiCompat {
             }
         })
         // Keep content below status/navigation bars for legacy screens.
-        WindowCompat.setDecorFitsSystemWindows(activity.getWindow(), true)
+        WindowCompat.setDecorFitsSystemWindows(activity.window, true)
     }
 
     /**
@@ -52,7 +51,7 @@ internal object SystemUiCompat {
      * @return True if light theme, false if dark theme
      */
     private fun isLightTheme(activity: AppCompatActivity): Boolean {
-        val nightModeFlags = activity.getResources().getConfiguration().uiMode and Configuration.UI_MODE_NIGHT_MASK
+        val nightModeFlags = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         return nightModeFlags == Configuration.UI_MODE_NIGHT_NO
     }
 }

@@ -44,16 +44,16 @@ class SpeedcontrolActivity : CanzeActivity(), FieldListener, DebugListener {
                 go = true
 
                 var tv = findViewById<TextView>(R.id.speed)
-                var speedNow = tv.getText()
-                tv.setText("...")
+                var speedNow = tv.text
+                tv.text = "..."
                 if (speedNow != "-" && speedNow != "...") {
                     tv = findViewById<TextView>(R.id.textLog)
-                    speedNow = sdf.format(Calendar.getInstance().getTime()) + ": " + speedNow + (if (MainActivity.milesMode) mih else kmh) + "\n" + tv.getText()
-                    tv.setText(speedNow)
+                    speedNow = sdf.format(Calendar.getInstance().getTime()) + ": " + speedNow + (if (MainActivity.milesMode) mih else kmh) + "\n" + tv.text
+                    tv.text = speedNow
                 }
 
                 tv = findViewById<TextView>(R.id.unit)
-                tv.setText(if (MainActivity.milesMode) mih else kmh)
+                tv.text = if (MainActivity.milesMode) mih else kmh
             }
         }
 
@@ -93,10 +93,10 @@ class SpeedcontrolActivity : CanzeActivity(), FieldListener, DebugListener {
                                 if (distanceLast != distanceEnd) {
                                     distanceInterpolated = distanceEnd
                                     // calculate avg speed
-                                    val speed = ((distanceEnd - distanceStart) * 3600000.0) / (timeEnd - timeStart)
+                                    val avgSpeed = ((distanceEnd - distanceStart) * 3600000.0) / (timeEnd - timeStart)
                                     // show it
                                     tv = findViewById<TextView?>(R.id.speed)
-                                    if (tv != null) tv.setText(String.format(Locale.getDefault(), speedformat, speed))
+                                    if (tv != null) tv.text = String.format(Locale.getDefault(), speedformat, avgSpeed)
                                 } else  // interpolate distance using the speed
                                 {
                                     // get difference in distance
@@ -111,28 +111,26 @@ class SpeedcontrolActivity : CanzeActivity(), FieldListener, DebugListener {
                                         speedCalc = ((distanceInterpolated - distanceStart) * 3600000.0) / (timeEnd - timeStart)
                                         // show it
                                         tv = findViewById<TextView?>(R.id.speed)
-                                        if (tv != null) tv.setText(String.format(Locale.getDefault(), speedformat, speedCalc))
+                                        if (tv != null) tv.text = String.format(Locale.getDefault(), speedformat, speedCalc)
                                     }
                                 }
 
                                 // clear the clutter
                                 if (BuildConfig.BRANCH != "master") {
                                     tv = findViewById<TextView?>(R.id.textDetails)
-                                    tv?.setText(
-                                        String.format(
-                                            Locale.getDefault(),
-                                            "Distance:%.2f%s - Time:%s > %s = %s - Speed:%.2f%s - SpeedCalc:%.2f%s - SDK:%s",
-                                            distanceEnd - distanceStart, if (MainActivity.milesMode) mi else km,
-                                            timeToStr(timeStart), timeToStr(timeEnd), timeToStr(timeEnd - timeStart),
-                                            speed, if (MainActivity.milesMode) mih else kmh,
-                                            speedCalc, if (MainActivity.milesMode) mih else kmh,
-                                            Build.VERSION.SDK_INT
-                                        )
+                                    tv?.text = String.format(
+                                        Locale.getDefault(),
+                                        "Distance:%.2f%s - Time:%s > %s = %s - Speed:%.2f%s - SpeedCalc:%.2f%s - SDK:%s",
+                                        distanceEnd - distanceStart, if (MainActivity.milesMode) mi else km,
+                                        timeToStr(timeStart), timeToStr(timeEnd), timeToStr(timeEnd - timeStart),
+                                        speed, if (MainActivity.milesMode) mih else kmh,
+                                        speedCalc, if (MainActivity.milesMode) mih else kmh,
+                                        Build.VERSION.SDK_INT
                                     )
                                 } else {
                                     // added to remove "waiting for second value" when on master branch
                                     tv = findViewById<TextView?>(R.id.textDetails)
-                                    tv?.setText("")
+                                    tv?.text = ""
                                 }
 
                                 distanceLast = distanceEnd
