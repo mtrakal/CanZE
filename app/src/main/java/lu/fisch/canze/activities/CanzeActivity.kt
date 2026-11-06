@@ -40,18 +40,19 @@ import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.interfaces.FieldListener
+import lu.fisch.canze.widgets.WidgetHost
 import lu.fisch.canze.widgets.WidgetView
 
 /**
  * Created by robertfisch on 30.09.2015.
  */
-abstract class CanzeActivity : AppCompatActivity(), FieldListener {
+abstract class CanzeActivity : AppCompatActivity(), FieldListener, WidgetHost {
     private var iLeftMyOwn = false
     private var back = false
 
     protected var widgetView: Boolean = false
 
-    var widgetClicked: Boolean = false
+    override var widgetClicked: Boolean = false
     protected var doReStartQueueOnResume: Boolean = true
 
     protected var mOptionsMenu: Menu? = null

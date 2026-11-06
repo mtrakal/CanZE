@@ -35,19 +35,11 @@ import android.view.SurfaceView
 import android.view.View
 import android.view.View.OnTouchListener
 import android.view.WindowManager
-import java.lang.reflect.Constructor
-import java.util.Locale
 import kotlin.math.abs
-import lu.fisch.awt.Color.Companion.decode
 import lu.fisch.awt.Graphics
-import lu.fisch.canze.R
-import lu.fisch.canze.activities.CanzeActivity
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.activities.WidgetActivity
-import lu.fisch.canze.classes.ColorRanges
 import lu.fisch.canze.classes.Crashlytics
-import lu.fisch.canze.classes.Intervals
-import lu.fisch.canze.classes.Options
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
@@ -68,7 +60,7 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
 
     protected var landscape: Boolean = true
 
-    private var canzeActivity: CanzeActivity? = null
+    private var host: WidgetHost? = null
 
 
     fun setDrawable(drawable: Drawable) {
@@ -109,15 +101,6 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
         repaint()
     }
 
-    fun extractCarValue(values: Array<String?>): String? {
-        // the first value is the default one
-        var carValue = values[0]
-
-        for (i in 1..<values.size) if (values[i]!!.startsWith(MainActivity.car.toString() + ":")) carValue = values[i]!!.split(":".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()[1]
-
-        return carValue
-    }
-
     fun init(context: Context, attrs: AttributeSet?) {
         // register our interest in hearing about changes to our surface
         val holder = getHolder()
@@ -130,99 +113,13 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
         val size = Point()
         display.getSize(size)
 
-        // read attributes
+        // read attributes: the widget, its colours and fields come from the custom:* attributes
         if (attrs != null) {
-            try {
-                // create configured widget
-                val widgets = arrayOf<String>("Tacho", "Kompass", "Bar", "BatteryBar", "Plotter", "Label", "Timeplot", "BarGraph")
-                val attributes = context.theme.obtainStyledAttributes(attrs, R.styleable.WidgetView, 0, 0)
-                val widgetIndex = attributes.getInt(R.styleable.WidgetView_widget, 0)
-                if (widgetIndex < widgets.size) {
-                    val widget = widgets[widgetIndex]
-                    //AppLog.d("WidgetView: I am a "+widget);
-                    val clazz = Class.forName("lu.fisch.canze.widgets." + widget)
-                    //Constructor<?> constructor = clazz.getConstructor(null);
-                    val constructor: Constructor<*> = clazz.getConstructor()
-                    val d = constructor.newInstance() as Drawable
-                    drawable = d
-                    d.drawSurface = this@WidgetView
-                    // apply attributes
-                    d.min = extractCarValue(attributes.getString(R.styleable.WidgetView_axisMinY)!!.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray())!!.toInt()
-                    d.max = extractCarValue(attributes.getString(R.styleable.WidgetView_axisMaxY)!!.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray())!!.toInt()
-                    //drawable.setMin(attributes.getInt(R.styleable.WidgetView_min, 0));
-                    //drawable.setMax(attributes.getInt(R.styleable.WidgetView_max, 0));
-                    d.majorTicks = extractCarValue(attributes.getString(R.styleable.WidgetView_majorTicks)!!.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray())!!.toInt()
-                    d.minorTicks = extractCarValue(attributes.getString(R.styleable.WidgetView_minorTicks)!!.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray())!!.toInt()
-                    //drawable.setMajorTicks(attributes.getInt(R.styleable.WidgetView_majorTicks, 0));
-                    //drawable.setMinorTicks(attributes.getInt(R.styleable.WidgetView_minorTicks, 0));
-                    d.title = attributes.getString(R.styleable.WidgetView_text) ?: ""
-                    d.isShowLabels = attributes.getBoolean(R.styleable.WidgetView_showLabels, true)
-                    d.isShowValue = attributes.getBoolean(R.styleable.WidgetView_showValue, true)
-                    d.isInverted = attributes.getBoolean(R.styleable.WidgetView_isInverted, false)
-
-                    val colorRangesJson = attributes.getString(R.styleable.WidgetView_colorRanges)
-                    if (colorRangesJson != null && !colorRangesJson.trim { it <= ' ' }.isEmpty()) d.colorRanges = ColorRanges(colorRangesJson.replace("'", "\""))
-
-                    val foreground = attributes.getString(R.styleable.WidgetView_foregroundColor)
-                    if (foreground != null && !foreground.isEmpty()) d.foreground = decode(foreground)
-
-                    val background = attributes.getString(R.styleable.WidgetView_backgroundColor)
-                    if (background != null && !background.isEmpty()) d.background = decode(background)
-
-                    val intermediate = attributes.getString(R.styleable.WidgetView_intermediateColor)
-                    if (intermediate != null && !intermediate.isEmpty()) d.intermediate = decode(intermediate)
-
-                    val titleColor = attributes.getString(R.styleable.WidgetView_titleColor)
-                    if (titleColor != null && !titleColor.isEmpty()) d.titleColor = decode(titleColor)
-
-                    val intervalJson = attributes.getString(R.styleable.WidgetView_intervals)
-                    if (intervalJson != null && !intervalJson.trim { it <= ' ' }.isEmpty()) d.intervals = Intervals(intervalJson.replace("'", "\""))
-
-                    val optionsJson = attributes.getString(R.styleable.WidgetView_options)
-                    if (optionsJson != null && !optionsJson.trim { it <= ' ' }.isEmpty()) d.options = Options(optionsJson.replace("'", "\""))
-
-                    //drawable.setMinAlt(attributes.getInt(R.styleable.WidgetView_minAlt, -1));
-                    //drawable.setMaxAlt(attributes.getInt(R.styleable.WidgetView_maxAlt, -1));
-                    val minAlt = attributes.getString(R.styleable.WidgetView_axisMinYAlt)
-                    if (minAlt != null && !minAlt.trim { it <= ' ' }.isEmpty()) d.minAlt = (extractCarValue(minAlt.split(",".toRegex()).dropLastWhile { it.isEmpty() }
-                        .toTypedArray())!!.toInt())
-
-                    val maxAlt = attributes.getString(R.styleable.WidgetView_axisMaxYAlt)
-                    if (maxAlt != null && !maxAlt.trim { it <= ' ' }.isEmpty()) d.maxAlt = (extractCarValue(maxAlt.split(",".toRegex()).dropLastWhile { it.isEmpty() }
-                        .toTypedArray())!!.toInt())
-
-                    d.timeScale = attributes.getInt(R.styleable.WidgetView_timeScale, 1)
-
-                    fieldSID = attributes.getString(R.styleable.WidgetView_fieldSID)
-                    if (fieldSID != null && fieldSID != "") {
-                        val sids: Array<String?> = fieldSID!!.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
-                        for (s in sids.indices) {
-                            val field = MainActivity.fields.getBySID(sids[s]!!)
-                            if (field == null) {
-                                //AppLog.i("WidgetView: init: Field with SID <" + sids[s] + "> (index <" + s + "> in <" + R.styleable.WidgetView_text + "> not found!");
-                                MainActivity.toast(MainActivity.TOAST_NONE.toInt(), String.format(Locale.getDefault(), MainActivity.getStringSingle(R.string.format_NoSid), "Widget", sids[s]))
-                            } else if (field.responseId == "999999") {
-                                //do nothing for temporary disabled fields
-                            } else {
-                                // add field to list of registered sids for this widget
-                                d.addField(field.sID)
-                                // add listener
-                                field.addListener(d)
-                                // add filter to reader
-                                val interval = d.intervals!!.getInterval(field.sID)
-                                if (interval == -1) MainActivity.device?.addActivityField(field, 0) // JM added 0, see that method for rationale
-                                else MainActivity.device?.addActivityField(field, interval)
-                            }
-                        }
-                    }
-
-                    //AppLog.d("WidgetView: My SID is "+fieldSID);
-                    if (MainActivity.milesMode) d.title = d.title.replace("km", "mi")
-                } else {
-                    AppLog.w("WidgetView: init: WidgetIndex " + widgetIndex + " is wrong!? Not registered in <WidgetView>?")
-                }
-            } catch (e: Exception) {
-                Crashlytics.logException(e)
+            val spec = WidgetSpec.fromAttributes(context, attrs)
+            val built = if (spec == null) null else WidgetFactory.create(spec, this)
+            if (built != null) {
+                drawable = built.drawable
+                fieldSID = built.fieldSid
             }
         }
 
@@ -271,7 +168,7 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
 
             MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> {
                 if (!motionMove && clickable && MainActivity.isSafe) {
-                    canzeActivity?.widgetClicked = true
+                    host?.widgetClicked = true
                     val intent = Intent(this.context, WidgetActivity::class.java)
                     selectedDrawable = this.getDrawable()
                     this.context.startActivity(intent)
@@ -386,8 +283,8 @@ class WidgetView : SurfaceView, DrawSurfaceInterface, SurfaceHolder.Callback, On
         this.clickable = clickable
     }
 
-    fun setCanzeActivity(canzeActivity: CanzeActivity?) {
-        this.canzeActivity = canzeActivity
+    fun setCanzeActivity(host: WidgetHost?) {
+        this.host = host
     }
 
     companion object {

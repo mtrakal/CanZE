@@ -14,6 +14,7 @@ import lu.fisch.canze.ui.navigation.CanzeNavigation
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.navigation.Screens
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.widgets.WidgetHost
 
 /**
  * The single activity of the Compose screens. Until the main menu is converted (4.5) it is
@@ -23,7 +24,7 @@ import lu.fisch.canze.ui.theme.CanzeTheme
  * goes to the background (unless Bluetooth background mode or Android Auto keep it), reconnect
  * when it comes back. The fields a screen needs are polled while its flows are collected.
  */
-class ComposeMainActivity : AppCompatActivity() {
+class ComposeMainActivity : AppCompatActivity(), WidgetHost {
     private val connection get() = CanZeApplication.container.connectionManager
 
     /** Back left the activity (not the home button or another app). */
@@ -31,6 +32,9 @@ class ComposeMainActivity : AppCompatActivity() {
 
     /** The activity disconnected itself in onPause and reconnects in onResume. */
     private var leftOnItsOwn = false
+
+    /** A widget was opened full screen: keep the connection (as `CanzeActivity`). */
+    override var widgetClicked: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,20 +67,19 @@ class ComposeMainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         MainActivity.getInstance().localTheme = theme
-        if (leftOnItsOwn) {
+        if (leftOnItsOwn && !widgetClicked) {
             Thread { connection.connect() }.start()
             leftOnItsOwn = false
         }
+        widgetClicked = false
     }
 
     override fun onPause() {
         super.onPause()
         // stop here if the connection should stay up (also while Android Auto shows CanZE)
         if (MainActivity.bluetoothBackgroundMode || CanZeCarScreen.isActive) return
-        if (!back && !isFinishing) {
-            connection.disconnect(reset = false)
-            leftOnItsOwn = true
-        }
+        if (!back && !isFinishing && !widgetClicked) connection.disconnect(reset = false)
+        if (!widgetClicked) leftOnItsOwn = true
     }
 
     override fun onDestroy() {

@@ -252,8 +252,17 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
       = app bar 1:1 (šipka zpět, titulek od 72dp, BT ikona se stavem z `ConnectionManager.state`,
       animace při připojování, klik = `MainActivity.onBluetoothIconClick()`). Screenshot test proti
       app baru `BatteryActivity`.
-- [ ] **4.2 [vzor]** `AndroidView` wrapper pro stávající `WidgetView` (Tacho, Plotter, …), aby šly
+- [x] **4.2 [vzor]** `AndroidView` wrapper pro stávající `WidgetView` (Tacho, Plotter, …), aby šly
       obrazovky migrovat dřív, než se widgety přepíšou.
+      **Hotovo jinak než `AndroidView`:** `ui/components/LegacyWidget(spec)` kreslí stávající
+      `Drawable` přímo na Compose `Canvas` (bez `SurfaceView` a kreslicího vlákna – jde vidět ve
+      screenshot testech, `SurfaceView` v Robolectricu zůstane prázdný). Atributy `custom:*` z XML
+      jsou teď `widgets.WidgetSpec` a stavbu + registraci fieldů dělá `WidgetFactory.create` – stejný
+      kód používá `WidgetView` (chování beze změny, i částečná konfigurace při chybějícím atributu
+      u Dash tach). Barvy `?android:attr/colorForeground/colorBackground` → tokeny
+      `widgetForeground/widgetBackground`. Při zrušení composable odebere listenery fieldů (jako
+      `freeWidgetListeners`); klepnutí otevře `WidgetActivity` přes `WidgetHost.widgetClicked`
+      (implementuje `CanzeActivity` i `ComposeMainActivity`, spojení se pak neodpojí).
 - [ ] **4.3 [vzor]** První obrazovka kompletně: `BatteryActivity` → `BatteryScreen` +
       `BatteryViewModel` (`BatteryState`, `BatteryIntent`, `BatteryEffect`) + use case + test VM.
       **Tohle je šablona pro všechny další.**
