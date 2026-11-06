@@ -10,6 +10,7 @@ import androidx.fragment.app.Fragment
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.ActivityRegistry.Companion.instance
+import lu.fisch.canze.ui.navigation.ScreenIntents
 
 class CustomFragment : Fragment() {
     // own reference to the inflated layout (the Java field "view" hid Fragment.getView())
@@ -58,7 +59,7 @@ class CustomFragment : Fragment() {
                     return
                 }
                 MainActivity.getInstance().leaveBluetoothOn = true
-                val intent = Intent(MainActivity.getInstance(), activityClass)
+                val intent = ScreenIntents.forActivity(MainActivity.getInstance(), activityClass)
                 this@CustomFragment.startActivityForResult(intent, MainActivity.LEAVE_BLUETOOTH_ON)
             }
         })

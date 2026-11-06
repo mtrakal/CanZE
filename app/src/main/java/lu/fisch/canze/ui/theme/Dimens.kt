@@ -24,10 +24,13 @@ data class CanzeSpacing(
 /** Sizes of today's controls. */
 @Immutable
 data class CanzeDimens(
-    /** AppCompat action bar on a phone. */
+    /** AppCompat action bar on a phone: height, shadow, start of the title (after the back arrow). */
     val appBarHeight: Dp = 56.dp,
-    /** The Bluetooth state icon in the app bar. */
-    val appBarIcon: Dp = 48.dp,
+    val appBarElevation: Dp = 4.dp,
+    val appBarTitleStart: Dp = 72.dp,
+    /** The Bluetooth state icon in the app bar (`animated_menu_item`: 24dp wide, 16dp padding). */
+    val appBarIconSize: Dp = 24.dp,
+    val appBarIconPadding: Dp = 16.dp,
     /** `Widget.AppCompat.Button`: minimum height and width. */
     val buttonMinHeight: Dp = 48.dp,
     val buttonMinWidth: Dp = 88.dp,

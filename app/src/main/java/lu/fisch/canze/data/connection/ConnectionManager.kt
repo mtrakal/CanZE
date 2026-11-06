@@ -15,6 +15,7 @@ import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.messages.UserMessages
 import lu.fisch.canze.interfaces.BluetoothEvent
+import java.security.InvalidParameterException
 
 /**
  * Connects and disconnects the current [Device]: classic Bluetooth dongles through the
@@ -86,6 +87,27 @@ class ConnectionManager(
 
         logger.d("ConnectionManager.disconnect > BT disconnect")
         bluetooth.disconnect()
+    }
+
+    /**
+     * Connects a dongle that is not connected (a screen opens): a direct dongle on a background
+     * thread, a classic Bluetooth one to the last address. As `CanzeActivity.onCreate`.
+     */
+    fun ensureConnected() {
+        val current = device() ?: return
+        if (current.isConnected) return
+        logger.d("ConnectionManager.ensureConnected: restarting connection")
+        background(Runnable {
+            try {
+                if (!current.usesBluetoothManager()) {
+                    if (!current.connect()) messages.show(UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS))
+                } else {
+                    bluetooth.reconnect()
+                }
+            } catch (e: InvalidParameterException) {
+                messages.show(UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS))
+            }
+        })
     }
 
     /** Disconnects without clearing the polled fields and connects again. */

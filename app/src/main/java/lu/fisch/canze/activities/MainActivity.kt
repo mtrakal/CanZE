@@ -92,6 +92,7 @@ import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.settings.SettingsRepository
+import lu.fisch.canze.ui.navigation.ScreenIntents
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 import lu.fisch.canze.ui.AppSectionsPagerAdapter
@@ -671,7 +672,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
             if (a != null) {
                 try {
                     // get it's class and start it
-                    val intent = Intent(this, a.classOf)
+                    val intent = ScreenIntents.forActivity(this, a.classOf)
                     leaveBluetoothOn = true
                     this.startActivityForResult(intent, LEAVE_BLUETOOTH_ON)
                     // do NOT finish this activity so the main stack is intact
@@ -815,6 +816,44 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
     }
 
 
+    /**
+     * The Bluetooth icon in the app bar was tapped (any screen): toggle a USB / WiFi / BLE dongle,
+     * reconnect a classic Bluetooth one. Runs on a background thread.
+     */
+    fun onBluetoothIconClick() {
+        Thread {
+            // Ensure device is initialized
+            if (device == null) {
+                debug("MainActivity: Device is null, loading settings first")
+                loadSettings()
+            }
+
+            // USB / WiFi: toggle the connection
+            val directDevice = device
+            if (directDevice != null && !directDevice.usesBluetoothManager()) {
+                if (directDevice.isConnected) {
+                    debug("MainActivity: direct device is connected, disconnecting...")
+                    toast("Disconnecting...")
+                    connectionManager.disconnect(reset = false) // This will call disconnect via event
+                } else {
+                    debug("MainActivity: direct device is disconnected, connecting...")
+                    toast(getStringSingle(string.toast_Reconnecting))
+                    connectionManager.disconnect(reset = false) // Stop any previous state
+
+                    // a successful connect fires onAfterConnect, which starts the poller
+                    if (!directDevice.connect()) {
+                        toast(string.message_CantConnect)
+                    }
+                }
+            } else {
+                // Bluetooth - use original behavior (reconnect)
+                toast(getStringSingle(string.toast_Reconnecting))
+                connectionManager.disconnect(reset = false) // do NOT clear the activity queue
+                connectionManager.connect() // no need to reload settings
+            }
+        }.start()
+    }
+
     fun setBluetoothMenuItem(menu: Menu?) {
         if (menu == null) return
         bluetoothMenutItem = menu.findItem(R.id.action_bluetooth)
@@ -822,41 +861,7 @@ class MainActivity : AppCompatActivity(), FieldListener /*, android.support.v7.a
         // get access to the image view
         val imageView = bluetoothMenutItem?.actionView?.findViewById<ImageView>(R.id.animated_menu_item_action) ?: return
         // define an action
-        imageView.setOnClickListener(View.OnClickListener { v: View? ->
-            (Thread(object : Runnable {
-                override fun run() {
-                    // Ensure device is initialized
-                    if (device == null) {
-                        debug("MainActivity: Device is null, loading settings first")
-                        loadSettings()
-                    }
-
-                    // USB / WiFi: toggle the connection
-                    val directDevice = device
-                    if (directDevice != null && !directDevice.usesBluetoothManager()) {
-                        if (directDevice.isConnected) {
-                            debug("MainActivity: direct device is connected, disconnecting...")
-                            toast("Disconnecting...")
-                            connectionManager.disconnect(reset = false) // This will call disconnect via event
-                        } else {
-                            debug("MainActivity: direct device is disconnected, connecting...")
-                            toast(getStringSingle(string.toast_Reconnecting))
-                            connectionManager.disconnect(reset = false) // Stop any previous state
-
-                            // a successful connect fires onAfterConnect, which starts the poller
-                            if (!directDevice.connect()) {
-                                toast(string.message_CantConnect)
-                            }
-                        }
-                    } else {
-                        // Bluetooth - use original behavior (reconnect)
-                        toast(getStringSingle(string.toast_Reconnecting))
-                        connectionManager.disconnect(reset = false) // do NOT clear the activity queue
-                        connectionManager.connect() // no need to reload settings
-                    }
-                }
-            })).start()
-        })
+        imageView.setOnClickListener(View.OnClickListener { v: View? -> onBluetoothIconClick() })
     }
 
     private fun ConnectionState.toBluetoothIconState(): Int = when (this) {

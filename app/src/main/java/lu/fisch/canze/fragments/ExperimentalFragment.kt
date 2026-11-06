@@ -35,6 +35,7 @@ import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.activities.ResearchActivity
 import lu.fisch.canze.activities.TwingoTestActivity
 import lu.fisch.canze.activities.TwizyTestActivity
+import lu.fisch.canze.ui.navigation.ScreenIntents
 
 
 /**
@@ -69,7 +70,7 @@ class ExperimentalFragment : Fragment() {
                     return
                 }
                 MainActivity.getInstance().leaveBluetoothOn = true
-                val intent = Intent(MainActivity.getInstance(), activityClass)
+                val intent = ScreenIntents.forActivity(MainActivity.getInstance(), activityClass)
                 this@ExperimentalFragment.startActivityForResult(intent, MainActivity.LEAVE_BLUETOOTH_ON)
             }
         })

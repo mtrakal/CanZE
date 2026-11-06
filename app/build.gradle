@@ -2,6 +2,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.roborazzi)
+    alias(libs.plugins.kotlin.serialization)
 }
 apply plugin: 'com.android.application'
 //apply plugin: 'com.google.gms.google-services'
@@ -96,6 +97,12 @@ dependencies {
     implementation libs.compose.material3
     implementation libs.compose.ui.tooling.preview
     implementation libs.androidx.activity.compose
+    implementation libs.androidx.navigation3.runtime
+    implementation libs.androidx.navigation3.ui
+    implementation libs.androidx.lifecycle.viewmodel.compose
+    implementation libs.androidx.lifecycle.viewmodel.navigation3
+    implementation libs.androidx.lifecycle.runtime.compose
+    implementation libs.kotlinx.serialization.core
     debugImplementation libs.compose.ui.tooling
     debugImplementation libs.compose.ui.test.manifest
     testImplementation platform(libs.compose.bom)

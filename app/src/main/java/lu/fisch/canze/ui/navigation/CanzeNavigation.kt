@@ -1,0 +1,48 @@
+package lu.fisch.canze.ui.navigation
+
+import androidx.compose.runtime.Composable
+import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
+import androidx.navigation3.ui.NavDisplay
+import lu.fisch.canze.ui.components.ConnectionScaffold
+import lu.fisch.canze.ui.theme.TokenSheet
+
+/**
+ * The Navigation 3 host of [lu.fisch.canze.ui.ComposeMainActivity]. The back stack survives
+ * rotation and process death; each entry has its own saved state and ViewModels.
+ *
+ * [canNavigate] blocks back navigation while driving in safe mode (as the old screens do);
+ * [onExit] runs when back is pressed on the first screen.
+ */
+@Composable
+fun CanzeNavigation(start: Screen, canNavigate: () -> Boolean, onExit: () -> Unit, onBluetoothClick: () -> Unit) {
+    val backStack = rememberNavBackStack(start)
+    val back: () -> Unit = {
+        if (canNavigate()) {
+            if (backStack.size > 1) backStack.removeLastOrNull() else onExit()
+        }
+    }
+    NavDisplay(
+        backStack = backStack,
+        onBack = back,
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = { key ->
+            NavEntry(key) {
+                ScreenContent(key as Screen, onBack = back, onBluetoothClick = onBluetoothClick)
+            }
+        },
+    )
+}
+
+/** The composable of each [Screen]. */
+@Composable
+private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
+    when (screen) {
+        Screen.ThemeTokens -> ConnectionScaffold(screen.title, onBack, onBluetoothClick) { TokenSheet() }
+    }
+}

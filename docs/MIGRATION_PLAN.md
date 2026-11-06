@@ -233,12 +233,25 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
     Každá převedená obrazovka má screenshot test (světlý + tmavý) a porovná se s XML obrázkem.
     Nahrát: `./gradlew :app:recordRoborazziFdroidDebug`. (`android preview render` nejde – umí jen
     variantu `debug`, projekt má flavory.)
-- [ ] **4.1 [vzor]** Kostra: Compose do buildu (BOM, `kotlin.plugin.compose`), téma z 4.0,
+- [x] **4.1 [vzor]** Kostra: Compose do buildu (BOM, `kotlin.plugin.compose`), téma z 4.0,
       `ComposeMainActivity` s Navigation 3 hostem (skill `navigation-3`), `CanzeActivity`-ekvivalent
       jako `ConnectionScaffold` (top bar s BT ikonou). Navigace zůstává jako dnes (záložky Hlavní /
       Technické / Experimentální / Vlastní). Na šířku a na tabletu se obrazovky musí chovat aspoň jako
       dnes (stav přežije otočení a změnu velikosti okna); nové rozvržení pro tablety a ChromeOS je
       součástí redesignu (fáze 7).
+      **Hotovo:** Navigation 3 1.2.1 + kotlinx-serialization (klíče `@Serializable`),
+      lifecycle-viewmodel-navigation3 (ViewModel na položku back stacku). `ui/ComposeMainActivity`
+      (téma `AppTheme.NoActionBar`) se zatím spouští ze starého menu pro jednu obrazovku
+      (`ComposeMainActivity.intent(ctx, screen)`) a back z první obrazovky ji zavře; spojení řídí jako
+      `CanzeActivity` (`ConnectionManager.ensureConnected()` při otevření, odpojení v `onPause`, pokud
+      nejde o back / background mode / Android Auto, znovu připojení v `onResume`, back blokovaný
+      v bezpečném režimu). `ui/navigation`: `Screen` (klíče + titulek), `Screens.byActivity`
+      (převedená Activity → obrazovka), `ScreenIntents.forActivity` – používají ho všechna místa,
+      která spouštějí obrazovku (záložky, vlastní tlačítka, úvodní obrazovka), takže převod obrazovky
+      = záznam v `Screens.byActivity` + větev v `ScreenContent`. `ui/components/ConnectionScaffold`
+      = app bar 1:1 (šipka zpět, titulek od 72dp, BT ikona se stavem z `ConnectionManager.state`,
+      animace při připojování, klik = `MainActivity.onBluetoothIconClick()`). Screenshot test proti
+      app baru `BatteryActivity`.
 - [ ] **4.2 [vzor]** `AndroidView` wrapper pro stávající `WidgetView` (Tacho, Plotter, …), aby šly
       obrazovky migrovat dřív, než se widgety přepíšou.
 - [ ] **4.3 [vzor]** První obrazovka kompletně: `BatteryActivity` → `BatteryScreen` +

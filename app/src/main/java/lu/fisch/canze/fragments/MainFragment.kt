@@ -47,6 +47,7 @@ import lu.fisch.canze.activities.DrivingActivity
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.activities.SpeedcontrolActivity
 import lu.fisch.canze.activities.SummaryActivity
+import lu.fisch.canze.ui.navigation.ScreenIntents
 
 class MainFragment : Fragment() {
     override fun onCreateView(
@@ -95,7 +96,7 @@ class MainFragment : Fragment() {
                     return
                 }
                 MainActivity.getInstance().leaveBluetoothOn = true
-                val intent = Intent(MainActivity.getInstance(), activityClass)
+                val intent = ScreenIntents.forActivity(MainActivity.getInstance(), activityClass)
                 this@MainFragment.startActivityForResult(intent, MainActivity.LEAVE_BLUETOOTH_ON)
             }
         })

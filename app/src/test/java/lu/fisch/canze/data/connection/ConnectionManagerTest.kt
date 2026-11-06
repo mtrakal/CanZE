@@ -57,6 +57,10 @@ class ConnectionManagerTest {
             calls += "connect $address secure=$secure"
         }
 
+        override fun reconnect() {
+            calls += "reconnect"
+        }
+
         override fun disconnect() {
             calls += "disconnect"
         }
@@ -173,5 +177,25 @@ class ConnectionManagerTest {
         events.onAfterConnect(null)
         manager.reportDisconnected()
         assertEquals(ConnectionState.DISCONNECTED, manager.state.value)
+    }
+
+    @Test
+    fun ensureConnected_reconnectsADisconnectedDongle() {
+        manager(FakeDevice(direct = false)).ensureConnected()
+        background.single().run()
+        assertEquals(listOf("reconnect"), link.calls)
+
+        background.clear()
+        val direct = FakeDevice(direct = true, connects = false)
+        manager(direct).ensureConnected()
+        background.single().run()
+        assertEquals(listOf("connect"), direct.calls)
+        assertEquals(listOf(UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS)), messages.messages)
+    }
+
+    @Test
+    fun ensureConnected_withoutDevice_doesNothing() {
+        manager(null).ensureConnected()
+        assertTrue(background.isEmpty())
     }
 }
