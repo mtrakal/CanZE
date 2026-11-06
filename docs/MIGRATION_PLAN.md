@@ -101,7 +101,33 @@ data/          Repository (ObdRepository, SettingsRepository, …)
 
 ## Fáze 4 – Compose + Single Activity + MVI
 
-- [ ] **4.1 [vzor]** Compose do buildu (BOM, `kotlin.plugin.compose`), Material 3 téma
+Obrazovky se do Compose rovnou přepisují v novém designu (úloha 4.0), ne 1:1 podle starých
+layoutů – jinak by se každá obrazovka přepisovala dvakrát.
+
+- [ ] **4.0 [vzor] Redesign – návrh** (před 4.1, výstup je dokument + Compose téma, žádné obrazovky):
+  - Inspirace: [zoeweb](https://github.com/pjpetrov/zoeweb) (webový klon CanZE nad stejnými
+    `assets/*/*.csv`): celoobrazovkový „HUD“ dashboard – velký budík rychlosti, výkon jako barevná
+    aura (modrá = odběr, zelená = rekuperace), kW pod rychlostí, živé hodnoty kolem; baterie s heatmapou
+    96 článků a teplot modulů; živý graf nabíjení; graf výkonu a rychlosti u spotřeby.
+  - Do auta: velké čitelné hodnoty, landscape, tmavé téma jako výchozí, „keep awake“, otočení o 180°
+    pro držák vzhůru nohama.
+  - Navigace: domovská obrazovka s dlaždicemi skupin (Jízda, Baterie, Nabíjení, Dojezd, Klima,
+    Pneumatiky, Diagnostika/DTC, Expert/All data) místo dnešních záložek s desítkami tlačítek.
+  - Komponenty: karta hodnoty (název, hodnota, jednotka, stav „–“ bez dat), budík, heatmapa, živý graf
+    – jako znovupoužitelné Compose komponenty (náhrada `widgets/` + `lu.fisch.awt`, viz 4.8).
+  - Android Auto: stejné skupiny a pořadí hodnot jako dashboard v telefonu (zdroj pravdy = doménový
+    model, ne `Sid`).
+  - Adaptivní UI od začátku (skill `adaptive`): telefon na výšku i na šířku (v držáku v autě), tablet,
+    skládací telefony, ChromeOS / notebook (okno libovolné velikosti, myš, klávesnice, zkratky).
+    Rozvržení podle velikosti okna (window size classes), ne podle typu zařízení; navigace lišta dole
+    ↔ navigation rail ↔ boční panel; víc panelů vedle sebe na širokém okně (Navigation 3 scenes,
+    např. seznam skupin + detail); dashboard přeskládá karty podle šířky. Stav se nesmí ztratit při
+    otočení, změně velikosti okna ani rozložení skládačky.
+  - Mimo rozsah: zápisy do aut (servisní procedury, zálohy kódování ze zoeweb) – CanZE zůstává jen
+    pro čtení, dokud k tomu nebude samostatné rozhodnutí.
+- [ ] **4.1 [vzor]** Adaptivní kostra podle 4.0 (lišta/rail/panel podle šířky okna, víc panelů na
+      širokém okně) – součást `ComposeMainActivity` níže, každá další obrazovka ji jen používá.
+      Compose do buildu (BOM, `kotlin.plugin.compose`), Material 3 téma
       z `res/values/colors`, `ComposeMainActivity` s Navigation 3 hostem (skill `navigation-3`),
       `CanzeActivity`-ekvivalent jako `ConnectionScaffold` (top bar s BT ikonou).
 - [ ] **4.2 [vzor]** `AndroidView` wrapper pro stávající `WidgetView` (Tacho, Plotter, …), aby šly
@@ -128,6 +154,32 @@ data/          Repository (ObdRepository, SettingsRepository, …)
 - [ ] **5.1** Smazat staré Activity, layouty, `ActivityRegistry`, manifest položky.
 - [ ] **5.2** Zbývající Java → Kotlin (`MainActivity` zmizí).
 - [ ] **5.3** Lint, R8 (skill `r8-analyzer`), edge-to-edge kontrola (skill `edge-to-edge`).
+
+## Fáze 6 – více vozidel (až po fázi 5: aplikace je v Kotlinu, Compose a s doménovou vrstvou)
+
+Dnešní stav: vozidla jsou datové sady v `assets/<auto>/` (`ZOE`, `ZOE_Ph2`, `Twingo_3_Ph2`, `Twizy`) –
+ECU, rámce, pole (dotaz, bity, měřítko). Komunikace (ELM327, transporty, 11/29 bit CAN, dekódování) je
+obecná a pro další auta stačí. Renault-specifické jsou `classes/Sid.java` (118 natvrdo zadaných SID
+polí ZOE, používají je obrazovky i Android Auto) a obrazovky (geometrie ZOE: 96 článků, ECU LBC/EVC/BCB).
+Hlavní překážka nejsou kód, ale data (které DID/rámce) a testování (potřeba auta nebo logů od majitele).
+
+- [ ] **6.1 [vzor]** Obecný doménový model vozidla: SoC (uživatelské/reálné), SOH, dojezd, rychlost,
+      výkon, teploty, napětí/teploty článků, nabíjení, 12 V. Obrazovky a Android Auto pracují jen s ním.
+- [ ] **6.2 [vzor]** `VehicleProfile`: pro každé auto říká, jak získat hodnoty doménového modelu (CSV
+      definice + případné přepočty) a jaké schopnosti auto má (`capabilities`: např. heatmapa článků
+      jen když profil zná jejich napětí). `Sid.java` se rozpadne do profilů `ZoePh1`, `ZoePh2`, `Twingo3`,
+      `Twizy`. Obrazovky se zobrazují podle schopností profilu.
+- [ ] **6.3** Automatická detekce modelu po připojení dotazem na „podpisové“ ECU (jako zoeweb), ruční
+      volba v nastavení zůstane jako přebití.
+- [ ] **6.4** Další Renault/Dacia na podobné elektronice (Kangoo Z.E., Fluence Z.E.): definice z
+      DDT4ALL (zdroj původních CanZE CSV). Odhad: dny na auto + test.
+- [ ] **6.5** Nové Renaulty (Mégane E-Tech, R5, Scénic E-Tech, Dacia Spring): nová platforma a DID,
+      bezpečnostní brána (SGW) na OBD – nejdřív ověřit, co dovolí číst (ZOE Ph2 ji už „šťouchá“,
+      `pokeSecureGateway`). Odhad: týdny, bez přístupu k autu/logům naslepo.
+- [ ] **6.6** Jiné značky (Hyundai/Kia, VW ID, MG…): vlastní profil + datová sada na značku; zdroje dat
+      komunitní (OVMS, EVNotify, profily Car Scanneru) v jiných formátech → převodník do CSV formátu CanZE.
+      Odhad: týdny až měsíce na značku.
+- Testování nových aut: ELM testing (diagnostika donglu) + debug log v `Download/CanZE` od majitelů.
 
 ## Samostatné featury (kdykoli po fázi 2)
 
