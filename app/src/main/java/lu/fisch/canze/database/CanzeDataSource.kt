@@ -31,6 +31,7 @@ import kotlin.String
 import kotlin.Throws
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.classes.TimePoint
+import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.FieldListener
 
 class CanzeDataSource private constructor(context: Context?) : FieldListener {
@@ -59,7 +60,7 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
 
     fun insert(field: Field) {
         if (!java.lang.Double.isNaN(field.getValue())) {
-            //MainActivity.debug("CanzeDataSource: inserting "+field.getValue()+" for "+field.getSID());
+            //AppLog.d("CanzeDataSource: inserting "+field.getValue()+" for "+field.getSID());
             val values = ContentValues()
             values.put("sid", field.sID)
             //values.put("moment", Calendar.getInstance().getTimeInMillis());
@@ -122,11 +123,11 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
 
         try {
             val c = database!!.rawQuery("SELECT * FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null)
-            //MainActivity.debug("CanzeDataSource: getting last for "+sid);
+            //AppLog.d("CanzeDataSource: getting last for "+sid);
             c.moveToFirst()
             if (!c.isAfterLast) {
                 data = c.getDouble(c.getColumnIndexOrThrow("value"))
-                //MainActivity.debug("CanzeDataSource: got value "+data);
+                //AppLog.d("CanzeDataSource: got value "+data);
             }
             // make sure to close the cursor
             c.close()
@@ -142,11 +143,11 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
 
         try {
             val c = database!!.rawQuery("SELECT * FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null)
-            //MainActivity.debug("CanzeDataSource: getting last for "+sid);
+            //AppLog.d("CanzeDataSource: getting last for "+sid);
             c.moveToFirst()
             if (!c.isAfterLast) {
                 data = c.getLong(c.getColumnIndexOrThrow("moment"))
-                //MainActivity.debug("CanzeDataSource: got value "+data);
+                //AppLog.d("CanzeDataSource: got value "+data);
             }
             // make sure to close the cursor
             c.close()
@@ -162,11 +163,11 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
 
         try {
             val c = database!!.rawQuery("SELECT MAX(value) FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null)
-            //MainActivity.debug("CanzeDataSource: getting last for "+sid);
+            //AppLog.d("CanzeDataSource: getting last for "+sid);
             c.moveToFirst()
             if (!c.isAfterLast) {
                 data = c.getDouble(0)
-                //MainActivity.debug("CanzeDataSource: got value "+data);
+                //AppLog.d("CanzeDataSource: got value "+data);
             }
             // make sure to close the cursor
             c.close()
@@ -182,11 +183,11 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
 
         try {
             val c = database!!.rawQuery("SELECT MIN(value) FROM data WHERE sid='" + sid + "' ORDER BY moment DESC LIMIT 1", null)
-            //MainActivity.debug("CanzeDataSource: getting last for "+sid);
+            //AppLog.d("CanzeDataSource: getting last for "+sid);
             c.moveToFirst()
             if (!c.isAfterLast) {
                 data = c.getDouble(0)
-                //MainActivity.debug("CanzeDataSource: got value "+data);
+                //AppLog.d("CanzeDataSource: got value "+data);
             }
             // make sure to close the cursor
             c.close()
