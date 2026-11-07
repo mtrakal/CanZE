@@ -71,7 +71,7 @@
         <error line="200" column="90" source="standard:comment-wrapping" />
     </file>
     <file name="src/main/java/lu/fisch/canze/activities/SettingsActivity.kt">
-        <error line="1362" column="21" source="standard:function-naming" />
+        <error line="1357" column="21" source="standard:function-naming" />
     </file>
     <file name="src/main/java/lu/fisch/canze/activities/TiresActivity.kt">
         <error line="300" column="13" source="standard:property-naming" />

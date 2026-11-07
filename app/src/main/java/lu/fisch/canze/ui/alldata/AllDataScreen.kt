@@ -21,6 +21,7 @@ import lu.fisch.canze.domain.alldata.QueryAllDataUseCase
 import lu.fisch.canze.ui.components.CanzeButton
 import lu.fisch.canze.ui.components.CanzeSpinner
 import lu.fisch.canze.ui.components.ConnectionScaffold
+import lu.fisch.canze.ui.components.KeepPollerHalted
 import lu.fisch.canze.ui.components.LogText
 import lu.fisch.canze.ui.components.WeightedRow
 import lu.fisch.canze.ui.navigation.Screen
@@ -45,6 +46,8 @@ fun AllDataRoute(
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // as AllDataActivity: setDoRestartQueueOnResume(false)
+    KeepPollerHalted()
     ConnectionScaffold(Screen.AllData.title, onBack, onBluetoothClick, modifier) {
         AllDataScreen(state, viewModel::onIntent)
     }
