@@ -1,102 +1,106 @@
 package lu.fisch.canze.domain.charging
 
-import kotlinx.coroutines.Dispatchers
+import io.kotest.core.spec.style.ShouldSpec
+import io.kotest.matchers.collections.shouldContainAll
+import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotContainAnyOf
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.shouldBe
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.yield
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import lu.fisch.canze.classes.Sid
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.obd.FakeObdRepository
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
-import org.junit.Test
 
-class ObserveChargingTechUseCaseTest {
-    private val obd = FakeObdRepository()
-    private val resolutions = mutableListOf<Pair<String, Double>>()
+@OptIn(ExperimentalCoroutinesApi::class)
+class ObserveChargingTechUseCaseTest :
+    ShouldSpec({
+        fun useCase(obd: FakeObdRepository, car: Car, altFields: Boolean = false, resolutions: MutableList<Pair<String, Double>> = mutableListOf()) =
+            ObserveChargingTechUseCase(obd, { car }, { altFields }) { sid, resolution -> resolutions += sid to resolution }
 
-    private fun useCase(car: Car, altFields: Boolean = false) =
-        ObserveChargingTechUseCase(obd, { car }, { altFields }) { sid, resolution -> resolutions += sid to resolution }
+        context("polling") {
+            should("use the intervals of the activity") {
+                val obd = FakeObdRepository().apply { emit(emptyMap()) }
 
-    @Test
-    fun pollsAtTheIntervalsOfTheActivity() = runBlocking {
-        obd.emit(emptyMap())
+                useCase(obd, Car.ZOE_R90)().first()
 
-        useCase(Car.ZOE_R90)().first()
+                // tester init once, battery 5 s, tester awake 1.5 s, charger at the frame rate
+                obd.intervals shouldBe listOf(-2, 5_000, 1_500, 0)
+                obd.observed[0] shouldBe listOf(Sid.BcbTesterInit)
+                obd.observed[1] shouldHaveSize 12 + 24
+                obd.observed[2] shouldBe listOf(Sid.BcbTesterAwake)
+            }
 
-        // tester init once, battery 5 s, tester awake 1.5 s, charger at the frame rate
-        assertEquals(listOf(-2, 5_000, 1_500, 0), obd.intervals)
-        assertEquals(listOf(Sid.BcbTesterInit), obd.observed[0])
-        assertEquals(12 + 24, obd.observed[1].size)
-        assertEquals(listOf(Sid.BcbTesterAwake), obd.observed[2])
-    }
+            should("ask the charger fields the car has") {
+                val phaseVoltages = ObserveChargingTechUseCase.PHASE_VOLTAGES
+                val interPhase = ObserveChargingTechUseCase.INTER_PHASE_VOLTAGES
+                val evse = ObserveChargingTechUseCase.EVSE_SIDS
 
-    @Test
-    fun theChargerFieldsDependOnTheCar() {
-        val zoe = ObserveChargingTechUseCase.chargerSids(Car.ZOE_R240)
-        assertTrue(zoe.containsAll(ObserveChargingTechUseCase.PHASE_VOLTAGES + ObserveChargingTechUseCase.INTER_PHASE_VOLTAGES))
-        assertFalse(zoe.any { it in ObserveChargingTechUseCase.EVSE_SIDS })
+                val zoe = ObserveChargingTechUseCase.chargerSids(Car.ZOE_R240)
+                zoe shouldContainAll phaseVoltages + interPhase
+                zoe shouldNotContainAnyOf evse
 
-        val ph2 = ObserveChargingTechUseCase.chargerSids(Car.ZOE_PH2)
-        assertFalse(ph2.any { it in ObserveChargingTechUseCase.PHASE_VOLTAGES })
-        assertTrue(ph2.containsAll(ObserveChargingTechUseCase.INTER_PHASE_VOLTAGES + ObserveChargingTechUseCase.EVSE_SIDS))
+                val ph2 = ObserveChargingTechUseCase.chargerSids(Car.ZOE_PH2)
+                ph2 shouldNotContainAnyOf phaseVoltages
+                ph2 shouldContainAll interPhase + evse
 
-        val spring = ObserveChargingTechUseCase.chargerSids(Car.SPRING)
-        assertFalse(spring.any { it in ObserveChargingTechUseCase.PHASE_VOLTAGES + ObserveChargingTechUseCase.INTER_PHASE_VOLTAGES })
-        assertFalse(spring.any { it in ObserveChargingTechUseCase.EVSE_SIDS })
-    }
+                ObserveChargingTechUseCase.chargerSids(Car.SPRING) shouldNotContainAnyOf phaseVoltages + interPhase + evse
+            }
 
-    @Test
-    fun mapsTheValues() = runBlocking {
-        obd.emit(
-            mapOf(
-                Sid.PlugConnected to 1.0,
-                Sid.UserSoC to 80.0,
-                Sid.Preamble_CompartmentTemperatures + "296" to 21.0,
-                Sid.Preamble_BalancingBytes + "104" to 255.0,
-                Sid.Phase3CurrentRMS to 15.5,
-                Sid.InterPhaseVoltage31 to 400.0,
-            ),
-        )
+            should("not read the BCB version without alt fields") {
+                val obd = FakeObdRepository().apply { emit(emptyMap()) }
 
-        val values = useCase(Car.ZOE_R90)().first()
+                useCase(obd, Car.ZOE_Q210)().first()
 
-        assertEquals(1.0, values.plugConnected!!, 0.0)
-        assertEquals(80.0, values.userSoc!!, 0.0)
-        assertEquals(21.0, values.compartmentTemperatures[11]!!, 0.0)
-        assertEquals(255.0, values.balancingBytes[11]!!, 0.0)
-        assertEquals(15.5, values.phaseCurrents[2]!!, 0.0)
-        assertEquals(400.0, values.interPhaseVoltages[2]!!, 0.0)
-        assertNull("not sent", values.realSoc)
-        assertNull("not polled on this car", values.evse.status)
-    }
+                obd.observed.flatten() shouldNotContainAnyOf listOf(Sid.BcbVersion)
+            }
+        }
 
-    @Test
-    fun theBcbVersionSetsThePilotResolution_inAltFieldsModeOnly() = runBlocking {
-        obd.emit(mapOf(Sid.BcbVersion to 0x0700.toDouble()))
-        val values = useCase(Car.ZOE_Q210, altFields = true)()
-        val job = launch(Dispatchers.Unconfined) { values.collect { } }
+        should("map the values") {
+            val obd = FakeObdRepository().apply {
+                emit(
+                    mapOf(
+                        Sid.PlugConnected to 1.0,
+                        Sid.UserSoC to 80.0,
+                        Sid.Preamble_CompartmentTemperatures + "296" to 21.0,
+                        Sid.Preamble_BalancingBytes + "104" to 255.0,
+                        Sid.Phase3CurrentRMS to 15.5,
+                        Sid.InterPhaseVoltage31 to 400.0,
+                    ),
+                )
+            }
 
-        // the current value at the start is no update
-        assertEquals(emptyList<Pair<String, Double>>(), resolutions)
-        obd.emit(mapOf(Sid.BcbVersion to 0x0700.toDouble()))
-        yield()
-        obd.emit(mapOf(Sid.BcbVersion to 0x0900.toDouble()))
-        yield()
-        job.cancel()
+            val values = useCase(obd, Car.ZOE_R90)().first()
 
-        assertEquals(listOf(Sid.ACPilotDutyCycle to 1.0, Sid.ACPilotDutyCycle to 0.5), resolutions)
-    }
+            values.plugConnected shouldBe 1.0
+            values.userSoc shouldBe 80.0
+            values.compartmentTemperatures[11] shouldBe 21.0
+            values.balancingBytes[11] shouldBe 255.0
+            values.phaseCurrents[2] shouldBe 15.5
+            values.interPhaseVoltages[2] shouldBe 400.0
+            // not sent, not polled on this car
+            values.realSoc.shouldBeNull()
+            values.evse.status.shouldBeNull()
+        }
 
-    @Test
-    fun withoutAltFieldsTheBcbVersionIsNotRead() = runBlocking {
-        obd.emit(emptyMap())
+        should("set the pilot resolution from BCB version updates in alt fields mode") {
+            runTest {
+                val obd = FakeObdRepository().apply { emit(mapOf(Sid.BcbVersion to 0x0700.toDouble())) }
+                val resolutions = mutableListOf<Pair<String, Double>>()
+                val job = launch(UnconfinedTestDispatcher(testScheduler)) {
+                    useCase(obd, Car.ZOE_Q210, altFields = true, resolutions)().collect { }
+                }
 
-        useCase(Car.ZOE_Q210)().first()
+                // the current value at the start is no update
+                resolutions shouldBe emptyList()
+                obd.emit(mapOf(Sid.BcbVersion to 0x0700.toDouble()))
+                obd.emit(mapOf(Sid.BcbVersion to 0x0900.toDouble()))
+                job.cancel()
 
-        assertFalse(obd.observed.any { Sid.BcbVersion in it })
-    }
-}
+                resolutions shouldBe listOf(Sid.ACPilotDutyCycle to 1.0, Sid.ACPilotDutyCycle to 0.5)
+            }
+        }
+    })

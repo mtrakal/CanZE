@@ -34,7 +34,7 @@ class ObserveChargingTechUseCase(
                 .drop(1)
                 .onEach { values ->
                     val version = values[Sid.BcbVersion] ?: return@onEach
-                    setFieldResolution(Sid.ACPilotDutyCycle, if (version.toInt() < 0x0800) 1.0 else 0.5)
+                    setFieldResolution(Sid.ACPilotDutyCycle, if (version.toInt() < BCB_FINE_PILOT_VERSION) 1.0 else PILOT_FINE_RESOLUTION)
                 }
                 .map { }
                 .onStart { emit(Unit) }
@@ -51,6 +51,10 @@ class ObserveChargingTechUseCase(
     }
 
     companion object {
+        /** From this BCB version on the pilot duty cycle has half steps. */
+        const val BCB_FINE_PILOT_VERSION = 0x0800
+        const val PILOT_FINE_RESOLUTION = 0.5
+
         /** `Device.INTERVAL_ONCE`: poll once, then drop the field. */
         const val INTERVAL_ONCE = -2
         const val INTERVAL_SLOW = 5_000

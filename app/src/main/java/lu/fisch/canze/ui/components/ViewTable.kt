@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.Measurable
+import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
@@ -17,6 +18,8 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /**
  * One `TextView` in a `TableRow` (see [ViewTable]).
@@ -45,11 +48,7 @@ data class TableCell(
 
 /** A `TableRow`: its cells, its `layout_weight` (share of the free table height) and `layout_marginTop`. */
 @Immutable
-data class TableRowSpec(
-    val cells: List<TableCell>,
-    val weight: Float = 0f,
-    val marginTop: Dp? = null,
-)
+data class TableRowSpec(val cells: List<TableCell>, val weight: Float = 0f, val marginTop: Dp? = null)
 
 /**
  * `TableLayout` of `TableRow`s of `TextView`s, measured as the View classes do:
@@ -77,103 +76,101 @@ fun ViewTable(rows: List<TableRowSpec>, modifier: Modifier = Modifier, stretchAl
         },
         modifier = modifier,
     ) { measurables, constraints ->
-        val tableWidth = constraints.maxWidth
-        val columnCount = rows.maxOfOrNull { it.cells.size } ?: 0
-        val cellMeasurables = ArrayList<List<Measurable>>(rows.size)
-        var index = 0
-        for (row in rows) {
-            cellMeasurables += measurables.subList(index, index + row.cells.size)
-            index += row.cells.size
-        }
+        TableMeasure(this, rows, measurables, stretchAllColumns).measure(constraints)
+    }
+}
 
-        // 1. column widths from the content
-        val columnWidths = IntArray(columnCount)
+/** The measuring of [ViewTable], step by step. */
+private class TableMeasure(
+    private val scope: MeasureScope,
+    private val rows: List<TableRowSpec>,
+    measurables: List<Measurable>,
+    private val stretchAllColumns: Boolean,
+) {
+    private val cells: List<List<Measurable>> = rows.runningFold(0) { start, row -> start + row.cells.size }
+        .zipWithNext { from, to -> measurables.subList(from, to) }
+
+    fun measure(constraints: Constraints) = with(scope) {
+        val tableWidth = constraints.maxWidth
+        val cellWidths = rows.map { weighted(it.cells.map { cell -> cell.weight }, tableWidth, columnWidths(tableWidth)) }
+        val rowHeights = rowHeights(cellWidths)
+        val margins = rows.map { it.marginTop?.roundToPx() ?: 0 }
+        val contentHeight = rowHeights.sum() + margins.sum()
+        val hasRowWeights = rows.any { it.weight > 0f }
+        val tableHeight = if (hasRowWeights && constraints.hasBoundedHeight) constraints.maxHeight else contentHeight
+        val heights = weighted(rows.map { it.weight }, tableHeight - margins.sum(), rowHeights)
+        val placeables = rows.mapIndexed { r, row ->
+            row.cells.mapIndexed { c, cell ->
+                val width = cellWidths[r][c]
+                val height = if (cell.fillHeight) heights[r] else minOf(cells[r][c].maxIntrinsicHeight(width), heights[r])
+                cells[r][c].measure(Constraints.fixed(width, height))
+            }
+        }
+        layout(tableWidth, constraints.constrainHeight(tableHeight)) {
+            var y = 0
+            placeables.forEachIndexed { r, row ->
+                y += margins[r]
+                var x = 0
+                for (placeable in row) {
+                    placeable.place(x, y)
+                    x += placeable.width
+                }
+                y += heights[r]
+            }
+        }
+    }
+
+    /** Steps 1 and 2: the widest cell of each column, stretched if asked. */
+    private fun columnWidths(tableWidth: Int): List<Int> = with(scope) {
+        val columnCount = rows.maxOfOrNull { it.cells.size } ?: 0
+        val widths = IntArray(columnCount)
         rows.forEachIndexed { r, row ->
             row.cells.forEachIndexed { c, cell ->
                 val margins = 2 * (cell.margin?.roundToPx() ?: 0)
                 val width = when {
                     cell.zeroWidth -> margins
                     cell.width != null -> cell.width.roundToPx() + margins
-                    else -> cellMeasurables[r][c].maxIntrinsicWidth(Constraints.Infinity)
+                    else -> cells[r][c].maxIntrinsicWidth(Constraints.Infinity)
                 }
-                if (width > columnWidths[c]) columnWidths[c] = width
+                widths[c] = maxOf(widths[c], width)
             }
         }
-
-        // 2. stretchColumns="*"
-        val totalColumns = columnWidths.sum()
-        if (stretchAllColumns && columnCount > 0 && totalColumns < tableWidth) {
-            val extra = (tableWidth - totalColumns) / columnCount
-            for (c in 0 until columnCount) columnWidths[c] += extra
+        val total = widths.sum()
+        if (stretchAllColumns && columnCount > 0 && total < tableWidth) {
+            val extra = (tableWidth - total) / columnCount
+            for (c in widths.indices) widths[c] += extra
         }
+        widths.toList()
+    }
 
-        // 3. cell widths: the column width plus the weight share of the rest of the row
-        val cellWidths = rows.map { row ->
-            val widths = IntArray(row.cells.size) { columnWidths[it] }
-            var remaining = tableWidth - widths.sum()
-            var weightSum = row.cells.sumOf { it.weight.toDouble() }.toFloat()
-            if (weightSum > 0f && remaining != 0) {
-                row.cells.forEachIndexed { c, cell ->
-                    if (cell.weight > 0f) {
-                        val share = (cell.weight * remaining / weightSum).toInt()
-                        remaining -= share
-                        weightSum -= cell.weight
-                        widths[c] = (widths[c] + share).coerceAtLeast(0)
-                    }
-                }
-            }
-            widths
-        }
+    /** Step 4: the highest cell of each row at its width. */
+    private fun rowHeights(cellWidths: List<List<Int>>): List<Int> = cells.mapIndexed { r, row ->
+        row.indices.maxOfOrNull { c -> row[c].maxIntrinsicHeight(cellWidths[r][c]) } ?: 0
+    }
 
-        // 4. row heights
-        val rowMargins = rows.map { it.marginTop?.roundToPx() ?: 0 }
-        val rowHeights = IntArray(rows.size) { r ->
-            cellMeasurables[r].indices.maxOfOrNull { c -> cellMeasurables[r][c].maxIntrinsicHeight(cellWidths[r][c]) } ?: 0
-        }
-        val contentHeight = rowHeights.sum() + rowMargins.sum()
-        var rowWeightSum = rows.sumOf { it.weight.toDouble() }.toFloat()
-        val tableHeight = if (rowWeightSum > 0f && constraints.hasBoundedHeight) constraints.maxHeight else contentHeight
-        var remainingHeight = tableHeight - contentHeight
-        if (rowWeightSum > 0f && remainingHeight != 0) {
-            rows.forEachIndexed { r, row ->
-                if (row.weight > 0f) {
-                    val share = (row.weight * remainingHeight / rowWeightSum).toInt()
-                    remainingHeight -= share
-                    rowWeightSum -= row.weight
-                    rowHeights[r] = (rowHeights[r] + share).coerceAtLeast(0)
-                }
+    /**
+     * `LinearLayout` weights: each item starts at its [sizes] entry, the rest of [total] (negative
+     * when too small) goes to the items by [weights], rounded down item by item as Android does.
+     */
+    private fun weighted(weights: List<Float>, total: Int, sizes: List<Int>): List<Int> {
+        val result = sizes.take(weights.size).toMutableList()
+        var remaining = total - result.sum()
+        var weightSum = weights.sum()
+        if (weightSum <= 0f || remaining == 0) return result
+        weights.forEachIndexed { i, weight ->
+            if (weight > 0f) {
+                val share = (weight * remaining / weightSum).toInt()
+                remaining -= share
+                weightSum -= weight
+                result[i] = (result[i] + share).coerceAtLeast(0)
             }
         }
-
-        val placeables = rows.mapIndexed { r, row ->
-            row.cells.mapIndexed { c, cell ->
-                val width = cellWidths[r][c]
-                val height = if (cell.fillHeight) rowHeights[r] else minOf(cellMeasurables[r][c].maxIntrinsicHeight(width), rowHeights[r])
-                cellMeasurables[r][c].measure(Constraints.fixed(width, height))
-            }
-        }
-
-        layout(tableWidth, constraints.constrainHeight(tableHeight)) {
-            var y = 0
-            placeables.forEachIndexed { r, cells ->
-                y += rowMargins[r]
-                var x = 0
-                for (placeable in cells) {
-                    placeable.place(x, y)
-                    x += placeable.width
-                }
-                y += rowHeights[r]
-            }
-        }
+        return result
     }
 }
 
 @Composable
 private fun TableCellContent(cell: TableCell) {
-    val colors = CanzeTheme.colors
-    var modifier: Modifier = Modifier
-    if (cell.margin != null) modifier = modifier.padding(cell.margin)
-    if (cell.background != null) modifier = modifier.background(cell.background)
     val style = (cell.style ?: CanzeTheme.text.body).let {
         if (cell.underline) it.copy(textDecoration = TextDecoration.Underline) else it
     }
@@ -182,7 +179,30 @@ private fun TableCellContent(cell: TableCell) {
         Alignment.TopEnd, Alignment.CenterEnd, Alignment.BottomEnd -> TextAlign.End
         else -> TextAlign.Start
     }
-    Box(modifier, contentAlignment = cell.gravity) {
-        ViewText(cell.text, style = style, color = cell.color ?: colors.textSecondary, textAlign = align)
+    Box(
+        Modifier
+            .then(if (cell.margin != null) Modifier.padding(cell.margin) else Modifier)
+            .then(if (cell.background != null) Modifier.background(cell.background) else Modifier),
+        contentAlignment = cell.gravity,
+    ) {
+        ViewText(cell.text, style = style, color = cell.color ?: CanzeTheme.colors.textSecondary, textAlign = align)
     }
+}
+
+@PreviewAll
+@Composable
+private fun ViewTablePreview() = CanzePreview {
+    ViewTable(
+        listOf(
+            TableRowSpec(listOf(TableCell("Plug Status", weight = 0.7f, zeroWidth = true), TableCell("Connected", weight = 0.3f, zeroWidth = true))),
+            TableRowSpec(listOf(TableCell("Odometer", weight = 1f), TableCell("End", weight = 1f), TableCell("Type", weight = 1f))),
+            TableRowSpec(
+                listOf(
+                    TableCell("3.912", background = CanzeTheme.colors.button, margin = CanzeTheme.spacing.tiny, gravity = Alignment.Center),
+                    TableCell("3.915", background = CanzeTheme.colors.button, margin = CanzeTheme.spacing.tiny, underline = true),
+                ),
+            ),
+        ),
+        stretchAllColumns = false,
+    )
 }

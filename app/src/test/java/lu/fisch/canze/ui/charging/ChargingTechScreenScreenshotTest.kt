@@ -29,13 +29,7 @@ class ChargingTechScreenScreenshotTest {
 
     /** The baseline: a Spring whose fields were all updated with NaN. */
     private fun baselineState(): ChargingTechState {
-        val res = app.resources
-        val lists = ChargingTechLists(
-            plugStatus = res.getStringArray(R.array.list_PlugStatus).toList(),
-            mainsCurrentType = res.getStringArray(R.array.list_MainsCurrentType).toList(),
-            supervisorState = res.getStringArray(R.array.list_SupervisorState).toList(),
-            completionStatus = res.getStringArray(R.array.list_CompletionStatus).toList(),
-        )
+        val lists = ChargingTechLists.from(app.resources, Car.SPRING)
         val nan = Double.NaN
         val values = ChargingTechValues(
             plugConnected = nan, acPilot = nan, availableChargingPower = nan, userSoc = nan, realSoc = nan, maxCharge = nan,

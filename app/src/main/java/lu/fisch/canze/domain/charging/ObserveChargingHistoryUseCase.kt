@@ -43,10 +43,7 @@ data class ChargingHistory(
  * The charging history of the current car (was `ChargingHistActivity`): ten sessions of six fields
  * and the totals, all as often as their frames come (the activity added them without interval).
  */
-class ObserveChargingHistoryUseCase(
-    private val obd: ObdRepository,
-    private val car: () -> Car,
-) {
+class ObserveChargingHistoryUseCase(private val obd: ObdRepository, private val car: () -> Car) {
     operator fun invoke(): Flow<ChargingHistory> {
         val sids = sids(car())
         val regen = regenSid(car())
@@ -71,13 +68,21 @@ class ObserveChargingHistoryUseCase(
     }
 
     companion object {
+        /** Start bit of the newest session and the field width: 24 bit odometers, 8 bit states, 16 bit SOC and duration. */
+        private const val ODOMETER_START = 240
+        private const val ODOMETER_BITS = 24
+        private const val BYTE_START = 96
+        private const val BYTE_BITS = 8
+        private const val WORD_START = 168
+        private const val WORD_BITS = 16
+
         /** Session [i] (0 = newest) sits at a lower start bit the older it is. */
-        fun odometerSid(i: Int) = Sid.Preamble_KM + (240 - i * 24)
-        fun endStatusSid(i: Int) = Sid.Preamble_END + (96 - i * 8)
-        fun typeSid(i: Int) = Sid.Preamble_TYP + (96 - i * 8)
-        fun endSocSid(i: Int) = Sid.Preamble_SOC + (168 - i * 16)
-        fun endTemperatureSid(i: Int) = Sid.Preamble_TMP + (96 - i * 8)
-        fun durationSid(i: Int) = Sid.Preamble_DUR + (168 - i * 16)
+        fun odometerSid(i: Int) = Sid.Preamble_KM + (ODOMETER_START - i * ODOMETER_BITS)
+        fun endStatusSid(i: Int) = Sid.Preamble_END + (BYTE_START - i * BYTE_BITS)
+        fun typeSid(i: Int) = Sid.Preamble_TYP + (BYTE_START - i * BYTE_BITS)
+        fun endSocSid(i: Int) = Sid.Preamble_SOC + (WORD_START - i * WORD_BITS)
+        fun endTemperatureSid(i: Int) = Sid.Preamble_TMP + (BYTE_START - i * BYTE_BITS)
+        fun durationSid(i: Int) = Sid.Preamble_DUR + (WORD_START - i * WORD_BITS)
 
         /** The regenerated energy: a ZOE phase 2 and a Spring have it in different fields, a phase 1 not at all. */
         fun regenSid(car: Car): String? = when (car) {

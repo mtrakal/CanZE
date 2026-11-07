@@ -33,11 +33,11 @@ data class ChargingTechValues(
     val balancingBytes: List<Double?> = List(COMPARTMENTS) { null },
     val mainsCurrentType: Double? = null,
     /** Phase 1, 2, 3, A. */
-    val phaseCurrents: List<Double?> = List(3) { null },
+    val phaseCurrents: List<Double?> = List(PHASES) { null },
     /** Phase 1, 2, 3, V. */
-    val phaseVoltages: List<Double?> = List(3) { null },
+    val phaseVoltages: List<Double?> = List(PHASES) { null },
     /** 1-2, 2-3, 3-1, V. */
-    val interPhaseVoltages: List<Double?> = List(3) { null },
+    val interPhaseVoltages: List<Double?> = List(PHASES) { null },
     /** W. */
     val mainsActivePower: Double? = null,
     /** Ω. */
@@ -49,6 +49,7 @@ data class ChargingTechValues(
 ) {
     companion object {
         const val COMPARTMENTS = 12
+        const val PHASES = 3
     }
 }
 

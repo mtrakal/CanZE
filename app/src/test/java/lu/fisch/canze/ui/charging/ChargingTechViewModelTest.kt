@@ -1,5 +1,7 @@
 package lu.fisch.canze.ui.charging
 
+import io.kotest.core.spec.style.ShouldSpec
+import io.kotest.matchers.shouldBe
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -14,134 +16,125 @@ import lu.fisch.canze.domain.charging.ChargingTechValues
 import lu.fisch.canze.domain.charging.EvseValues
 import lu.fisch.canze.domain.charging.ObserveChargingTechUseCase
 import lu.fisch.canze.domain.obd.FakeObdRepository
-import org.junit.After
-import org.junit.Assert.assertEquals
-import org.junit.Before
-import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class ChargingTechViewModelTest {
-    private val obd = FakeObdRepository()
-    private val lists = ChargingTechLists(
-        plugStatus = listOf("Not connected", "Connected"),
-        mainsCurrentType = listOf("Nok", "AC mono"),
-        supervisorState = listOf("Init", "Wait"),
-        completionStatus = listOf("Init", "Done"),
-        evseStatus = listOf("S0", "S1"),
-        limitReached = listOf("No", "Yes"),
-    )
-    private lateinit var locale: Locale
-
-    @Before
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-        locale = Locale.getDefault()
-        Locale.setDefault(Locale.US)
-    }
-
-    @After
-    fun tearDown() {
-        Dispatchers.resetMain()
-        Locale.setDefault(locale)
-    }
-
-    private val start = ChargingTechState(Car.ZOE_R90)
-
-    @Test
-    fun noValuesYet_asTheBaseline() {
-        // every polled field updated with NaN, as on a car that does not answer (the XML screenshot)
-        val nan = Double.NaN
-        val values = ChargingTechValues(
-            plugConnected = nan, acPilot = nan, availableChargingPower = nan, userSoc = nan, realSoc = nan, maxCharge = nan,
-            availableEnergy = nan, batteryCurrent = nan, batteryVoltage = nan, stateOfHealth = nan, hvKilometers = nan,
-            rangeEstimate = nan, compartmentTemperatures = List(12) { nan }, balancingBytes = List(12) { nan },
-            mainsCurrentType = nan, phaseCurrents = List(3) { nan }, mainsActivePower = nan, groundResistance = nan,
-            supervisorState = nan, completionStatus = nan,
+class ChargingTechViewModelTest :
+    ShouldSpec({
+        val lists = ChargingTechLists(
+            plugStatus = listOf("Not connected", "Connected"),
+            mainsCurrentType = listOf("Nok", "AC mono"),
+            supervisorState = listOf("Init", "Wait"),
+            completionStatus = listOf("Init", "Done"),
+            evseStatus = listOf("S0", "S1"),
+            limitReached = listOf("No", "Yes"),
         )
+        val start = ChargingTechState(Car.ZOE_R90)
+        val locale = Locale.getDefault()
 
-        val state = ChargingTechViewModel.next(start, values, lists)
+        beforeTest {
+            Dispatchers.setMain(UnconfinedTestDispatcher())
+            Locale.setDefault(Locale.US)
+        }
+        afterTest {
+            Dispatchers.resetMain()
+            Locale.setDefault(locale)
+        }
 
-        assertEquals("Not connected", state.plug)
-        assertEquals("NaN", state.maxPilot)
-        assertEquals("", state.availableChargingPower)
-        assertEquals("", state.userSoc)
-        assertEquals("-", state.energyToFull)
-        assertEquals("NaN", state.dcPower)
-        assertEquals("", state.current)
-        assertEquals("NaN", state.stateOfHealth)
-        assertEquals("NaN", state.range)
-        assertEquals("NaN", state.compartmentTemperatures[0])
-        assertEquals("00", state.balancing[11])
-        assertEquals("Nok", state.mainsCurrentType)
-        assertEquals("", state.phaseCurrents[2])
-        assertEquals(listOf("-", "-", "-"), state.phaseVoltages)
-        assertEquals("Init", state.supervisorState)
-        assertEquals("Init", state.completionStatus)
-    }
+        context("the texts") {
+            should("be as in the baseline when every field was updated with NaN") {
+                val nan = Double.NaN
+                val values = ChargingTechValues(
+                    plugConnected = nan, acPilot = nan, availableChargingPower = nan, userSoc = nan, realSoc = nan,
+                    maxCharge = nan, availableEnergy = nan, batteryCurrent = nan, batteryVoltage = nan,
+                    stateOfHealth = nan, hvKilometers = nan, rangeEstimate = nan,
+                    compartmentTemperatures = List(12) { nan }, balancingBytes = List(12) { nan },
+                    mainsCurrentType = nan, phaseCurrents = List(3) { nan }, mainsActivePower = nan,
+                    groundResistance = nan, supervisorState = nan, completionStatus = nan,
+                )
 
-    @Test
-    fun formatsAsTheActivity() {
-        val values = ChargingTechValues(
-            plugConnected = 1.0, acPilot = 16.4, availableChargingPower = 11.04, userSoc = 80.0, availableEnergy = 40.0,
-            batteryVoltage = 400.0, batteryCurrent = -25.0, stateOfHealth = 95.6, rangeEstimate = 250.4,
-            compartmentTemperatures = List(12) { 15.0 }, balancingBytes = List(12) { 10.0 },
-            evse = EvseValues(status = 1.0, maxPower = 50.0, powerLimitReached = 1.0),
-        )
+                val state = ChargingTechViewModel.next(start, values, lists)
 
-        val state = ChargingTechViewModel.next(start, values, lists)
+                state.plug shouldBe "Not connected"
+                state.maxPilot shouldBe "NaN"
+                state.availableChargingPower shouldBe ""
+                state.userSoc shouldBe ""
+                state.energyToFull shouldBe "-"
+                state.dcPower shouldBe "NaN"
+                state.current shouldBe ""
+                state.stateOfHealth shouldBe "NaN"
+                state.range shouldBe "NaN"
+                state.compartmentTemperatures[0] shouldBe "NaN"
+                state.balancing[11] shouldBe "00"
+                state.mainsCurrentType shouldBe "Nok"
+                state.phaseCurrents[2] shouldBe ""
+                state.phaseVoltages shouldBe listOf("-", "-", "-")
+                state.supervisorState shouldBe "Init"
+                state.completionStatus shouldBe "Init"
+            }
 
-        assertEquals("Connected", state.plug)
-        assertEquals("16", state.maxPilot)
-        assertEquals("11.0", state.availableChargingPower)
-        assertEquals("80.0", state.userSoc)
-        assertEquals("40.0", state.availableEnergy)
-        // 40 kWh at 80 %: 10 kWh to full
-        assertEquals("10.0", state.energyToFull)
-        assertEquals("-10.0", state.dcPower)
-        assertEquals("-25.0", state.current)
-        assertEquals("96", state.stateOfHealth)
-        assertEquals("250", state.range)
-        assertEquals(" 15", state.compartmentTemperatures[3])
-        assertEquals("0A", state.balancing[3])
-        assertEquals("S1", state.evse.status)
-        assertEquals("50.0", state.evse.maxPower)
-        assertEquals("Yes", state.evse.powerLimitReached)
-    }
+            should("be formatted as in the activity") {
+                val values = ChargingTechValues(
+                    plugConnected = 1.0, acPilot = 16.4, availableChargingPower = 11.04, userSoc = 80.0,
+                    availableEnergy = 40.0, batteryVoltage = 400.0, batteryCurrent = -25.0, stateOfHealth = 95.6,
+                    rangeEstimate = 250.4, compartmentTemperatures = List(12) { 15.0 }, balancingBytes = List(12) { 10.0 },
+                    evse = EvseValues(status = 1.0, maxPower = 50.0, powerLimitReached = 1.0),
+                )
 
-    @Test
-    fun specialValues() {
-        val state = ChargingTechViewModel.next(
-            start,
-            ChargingTechValues(availableChargingPower = 45.5, rangeEstimate = 1023.0, plugConnected = 7.0, userSoc = 0.0, availableEnergy = 3.0),
-            lists,
-        )
+                val state = ChargingTechViewModel.next(start, values, lists)
 
-        assertEquals("-", state.availableChargingPower)
-        assertEquals("---", state.range)
-        // outside the list: the text stays
-        assertEquals("-", state.plug)
-        // no usable state of charge: energy to full stays
-        assertEquals("-", state.energyToFull)
-    }
+                state.plug shouldBe "Connected"
+                state.maxPilot shouldBe "16"
+                state.availableChargingPower shouldBe "11.0"
+                state.userSoc shouldBe "80.0"
+                state.availableEnergy shouldBe "40.0"
+                // 40 kWh at 80 %: 10 kWh to full
+                state.energyToFull shouldBe "10.0"
+                state.dcPower shouldBe "-10.0"
+                state.current shouldBe "-25.0"
+                state.stateOfHealth shouldBe "96"
+                state.range shouldBe "250"
+                state.compartmentTemperatures[3] shouldBe " 15"
+                state.balancing[3] shouldBe "0A"
+                state.evse.status shouldBe "S1"
+                state.evse.maxPower shouldBe "50.0"
+                state.evse.powerLimitReached shouldBe "Yes"
+            }
 
-    @Test
-    fun aValueNotPolledKeepsTheText() {
-        val first = ChargingTechViewModel.next(start, ChargingTechValues(realSoc = 50.0), lists)
+            should("handle the special values") {
+                val values = ChargingTechValues(
+                    availableChargingPower = 45.5,
+                    rangeEstimate = 1023.0,
+                    plugConnected = 7.0,
+                    userSoc = 0.0,
+                    availableEnergy = 3.0,
+                )
 
-        val second = ChargingTechViewModel.next(first, ChargingTechValues(), lists)
+                val state = ChargingTechViewModel.next(start, values, lists)
 
-        assertEquals("50.0", second.realSoc)
-    }
+                state.availableChargingPower shouldBe "-"
+                state.range shouldBe "---"
+                // outside the list: the text stays
+                state.plug shouldBe "-"
+                // no usable state of charge: energy to full stays
+                state.energyToFull shouldBe "-"
+            }
 
-    @Test
-    fun theStateFollowsTheUseCase() = runTest {
-        obd.emit(mapOf(Sid.RealSoC to 55.0))
-        val useCase = ObserveChargingTechUseCase(obd, { Car.ZOE_PH2 }, { false }) { _, _ -> }
-        val viewModel = ChargingTechViewModel(useCase, Car.ZOE_PH2, lists)
+            should("keep the text of a value not polled") {
+                val first = ChargingTechViewModel.next(start, ChargingTechValues(realSoc = 50.0), lists)
 
-        val state = viewModel.state.first { it.realSoc != "-" }
+                ChargingTechViewModel.next(first, ChargingTechValues(), lists).realSoc shouldBe "50.0"
+            }
+        }
 
-        assertEquals("55.0", state.realSoc)
-        assertEquals(true, state.showEvse)
-    }
-}
+        should("follow the use case") {
+            runTest {
+                val obd = FakeObdRepository().apply { emit(mapOf(Sid.RealSoC to 55.0)) }
+                val useCase = ObserveChargingTechUseCase(obd, { Car.ZOE_PH2 }, { false }) { _, _ -> }
+
+                val state = ChargingTechViewModel(useCase, Car.ZOE_PH2, lists).state.first { it.realSoc != "-" }
+
+                state.realSoc shouldBe "55.0"
+                state.showEvse shouldBe true
+            }
+        }
+    })
