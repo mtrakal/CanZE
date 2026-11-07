@@ -77,6 +77,8 @@ data class CanzeDimens(
     val overflowButtonEnd: Dp = 4.dp,
     /** The average speed value: `layout_height="178dp"` (`activity_speedcontrol`). */
     val speedValueHeight: Dp = 178.dp,
+    /** The line of a plain platform progress bar (`progress_bar_height_material`), centred in the bar. */
+    val progressLineHeight: Dp = 4.dp,
 )
 
 /** Corner radii: AppCompat buttons have 2dp corners (`abc_control_corner_material`). */

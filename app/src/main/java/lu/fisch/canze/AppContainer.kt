@@ -22,6 +22,7 @@ import lu.fisch.canze.domain.braking.ObserveBrakingUseCase
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
+import lu.fisch.canze.domain.fieldtest.ObserveFieldTestUseCase
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
@@ -124,4 +125,6 @@ class AppContainer(settingsProvider: () -> SharedPreferences, val logger: Logger
     val observeSummary: ObserveSummaryUseCase by lazy { ObserveSummaryUseCase(obdRepository, fieldCatalog) }
 
     val observePrediction: ObservePredictionUseCase by lazy { ObservePredictionUseCase(obdRepository) }
+
+    val observeFieldTest: ObserveFieldTestUseCase by lazy { ObserveFieldTestUseCase(obdRepository, fieldCatalog) }
 }

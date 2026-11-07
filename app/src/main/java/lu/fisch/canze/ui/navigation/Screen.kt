@@ -7,6 +7,7 @@ import lu.fisch.canze.R
 import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.BrakingActivity
 import lu.fisch.canze.activities.DrivingActivity
+import lu.fisch.canze.activities.FieldTestActivity
 import lu.fisch.canze.activities.PredictionActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
 import lu.fisch.canze.activities.SpeedcontrolActivity
@@ -67,6 +68,11 @@ sealed interface Screen : NavKey {
     data object Prediction : Screen {
         override val title: Int get() = R.string.title_activity_prediction
     }
+
+    @Serializable
+    data object FieldTest : Screen {
+        override val title: Int get() = R.string.title_activity_fieldtest
+    }
 }
 
 object Screens {
@@ -80,6 +86,7 @@ object Screens {
         Screen.Speedcontrol,
         Screen.Summary,
         Screen.Prediction,
+        Screen.FieldTest,
     )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
@@ -91,6 +98,7 @@ object Screens {
         SpeedcontrolActivity::class.java to Screen.Speedcontrol,
         SummaryActivity::class.java to Screen.Summary,
         PredictionActivity::class.java to Screen.Prediction,
+        FieldTestActivity::class.java to Screen.FieldTest,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName
