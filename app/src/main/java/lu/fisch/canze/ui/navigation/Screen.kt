@@ -13,6 +13,7 @@ import lu.fisch.canze.activities.DashActivity
 import lu.fisch.canze.activities.LeakCurrentsActivity
 import lu.fisch.canze.activities.RangeActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
+import lu.fisch.canze.activities.WidgetActivity
 
 /**
  * The Compose screens (Navigation 3 keys). A screen converted from an Activity gets a key here,
@@ -79,6 +80,11 @@ sealed interface Screen : NavKey {
     data object AuxBattTech : Screen {
         override val title: Int get() = R.string.title_activity_auxbatt
     }
+
+    @Serializable
+    data object Widget : Screen {
+        override val title: Int get() = R.string.title_activity_widget
+    }
 }
 
 object Screens {
@@ -94,6 +100,7 @@ object Screens {
         Screen.Consumption,
         Screen.ClimaTech,
         Screen.AuxBattTech,
+        Screen.Widget,
     )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
@@ -107,6 +114,7 @@ object Screens {
         ConsumptionActivity::class.java to Screen.Consumption,
         ClimaTechActivity::class.java to Screen.ClimaTech,
         AuxBattTechActivity::class.java to Screen.AuxBattTech,
+        WidgetActivity::class.java to Screen.Widget,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

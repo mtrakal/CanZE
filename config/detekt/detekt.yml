@@ -67,8 +67,8 @@ Compose:
     # treatAsLambda: MyLambdaType
   CompositionLocalAllowlist:
     active: true
-    # the design tokens of CanzeTheme
-    allowedCompositionLocals: LocalCanzeColors,LocalCanzeTextStyles,LocalCanzeSpacing,LocalCanzeDimens
+    # the design tokens of CanzeTheme; LocalWidgetOpener: a tapped LegacyWidget opens Screen.Widget
+    allowedCompositionLocals: LocalCanzeColors,LocalCanzeTextStyles,LocalCanzeSpacing,LocalCanzeDimens,LocalWidgetOpener
   CompositionLocalNaming:
     active: true
   ContentEmitterReturningValues:
