@@ -13,6 +13,7 @@ import lu.fisch.canze.ui.cansee.CanSeeRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.dtc.DtcRoute
 import lu.fisch.canze.ui.elmtest.ElmTestRoute
+import lu.fisch.canze.ui.logging.LoggingRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.theme.TokenSheet
 
@@ -64,5 +65,6 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.AllData -> AllDataRoute(onBack, onBluetoothClick)
         Screen.ElmTest -> ElmTestRoute(onBack, onBluetoothClick)
         Screen.CanSee -> CanSeeRoute(onClose = onBack)
+        Screen.Logging -> LoggingRoute(onClose = onBack)
     }
 }

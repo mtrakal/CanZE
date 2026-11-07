@@ -9,6 +9,7 @@ import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.CanSeeActivity
 import lu.fisch.canze.activities.DtcActivity
 import lu.fisch.canze.activities.ElmTestActivity
+import lu.fisch.canze.activities.LoggingActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
 
 /**
@@ -63,11 +64,27 @@ sealed interface Screen : NavKey {
         override val title: Int get() = R.string.title_activity_can_see
         override val needsConnection: Boolean get() = false
     }
+
+    /** Data logger settings (was `LoggingActivity`, opened from the settings; no label: the app name). */
+    @Serializable
+    data object Logging : Screen {
+        override val title: Int get() = R.string.app_name
+        override val needsConnection: Boolean get() = false
+    }
 }
 
 object Screens {
     /** Every screen, to find one by [id] (intent extras carry the id). */
-    val all: List<Screen> = listOf(Screen.Battery, Screen.SettingsCustom, Screen.ThemeTokens, Screen.Dtc, Screen.AllData, Screen.ElmTest, Screen.CanSee)
+    val all: List<Screen> = listOf(
+        Screen.Battery,
+        Screen.SettingsCustom,
+        Screen.ThemeTokens,
+        Screen.Dtc,
+        Screen.AllData,
+        Screen.ElmTest,
+        Screen.CanSee,
+        Screen.Logging,
+    )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
     val byActivity: Map<Class<*>, Screen> = mapOf(
@@ -77,6 +94,7 @@ object Screens {
         AllDataActivity::class.java to Screen.AllData,
         ElmTestActivity::class.java to Screen.ElmTest,
         CanSeeActivity::class.java to Screen.CanSee,
+        LoggingActivity::class.java to Screen.Logging,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName
