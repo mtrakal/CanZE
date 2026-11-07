@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import lu.fisch.canze.R
+import lu.fisch.canze.activities.AuxBattTechActivity
 import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.ChargingGraphActivity
 import lu.fisch.canze.activities.ClimaTechActivity
@@ -73,6 +74,11 @@ sealed interface Screen : NavKey {
     data object ClimaTech : Screen {
         override val title: Int get() = R.string.title_activity_clima_tech
     }
+
+    @Serializable
+    data object AuxBattTech : Screen {
+        override val title: Int get() = R.string.title_activity_auxbatt
+    }
 }
 
 object Screens {
@@ -87,6 +93,7 @@ object Screens {
         Screen.Range,
         Screen.Consumption,
         Screen.ClimaTech,
+        Screen.AuxBattTech,
     )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
@@ -99,6 +106,7 @@ object Screens {
         RangeActivity::class.java to Screen.Range,
         ConsumptionActivity::class.java to Screen.Consumption,
         ClimaTechActivity::class.java to Screen.ClimaTech,
+        AuxBattTechActivity::class.java to Screen.AuxBattTech,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

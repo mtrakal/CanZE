@@ -1,12 +1,10 @@
 package lu.fisch.canze.ui.climatech
 
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -16,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.CanZeApplication
@@ -24,6 +21,7 @@ import lu.fisch.canze.R
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
+import lu.fisch.canze.ui.components.LabelValueRow
 import lu.fisch.canze.ui.components.LegacyWidget
 import lu.fisch.canze.ui.components.ViewText
 import lu.fisch.canze.ui.components.rememberDebugText
@@ -104,20 +102,11 @@ fun ClimaTechScreen(state: ClimaTechState, debugText: String, modifier: Modifier
     }
 }
 
-/** The `TableLayout`: label (70 %) and value at the end (30 %) per row. */
+/** The `TableLayout`: label and value per row. */
 @Composable
 private fun ValueTable(rows: List<ClimaRow>, modifier: Modifier = Modifier) {
     Column(modifier) {
-        rows.forEach { row ->
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = CanzeTheme.dimens.tableRowHeight),
-            ) {
-                ViewText(stringResource(row.label), Modifier.weight(LABEL_WEIGHT))
-                ViewText(row.value, Modifier.weight(VALUE_WEIGHT), textAlign = TextAlign.End)
-            }
-        }
+        rows.forEach { row -> LabelValueRow(stringResource(row.label), row.value) }
     }
 }
 
@@ -154,10 +143,6 @@ private fun temperaturePlotSpec(pollFields: Boolean): WidgetSpec {
 
 private const val FOREGROUND = "?android:attr/colorForeground"
 private const val BACKGROUND = "?android:attr/colorBackground"
-
-/** `layout_weight` of the label and value columns. */
-private const val LABEL_WEIGHT = 0.7f
-private const val VALUE_WEIGHT = 0.3f
 
 @PreviewAll
 @Composable

@@ -1,0 +1,61 @@
+package lu.fisch.canze.ui.auxbatt
+
+import io.kotest.core.spec.style.ShouldSpec
+import io.kotest.matchers.shouldBe
+import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import lu.fisch.canze.domain.auxbatt.AuxBattValues
+import lu.fisch.canze.domain.auxbatt.ObserveAuxBattUseCase
+import lu.fisch.canze.domain.obd.FakeObdRepository
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class AuxBattViewModelTest :
+    ShouldSpec({
+        var locale = Locale.getDefault()
+        beforeTest {
+            Dispatchers.setMain(UnconfinedTestDispatcher())
+            locale = Locale.getDefault()
+            Locale.setDefault(Locale.US)
+        }
+        afterTest {
+            Dispatchers.resetMain()
+            Locale.setDefault(locale)
+        }
+
+        val states = (0..9).map { "state $it" }
+        val lists = AuxBattStatusLists(vehicleState = states, auxStatus = listOf("None", "Replace"))
+        fun values(vehicleState: Double, auxStatus: Double) = AuxBattValues(12.64, Double.NaN, 40.0, vehicleState, 12.1, 2.0, auxStatus)
+
+        should("show one decimal and the status texts") {
+            val state = AuxBattViewModel.reduce(AuxBattState(), values(3.0, 1.0), lists)
+
+            state shouldBe AuxBattState("12.6", "NaN", "40.0", "state 3", "12.1", "2.0", "Replace", values(3.0, 1.0))
+        }
+
+        should("keep the last status text outside 0..7 or the list") {
+            val before = AuxBattViewModel.reduce(AuxBattState(), values(3.0, 1.0), lists)
+
+            val state = AuxBattViewModel.reduce(before, values(8.0, 5.0), lists)
+
+            state.vehicleState shouldBe "state 3"
+            state.auxStatus shouldBe "Replace"
+        }
+
+        should("show the first status without a value, as NaN.toInt() did") {
+            runTest {
+                val obd = FakeObdRepository().apply { emit(emptyMap()) }
+
+                val state = AuxBattViewModel(ObserveAuxBattUseCase(obd), lists).state.first { it.values != null }
+
+                state.vehicleState shouldBe "state 0"
+                state.auxStatus shouldBe "None"
+                state.voltage shouldBe "NaN"
+            }
+        }
+    })

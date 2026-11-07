@@ -7,6 +7,7 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import lu.fisch.canze.ui.auxbatt.AuxBattTechRoute
 import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.charginggraph.ChargingGraphRoute
 import lu.fisch.canze.ui.climatech.ClimaTechRoute
@@ -68,5 +69,6 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.Range -> RangeRoute(onBack, onBluetoothClick)
         Screen.Consumption -> ConsumptionRoute(onBack, onBluetoothClick)
         Screen.ClimaTech -> ClimaTechRoute(onBack, onBluetoothClick)
+        Screen.AuxBattTech -> AuxBattTechRoute(onBack, onBluetoothClick)
     }
 }

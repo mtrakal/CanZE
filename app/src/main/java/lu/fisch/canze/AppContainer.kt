@@ -17,6 +17,7 @@ import lu.fisch.canze.data.settings.SharedPreferencesRangeLossStore
 import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.devices.Device
+import lu.fisch.canze.domain.auxbatt.ObserveAuxBattUseCase
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.charging.ObserveChargingGraphUseCase
@@ -121,4 +122,5 @@ class AppContainer(settingsProvider: () -> SharedPreferences, val logger: Logger
     val milesMode: () -> Boolean = { MainActivity.milesMode }
 
     val observeClimaTech: ObserveClimaTechUseCase by lazy { ObserveClimaTechUseCase(obdRepository, currentCar) }
+    val observeAuxBatt: ObserveAuxBattUseCase by lazy { ObserveAuxBattUseCase(obdRepository) }
 }
