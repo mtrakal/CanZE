@@ -4,6 +4,7 @@ import androidx.annotation.StringRes
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import lu.fisch.canze.R
+import lu.fisch.canze.activities.AllDataActivity
 import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.DtcActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
@@ -43,17 +44,23 @@ sealed interface Screen : NavKey {
     data object Dtc : Screen {
         override val title: Int get() = R.string.title_activity_dtc
     }
+
+    @Serializable
+    data object AllData : Screen {
+        override val title: Int get() = R.string.title_activity_alldata
+    }
 }
 
 object Screens {
     /** Every screen, to find one by [id] (intent extras carry the id). */
-    val all: List<Screen> = listOf(Screen.Battery, Screen.SettingsCustom, Screen.ThemeTokens, Screen.Dtc)
+    val all: List<Screen> = listOf(Screen.Battery, Screen.SettingsCustom, Screen.ThemeTokens, Screen.Dtc, Screen.AllData)
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
     val byActivity: Map<Class<*>, Screen> = mapOf(
         BatteryActivity::class.java to Screen.Battery,
         SettingsCustomActivity::class.java to Screen.SettingsCustom,
         DtcActivity::class.java to Screen.Dtc,
+        AllDataActivity::class.java to Screen.AllData,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName
