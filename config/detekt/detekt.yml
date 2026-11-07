@@ -7,6 +7,9 @@ comments:
 
 complexity:
   active: true
+  CyclomaticComplexMethod:
+    # one branch per screen in the navigation `when`
+    ignoreSimpleWhenEntries: true
   LongMethod:
     ignoreAnnotated: [ 'Preview', 'PreviewAll' ]
   LongParameterList:

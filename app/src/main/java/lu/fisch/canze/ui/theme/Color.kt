@@ -55,6 +55,14 @@ data class CanzeColors(
      * (0.26 light, 0.30 dark), as `abc_primary_text_material_*` draws it.
      */
     val textDisabled: Color = Color(0x42000000),
+    /**
+     * Plain platform progress bar (`?android:attr/progressBarStyleHorizontal` without a CanZE
+     * drawable): the progress line in the device default accent (#008577 measured in
+     * `FieldTestActivity.png`; no dark baseline, the dark value is the dark accent).
+     */
+    val progress: Color,
+    /** Its track: `?android:colorControlNormal` at `disabledAlpha` 0.3 (#D3D3D3 on the light background). */
+    val progressTrack: Color,
 )
 
 /** Fixed colours of graphs, bars and value ranges (`res/values/colors.xml`, `lu.fisch.awt.Color`). */
@@ -113,6 +121,8 @@ val LightCanzeColors = CanzeColors(
     widgetForeground = Color(0xFF000000),
     widgetGrid = Color(0xFFBDC3BD),
     chart = ChartColors(),
+    progress = Color(0xFF008577),
+    progressTrack = Color(0x29000000),
 )
 
 val DarkCanzeColors = CanzeColors(
@@ -132,6 +142,8 @@ val DarkCanzeColors = CanzeColors(
     chart = ChartColors(),
     alarm = Color(0xFF7A595B),
     textDisabled = Color(0x4DFFFFFF),
+    progress = Color(0xFF80CBC4),
+    progressTrack = Color(0x36FFFFFF),
 )
 
 /** The Material 3 roles taken from the CanZE palette, for Material components (switches, dialogs). */

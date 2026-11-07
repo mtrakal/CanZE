@@ -60,7 +60,9 @@ data class CanzeTextStyles(
     val settingSummary: TextStyle = viewText(14.sp),
     /** Settings category title: 14sp medium in the accent colour. */
     val settingCategory: TextStyle = viewText(14.sp, FontWeight.Medium),
-    /** `textStyle="bold"` on a default 14sp `TextView`: section headers (ChargingTech, ChargingHist, …). */
+    /** 16sp: row labels of tables built in code (`SummaryActivity`: `setTextSize(16f)`). */
+    val label: TextStyle = viewText(16.sp),
+    /** 14sp bold: `TextView` with `textStyle="bold"` (section titles of `activity_prediction`). */
     val bodyBold: TextStyle = viewText(14.sp, FontWeight.Bold),
 )
 

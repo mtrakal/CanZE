@@ -29,6 +29,14 @@ data class CanzeSpacing(
     val textPadding: Dp = 5.dp,
     /** Empty `TextView`s with `layout_height="20dp"` between blocks (tires screen). */
     val block: Dp = 20.dp,
+    /** `layout_marginTop="40dp"` (the info text of `activity_braking`). */
+    val extraLarge: Dp = 40.dp,
+    /** `layout_margin*="16dp"` (Speedcontrol debug line). */
+    val edge: Dp = 16.dp,
+    /** `layout_margin*="32dp"` (Speedcontrol log and details). */
+    val wide: Dp = 32.dp,
+    /** `layout_marginTop="28dp"` (Speedcontrol title). */
+    val titleTop: Dp = 28.dp,
 )
 
 /** Sizes of today's controls. */
@@ -70,6 +78,13 @@ data class CanzeDimens(
     val listDivider: Dp = 1.dp,
     /** Frame line of a widget. */
     val widgetBorder: Dp = 1.dp,
+    /** App bar overflow button: `abc_action_button_min_width_overflow_material` 36dp, 4dp from the end. */
+    val overflowButtonWidth: Dp = 36.dp,
+    val overflowButtonEnd: Dp = 4.dp,
+    /** The average speed value: `layout_height="178dp"` (`activity_speedcontrol`). */
+    val speedValueHeight: Dp = 178.dp,
+    /** The line of a plain platform progress bar (`progress_bar_height_material`), centred in the bar. */
+    val progressLineHeight: Dp = 4.dp,
 )
 
 /** Corner radii: AppCompat buttons have 2dp corners (`abc_control_corner_material`). */

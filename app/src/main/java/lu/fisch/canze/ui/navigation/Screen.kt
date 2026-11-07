@@ -5,14 +5,20 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.BatteryActivity
+import lu.fisch.canze.activities.BrakingActivity
 import lu.fisch.canze.activities.ChargingActivity
 import lu.fisch.canze.activities.ChargingHistActivity
 import lu.fisch.canze.activities.ChargingTechActivity
+import lu.fisch.canze.activities.DrivingActivity
+import lu.fisch.canze.activities.FieldTestActivity
 import lu.fisch.canze.activities.FirmwareActivity
 import lu.fisch.canze.activities.HeatmapBatcompActivity
 import lu.fisch.canze.activities.HeatmapCellvoltageActivity
+import lu.fisch.canze.activities.PredictionActivity
 import lu.fisch.canze.activities.ResearchActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
+import lu.fisch.canze.activities.SpeedcontrolActivity
+import lu.fisch.canze.activities.SummaryActivity
 import lu.fisch.canze.activities.TiresActivity
 import lu.fisch.canze.activities.TwingoTestActivity
 import lu.fisch.canze.activities.TwizyTestActivity
@@ -97,6 +103,36 @@ sealed interface Screen : NavKey {
     data object Charging : Screen {
         override val title: Int get() = R.string.title_activity_charging
     }
+
+    @Serializable
+    data object Braking : Screen {
+        override val title: Int get() = R.string.title_activity_braking
+    }
+
+    @Serializable
+    data object Driving : Screen {
+        override val title: Int get() = R.string.title_activity_driving
+    }
+
+    @Serializable
+    data object Speedcontrol : Screen {
+        override val title: Int get() = R.string.title_activity_speedcontrol
+    }
+
+    @Serializable
+    data object Summary : Screen {
+        override val title: Int get() = R.string.title_activity_summary
+    }
+
+    @Serializable
+    data object Prediction : Screen {
+        override val title: Int get() = R.string.title_activity_prediction
+    }
+
+    @Serializable
+    data object FieldTest : Screen {
+        override val title: Int get() = R.string.title_activity_fieldtest
+    }
 }
 
 object Screens {
@@ -115,6 +151,12 @@ object Screens {
         Screen.TwizyTest,
         Screen.Research,
         Screen.Tires,
+        Screen.Braking,
+        Screen.Driving,
+        Screen.Speedcontrol,
+        Screen.Summary,
+        Screen.Prediction,
+        Screen.FieldTest,
     )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
@@ -131,6 +173,12 @@ object Screens {
         TwizyTestActivity::class.java to Screen.TwizyTest,
         ResearchActivity::class.java to Screen.Research,
         TiresActivity::class.java to Screen.Tires,
+        BrakingActivity::class.java to Screen.Braking,
+        DrivingActivity::class.java to Screen.Driving,
+        SpeedcontrolActivity::class.java to Screen.Speedcontrol,
+        SummaryActivity::class.java to Screen.Summary,
+        PredictionActivity::class.java to Screen.Prediction,
+        FieldTestActivity::class.java to Screen.FieldTest,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

@@ -21,17 +21,21 @@ import lu.fisch.canze.data.news.GithubNewsRepository
 import lu.fisch.canze.data.obd.AssetFrameDefinitions
 import lu.fisch.canze.data.obd.DeviceObdRepository
 import lu.fisch.canze.data.obd.DevicePollerControl
+import lu.fisch.canze.data.obd.FieldsCatalog
 import lu.fisch.canze.data.research.FileResearchDefinitions
 import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.data.tires.FileTpmsSets
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
+import lu.fisch.canze.domain.braking.ObserveBrakingUseCase
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.charging.ObserveChargingHistoryUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingTechUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingUseCase
+import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
+import lu.fisch.canze.domain.fieldtest.ObserveFieldTestUseCase
 import lu.fisch.canze.domain.firmware.FirmwareUseCase
 import lu.fisch.canze.domain.heatmap.ObserveCellVoltagesUseCase
 import lu.fisch.canze.domain.heatmap.ObserveCompartmentTemperaturesUseCase
@@ -40,11 +44,15 @@ import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessages
 import lu.fisch.canze.domain.news.NewsRepository
+import lu.fisch.canze.domain.obd.FieldCatalog
 import lu.fisch.canze.domain.obd.FrameDefinitions
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.obd.PollerControl
+import lu.fisch.canze.domain.prediction.ObservePredictionUseCase
 import lu.fisch.canze.domain.research.ResearchUseCase
 import lu.fisch.canze.domain.settings.SettingsRepository
+import lu.fisch.canze.domain.speedcontrol.ObserveSpeedcontrolUseCase
+import lu.fisch.canze.domain.summary.ObserveSummaryUseCase
 import lu.fisch.canze.domain.tires.ObserveTiresUseCase
 import lu.fisch.canze.domain.tires.TpmsUseCase
 
@@ -186,4 +194,21 @@ class AppContainer(
         bcmFromId = { ecus.getByMnemonic("BCM")?.fromId ?: 0 },
         logger = logger,
     )
+    val observeBraking: ObserveBrakingUseCase by lazy { ObserveBrakingUseCase(obdRepository) }
+
+    /** Miles instead of km (as last loaded by `MainActivity.loadSettings`). */
+    val milesMode: () -> Boolean = { MainActivity.milesMode }
+
+    val observeDriving: ObserveDrivingUseCase by lazy { ObserveDrivingUseCase(obdRepository) }
+
+    val observeSpeedcontrol: ObserveSpeedcontrolUseCase by lazy { ObserveSpeedcontrolUseCase(obdRepository) }
+
+    /** Which fields the current car defines, and their units. */
+    val fieldCatalog: FieldCatalog by lazy { FieldsCatalog() }
+
+    val observeSummary: ObserveSummaryUseCase by lazy { ObserveSummaryUseCase(obdRepository, fieldCatalog) }
+
+    val observePrediction: ObservePredictionUseCase by lazy { ObservePredictionUseCase(obdRepository) }
+
+    val observeFieldTest: ObserveFieldTestUseCase by lazy { ObserveFieldTestUseCase(obdRepository, fieldCatalog) }
 }
