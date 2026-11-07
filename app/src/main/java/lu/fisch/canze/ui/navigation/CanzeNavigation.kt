@@ -9,6 +9,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import lu.fisch.canze.ui.alldata.AllDataRoute
 import lu.fisch.canze.ui.battery.BatteryRoute
+import lu.fisch.canze.ui.cansee.CanSeeRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.dtc.DtcRoute
 import lu.fisch.canze.ui.elmtest.ElmTestRoute
@@ -62,5 +63,6 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.Dtc -> DtcRoute(onBack, onBluetoothClick)
         Screen.AllData -> AllDataRoute(onBack, onBluetoothClick)
         Screen.ElmTest -> ElmTestRoute(onBack, onBluetoothClick)
+        Screen.CanSee -> CanSeeRoute(onClose = onBack)
     }
 }

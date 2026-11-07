@@ -23,6 +23,13 @@ data class CanzeSpacing(
     val medium: Dp = 10.dp,
     /** Preference rows: 16dp start padding (`androidx.preference`). */
     val setting: Dp = 16.dp,
+    /** `layout_marginTop="16dp"` above a heading (Logging "Selected fields"). */
+    val section: Dp = 16.dp,
+    /** `activity_can_see.xml`: indented controls (`layout_marginStart="32dp"`, also the 32dp gap above "Password"). */
+    val indent: Dp = 32.dp,
+    /** `activity_can_see.xml`: the gaps between a label and its field, 64dp (SSID) and 20dp (Password). */
+    val fieldGapWide: Dp = 64.dp,
+    val fieldGap: Dp = 20.dp,
 )
 
 /** Sizes of today's controls. */
@@ -73,6 +80,24 @@ data class CanzeDimens(
     /** The dropdown triangle: 10dp × 5dp, centred in [spinnerCaretSpace]. */
     val spinnerCaretWidth: Dp = 10.dp,
     val spinnerCaretHeight: Dp = 5.dp,
+    /** Start of the app bar title without a back arrow (`contentInsetStart`, 16dp). */
+    val appBarContentInset: Dp = 16.dp,
+    /** AppCompat `RadioButton` / `CheckBox` button drawable (`abc_btn_radio_material`, `abc_btn_check_material`): 32dp. */
+    val compoundButton: Dp = 32.dp,
+    /** `abc_edit_text_material` insets: 4dp at the sides, 10dp top, 7dp bottom; the 1dp underline, text 4dp above it. */
+    val editTextInsetHorizontal: Dp = 4.dp,
+    val editTextInsetTop: Dp = 10.dp,
+    val editTextInsetBottom: Dp = 7.dp,
+    val editTextUnderline: Dp = 1.dp,
+    val editTextPaddingBottom: Dp = 4.dp,
+    /** `EditText` with `android:ems="10"` and wrap_content width: 10 × the 18sp line height plus the insets. */
+    val editTextTenEms: Dp = 219.dp,
+    /** `activity_can_see.xml`: the radio group (201dp × 103dp) and the SSID field (215dp). */
+    val canSeeRadioGroupWidth: Dp = 201.dp,
+    val canSeeRadioGroupHeight: Dp = 103.dp,
+    val canSeeSsidWidth: Dp = 215.dp,
+    /** `logger_field.xml`: one logged field, 40dp high. */
+    val loggerRowHeight: Dp = 40.dp,
 )
 
 /** Corner radii: AppCompat buttons have 2dp corners (`abc_control_corner_material`). */

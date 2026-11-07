@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.AllDataActivity
 import lu.fisch.canze.activities.BatteryActivity
+import lu.fisch.canze.activities.CanSeeActivity
 import lu.fisch.canze.activities.DtcActivity
 import lu.fisch.canze.activities.ElmTestActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
@@ -55,11 +56,18 @@ sealed interface Screen : NavKey {
     data object ElmTest : Screen {
         override val title: Int get() = R.string.title_activity_elm_test
     }
+
+    /** CanSee dongle settings (was `CanSeeActivity`, opened from the settings). */
+    @Serializable
+    data object CanSee : Screen {
+        override val title: Int get() = R.string.title_activity_can_see
+        override val needsConnection: Boolean get() = false
+    }
 }
 
 object Screens {
     /** Every screen, to find one by [id] (intent extras carry the id). */
-    val all: List<Screen> = listOf(Screen.Battery, Screen.SettingsCustom, Screen.ThemeTokens, Screen.Dtc, Screen.AllData, Screen.ElmTest)
+    val all: List<Screen> = listOf(Screen.Battery, Screen.SettingsCustom, Screen.ThemeTokens, Screen.Dtc, Screen.AllData, Screen.ElmTest, Screen.CanSee)
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
     val byActivity: Map<Class<*>, Screen> = mapOf(
@@ -68,6 +76,7 @@ object Screens {
         DtcActivity::class.java to Screen.Dtc,
         AllDataActivity::class.java to Screen.AllData,
         ElmTestActivity::class.java to Screen.ElmTest,
+        CanSeeActivity::class.java to Screen.CanSee,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

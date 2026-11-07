@@ -921,5 +921,7 @@
     <string name="label_Speed">Speed</string>
     <string name="label_Odometer">Odometer</string>
     <string name="label_OutsideTemp">Outside temperature (°C)</string>
+    <!-- the label of CanSeeActivity in the manifest -->
+    <string name="title_activity_can_see" translatable="false">CanSee</string>
 
 </resources>
