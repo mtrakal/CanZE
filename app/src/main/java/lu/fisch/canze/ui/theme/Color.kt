@@ -84,6 +84,20 @@ data class ChartColors(
     val barTeal: Color = Color(0xFF009999),
     /** `circular_progress_bar`: the ring of the loading spinners. */
     val spinner: Color = Color(0xFF007DD6),
+    /** `@android:style/Widget.SeekBar` (`progress_horizontal`): progress gradient top / centre (75 %) / bottom. */
+    val seekProgressTop: Color = Color(0xFFFFD300),
+    val seekProgressCenter: Color = Color(0xFFFFB600),
+    val seekProgressBottom: Color = Color(0xFFFFCB00),
+    /** Its track gradient top / centre / bottom. */
+    val seekTrackTop: Color = Color(0xFF9D9E9D),
+    val seekTrackCenter: Color = Color(0xFF5A5D5A),
+    val seekTrackBottom: Color = Color(0xFF747674),
+    /** Its `seek_thumb`: light top, dark middle, light bottom edge, outline, shadow. */
+    val seekThumbLight: Color = Color(0xFFF0F0F0),
+    val seekThumbDark: Color = Color(0xFF818181),
+    val seekThumbEdge: Color = Color(0xFFD0D0D0),
+    val seekThumbOutline: Color = Color(0xFF6B6B6B),
+    val seekThumbShadow: Color = Color(0x40000000),
 )
 
 val LightCanzeColors = CanzeColors(

@@ -13,6 +13,7 @@ import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.data.dtc.DeviceDtcRepository
 import lu.fisch.canze.data.news.GithubNewsRepository
 import lu.fisch.canze.data.obd.DeviceObdRepository
+import lu.fisch.canze.data.settings.SharedPreferencesRangeLossStore
 import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.devices.Device
@@ -28,6 +29,8 @@ import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessages
 import lu.fisch.canze.domain.news.NewsRepository
 import lu.fisch.canze.domain.obd.ObdRepository
+import lu.fisch.canze.domain.range.ObserveRangeUseCase
+import lu.fisch.canze.domain.range.RangeLossStore
 import lu.fisch.canze.domain.settings.SettingsRepository
 
 /**
@@ -108,4 +111,6 @@ class AppContainer(settingsProvider: () -> SharedPreferences, val logger: Logger
     val observeChargingGraph: ObserveChargingGraphUseCase by lazy { ObserveChargingGraphUseCase(obdRepository) }
     val observeLeakCurrents: ObserveLeakCurrentsUseCase by lazy { ObserveLeakCurrentsUseCase(obdRepository) }
     val observeDash: ObserveDashUseCase by lazy { ObserveDashUseCase(obdRepository) }
+    val observeRange: ObserveRangeUseCase by lazy { ObserveRangeUseCase(obdRepository) }
+    val rangeLoss: RangeLossStore by lazy { SharedPreferencesRangeLossStore({ settings }, logger) }
 }

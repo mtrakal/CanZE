@@ -8,6 +8,7 @@ import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.ChargingGraphActivity
 import lu.fisch.canze.activities.DashActivity
 import lu.fisch.canze.activities.LeakCurrentsActivity
+import lu.fisch.canze.activities.RangeActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
 
 /**
@@ -55,6 +56,11 @@ sealed interface Screen : NavKey {
     data object Dash : Screen {
         override val title: Int get() = R.string.title_activity_dash
     }
+
+    @Serializable
+    data object Range : Screen {
+        override val title: Int get() = R.string.title_activity_range
+    }
 }
 
 object Screens {
@@ -66,6 +72,7 @@ object Screens {
         Screen.ChargingGraph,
         Screen.LeakCurrents,
         Screen.Dash,
+        Screen.Range,
     )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
@@ -75,6 +82,7 @@ object Screens {
         ChargingGraphActivity::class.java to Screen.ChargingGraph,
         LeakCurrentsActivity::class.java to Screen.LeakCurrents,
         DashActivity::class.java to Screen.Dash,
+        RangeActivity::class.java to Screen.Range,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

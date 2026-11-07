@@ -12,6 +12,7 @@ import lu.fisch.canze.ui.charginggraph.ChargingGraphRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.dash.DashRoute
 import lu.fisch.canze.ui.leakcurrents.LeakCurrentsRoute
+import lu.fisch.canze.ui.range.RangeRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.theme.TokenSheet
 
@@ -62,5 +63,6 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.ChargingGraph -> ChargingGraphRoute(onBack, onBluetoothClick)
         Screen.LeakCurrents -> LeakCurrentsRoute(onBack, onBluetoothClick)
         Screen.Dash -> DashRoute(onBack, onBluetoothClick)
+        Screen.Range -> RangeRoute(onBack, onBluetoothClick)
     }
 }

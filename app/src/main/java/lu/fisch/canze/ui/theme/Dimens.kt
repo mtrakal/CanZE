@@ -64,6 +64,20 @@ data class CanzeDimens(
     val listDivider: Dp = 1.dp,
     /** Frame line of a widget. */
     val widgetBorder: Dp = 1.dp,
+    /**
+     * `@android:style/Widget.SeekBar` (Range): view height (the thumb drawable), track height
+     * (`min/maxHeight` 20dp), start/end padding, corner radius of `progress_horizontal`.
+     */
+    val seekBarHeight: Dp = 29.dp,
+    val seekBarTrackHeight: Dp = 20.dp,
+    val seekBarPadding: Dp = 16.dp,
+    val seekBarCorner: Dp = 5.dp,
+    /** Its `seek_thumb` (visible part), the gap it cuts into the track (`splitTrack`), its corners and shadow. */
+    val seekBarThumbWidth: Dp = 14.dp,
+    val seekBarThumbHeight: Dp = 27.dp,
+    val seekBarThumbGap: Dp = 32.dp,
+    val seekBarThumbCorner: Dp = 3.dp,
+    val seekBarThumbShadow: Dp = 4.dp,
 )
 
 /** Corner radii: AppCompat buttons have 2dp corners (`abc_control_corner_material`). */
