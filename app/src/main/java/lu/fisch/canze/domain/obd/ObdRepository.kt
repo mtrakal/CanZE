@@ -1,6 +1,7 @@
 package lu.fisch.canze.domain.obd
 
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 
 /** Values read from the car through the dongle. */
 interface ObdRepository {
@@ -24,6 +25,14 @@ interface ObdRepository {
 
     /** As [observe] for text fields (VIN, serial numbers): their text, "" while there is none. */
     fun observeText(fieldSids: List<String>, intervalMs: Int = INTERVAL_FRAME_RATE): Flow<Map<String, String>>
+
+    /**
+     * As [observe], with what a screen needs to show each value as its field definition says: the
+     * decimals and, for a field with a value list ("0:Off;1:On"), the list entry of the value. The
+     * default knows no definitions (no decimals, no lists).
+     */
+    fun observeReadings(fieldSids: List<String>, intervalMs: Int = INTERVAL_FRAME_RATE): Flow<Map<String, FieldReading>> =
+        observe(fieldSids, intervalMs).map { values -> values.mapValues { FieldReading(it.value) } }
 
     /**
      * Sends one request and returns the answer (diagnostics, firmware versions, reading all data).

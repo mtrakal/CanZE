@@ -9,6 +9,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.charginggraph.ChargingGraphRoute
+import lu.fisch.canze.ui.climatech.ClimaTechRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.consumption.ConsumptionRoute
 import lu.fisch.canze.ui.dash.DashRoute
@@ -66,5 +67,6 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.Dash -> DashRoute(onBack, onBluetoothClick)
         Screen.Range -> RangeRoute(onBack, onBluetoothClick)
         Screen.Consumption -> ConsumptionRoute(onBack, onBluetoothClick)
+        Screen.ClimaTech -> ClimaTechRoute(onBack, onBluetoothClick)
     }
 }

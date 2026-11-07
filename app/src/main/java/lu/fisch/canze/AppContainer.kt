@@ -20,6 +20,7 @@ import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.charging.ObserveChargingGraphUseCase
+import lu.fisch.canze.domain.clima.ObserveClimaTechUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionUseCase
 import lu.fisch.canze.domain.dash.ObserveDashUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
@@ -118,4 +119,6 @@ class AppContainer(settingsProvider: () -> SharedPreferences, val logger: Logger
 
     /** Miles instead of km (as last loaded by `MainActivity.loadSettings`). */
     val milesMode: () -> Boolean = { MainActivity.milesMode }
+
+    val observeClimaTech: ObserveClimaTechUseCase by lazy { ObserveClimaTechUseCase(obdRepository, currentCar) }
 }

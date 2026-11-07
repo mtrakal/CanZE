@@ -23,6 +23,8 @@ data class CanzeSpacing(
     val medium: Dp = 10.dp,
     /** Preference rows: 16dp start padding (`androidx.preference`). */
     val setting: Dp = 16.dp,
+    /** `layout_marginTop="6dp"` above a bold section label (ClimaTech "Temperatures"). */
+    val sectionLabel: Dp = 6.dp,
 )
 
 /** Sizes of today's controls. */
@@ -78,6 +80,13 @@ data class CanzeDimens(
     val seekBarThumbGap: Dp = 32.dp,
     val seekBarThumbCorner: Dp = 3.dp,
     val seekBarThumbShadow: Dp = 4.dp,
+    /** `layout_height="100dp"` of a small time plot (ClimaTech compressor). */
+    val smallPlotHeight: Dp = 100.dp,
+    /**
+     * A `TableRow` of 14sp `TextView`s (value tables of ClimaTech, AuxBattTech): 51px at 420dpi in
+     * the baselines, 2px more than a 14sp line in Compose (the text stays at the top).
+     */
+    val tableRowHeight: Dp = 19.4.dp,
 )
 
 /** Corner radii: AppCompat buttons have 2dp corners (`abc_control_corner_material`). */
