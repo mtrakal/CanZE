@@ -34,13 +34,17 @@ import lu.fisch.canze.ui.theme.preview.PreviewAll
 /**
  * The app bar of the settings screens (`menu_settings`): back arrow, title, an overflow menu with
  * "Cancel"; no Bluetooth icon. [onBack] saves and leaves, [onCancel] leaves without saving.
+ *
+ * Plain `AppCompatActivity` screens without a menu pass no [onCancel] (no overflow button);
+ * [showUp] false: no back arrow either (no `setDisplayHomeAsUpEnabled`), the title 16dp from the start.
  */
 @Composable
 fun SettingsScaffold(
     title: String,
     onBack: () -> Unit,
-    onCancel: () -> Unit,
+    onCancel: (() -> Unit)?,
     modifier: Modifier = Modifier,
+    showUp: Boolean = true,
     content: @Composable () -> Unit,
 ) {
     val colors = CanzeTheme.colors
@@ -48,45 +52,63 @@ fun SettingsScaffold(
     Column(modifier.fillMaxSize().background(colors.background)) {
         Surface(color = colors.appBar, contentColor = colors.onAppBar, shadowElevation = dimens.appBarElevation) {
             Row(Modifier.fillMaxWidth().height(dimens.appBarHeight), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(dimens.appBarHeight).clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
-                    Icon(
-                        painterResource(androidx.appcompat.R.drawable.abc_ic_ab_back_material),
-                        contentDescription = stringResource(androidx.appcompat.R.string.abc_action_bar_up_description),
-                        tint = colors.onAppBar,
-                    )
-                }
+                if (showUp) UpButton(onBack)
                 Text(
                     title,
-                    Modifier.weight(1f).padding(start = dimens.appBarTitleStart - dimens.appBarHeight),
+                    Modifier
+                        .weight(1f)
+                        .padding(start = if (showUp) dimens.appBarTitleStart - dimens.appBarHeight else dimens.appBarContentInset),
                     style = CanzeTheme.text.appBarTitle,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                var menuOpen by remember { mutableStateOf(false) }
-                Box {
-                    Box(
-                        Modifier.size(dimens.appBarOverflowWidth, dimens.appBarHeight).clickable(role = Role.Button) { menuOpen = true },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            painterResource(androidx.appcompat.R.drawable.abc_ic_menu_overflow_material),
-                            contentDescription = stringResource(androidx.appcompat.R.string.abc_action_menu_overflow_description),
-                            tint = colors.onAppBar,
-                        )
-                    }
-                    DropdownMenu(menuOpen, onDismissRequest = { menuOpen = false }, containerColor = colors.floating) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.default_Cancel), color = colors.onBackground, style = CanzeTheme.text.settingTitle) },
-                            onClick = {
-                                menuOpen = false
-                                onCancel()
-                            },
-                        )
-                    }
-                }
+                if (onCancel != null) OverflowMenu(onCancel)
             }
         }
         Box(Modifier.fillMaxWidth().weight(1f)) { content() }
+    }
+}
+
+@Composable
+private fun UpButton(onBack: () -> Unit) {
+    Box(
+        Modifier.size(CanzeTheme.dimens.appBarHeight).clickable(role = Role.Button, onClick = onBack),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(
+            painterResource(androidx.appcompat.R.drawable.abc_ic_ab_back_material),
+            contentDescription = stringResource(androidx.appcompat.R.string.abc_action_bar_up_description),
+            tint = CanzeTheme.colors.onAppBar,
+        )
+    }
+}
+
+/** The overflow button with the "Cancel" item. */
+@Composable
+private fun OverflowMenu(onCancel: () -> Unit) {
+    val colors = CanzeTheme.colors
+    val dimens = CanzeTheme.dimens
+    var menuOpen by remember { mutableStateOf(false) }
+    Box {
+        Box(
+            Modifier.size(dimens.appBarOverflowWidth, dimens.appBarHeight).clickable(role = Role.Button) { menuOpen = true },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painterResource(androidx.appcompat.R.drawable.abc_ic_menu_overflow_material),
+                contentDescription = stringResource(androidx.appcompat.R.string.abc_action_menu_overflow_description),
+                tint = colors.onAppBar,
+            )
+        }
+        DropdownMenu(menuOpen, onDismissRequest = { menuOpen = false }, containerColor = colors.floating) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.default_Cancel), color = colors.onBackground, style = CanzeTheme.text.settingTitle) },
+                onClick = {
+                    menuOpen = false
+                    onCancel()
+                },
+            )
+        }
     }
 }
 
@@ -94,4 +116,10 @@ fun SettingsScaffold(
 @Composable
 private fun SettingsScaffoldPreview() = CanzePreview(showWholeScreen = true) {
     SettingsScaffold("Custom buttons", onBack = {}, onCancel = {}) {}
+}
+
+@PreviewAll
+@Composable
+private fun SettingsScaffoldWithoutMenuPreview() = CanzePreview(showWholeScreen = true) {
+    SettingsScaffold("CanZE", onBack = {}, onCancel = null, showUp = false) {}
 }

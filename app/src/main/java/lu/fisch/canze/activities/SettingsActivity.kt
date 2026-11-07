@@ -622,24 +622,16 @@ class SettingsActivity : AppCompatActivity() {
         private fun bindActionButtons() {
             // CanSee settings
             val btnCanSeeSettings = findPreference<Preference?>(BTN_CAN_SEE_SETTINGS)
-            btnCanSeeSettings?.onPreferenceClickListener = object : Preference.OnPreferenceClickListener {
-                override fun onPreferenceClick(preference: Preference): Boolean {
-                    val intent = Intent(activity, CanSeeActivity::class.java)
-                    startActivityForResult(intent, 4)
-
-                    return true
-                }
+            btnCanSeeSettings?.onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                startActivityForResult(ScreenIntents.forActivity(requireContext(), CanSeeActivity::class.java), REQUEST_SUB_SCREEN)
+                true
             }
 
             // Log settings
             val btnLoggingSettings = findPreference<Preference?>(BTN_LOGGING_SETTINGS)
-            btnLoggingSettings?.onPreferenceClickListener = object : Preference.OnPreferenceClickListener {
-                override fun onPreferenceClick(preference: Preference): Boolean {
-                    val intent = Intent(activity, LoggingActivity::class.java)
-                    startActivityForResult(intent, 4)
-
-                    return true
-                }
+            btnLoggingSettings?.onPreferenceClickListener = Preference.OnPreferenceClickListener {
+                startActivityForResult(ScreenIntents.forActivity(requireContext(), LoggingActivity::class.java), REQUEST_SUB_SCREEN)
+                true
             }
 
             // Clear cached data
@@ -1119,6 +1111,9 @@ class SettingsActivity : AppCompatActivity() {
 
         companion object {
             private const val REQUEST_BLE_SCAN_PERMISSIONS = 201
+
+            /** Request code of the CanSee and logging screens (the result is not used). */
+            private const val REQUEST_SUB_SCREEN = 4
             private const val BLE_SCAN_DURATION: Long = 15000
 
             private fun looksLikeObdDongle(name: String): Boolean {

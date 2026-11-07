@@ -64,6 +64,8 @@ data class CanzeTextStyles(
     val label: TextStyle = viewText(16.sp),
     /** 14sp bold: `TextView` with `textStyle="bold"` (section titles of `activity_prediction`). */
     val bodyBold: TextStyle = viewText(14.sp, FontWeight.Bold),
+    /** 16sp: `?android:textAppearanceListItemSmall` (`simple_list_item_1`: spinner items and their dropdown). */
+    val listItem: TextStyle = viewText(16.sp),
 )
 
 /** Material 3 type scale on the View text metrics, for Material components. */

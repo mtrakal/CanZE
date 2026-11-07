@@ -12,9 +12,12 @@ import kotlinx.coroutines.flow.update
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
+import lu.fisch.canze.data.alldata.DeviceAllDataSource
 import lu.fisch.canze.data.connection.ConnectionManager
 import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.data.dtc.DeviceDtcRepository
+import lu.fisch.canze.data.dump.DumpFile
+import lu.fisch.canze.data.elmtest.DeviceDongleTestPort
 import lu.fisch.canze.data.firmware.AssetFirmwareDefinitions
 import lu.fisch.canze.data.firmware.CsvFirmwareDump
 import lu.fisch.canze.data.news.GithubNewsRepository
@@ -27,6 +30,7 @@ import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.data.tires.FileTpmsSets
 import lu.fisch.canze.devices.Device
+import lu.fisch.canze.domain.alldata.AllDataSource
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.braking.ObserveBrakingUseCase
 import lu.fisch.canze.domain.car.Car
@@ -35,6 +39,8 @@ import lu.fisch.canze.domain.charging.ObserveChargingTechUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingUseCase
 import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
+import lu.fisch.canze.domain.dump.DumpWriter
+import lu.fisch.canze.domain.elmtest.DongleTestPort
 import lu.fisch.canze.domain.fieldtest.ObserveFieldTestUseCase
 import lu.fisch.canze.domain.firmware.FirmwareUseCase
 import lu.fisch.canze.domain.heatmap.ObserveCellVoltagesUseCase
@@ -194,6 +200,7 @@ class AppContainer(
         bcmFromId = { ecus.getByMnemonic("BCM")?.fromId ?: 0 },
         logger = logger,
     )
+
     val observeBraking: ObserveBrakingUseCase by lazy { ObserveBrakingUseCase(obdRepository) }
 
     /** Miles instead of km (as last loaded by `MainActivity.loadSettings`). */
@@ -211,4 +218,28 @@ class AppContainer(
     val observePrediction: ObservePredictionUseCase by lazy { ObservePredictionUseCase(obdRepository) }
 
     val observeFieldTest: ObserveFieldTestUseCase by lazy { ObserveFieldTestUseCase(obdRepository, fieldCatalog) }
+
+    val allDataSource: AllDataSource by lazy {
+        DeviceAllDataSource(
+            device = { device },
+            registerApplicationFields = { MainActivity.getInstance().registerApplicationFields() },
+        )
+    }
+
+    val dongleTestPort: DongleTestPort by lazy {
+        DeviceDongleTestPort(
+            device = { device },
+            connectionManager = connectionManager,
+            reloadSettings = { MainActivity.getInstance().let { main -> main.runOnUiThread { main.loadSettings() } } },
+            spring = { MainActivity.isSpring },
+            altFields = { MainActivity.altFieldsMode },
+        )
+    }
+
+    /** A new dump file writer (one per screen that writes one). */
+    fun dumpWriter(): DumpWriter = DumpFile(
+        writable = { MainActivity.getInstance().isExternalStorageWritable },
+        folder = { MainActivity.getInstance().externalFolder },
+        logger = logger,
+    )
 }

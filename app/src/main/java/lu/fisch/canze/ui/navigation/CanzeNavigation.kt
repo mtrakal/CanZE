@@ -8,17 +8,22 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import lu.fisch.canze.domain.firmware.FirmwareKind
+import lu.fisch.canze.ui.alldata.AllDataRoute
 import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.braking.BrakingRoute
+import lu.fisch.canze.ui.cansee.CanSeeRoute
 import lu.fisch.canze.ui.charging.ChargingHistRoute
 import lu.fisch.canze.ui.charging.ChargingRoute
 import lu.fisch.canze.ui.charging.ChargingTechRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.driving.DrivingRoute
+import lu.fisch.canze.ui.dtc.DtcRoute
+import lu.fisch.canze.ui.elmtest.ElmTestRoute
 import lu.fisch.canze.ui.fieldtest.FieldTestRoute
 import lu.fisch.canze.ui.firmware.FirmwareRoute
 import lu.fisch.canze.ui.heatmap.HeatmapBatcompRoute
 import lu.fisch.canze.ui.heatmap.HeatmapCellvoltageRoute
+import lu.fisch.canze.ui.logging.LoggingRoute
 import lu.fisch.canze.ui.prediction.PredictionRoute
 import lu.fisch.canze.ui.research.ResearchRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
@@ -87,5 +92,10 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.Summary -> SummaryRoute(onBack, onBluetoothClick)
         Screen.Prediction -> PredictionRoute(onBack, onBluetoothClick)
         Screen.FieldTest -> FieldTestRoute(onBack, onBluetoothClick)
+        Screen.Dtc -> DtcRoute(onBack, onBluetoothClick)
+        Screen.AllData -> AllDataRoute(onBack, onBluetoothClick)
+        Screen.ElmTest -> ElmTestRoute(onBack, onBluetoothClick)
+        Screen.CanSee -> CanSeeRoute(onClose = onBack)
+        Screen.Logging -> LoggingRoute(onClose = onBack)
     }
 }

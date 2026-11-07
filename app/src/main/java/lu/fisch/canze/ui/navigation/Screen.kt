@@ -4,16 +4,21 @@ import androidx.annotation.StringRes
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import lu.fisch.canze.R
+import lu.fisch.canze.activities.AllDataActivity
 import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.BrakingActivity
+import lu.fisch.canze.activities.CanSeeActivity
 import lu.fisch.canze.activities.ChargingActivity
 import lu.fisch.canze.activities.ChargingHistActivity
 import lu.fisch.canze.activities.ChargingTechActivity
 import lu.fisch.canze.activities.DrivingActivity
+import lu.fisch.canze.activities.DtcActivity
+import lu.fisch.canze.activities.ElmTestActivity
 import lu.fisch.canze.activities.FieldTestActivity
 import lu.fisch.canze.activities.FirmwareActivity
 import lu.fisch.canze.activities.HeatmapBatcompActivity
 import lu.fisch.canze.activities.HeatmapCellvoltageActivity
+import lu.fisch.canze.activities.LoggingActivity
 import lu.fisch.canze.activities.PredictionActivity
 import lu.fisch.canze.activities.ResearchActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
@@ -133,6 +138,35 @@ sealed interface Screen : NavKey {
     data object FieldTest : Screen {
         override val title: Int get() = R.string.title_activity_fieldtest
     }
+
+    @Serializable
+    data object Dtc : Screen {
+        override val title: Int get() = R.string.title_activity_dtc
+    }
+
+    @Serializable
+    data object AllData : Screen {
+        override val title: Int get() = R.string.title_activity_alldata
+    }
+
+    @Serializable
+    data object ElmTest : Screen {
+        override val title: Int get() = R.string.title_activity_elm_test
+    }
+
+    /** CanSee dongle settings (was `CanSeeActivity`, opened from the settings). */
+    @Serializable
+    data object CanSee : Screen {
+        override val title: Int get() = R.string.title_activity_can_see
+        override val needsConnection: Boolean get() = false
+    }
+
+    /** Data logger settings (was `LoggingActivity`, opened from the settings; no label: the app name). */
+    @Serializable
+    data object Logging : Screen {
+        override val title: Int get() = R.string.app_name
+        override val needsConnection: Boolean get() = false
+    }
 }
 
 object Screens {
@@ -157,6 +191,11 @@ object Screens {
         Screen.Summary,
         Screen.Prediction,
         Screen.FieldTest,
+        Screen.Dtc,
+        Screen.AllData,
+        Screen.ElmTest,
+        Screen.CanSee,
+        Screen.Logging,
     )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
@@ -179,6 +218,11 @@ object Screens {
         SummaryActivity::class.java to Screen.Summary,
         PredictionActivity::class.java to Screen.Prediction,
         FieldTestActivity::class.java to Screen.FieldTest,
+        DtcActivity::class.java to Screen.Dtc,
+        AllDataActivity::class.java to Screen.AllData,
+        ElmTestActivity::class.java to Screen.ElmTest,
+        CanSeeActivity::class.java to Screen.CanSee,
+        LoggingActivity::class.java to Screen.Logging,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

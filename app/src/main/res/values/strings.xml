@@ -921,6 +921,8 @@
     <string name="label_Speed">Speed</string>
     <string name="label_Odometer">Odometer</string>
     <string name="label_OutsideTemp">Outside temperature (°C)</string>
+    <!-- the label of CanSeeActivity in the manifest -->
+    <string name="title_activity_can_see" translatable="false">CanSee</string>
 
     <!-- titles of the test screens (were literal android:label values in the manifest) -->
     <string name="title_activity_twingo_test" translatable="false">T III Ph2 test</string>

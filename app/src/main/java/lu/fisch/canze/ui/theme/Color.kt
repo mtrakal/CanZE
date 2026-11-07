@@ -63,6 +63,8 @@ data class CanzeColors(
     val progress: Color,
     /** Its track: `?android:colorControlNormal` at `disabledAlpha` 0.3 (#D3D3D3 on the light background). */
     val progressTrack: Color,
+    /** The dropdown triangle of a `Spinner` (`?colorControlNormal` on the caret), #646464 / #C1C1C1 measured. */
+    val spinnerCaret: Color,
 )
 
 /** Fixed colours of graphs, bars and value ranges (`res/values/colors.xml`, `lu.fisch.awt.Color`). */
@@ -123,6 +125,7 @@ val LightCanzeColors = CanzeColors(
     chart = ChartColors(),
     progress = Color(0xFF008577),
     progressTrack = Color(0x29000000),
+    spinnerCaret = Color(0x99000000),
 )
 
 val DarkCanzeColors = CanzeColors(
@@ -144,6 +147,7 @@ val DarkCanzeColors = CanzeColors(
     textDisabled = Color(0x4DFFFFFF),
     progress = Color(0xFF80CBC4),
     progressTrack = Color(0x36FFFFFF),
+    spinnerCaret = Color(0xB3FFFFFF),
 )
 
 /** The Material 3 roles taken from the CanZE palette, for Material components (switches, dialogs). */
