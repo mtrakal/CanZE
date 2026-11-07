@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.FirmwareActivity
+import lu.fisch.canze.activities.ResearchActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
 import lu.fisch.canze.activities.TwingoTestActivity
 import lu.fisch.canze.activities.TwizyTestActivity
@@ -50,6 +51,11 @@ sealed interface Screen : NavKey {
         override val title: Int get() = R.string.title_activity_twizy_test
     }
 
+    @Serializable
+    data object Research : Screen {
+        override val title: Int get() = R.string.title_activity_research
+    }
+
     /** The design tokens; a debug screen to check the theme. */
     @Serializable
     data object ThemeTokens : Screen {
@@ -67,6 +73,7 @@ object Screens {
             Screen.Firmware,
             Screen.TwingoTest,
             Screen.TwizyTest,
+            Screen.Research,
         )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
@@ -76,6 +83,7 @@ object Screens {
         FirmwareActivity::class.java to Screen.Firmware,
         TwingoTestActivity::class.java to Screen.TwingoTest,
         TwizyTestActivity::class.java to Screen.TwizyTest,
+        ResearchActivity::class.java to Screen.Research,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

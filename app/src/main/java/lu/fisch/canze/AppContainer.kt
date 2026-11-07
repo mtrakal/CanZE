@@ -21,6 +21,7 @@ import lu.fisch.canze.data.news.GithubNewsRepository
 import lu.fisch.canze.data.obd.AssetFrameDefinitions
 import lu.fisch.canze.data.obd.DeviceObdRepository
 import lu.fisch.canze.data.obd.DevicePollerControl
+import lu.fisch.canze.data.research.FileResearchDefinitions
 import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.devices.Device
@@ -36,6 +37,7 @@ import lu.fisch.canze.domain.news.NewsRepository
 import lu.fisch.canze.domain.obd.FrameDefinitions
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.obd.PollerControl
+import lu.fisch.canze.domain.research.ResearchUseCase
 import lu.fisch.canze.domain.settings.SettingsRepository
 
 /**
@@ -135,11 +137,15 @@ class AppContainer(
     fun firmwareUseCase(): FirmwareUseCase = FirmwareUseCase(
         obd = obdRepository,
         frames = frameDefinitions,
-        definitions = AssetFirmwareDefinitions,
+        definitions = AssetFirmwareDefinitions(::definitionsReloaded),
         poller = pollerControl,
         dump = CsvFirmwareDump(messages, logger),
         messages = messages,
         debugMessage = { MainActivity.getInstance().dropDebugMessage(it) },
         logger = logger,
     )
+
+    /** A new research session for each research screen (it remembers the field log setting). */
+    fun researchUseCase(): ResearchUseCase =
+        ResearchUseCase(obdRepository, FileResearchDefinitions(::definitionsReloaded, logger), pollerControl, messages)
 }

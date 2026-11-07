@@ -11,6 +11,7 @@ import lu.fisch.canze.domain.firmware.FirmwareKind
 import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.firmware.FirmwareRoute
+import lu.fisch.canze.ui.research.ResearchRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.theme.TokenSheet
 
@@ -61,5 +62,6 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.Firmware -> FirmwareRoute(screen, FirmwareKind.FIRMWARE, onBack, onBluetoothClick)
         Screen.TwingoTest -> FirmwareRoute(screen, FirmwareKind.TWINGO, onBack, onBluetoothClick)
         Screen.TwizyTest -> FirmwareRoute(screen, FirmwareKind.TWIZY, onBack, onBluetoothClick)
+        Screen.Research -> ResearchRoute(onBack, onBluetoothClick)
     }
 }

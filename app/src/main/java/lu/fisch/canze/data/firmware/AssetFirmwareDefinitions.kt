@@ -9,8 +9,11 @@ import lu.fisch.canze.actors.Frames
 import lu.fisch.canze.domain.firmware.FirmwareDefinitions
 import lu.fisch.canze.domain.firmware.FirmwareEcu
 
-/** [FirmwareDefinitions] over the app-wide singletons, as the firmware activities used them. */
-object AssetFirmwareDefinitions : FirmwareDefinitions {
+/**
+ * [FirmwareDefinitions] over the app-wide singletons, as the firmware activities used them.
+ * [definitionsReloaded] tells the polling flows that the fields are new objects.
+ */
+class AssetFirmwareDefinitions(private val definitionsReloaded: () -> Unit = {}) : FirmwareDefinitions {
     override fun listedEcus(): List<FirmwareEcu> = Ecus.instance.allEcus.filter { ecu ->
         // ensure we are only selecting true (as in physical boxes) and reachable (as in, i.e. skipping R-LINK) ECU's
         ecu.fromId > 0 && ecu.fromId != GATEWAY_ID && ecu.fromId != SECOND_GATEWAY_ID &&
@@ -23,12 +26,14 @@ object AssetFirmwareDefinitions : FirmwareDefinitions {
         Ecus.instance.load(folder + "_Ecus.csv")
         Frames.instance.load(folder + "_Frames.csv")
         Fields.instance.load(folder + "_Fields.csv")
+        definitionsReloaded()
     }
 
     override fun loadCar(withEcus: Boolean) {
         if (withEcus) Ecus.instance.load()
         Frames.instance.load()
         Fields.instance.load()
+        definitionsReloaded()
     }
 
     override val isPh2: Boolean
@@ -39,7 +44,9 @@ object AssetFirmwareDefinitions : FirmwareDefinitions {
 
     private fun Ecu.toFirmwareEcu() = FirmwareEcu(mnemonic, name, fromId, sessionRequired, startDiag)
 
-    /** The pseudo ECUs 0x800 / 0x801 of the definitions (gateway, R-LINK): not reachable. */
-    private const val GATEWAY_ID = 0x800
-    private const val SECOND_GATEWAY_ID = 0x801
+    private companion object {
+        /** The pseudo ECUs 0x800 / 0x801 of the definitions (gateway, R-LINK): not reachable. */
+        const val GATEWAY_ID = 0x800
+        const val SECOND_GATEWAY_ID = 0x801
+    }
 }
