@@ -7,6 +7,7 @@ import lu.fisch.canze.R
 import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.ChargingHistActivity
 import lu.fisch.canze.activities.ChargingTechActivity
+import lu.fisch.canze.activities.HeatmapBatcompActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
 
 /**
@@ -49,11 +50,23 @@ sealed interface Screen : NavKey {
     data object ChargingHist : Screen {
         override val title: Int get() = R.string.title_activity_charging_history
     }
+
+    @Serializable
+    data object HeatmapBatcomp : Screen {
+        override val title: Int get() = R.string.title_activity_heatmap_bat
+    }
 }
 
 object Screens {
     /** Every screen, to find one by [id] (intent extras carry the id). */
-    val all: List<Screen> = listOf(Screen.Battery, Screen.SettingsCustom, Screen.ThemeTokens, Screen.ChargingTech, Screen.ChargingHist)
+    val all: List<Screen> = listOf(
+        Screen.Battery,
+        Screen.SettingsCustom,
+        Screen.ThemeTokens,
+        Screen.ChargingTech,
+        Screen.ChargingHist,
+        Screen.HeatmapBatcomp,
+    )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
     val byActivity: Map<Class<*>, Screen> = mapOf(
@@ -61,6 +74,7 @@ object Screens {
         SettingsCustomActivity::class.java to Screen.SettingsCustom,
         ChargingTechActivity::class.java to Screen.ChargingTech,
         ChargingHistActivity::class.java to Screen.ChargingHist,
+        HeatmapBatcompActivity::class.java to Screen.HeatmapBatcomp,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

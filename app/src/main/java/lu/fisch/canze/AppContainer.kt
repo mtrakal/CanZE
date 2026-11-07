@@ -21,6 +21,7 @@ import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.charging.ObserveChargingHistoryUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingTechUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
+import lu.fisch.canze.domain.heatmap.ObserveCompartmentTemperaturesUseCase
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
@@ -114,4 +115,6 @@ class AppContainer(settingsProvider: () -> SharedPreferences, val logger: Logger
     }
 
     val observeChargingHistory: ObserveChargingHistoryUseCase by lazy { ObserveChargingHistoryUseCase(obdRepository, currentCar) }
+
+    val observeCompartmentTemperatures: ObserveCompartmentTemperaturesUseCase by lazy { ObserveCompartmentTemperaturesUseCase(obdRepository) }
 }
