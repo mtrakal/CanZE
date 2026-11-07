@@ -9,7 +9,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -20,10 +19,13 @@ import lu.fisch.canze.R
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
+import lu.fisch.canze.ui.components.LABEL_WEIGHT
 import lu.fisch.canze.ui.components.TableCell
 import lu.fisch.canze.ui.components.TableRowSpec
+import lu.fisch.canze.ui.components.VALUE_WEIGHT
 import lu.fisch.canze.ui.components.ViewTable
 import lu.fisch.canze.ui.components.ViewText
+import lu.fisch.canze.ui.components.labelValueRow
 import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.CanzeTheme
@@ -71,7 +73,7 @@ fun ChargingTechScreen(state: ChargingTechState, debugText: String, modifier: Mo
             ChargerSection(state)
             BatterySection(state)
             SectionHeader(R.string.header_DrivingCh)
-            ViewTable(listOf(labelRow(stringResource(R.string.label_DISTA), state.range)))
+            ViewTable(listOf(labelValueRow(stringResource(R.string.label_DISTA), state.range)))
             CompartmentSection(state)
             GridSection(state)
             SectionHeader(R.string.header_EVSEParameters)
@@ -96,9 +98,9 @@ private fun ChargerSection(state: ChargingTechState) {
     SectionHeader(R.string.header_Charging, Modifier.fillMaxWidth(), first = true)
     ViewTable(
         listOf(
-            labelRow(stringResource(R.string.label_Plug), state.plug),
-            labelRow(stringResource(R.string.label_max_pilot), state.maxPilot),
-            labelRow(stringResource(R.string.label_AvChPwr), state.availableChargingPower),
+            labelValueRow(stringResource(R.string.label_Plug), state.plug),
+            labelValueRow(stringResource(R.string.label_max_pilot), state.maxPilot),
+            labelValueRow(stringResource(R.string.label_AvChPwr), state.availableChargingPower),
         ),
     )
 }
@@ -108,16 +110,16 @@ private fun BatterySection(state: ChargingTechState) {
     SectionHeader(R.string.header_Battery)
     ViewTable(
         listOf(
-            labelRow(stringResource(R.string.label_UserSOC), state.userSoc),
-            labelRow(stringResource(R.string.label_RealSOC), state.realSoc),
-            labelRow(stringResource(R.string.label_max_charge), state.maxCharge),
-            labelRow(stringResource(R.string.label_AvEner), state.availableEnergy),
-            labelRow(stringResource(R.string.label_ETF), state.energyToFull),
-            labelRow(stringResource(R.string.label_DcPwr), state.dcPower),
-            labelRow(stringResource(R.string.label_Amps), state.current),
-            labelRow(stringResource(R.string.label_Volt), state.voltage),
-            labelRow(stringResource(R.string.label_SOH), state.stateOfHealth),
-            labelRow(stringResource(R.string.label_HKM), state.hvKilometers),
+            labelValueRow(stringResource(R.string.label_UserSOC), state.userSoc),
+            labelValueRow(stringResource(R.string.label_RealSOC), state.realSoc),
+            labelValueRow(stringResource(R.string.label_max_charge), state.maxCharge),
+            labelValueRow(stringResource(R.string.label_AvEner), state.availableEnergy),
+            labelValueRow(stringResource(R.string.label_ETF), state.energyToFull),
+            labelValueRow(stringResource(R.string.label_DcPwr), state.dcPower),
+            labelValueRow(stringResource(R.string.label_Amps), state.current),
+            labelValueRow(stringResource(R.string.label_Volt), state.voltage),
+            labelValueRow(stringResource(R.string.label_SOH), state.stateOfHealth),
+            labelValueRow(stringResource(R.string.label_HKM), state.hvKilometers),
         ),
     )
 }
@@ -138,15 +140,15 @@ private fun CompartmentSection(state: ChargingTechState) {
 private fun GridSection(state: ChargingTechState) {
     SectionHeader(R.string.header_GridParameters)
     ViewTable(
-        listOf(labelRow(stringResource(R.string.label_MainsCurrentType), state.mainsCurrentType)) +
+        listOf(labelValueRow(stringResource(R.string.label_MainsCurrentType), state.mainsCurrentType)) +
             phaseRows(stringResource(R.string.label_phaseCurrent), state.phaseCurrents) +
             phaseRows(stringResource(R.string.label_PhaseVoltage), state.phaseVoltages) +
             phaseRows(stringResource(R.string.label_InterPhaseVoltage), state.interPhaseVoltages) +
             listOf(
-                labelRow(stringResource(R.string.label_MainsActivePowerConsumed), state.mainsActivePower),
-                labelRow(stringResource(R.string.label_GroundResistanceOhm), state.groundResistance),
-                labelRow(stringResource(R.string.label_SupervisorState), state.supervisorState),
-                labelRow(stringResource(R.string.label_CompletionStatus), state.completionStatus),
+                labelValueRow(stringResource(R.string.label_MainsActivePowerConsumed), state.mainsActivePower),
+                labelValueRow(stringResource(R.string.label_GroundResistanceOhm), state.groundResistance),
+                labelValueRow(stringResource(R.string.label_SupervisorState), state.supervisorState),
+                labelValueRow(stringResource(R.string.label_CompletionStatus), state.completionStatus),
             ),
     )
 }
@@ -170,26 +172,14 @@ private fun EvseTable(e: EvseTexts) {
         R.string.EVSEPresentCurrent to e.presentCurrent,
         R.string.EVSECurrentLimitReached to e.currentLimitReached,
     )
-    ViewTable(rows.map { (label, value) -> labelRow(stringResource(label), value, valueWeight = LABEL_WEIGHT) })
+    ViewTable(rows.map { (label, value) -> labelValueRow(stringResource(label), value, valueWeight = LABEL_WEIGHT) })
 }
 
 /** The label on the first of three rows, one value per row. */
-private fun phaseRows(label: String, values: List<String>) = values.mapIndexed { i, value -> labelRow(if (i == 0) label else "", value) }
-
-/** Label 70 %, value 30 % right aligned (`layout_weight` 0.7 / 0.3, `width="0dp"`). */
-internal fun labelRow(label: String, value: String, valueWeight: Float = VALUE_WEIGHT) = TableRowSpec(
-    listOf(
-        TableCell(label, weight = LABEL_WEIGHT, zeroWidth = true),
-        TableCell(value, weight = valueWeight, zeroWidth = true, gravity = Alignment.TopEnd),
-    ),
-)
+private fun phaseRows(label: String, values: List<String>) = values.mapIndexed { i, value -> labelValueRow(if (i == 0) label else "", value) }
 
 /** One of 13 equal columns (`layout_weight="0.3"`, `width="0dp"`). */
 private fun compartmentCell(text: String) = TableCell(text, weight = VALUE_WEIGHT, zeroWidth = true)
-
-/** `layout_weight` of the label and value columns. */
-internal const val LABEL_WEIGHT = 0.7f
-internal const val VALUE_WEIGHT = 0.3f
 
 @PreviewAll
 @Composable

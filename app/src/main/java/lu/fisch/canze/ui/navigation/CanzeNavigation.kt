@@ -12,6 +12,7 @@ import lu.fisch.canze.ui.charging.ChargingHistRoute
 import lu.fisch.canze.ui.charging.ChargingTechRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.heatmap.HeatmapBatcompRoute
+import lu.fisch.canze.ui.heatmap.HeatmapCellvoltageRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.theme.TokenSheet
 
@@ -62,5 +63,6 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.ChargingTech -> ChargingTechRoute(onBack, onBluetoothClick)
         Screen.ChargingHist -> ChargingHistRoute(onBack, onBluetoothClick)
         Screen.HeatmapBatcomp -> HeatmapBatcompRoute(onBack, onBluetoothClick)
+        Screen.HeatmapCellvoltage -> HeatmapCellvoltageRoute(onBack, onBluetoothClick)
     }
 }

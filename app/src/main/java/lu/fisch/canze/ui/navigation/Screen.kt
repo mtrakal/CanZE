@@ -8,6 +8,7 @@ import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.ChargingHistActivity
 import lu.fisch.canze.activities.ChargingTechActivity
 import lu.fisch.canze.activities.HeatmapBatcompActivity
+import lu.fisch.canze.activities.HeatmapCellvoltageActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
 
 /**
@@ -55,6 +56,11 @@ sealed interface Screen : NavKey {
     data object HeatmapBatcomp : Screen {
         override val title: Int get() = R.string.title_activity_heatmap_bat
     }
+
+    @Serializable
+    data object HeatmapCellvoltage : Screen {
+        override val title: Int get() = R.string.title_activity_heatmap_cellvoltage
+    }
 }
 
 object Screens {
@@ -66,6 +72,7 @@ object Screens {
         Screen.ChargingTech,
         Screen.ChargingHist,
         Screen.HeatmapBatcomp,
+        Screen.HeatmapCellvoltage,
     )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
@@ -75,6 +82,7 @@ object Screens {
         ChargingTechActivity::class.java to Screen.ChargingTech,
         ChargingHistActivity::class.java to Screen.ChargingHist,
         HeatmapBatcompActivity::class.java to Screen.HeatmapBatcomp,
+        HeatmapCellvoltageActivity::class.java to Screen.HeatmapCellvoltage,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

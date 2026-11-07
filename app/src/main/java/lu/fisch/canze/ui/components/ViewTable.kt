@@ -169,6 +169,18 @@ private class TableMeasure(
     }
 }
 
+/** `layout_weight` of the label and value columns of the label/value tables. */
+const val LABEL_WEIGHT = 0.7f
+const val VALUE_WEIGHT = 0.3f
+
+/** The common label/value row: label 70 %, value 30 % right aligned (`layout_weight` 0.7 / 0.3, `width="0dp"`). */
+fun labelValueRow(label: String, value: String, valueWeight: Float = VALUE_WEIGHT) = TableRowSpec(
+    listOf(
+        TableCell(label, weight = LABEL_WEIGHT, zeroWidth = true),
+        TableCell(value, weight = valueWeight, zeroWidth = true, gravity = Alignment.TopEnd),
+    ),
+)
+
 @Composable
 private fun TableCellContent(cell: TableCell) {
     val style = (cell.style ?: CanzeTheme.text.body).let {
