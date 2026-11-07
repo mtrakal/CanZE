@@ -20,6 +20,7 @@ import lu.fisch.canze.actors.VirtualField
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
+import lu.fisch.canze.domain.obd.FieldReading
 import lu.fisch.canze.domain.obd.FrameId
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.obd.ObdResponse
@@ -59,6 +60,13 @@ class DeviceObdRepository(
 
     override fun observeText(fieldSids: List<String>, intervalMs: Int): Flow<Map<String, String>> =
         onEachDevice { observeFields(it, fieldSids, intervalMs, background = false) { field -> field.stringValue.orEmpty() } }
+
+    override fun observeReadings(fieldSids: List<String>, intervalMs: Int): Flow<Map<String, FieldReading>> =
+        onEachDevice {
+            observeFields(it, fieldSids, intervalMs, background = false) { field ->
+                FieldReading(field.getValue(), field.decimals, if (field.isList()) field.listValue.orEmpty() else null)
+            }
+        }
 
     private fun <T> onEachDevice(block: (Device?) -> Flow<T>): Flow<T> =
         devices?.flatMapLatest(block) ?: flow { emitAll(block(device())) }

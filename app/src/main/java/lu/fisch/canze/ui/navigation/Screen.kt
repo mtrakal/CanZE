@@ -5,12 +5,17 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.AllDataActivity
+import lu.fisch.canze.activities.AuxBattTechActivity
 import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.BrakingActivity
 import lu.fisch.canze.activities.CanSeeActivity
 import lu.fisch.canze.activities.ChargingActivity
+import lu.fisch.canze.activities.ChargingGraphActivity
 import lu.fisch.canze.activities.ChargingHistActivity
 import lu.fisch.canze.activities.ChargingTechActivity
+import lu.fisch.canze.activities.ClimaTechActivity
+import lu.fisch.canze.activities.ConsumptionActivity
+import lu.fisch.canze.activities.DashActivity
 import lu.fisch.canze.activities.DrivingActivity
 import lu.fisch.canze.activities.DtcActivity
 import lu.fisch.canze.activities.ElmTestActivity
@@ -18,8 +23,10 @@ import lu.fisch.canze.activities.FieldTestActivity
 import lu.fisch.canze.activities.FirmwareActivity
 import lu.fisch.canze.activities.HeatmapBatcompActivity
 import lu.fisch.canze.activities.HeatmapCellvoltageActivity
+import lu.fisch.canze.activities.LeakCurrentsActivity
 import lu.fisch.canze.activities.LoggingActivity
 import lu.fisch.canze.activities.PredictionActivity
+import lu.fisch.canze.activities.RangeActivity
 import lu.fisch.canze.activities.ResearchActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
 import lu.fisch.canze.activities.SpeedcontrolActivity
@@ -27,6 +34,7 @@ import lu.fisch.canze.activities.SummaryActivity
 import lu.fisch.canze.activities.TiresActivity
 import lu.fisch.canze.activities.TwingoTestActivity
 import lu.fisch.canze.activities.TwizyTestActivity
+import lu.fisch.canze.activities.WidgetActivity
 
 /**
  * The Compose screens (Navigation 3 keys). A screen converted from an Activity gets a key here,
@@ -167,6 +175,46 @@ sealed interface Screen : NavKey {
         override val title: Int get() = R.string.app_name
         override val needsConnection: Boolean get() = false
     }
+
+    @Serializable
+    data object ChargingGraph : Screen {
+        override val title: Int get() = R.string.title_activity_charging_graph
+    }
+
+    @Serializable
+    data object LeakCurrents : Screen {
+        override val title: Int get() = R.string.title_activity_leakCurrents
+    }
+
+    @Serializable
+    data object Dash : Screen {
+        override val title: Int get() = R.string.title_activity_dash
+    }
+
+    @Serializable
+    data object Range : Screen {
+        override val title: Int get() = R.string.title_activity_range
+    }
+
+    @Serializable
+    data object Consumption : Screen {
+        override val title: Int get() = R.string.title_activity_consumption
+    }
+
+    @Serializable
+    data object ClimaTech : Screen {
+        override val title: Int get() = R.string.title_activity_clima_tech
+    }
+
+    @Serializable
+    data object AuxBattTech : Screen {
+        override val title: Int get() = R.string.title_activity_auxbatt
+    }
+
+    @Serializable
+    data object Widget : Screen {
+        override val title: Int get() = R.string.title_activity_widget
+    }
 }
 
 object Screens {
@@ -196,6 +244,14 @@ object Screens {
         Screen.ElmTest,
         Screen.CanSee,
         Screen.Logging,
+        Screen.ChargingGraph,
+        Screen.LeakCurrents,
+        Screen.Dash,
+        Screen.Range,
+        Screen.Consumption,
+        Screen.ClimaTech,
+        Screen.AuxBattTech,
+        Screen.Widget,
     )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
@@ -223,6 +279,14 @@ object Screens {
         ElmTestActivity::class.java to Screen.ElmTest,
         CanSeeActivity::class.java to Screen.CanSee,
         LoggingActivity::class.java to Screen.Logging,
+        ChargingGraphActivity::class.java to Screen.ChargingGraph,
+        LeakCurrentsActivity::class.java to Screen.LeakCurrents,
+        DashActivity::class.java to Screen.Dash,
+        RangeActivity::class.java to Screen.Range,
+        ConsumptionActivity::class.java to Screen.Consumption,
+        ClimaTechActivity::class.java to Screen.ClimaTech,
+        AuxBattTechActivity::class.java to Screen.AuxBattTech,
+        WidgetActivity::class.java to Screen.Widget,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

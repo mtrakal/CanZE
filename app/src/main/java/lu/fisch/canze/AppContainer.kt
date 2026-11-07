@@ -26,17 +26,23 @@ import lu.fisch.canze.data.obd.DeviceObdRepository
 import lu.fisch.canze.data.obd.DevicePollerControl
 import lu.fisch.canze.data.obd.FieldsCatalog
 import lu.fisch.canze.data.research.FileResearchDefinitions
+import lu.fisch.canze.data.settings.SharedPreferencesRangeLossStore
 import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.data.tires.FileTpmsSets
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.alldata.AllDataSource
+import lu.fisch.canze.domain.auxbatt.ObserveAuxBattUseCase
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.braking.ObserveBrakingUseCase
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.charging.ObserveChargingGraphUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingHistoryUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingTechUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingUseCase
+import lu.fisch.canze.domain.clima.ObserveClimaTechUseCase
+import lu.fisch.canze.domain.consumption.ObserveConsumptionUseCase
+import lu.fisch.canze.domain.dash.ObserveDashUseCase
 import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.dump.DumpWriter
@@ -45,6 +51,7 @@ import lu.fisch.canze.domain.fieldtest.ObserveFieldTestUseCase
 import lu.fisch.canze.domain.firmware.FirmwareUseCase
 import lu.fisch.canze.domain.heatmap.ObserveCellVoltagesUseCase
 import lu.fisch.canze.domain.heatmap.ObserveCompartmentTemperaturesUseCase
+import lu.fisch.canze.domain.leakcurrents.ObserveLeakCurrentsUseCase
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
@@ -55,6 +62,8 @@ import lu.fisch.canze.domain.obd.FrameDefinitions
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.obd.PollerControl
 import lu.fisch.canze.domain.prediction.ObservePredictionUseCase
+import lu.fisch.canze.domain.range.ObserveRangeUseCase
+import lu.fisch.canze.domain.range.RangeLossStore
 import lu.fisch.canze.domain.research.ResearchUseCase
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.domain.speedcontrol.ObserveSpeedcontrolUseCase
@@ -203,6 +212,13 @@ class AppContainer(
 
     val observeBraking: ObserveBrakingUseCase by lazy { ObserveBrakingUseCase(obdRepository) }
 
+    val observeChargingGraph: ObserveChargingGraphUseCase by lazy { ObserveChargingGraphUseCase(obdRepository) }
+    val observeLeakCurrents: ObserveLeakCurrentsUseCase by lazy { ObserveLeakCurrentsUseCase(obdRepository) }
+    val observeDash: ObserveDashUseCase by lazy { ObserveDashUseCase(obdRepository) }
+    val observeRange: ObserveRangeUseCase by lazy { ObserveRangeUseCase(obdRepository) }
+    val rangeLoss: RangeLossStore by lazy { SharedPreferencesRangeLossStore({ settings }, logger) }
+    val observeConsumption: ObserveConsumptionUseCase by lazy { ObserveConsumptionUseCase(obdRepository) }
+
     /** Miles instead of km (as last loaded by `MainActivity.loadSettings`). */
     val milesMode: () -> Boolean = { MainActivity.milesMode }
 
@@ -242,4 +258,7 @@ class AppContainer(
         folder = { MainActivity.getInstance().externalFolder },
         logger = logger,
     )
+
+    val observeClimaTech: ObserveClimaTechUseCase by lazy { ObserveClimaTechUseCase(obdRepository, currentCar) }
+    val observeAuxBatt: ObserveAuxBattUseCase by lazy { ObserveAuxBattUseCase(obdRepository) }
 }

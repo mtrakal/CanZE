@@ -44,6 +44,8 @@ data class CanzeSpacing(
     /** `activity_can_see.xml`: the gaps between a label and its field, 64dp (SSID) and 20dp (Password). */
     val fieldGapWide: Dp = 64.dp,
     val fieldGap: Dp = 20.dp,
+    /** `layout_marginTop="6dp"` above a bold section label (ClimaTech "Temperatures"). */
+    val sectionLabel: Dp = 6.dp,
 )
 
 /** Sizes of today's controls. */
@@ -119,6 +121,27 @@ data class CanzeDimens(
     val canSeeSsidWidth: Dp = 215.dp,
     /** `logger_field.xml`: one logged field, 40dp high. */
     val loggerRowHeight: Dp = 40.dp,
+    /**
+     * `@android:style/Widget.SeekBar` (Range): view height (the thumb drawable), track height
+     * (`min/maxHeight` 20dp), start/end padding, corner radius of `progress_horizontal`.
+     */
+    val seekBarHeight: Dp = 29.dp,
+    val seekBarTrackHeight: Dp = 20.dp,
+    val seekBarPadding: Dp = 16.dp,
+    val seekBarCorner: Dp = 5.dp,
+    /** Its `seek_thumb` (visible part), the gap it cuts into the track (`splitTrack`), its corners and shadow. */
+    val seekBarThumbWidth: Dp = 14.dp,
+    val seekBarThumbHeight: Dp = 27.dp,
+    val seekBarThumbGap: Dp = 32.dp,
+    val seekBarThumbCorner: Dp = 3.dp,
+    val seekBarThumbShadow: Dp = 4.dp,
+    /** `layout_height="100dp"` of a small time plot (ClimaTech compressor). */
+    val smallPlotHeight: Dp = 100.dp,
+    /**
+     * A `TableRow` of 14sp `TextView`s (value tables of ClimaTech, AuxBattTech): 51px at 420dpi in
+     * the baselines, 2px more than a 14sp line in Compose (the text stays at the top).
+     */
+    val tableRowHeight: Dp = 19.4.dp,
 )
 
 /** Corner radii: AppCompat buttons have 2dp corners (`abc_control_corner_material`). */

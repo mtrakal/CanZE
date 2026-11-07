@@ -1,6 +1,7 @@
 package lu.fisch.canze.ui.navigation
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
@@ -9,13 +10,19 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import lu.fisch.canze.domain.firmware.FirmwareKind
 import lu.fisch.canze.ui.alldata.AllDataRoute
+import lu.fisch.canze.ui.auxbatt.AuxBattTechRoute
 import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.braking.BrakingRoute
 import lu.fisch.canze.ui.cansee.CanSeeRoute
 import lu.fisch.canze.ui.charging.ChargingHistRoute
 import lu.fisch.canze.ui.charging.ChargingRoute
 import lu.fisch.canze.ui.charging.ChargingTechRoute
+import lu.fisch.canze.ui.charginggraph.ChargingGraphRoute
+import lu.fisch.canze.ui.climatech.ClimaTechRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
+import lu.fisch.canze.ui.components.LocalWidgetOpener
+import lu.fisch.canze.ui.consumption.ConsumptionRoute
+import lu.fisch.canze.ui.dash.DashRoute
 import lu.fisch.canze.ui.driving.DrivingRoute
 import lu.fisch.canze.ui.dtc.DtcRoute
 import lu.fisch.canze.ui.elmtest.ElmTestRoute
@@ -23,14 +30,19 @@ import lu.fisch.canze.ui.fieldtest.FieldTestRoute
 import lu.fisch.canze.ui.firmware.FirmwareRoute
 import lu.fisch.canze.ui.heatmap.HeatmapBatcompRoute
 import lu.fisch.canze.ui.heatmap.HeatmapCellvoltageRoute
+import lu.fisch.canze.ui.leakcurrents.LeakCurrentsRoute
 import lu.fisch.canze.ui.logging.LoggingRoute
 import lu.fisch.canze.ui.prediction.PredictionRoute
+import lu.fisch.canze.ui.range.RangeRoute
 import lu.fisch.canze.ui.research.ResearchRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
 import lu.fisch.canze.ui.summary.SummaryRoute
 import lu.fisch.canze.ui.theme.TokenSheet
 import lu.fisch.canze.ui.tires.TiresRoute
+import lu.fisch.canze.ui.widget.WidgetRoute
+import lu.fisch.canze.widgets.Drawable
+import lu.fisch.canze.widgets.WidgetView
 
 /**
  * The Navigation 3 host of [lu.fisch.canze.ui.ComposeMainActivity]. The back stack survives
@@ -53,20 +65,27 @@ fun CanzeNavigation(
             if (backStack.size > 1) backStack.removeLastOrNull() else onExit()
         }
     }
-    NavDisplay(
-        backStack = backStack,
-        modifier = modifier,
-        onBack = back,
-        entryDecorators = listOf(
-            rememberSaveableStateHolderNavEntryDecorator(),
-            rememberViewModelStoreNavEntryDecorator(),
-        ),
-        entryProvider = { key ->
-            NavEntry(key) {
-                ScreenContent(key as Screen, onBack = back, onBluetoothClick = onBluetoothClick)
-            }
-        },
-    )
+    // a tapped widget opens full screen on top of its screen (Screen.Widget shows the selected drawable)
+    val openWidget: (Drawable) -> Unit = { drawable ->
+        WidgetView.selectedDrawable = drawable
+        backStack.add(Screen.Widget)
+    }
+    CompositionLocalProvider(LocalWidgetOpener provides openWidget) {
+        NavDisplay(
+            backStack = backStack,
+            modifier = modifier,
+            onBack = back,
+            entryDecorators = listOf(
+                rememberSaveableStateHolderNavEntryDecorator(),
+                rememberViewModelStoreNavEntryDecorator(),
+            ),
+            entryProvider = { key ->
+                NavEntry(key) {
+                    ScreenContent(key as Screen, onBack = back, onBluetoothClick = onBluetoothClick)
+                }
+            },
+        )
+    }
 }
 
 /** The composable of each [Screen]. */
@@ -97,5 +116,13 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.ElmTest -> ElmTestRoute(onBack, onBluetoothClick)
         Screen.CanSee -> CanSeeRoute(onClose = onBack)
         Screen.Logging -> LoggingRoute(onClose = onBack)
+        Screen.ChargingGraph -> ChargingGraphRoute(onBack, onBluetoothClick)
+        Screen.LeakCurrents -> LeakCurrentsRoute(onBack, onBluetoothClick)
+        Screen.Dash -> DashRoute(onBack, onBluetoothClick)
+        Screen.Range -> RangeRoute(onBack, onBluetoothClick)
+        Screen.Consumption -> ConsumptionRoute(onBack, onBluetoothClick)
+        Screen.ClimaTech -> ClimaTechRoute(onBack, onBluetoothClick)
+        Screen.AuxBattTech -> AuxBattTechRoute(onBack, onBluetoothClick)
+        Screen.Widget -> WidgetRoute(onBack, onBluetoothClick)
     }
 }
