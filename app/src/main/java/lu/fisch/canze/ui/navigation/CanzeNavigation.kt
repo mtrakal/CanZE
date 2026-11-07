@@ -10,6 +10,7 @@ import androidx.navigation3.ui.NavDisplay
 import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.charginggraph.ChargingGraphRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
+import lu.fisch.canze.ui.consumption.ConsumptionRoute
 import lu.fisch.canze.ui.dash.DashRoute
 import lu.fisch.canze.ui.leakcurrents.LeakCurrentsRoute
 import lu.fisch.canze.ui.range.RangeRoute
@@ -64,5 +65,6 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.LeakCurrents -> LeakCurrentsRoute(onBack, onBluetoothClick)
         Screen.Dash -> DashRoute(onBack, onBluetoothClick)
         Screen.Range -> RangeRoute(onBack, onBluetoothClick)
+        Screen.Consumption -> ConsumptionRoute(onBack, onBluetoothClick)
     }
 }

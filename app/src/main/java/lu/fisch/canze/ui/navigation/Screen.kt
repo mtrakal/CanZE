@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.ChargingGraphActivity
+import lu.fisch.canze.activities.ConsumptionActivity
 import lu.fisch.canze.activities.DashActivity
 import lu.fisch.canze.activities.LeakCurrentsActivity
 import lu.fisch.canze.activities.RangeActivity
@@ -61,6 +62,11 @@ sealed interface Screen : NavKey {
     data object Range : Screen {
         override val title: Int get() = R.string.title_activity_range
     }
+
+    @Serializable
+    data object Consumption : Screen {
+        override val title: Int get() = R.string.title_activity_consumption
+    }
 }
 
 object Screens {
@@ -73,6 +79,7 @@ object Screens {
         Screen.LeakCurrents,
         Screen.Dash,
         Screen.Range,
+        Screen.Consumption,
     )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
@@ -83,6 +90,7 @@ object Screens {
         LeakCurrentsActivity::class.java to Screen.LeakCurrents,
         DashActivity::class.java to Screen.Dash,
         RangeActivity::class.java to Screen.Range,
+        ConsumptionActivity::class.java to Screen.Consumption,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

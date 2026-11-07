@@ -20,6 +20,7 @@ import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.charging.ObserveChargingGraphUseCase
+import lu.fisch.canze.domain.consumption.ObserveConsumptionUseCase
 import lu.fisch.canze.domain.dash.ObserveDashUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.leakcurrents.ObserveLeakCurrentsUseCase
@@ -113,4 +114,8 @@ class AppContainer(settingsProvider: () -> SharedPreferences, val logger: Logger
     val observeDash: ObserveDashUseCase by lazy { ObserveDashUseCase(obdRepository) }
     val observeRange: ObserveRangeUseCase by lazy { ObserveRangeUseCase(obdRepository) }
     val rangeLoss: RangeLossStore by lazy { SharedPreferencesRangeLossStore({ settings }, logger) }
+    val observeConsumption: ObserveConsumptionUseCase by lazy { ObserveConsumptionUseCase(obdRepository) }
+
+    /** Miles instead of km (as last loaded by `MainActivity.loadSettings`). */
+    val milesMode: () -> Boolean = { MainActivity.milesMode }
 }
