@@ -14,6 +14,7 @@ import lu.fisch.canze.ui.firmware.FirmwareRoute
 import lu.fisch.canze.ui.research.ResearchRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.theme.TokenSheet
+import lu.fisch.canze.ui.tires.TiresRoute
 
 /**
  * The Navigation 3 host of [lu.fisch.canze.ui.ComposeMainActivity]. The back stack survives
@@ -63,5 +64,6 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.TwingoTest -> FirmwareRoute(screen, FirmwareKind.TWINGO, onBack, onBluetoothClick)
         Screen.TwizyTest -> FirmwareRoute(screen, FirmwareKind.TWIZY, onBack, onBluetoothClick)
         Screen.Research -> ResearchRoute(onBack, onBluetoothClick)
+        Screen.Tires -> TiresRoute(onBack, onBluetoothClick)
     }
 }

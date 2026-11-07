@@ -50,6 +50,11 @@ data class CanzeColors(
      * theme, + 0x200000 in the dark one.
      */
     val alarm: Color = Color(0xFFD6B7B7),
+    /**
+     * Text of a disabled button or edit field: `?android:colorForeground` at `?android:disabledAlpha`
+     * (0.26 light, 0.30 dark), as `abc_primary_text_material_*` draws it.
+     */
+    val textDisabled: Color = Color(0x42000000),
 )
 
 /** Fixed colours of graphs, bars and value ranges (`res/values/colors.xml`, `lu.fisch.awt.Color`). */
@@ -126,6 +131,7 @@ val DarkCanzeColors = CanzeColors(
     widgetGrid = Color(0xFF8A8A8A),
     chart = ChartColors(),
     alarm = Color(0xFF7A595B),
+    textDisabled = Color(0x4DFFFFFF),
 )
 
 /** The Material 3 roles taken from the CanZE palette, for Material components (switches, dialogs). */

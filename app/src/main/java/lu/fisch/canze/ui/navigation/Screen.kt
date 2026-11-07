@@ -8,6 +8,7 @@ import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.FirmwareActivity
 import lu.fisch.canze.activities.ResearchActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
+import lu.fisch.canze.activities.TiresActivity
 import lu.fisch.canze.activities.TwingoTestActivity
 import lu.fisch.canze.activities.TwizyTestActivity
 
@@ -56,6 +57,11 @@ sealed interface Screen : NavKey {
         override val title: Int get() = R.string.title_activity_research
     }
 
+    @Serializable
+    data object Tires : Screen {
+        override val title: Int get() = R.string.title_activity_tires
+    }
+
     /** The design tokens; a debug screen to check the theme. */
     @Serializable
     data object ThemeTokens : Screen {
@@ -74,6 +80,7 @@ object Screens {
             Screen.TwingoTest,
             Screen.TwizyTest,
             Screen.Research,
+            Screen.Tires,
         )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
@@ -84,6 +91,7 @@ object Screens {
         TwingoTestActivity::class.java to Screen.TwingoTest,
         TwizyTestActivity::class.java to Screen.TwizyTest,
         ResearchActivity::class.java to Screen.Research,
+        TiresActivity::class.java to Screen.Tires,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

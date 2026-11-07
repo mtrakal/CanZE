@@ -24,6 +24,7 @@ import lu.fisch.canze.data.obd.DevicePollerControl
 import lu.fisch.canze.data.research.FileResearchDefinitions
 import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.data.settings.carFromCode
+import lu.fisch.canze.data.tires.FileTpmsSets
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
@@ -39,6 +40,8 @@ import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.obd.PollerControl
 import lu.fisch.canze.domain.research.ResearchUseCase
 import lu.fisch.canze.domain.settings.SettingsRepository
+import lu.fisch.canze.domain.tires.ObserveTiresUseCase
+import lu.fisch.canze.domain.tires.TpmsUseCase
 
 /**
  * The app-wide objects in one place (composition root), created by [CanZeApplication].
@@ -148,4 +151,17 @@ class AppContainer(
     /** A new research session for each research screen (it remembers the field log setting). */
     fun researchUseCase(): ResearchUseCase =
         ResearchUseCase(obdRepository, FileResearchDefinitions(::definitionsReloaded, logger), pollerControl, messages)
+
+    val observeTires: ObserveTiresUseCase by lazy { ObserveTiresUseCase(obdRepository) }
+
+    /** Reading and writing the TPMS sensor ids through the BCM. */
+    fun tpmsUseCase(): TpmsUseCase = TpmsUseCase(
+        obd = obdRepository,
+        frames = frameDefinitions,
+        poller = pollerControl,
+        sets = FileTpmsSets(logger),
+        messages = messages,
+        bcmFromId = { ecus.getByMnemonic("BCM")?.fromId ?: 0 },
+        logger = logger,
+    )
 }
