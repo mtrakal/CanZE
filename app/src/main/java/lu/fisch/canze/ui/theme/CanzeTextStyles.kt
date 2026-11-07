@@ -62,6 +62,8 @@ data class CanzeTextStyles(
     val settingCategory: TextStyle = viewText(14.sp, FontWeight.Medium),
     /** 16sp: row labels of tables built in code (`SummaryActivity`: `setTextSize(16f)`). */
     val label: TextStyle = viewText(16.sp),
+    /** 14sp bold: `TextView` with `textStyle="bold"` (section titles of `activity_prediction`). */
+    val bodyBold: TextStyle = viewText(14.sp, FontWeight.Bold),
 )
 
 /** Material 3 type scale on the View text metrics, for Material components. */

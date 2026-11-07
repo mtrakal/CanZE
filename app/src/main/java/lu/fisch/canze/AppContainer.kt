@@ -29,6 +29,7 @@ import lu.fisch.canze.domain.messages.UserMessages
 import lu.fisch.canze.domain.news.NewsRepository
 import lu.fisch.canze.domain.obd.FieldCatalog
 import lu.fisch.canze.domain.obd.ObdRepository
+import lu.fisch.canze.domain.prediction.ObservePredictionUseCase
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.domain.speedcontrol.ObserveSpeedcontrolUseCase
 import lu.fisch.canze.domain.summary.ObserveSummaryUseCase
@@ -121,4 +122,6 @@ class AppContainer(settingsProvider: () -> SharedPreferences, val logger: Logger
     val fieldCatalog: FieldCatalog by lazy { FieldsCatalog() }
 
     val observeSummary: ObserveSummaryUseCase by lazy { ObserveSummaryUseCase(obdRepository, fieldCatalog) }
+
+    val observePrediction: ObservePredictionUseCase by lazy { ObservePredictionUseCase(obdRepository) }
 }

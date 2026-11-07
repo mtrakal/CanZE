@@ -11,6 +11,7 @@ import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.braking.BrakingRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.driving.DrivingRoute
+import lu.fisch.canze.ui.prediction.PredictionRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
 import lu.fisch.canze.ui.summary.SummaryRoute
@@ -64,5 +65,6 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.Driving -> DrivingRoute(onBack, onBluetoothClick)
         Screen.Speedcontrol -> SpeedcontrolRoute(onBack, onBluetoothClick)
         Screen.Summary -> SummaryRoute(onBack, onBluetoothClick)
+        Screen.Prediction -> PredictionRoute(onBack, onBluetoothClick)
     }
 }
