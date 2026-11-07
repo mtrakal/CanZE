@@ -13,6 +13,7 @@ import lu.fisch.canze.data.connection.ConnectionManager
 import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.data.dtc.DeviceDtcRepository
 import lu.fisch.canze.data.dump.DumpFile
+import lu.fisch.canze.data.elmtest.DeviceDongleTestPort
 import lu.fisch.canze.data.news.GithubNewsRepository
 import lu.fisch.canze.data.obd.DeviceObdRepository
 import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
@@ -23,6 +24,7 @@ import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.dump.DumpWriter
+import lu.fisch.canze.domain.elmtest.DongleTestPort
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
@@ -110,6 +112,16 @@ class AppContainer(settingsProvider: () -> SharedPreferences, val logger: Logger
         DeviceAllDataSource(
             device = { device },
             registerApplicationFields = { MainActivity.getInstance().registerApplicationFields() },
+        )
+    }
+
+    val dongleTestPort: DongleTestPort by lazy {
+        DeviceDongleTestPort(
+            device = { device },
+            connectionManager = connectionManager,
+            reloadSettings = { MainActivity.getInstance().let { main -> main.runOnUiThread { main.loadSettings() } } },
+            spring = { MainActivity.isSpring },
+            altFields = { MainActivity.altFieldsMode },
         )
     }
 

@@ -11,6 +11,7 @@ import lu.fisch.canze.ui.alldata.AllDataRoute
 import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.dtc.DtcRoute
+import lu.fisch.canze.ui.elmtest.ElmTestRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.theme.TokenSheet
 
@@ -60,5 +61,6 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.ThemeTokens -> ConnectionScaffold(screen.title, onBack, onBluetoothClick) { TokenSheet() }
         Screen.Dtc -> DtcRoute(onBack, onBluetoothClick)
         Screen.AllData -> AllDataRoute(onBack, onBluetoothClick)
+        Screen.ElmTest -> ElmTestRoute(onBack, onBluetoothClick)
     }
 }

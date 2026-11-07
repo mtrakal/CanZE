@@ -7,6 +7,7 @@ import lu.fisch.canze.R
 import lu.fisch.canze.activities.AllDataActivity
 import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.DtcActivity
+import lu.fisch.canze.activities.ElmTestActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
 
 /**
@@ -49,11 +50,16 @@ sealed interface Screen : NavKey {
     data object AllData : Screen {
         override val title: Int get() = R.string.title_activity_alldata
     }
+
+    @Serializable
+    data object ElmTest : Screen {
+        override val title: Int get() = R.string.title_activity_elm_test
+    }
 }
 
 object Screens {
     /** Every screen, to find one by [id] (intent extras carry the id). */
-    val all: List<Screen> = listOf(Screen.Battery, Screen.SettingsCustom, Screen.ThemeTokens, Screen.Dtc, Screen.AllData)
+    val all: List<Screen> = listOf(Screen.Battery, Screen.SettingsCustom, Screen.ThemeTokens, Screen.Dtc, Screen.AllData, Screen.ElmTest)
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
     val byActivity: Map<Class<*>, Screen> = mapOf(
@@ -61,6 +67,7 @@ object Screens {
         SettingsCustomActivity::class.java to Screen.SettingsCustom,
         DtcActivity::class.java to Screen.Dtc,
         AllDataActivity::class.java to Screen.AllData,
+        ElmTestActivity::class.java to Screen.ElmTest,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName
