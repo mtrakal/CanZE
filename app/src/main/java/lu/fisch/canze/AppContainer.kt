@@ -13,6 +13,7 @@ import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.data.dtc.DeviceDtcRepository
 import lu.fisch.canze.data.news.GithubNewsRepository
 import lu.fisch.canze.data.obd.DeviceObdRepository
+import lu.fisch.canze.data.obd.FieldsCatalog
 import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.devices.Device
@@ -26,9 +27,11 @@ import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessages
 import lu.fisch.canze.domain.news.NewsRepository
+import lu.fisch.canze.domain.obd.FieldCatalog
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.domain.speedcontrol.ObserveSpeedcontrolUseCase
+import lu.fisch.canze.domain.summary.ObserveSummaryUseCase
 
 /**
  * The app-wide objects in one place (composition root), created by [CanZeApplication].
@@ -113,4 +116,9 @@ class AppContainer(settingsProvider: () -> SharedPreferences, val logger: Logger
     val observeDriving: ObserveDrivingUseCase by lazy { ObserveDrivingUseCase(obdRepository) }
 
     val observeSpeedcontrol: ObserveSpeedcontrolUseCase by lazy { ObserveSpeedcontrolUseCase(obdRepository) }
+
+    /** Which fields the current car defines, and their units. */
+    val fieldCatalog: FieldCatalog by lazy { FieldsCatalog() }
+
+    val observeSummary: ObserveSummaryUseCase by lazy { ObserveSummaryUseCase(obdRepository, fieldCatalog) }
 }

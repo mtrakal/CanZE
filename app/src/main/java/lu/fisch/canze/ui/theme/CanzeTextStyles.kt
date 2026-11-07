@@ -60,6 +60,8 @@ data class CanzeTextStyles(
     val settingSummary: TextStyle = viewText(14.sp),
     /** Settings category title: 14sp medium in the accent colour. */
     val settingCategory: TextStyle = viewText(14.sp, FontWeight.Medium),
+    /** 16sp: row labels of tables built in code (`SummaryActivity`: `setTextSize(16f)`). */
+    val label: TextStyle = viewText(16.sp),
 )
 
 /** Material 3 type scale on the View text metrics, for Material components. */

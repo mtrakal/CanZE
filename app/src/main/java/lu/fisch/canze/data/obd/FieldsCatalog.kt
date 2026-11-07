@@ -1,0 +1,12 @@
+package lu.fisch.canze.data.obd
+
+import lu.fisch.canze.actors.Field
+import lu.fisch.canze.actors.Fields
+import lu.fisch.canze.domain.obd.FieldCatalog
+
+/** [FieldCatalog] over the loaded `Fields` definitions. */
+class FieldsCatalog(private val findField: (String) -> Field? = { Fields.instance.getBySID(it) }) : FieldCatalog {
+    override fun exists(sid: String): Boolean = findField(sid) != null
+
+    override fun unit(sid: String): String = findField(sid)?.getUnit().orEmpty()
+}

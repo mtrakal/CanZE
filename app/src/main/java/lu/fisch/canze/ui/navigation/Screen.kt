@@ -9,6 +9,7 @@ import lu.fisch.canze.activities.BrakingActivity
 import lu.fisch.canze.activities.DrivingActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
 import lu.fisch.canze.activities.SpeedcontrolActivity
+import lu.fisch.canze.activities.SummaryActivity
 
 /**
  * The Compose screens (Navigation 3 keys). A screen converted from an Activity gets a key here,
@@ -55,6 +56,11 @@ sealed interface Screen : NavKey {
     data object Speedcontrol : Screen {
         override val title: Int get() = R.string.title_activity_speedcontrol
     }
+
+    @Serializable
+    data object Summary : Screen {
+        override val title: Int get() = R.string.title_activity_summary
+    }
 }
 
 object Screens {
@@ -66,6 +72,7 @@ object Screens {
         Screen.Braking,
         Screen.Driving,
         Screen.Speedcontrol,
+        Screen.Summary,
     )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
@@ -75,6 +82,7 @@ object Screens {
         BrakingActivity::class.java to Screen.Braking,
         DrivingActivity::class.java to Screen.Driving,
         SpeedcontrolActivity::class.java to Screen.Speedcontrol,
+        SummaryActivity::class.java to Screen.Summary,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

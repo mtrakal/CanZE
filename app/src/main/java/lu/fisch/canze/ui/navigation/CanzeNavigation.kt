@@ -13,6 +13,7 @@ import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.driving.DrivingRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
+import lu.fisch.canze.ui.summary.SummaryRoute
 import lu.fisch.canze.ui.theme.TokenSheet
 
 /**
@@ -62,5 +63,6 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.Braking -> BrakingRoute(onBack, onBluetoothClick)
         Screen.Driving -> DrivingRoute(onBack, onBluetoothClick)
         Screen.Speedcontrol -> SpeedcontrolRoute(onBack, onBluetoothClick)
+        Screen.Summary -> SummaryRoute(onBack, onBluetoothClick)
     }
 }
