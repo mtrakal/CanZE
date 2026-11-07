@@ -1,6 +1,10 @@
 package lu.fisch.canze
 
 import android.content.SharedPreferences
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -11,10 +15,16 @@ import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.data.connection.ConnectionManager
 import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.data.dtc.DeviceDtcRepository
+import lu.fisch.canze.data.firmware.AssetFirmwareDefinitions
+import lu.fisch.canze.data.firmware.CsvFirmwareDump
 import lu.fisch.canze.data.news.GithubNewsRepository
+import lu.fisch.canze.data.obd.AssetFrameDefinitions
 import lu.fisch.canze.data.obd.DeviceObdRepository
+import lu.fisch.canze.data.obd.DevicePollerControl
+import lu.fisch.canze.data.research.FileResearchDefinitions
 import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
 import lu.fisch.canze.data.settings.carFromCode
+import lu.fisch.canze.data.tires.FileTpmsSets
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
@@ -22,6 +32,7 @@ import lu.fisch.canze.domain.charging.ObserveChargingHistoryUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingTechUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
+import lu.fisch.canze.domain.firmware.FirmwareUseCase
 import lu.fisch.canze.domain.heatmap.ObserveCellVoltagesUseCase
 import lu.fisch.canze.domain.heatmap.ObserveCompartmentTemperaturesUseCase
 import lu.fisch.canze.domain.logging.AppLog
@@ -29,8 +40,13 @@ import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessages
 import lu.fisch.canze.domain.news.NewsRepository
+import lu.fisch.canze.domain.obd.FrameDefinitions
 import lu.fisch.canze.domain.obd.ObdRepository
+import lu.fisch.canze.domain.obd.PollerControl
+import lu.fisch.canze.domain.research.ResearchUseCase
 import lu.fisch.canze.domain.settings.SettingsRepository
+import lu.fisch.canze.domain.tires.ObserveTiresUseCase
+import lu.fisch.canze.domain.tires.TpmsUseCase
 
 /**
  * The app-wide objects in one place (composition root), created by [CanZeApplication].
@@ -40,7 +56,13 @@ import lu.fisch.canze.domain.settings.SettingsRepository
  * [settings] are read on first use, so a container without an Android context (unit tests) works
  * as long as nobody asks for them.
  */
-class AppContainer(settingsProvider: () -> SharedPreferences, val logger: Logger = AppLog, val messages: UserMessages = AppMessages) {
+class AppContainer(
+    settingsProvider: () -> SharedPreferences,
+    val logger: Logger = AppLog,
+    val messages: UserMessages = AppMessages,
+    /** Where blocking work of the screens runs (requests, files). */
+    val io: CoroutineDispatcher = Dispatchers.IO,
+) {
     val fields: Fields
         get() = Fields.instance
 
@@ -123,4 +145,45 @@ class AppContainer(settingsProvider: () -> SharedPreferences, val logger: Logger
     val observeCellVoltages: ObserveCellVoltagesUseCase by lazy { ObserveCellVoltagesUseCase(obdRepository, currentCar) }
 
     val observeCharging: ObserveChargingUseCase by lazy { ObserveChargingUseCase(obdRepository, currentCar) }
+
+    /** Work that has to outlive a screen, e.g. restarting the poller after its ViewModel is cleared. */
+    val backgroundScope: CoroutineScope by lazy { CoroutineScope(SupervisorJob() + io) }
+
+    /** The car's frame definitions, for screens that decode one-off answers themselves. */
+    val frameDefinitions: FrameDefinitions
+        get() = AssetFrameDefinitions
+
+    /** Stopping and restarting the poller for screens that send their own requests. */
+    val pollerControl: PollerControl by lazy {
+        DevicePollerControl(device = { device }, registerApplicationFields = { MainActivity.getInstance().registerApplicationFields() })
+    }
+
+    /** A new firmware query for each firmware screen (it remembers its CSV dump). */
+    fun firmwareUseCase(): FirmwareUseCase = FirmwareUseCase(
+        obd = obdRepository,
+        frames = frameDefinitions,
+        definitions = AssetFirmwareDefinitions(::definitionsReloaded),
+        poller = pollerControl,
+        dump = CsvFirmwareDump(messages, logger),
+        messages = messages,
+        debugMessage = { MainActivity.getInstance().dropDebugMessage(it) },
+        logger = logger,
+    )
+
+    /** A new research session for each research screen (it remembers the field log setting). */
+    fun researchUseCase(): ResearchUseCase =
+        ResearchUseCase(obdRepository, FileResearchDefinitions(::definitionsReloaded, logger), pollerControl, messages)
+
+    val observeTires: ObserveTiresUseCase by lazy { ObserveTiresUseCase(obdRepository) }
+
+    /** Reading and writing the TPMS sensor ids through the BCM. */
+    fun tpmsUseCase(): TpmsUseCase = TpmsUseCase(
+        obd = obdRepository,
+        frames = frameDefinitions,
+        poller = pollerControl,
+        sets = FileTpmsSets(logger),
+        messages = messages,
+        bcmFromId = { ecus.getByMnemonic("BCM")?.fromId ?: 0 },
+        logger = logger,
+    )
 }

@@ -8,9 +8,14 @@ import lu.fisch.canze.activities.BatteryActivity
 import lu.fisch.canze.activities.ChargingActivity
 import lu.fisch.canze.activities.ChargingHistActivity
 import lu.fisch.canze.activities.ChargingTechActivity
+import lu.fisch.canze.activities.FirmwareActivity
 import lu.fisch.canze.activities.HeatmapBatcompActivity
 import lu.fisch.canze.activities.HeatmapCellvoltageActivity
+import lu.fisch.canze.activities.ResearchActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
+import lu.fisch.canze.activities.TiresActivity
+import lu.fisch.canze.activities.TwingoTestActivity
+import lu.fisch.canze.activities.TwizyTestActivity
 
 /**
  * The Compose screens (Navigation 3 keys). A screen converted from an Activity gets a key here,
@@ -35,6 +40,31 @@ sealed interface Screen : NavKey {
     data object SettingsCustom : Screen {
         override val title: Int get() = R.string.title_activity_settingscustom
         override val needsConnection: Boolean get() = false
+    }
+
+    @Serializable
+    data object Firmware : Screen {
+        override val title: Int get() = R.string.title_activity_firmware
+    }
+
+    @Serializable
+    data object TwingoTest : Screen {
+        override val title: Int get() = R.string.title_activity_twingo_test
+    }
+
+    @Serializable
+    data object TwizyTest : Screen {
+        override val title: Int get() = R.string.title_activity_twizy_test
+    }
+
+    @Serializable
+    data object Research : Screen {
+        override val title: Int get() = R.string.title_activity_research
+    }
+
+    @Serializable
+    data object Tires : Screen {
+        override val title: Int get() = R.string.title_activity_tires
     }
 
     /** The design tokens; a debug screen to check the theme. */
@@ -80,6 +110,11 @@ object Screens {
         Screen.HeatmapBatcomp,
         Screen.HeatmapCellvoltage,
         Screen.Charging,
+        Screen.Firmware,
+        Screen.TwingoTest,
+        Screen.TwizyTest,
+        Screen.Research,
+        Screen.Tires,
     )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
@@ -91,6 +126,11 @@ object Screens {
         HeatmapBatcompActivity::class.java to Screen.HeatmapBatcomp,
         HeatmapCellvoltageActivity::class.java to Screen.HeatmapCellvoltage,
         ChargingActivity::class.java to Screen.Charging,
+        FirmwareActivity::class.java to Screen.Firmware,
+        TwingoTestActivity::class.java to Screen.TwingoTest,
+        TwizyTestActivity::class.java to Screen.TwizyTest,
+        ResearchActivity::class.java to Screen.Research,
+        TiresActivity::class.java to Screen.Tires,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

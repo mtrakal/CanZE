@@ -25,6 +25,10 @@ data class CanzeSpacing(
     val setting: Dp = 16.dp,
     /** `layout_marginTop="20dp"` between table rows and the 20dp gap column (`layout_width="20dp"`, Charging). */
     val large: Dp = 20.dp,
+    /** `android:padding="5dp"` of a text box (the help text of the firmware screen). */
+    val textPadding: Dp = 5.dp,
+    /** Empty `TextView`s with `layout_height="20dp"` between blocks (tires screen). */
+    val block: Dp = 20.dp,
 )
 
 /** Sizes of today's controls. */

@@ -10,6 +10,7 @@ import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.activities.SystemUiCompat
 import lu.fisch.canze.androidauto.CanZeCarScreen
+import lu.fisch.canze.ui.components.PollerHaltedHost
 import lu.fisch.canze.ui.navigation.CanzeNavigation
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.navigation.Screens
@@ -26,7 +27,8 @@ import lu.fisch.canze.widgets.WidgetHost
  */
 class ComposeMainActivity :
     AppCompatActivity(),
-    WidgetHost {
+    WidgetHost,
+    PollerHaltedHost {
     private val connection get() = CanZeApplication.container.connectionManager
 
     /** Back left the activity (not the home button or another app). */
@@ -40,6 +42,9 @@ class ComposeMainActivity :
 
     /** Settings screens leave the connection alone (Settings stopped it). */
     private var handlesConnection = true
+
+    /** A screen halted the poller (firmware): keep the connection as it is on pause. */
+    override var pollerHalted: Boolean = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -82,6 +87,8 @@ class ComposeMainActivity :
 
     override fun onPause() {
         super.onPause()
+        // stop here if the screen has halted the poller (`CanzeActivity.doReStartQueueOnResume`)
+        if (pollerHalted) return
         // stop here if the connection should stay up (also while Android Auto shows CanZE)
         if (!handlesConnection || MainActivity.bluetoothBackgroundMode || CanZeCarScreen.isActive) return
         if (!back && !isFinishing && !widgetClicked) connection.disconnect(reset = false)

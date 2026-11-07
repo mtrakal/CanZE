@@ -7,15 +7,19 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import lu.fisch.canze.domain.firmware.FirmwareKind
 import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.charging.ChargingHistRoute
 import lu.fisch.canze.ui.charging.ChargingRoute
 import lu.fisch.canze.ui.charging.ChargingTechRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
+import lu.fisch.canze.ui.firmware.FirmwareRoute
 import lu.fisch.canze.ui.heatmap.HeatmapBatcompRoute
 import lu.fisch.canze.ui.heatmap.HeatmapCellvoltageRoute
+import lu.fisch.canze.ui.research.ResearchRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.theme.TokenSheet
+import lu.fisch.canze.ui.tires.TiresRoute
 
 /**
  * The Navigation 3 host of [lu.fisch.canze.ui.ComposeMainActivity]. The back stack survives
@@ -66,5 +70,10 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.HeatmapBatcomp -> HeatmapBatcompRoute(onBack, onBluetoothClick)
         Screen.HeatmapCellvoltage -> HeatmapCellvoltageRoute(onBack, onBluetoothClick)
         Screen.Charging -> ChargingRoute(onBack, onBluetoothClick)
+        Screen.Firmware -> FirmwareRoute(screen, FirmwareKind.FIRMWARE, onBack, onBluetoothClick)
+        Screen.TwingoTest -> FirmwareRoute(screen, FirmwareKind.TWINGO, onBack, onBluetoothClick)
+        Screen.TwizyTest -> FirmwareRoute(screen, FirmwareKind.TWIZY, onBack, onBluetoothClick)
+        Screen.Research -> ResearchRoute(onBack, onBluetoothClick)
+        Screen.Tires -> TiresRoute(onBack, onBluetoothClick)
     }
 }

@@ -52,7 +52,7 @@ fun ViewText(
 
 /**
  * `Widget.AppCompat.Button` (`style="?android:attr/button"`): grey 2dp-rounded background inset
- * 4dp × 6dp in its bounds, 2dp shadow, 14sp medium caps text, at least 48dp × 88dp; [icon] is the
+ * 4dp × 6dp in its bounds, 2dp shadow (none when disabled), 14sp medium caps text, at least 48dp × 88dp; [icon] is the
  * `drawableStart` of the menu buttons.
  */
 @Composable
@@ -70,7 +70,8 @@ fun CanzeButton(
         modifier
             .defaultMinSize(dimens.buttonMinWidth, dimens.buttonMinHeight)
             .padding(horizontal = dimens.buttonInsetHorizontal, vertical = dimens.buttonInsetVertical)
-            .shadow(dimens.buttonElevation, shape)
+            // a disabled AppCompat button has no elevation
+            .then(if (enabled) Modifier.shadow(dimens.buttonElevation, shape) else Modifier)
             .clip(shape)
             .background(colors.button)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
@@ -93,7 +94,7 @@ fun CanzeButton(
                 } else {
                     Modifier
                 },
-                color = if (enabled) colors.onButton else colors.textSecondary,
+                color = if (enabled) colors.onButton else colors.textDisabled,
                 style = CanzeTheme.text.button,
                 textAlign = TextAlign.Center,
             )
