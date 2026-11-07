@@ -5,6 +5,7 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.BatteryActivity
+import lu.fisch.canze.activities.ChargingActivity
 import lu.fisch.canze.activities.ChargingHistActivity
 import lu.fisch.canze.activities.ChargingTechActivity
 import lu.fisch.canze.activities.HeatmapBatcompActivity
@@ -61,6 +62,11 @@ sealed interface Screen : NavKey {
     data object HeatmapCellvoltage : Screen {
         override val title: Int get() = R.string.title_activity_heatmap_cellvoltage
     }
+
+    @Serializable
+    data object Charging : Screen {
+        override val title: Int get() = R.string.title_activity_charging
+    }
 }
 
 object Screens {
@@ -73,6 +79,7 @@ object Screens {
         Screen.ChargingHist,
         Screen.HeatmapBatcomp,
         Screen.HeatmapCellvoltage,
+        Screen.Charging,
     )
 
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
@@ -83,6 +90,7 @@ object Screens {
         ChargingHistActivity::class.java to Screen.ChargingHist,
         HeatmapBatcompActivity::class.java to Screen.HeatmapBatcomp,
         HeatmapCellvoltageActivity::class.java to Screen.HeatmapCellvoltage,
+        ChargingActivity::class.java to Screen.Charging,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName

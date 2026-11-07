@@ -9,6 +9,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.charging.ChargingHistRoute
+import lu.fisch.canze.ui.charging.ChargingRoute
 import lu.fisch.canze.ui.charging.ChargingTechRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.heatmap.HeatmapBatcompRoute
@@ -64,5 +65,6 @@ private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: 
         Screen.ChargingHist -> ChargingHistRoute(onBack, onBluetoothClick)
         Screen.HeatmapBatcomp -> HeatmapBatcompRoute(onBack, onBluetoothClick)
         Screen.HeatmapCellvoltage -> HeatmapCellvoltageRoute(onBack, onBluetoothClick)
+        Screen.Charging -> ChargingRoute(onBack, onBluetoothClick)
     }
 }

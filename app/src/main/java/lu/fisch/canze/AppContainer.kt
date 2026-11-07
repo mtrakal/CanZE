@@ -20,6 +20,7 @@ import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.charging.ObserveChargingHistoryUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingTechUseCase
+import lu.fisch.canze.domain.charging.ObserveChargingUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.heatmap.ObserveCellVoltagesUseCase
 import lu.fisch.canze.domain.heatmap.ObserveCompartmentTemperaturesUseCase
@@ -120,4 +121,6 @@ class AppContainer(settingsProvider: () -> SharedPreferences, val logger: Logger
     val observeCompartmentTemperatures: ObserveCompartmentTemperaturesUseCase by lazy { ObserveCompartmentTemperaturesUseCase(obdRepository) }
 
     val observeCellVoltages: ObserveCellVoltagesUseCase by lazy { ObserveCellVoltagesUseCase(obdRepository, currentCar) }
+
+    val observeCharging: ObserveChargingUseCase by lazy { ObserveChargingUseCase(obdRepository, currentCar) }
 }
