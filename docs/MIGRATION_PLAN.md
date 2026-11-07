@@ -288,13 +288,42 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
          `./gradlew :app:recordRoborazziFdroidDebug`, porovnat s `docs/screenshots/xml/<Activity>*.png`
          (Compose obrázek = okno aplikace, XML obrázek posunutý o 132 px: status bar). Battery sedí
          na 1–4 px.
-- [ ] **4.4** Převést obrazovky podle šablony 4.3 (1 obrazovka = 1 úloha, od nejmenších), každou
+- [x] **4.4** Převést obrazovky podle šablony 4.3 (1 obrazovka = 1 úloha, od nejmenších), každou
       včetně jejího use case podle 3.3 (SID z layoutu/aktivity → doménový model, test s `FakeObdRepository`):
-  - [ ] ChargingGraph · [ ] CanSee · [ ] LeakCurrents · [ ] Widget · [ ] Logging · [ ] Dash
-  - [ ] Braking · [ ] AuxBattTech · [ ] FieldTest · [ ] Charging · [ ] HeatmapBatcomp
-  - [ ] Range · [ ] ChargingHist · [ ] Consumption · [ ] ClimaTech · [ ] HeatmapCellvoltage
-  - [ ] Research · [ ] Speedcontrol · [ ] ElmTest · [ ] Prediction · [ ] Driving
-  - [ ] TwizyTest · [ ] TwingoTest · [ ] AllData · [ ] Dtc · [ ] ChargingTech · [ ] Firmware · [ ] Tires
+  - [x] ChargingGraph · [x] CanSee · [x] LeakCurrents · [x] Widget · [x] Logging · [x] Dash
+  - [x] Braking · [x] AuxBattTech · [x] FieldTest · [x] Charging · [x] HeatmapBatcomp
+  - [x] Range · [x] ChargingHist · [x] Consumption · [x] ClimaTech · [x] HeatmapCellvoltage
+  - [x] Research · [x] Speedcontrol · [x] ElmTest · [x] Prediction · [x] Driving
+  - [x] TwizyTest · [x] TwingoTest · [x] AllData · [x] Dtc · [x] ChargingTech · [x] Firmware · [x] Tires
+
+      Hotovo: každá obrazovka má `ui/<obrazovka>/*Screen` (Route s ViewModelem jako default
+      parametrem, `modifier`, `@PreviewAll` náhledy), ViewModel, use case v `domain/<obrazovka>`
+      (případně zdroj dat v `data/`), Kotest testy a screenshoty světlý/tmavý v
+      `docs/screenshots/compose`. Klíče v `Screen`, staré aktivity se otevírají přes
+      `Screens.byActivity` → `ComposeMainActivity` (aktivity samotné smaže 5.1).
+      Sdílené komponenty: `ViewTable` (+ `labelValueRow`, `TableLayout` měření), `WeightedRow`,
+      `LabelValueRow`, `ButtonShades` (barvy heatmap), `CanzeSpinner`, `LogText`, `FormControls`
+      (`CanzeEditText`, `CanzeRadioButton`, `CanzeCheckBox`), `CanzeTextField` (pole Tires s pozadím
+      tlačítka), `CanzeSeekBar`, `PlainProgressBar`, `TorqueBar`, `OverflowMenu` (slot `actions`
+      v `ConnectionScaffold`), `KeepPollerHalted` (`setDoRestartQueueOnResume(false)`: Firmware,
+      AllData), `LocalWidgetOpener` (widget na celou obrazovku jako `Screen.Widget`).
+      Nová domain/data rozhraní: `FieldCatalog`, `FrameDefinitions`, `PollerControl`,
+      `DtcProgress` (průběžný log DTC), `DumpWriter`, `ObdRepository.observeReadings`.
+      Změny chování (vědomé):
+      – hodnoty se ukážou hned z první emise (`NaN`), místo „-“ do prvního updatu; heatmapy se
+        překreslují při každé změně, výchozí 15 °C / 4,0 V zmizely,
+      – Driving přepočítá cíl a trip hned při každé změně (dříve až s dalším updatem, ≤ 7,2 s),
+        dialog vzdálenosti je Material 3 `AlertDialog`,
+      – Firmware a AllData už nezamykají orientaci (ViewModel přežije rotaci),
+      – Logging „Smazat“ maže jen vybrané pole (staré mazalo i další řádek / padalo na posledním),
+      – Tires: neznámý kód misadaptace a prázdný `_Tires*.csv` už aplikaci neshodí,
+      – ElmTest/Dtc/AllData restartují poller až po doběhnutí rozběhnutého dotazu,
+      – pole widgetů se přestanou pollovat, když obrazovka opustí kompozici (ne až v `onDestroy`).
+      Zachované chyby starých obrazovek: Dash `MaxBreakTorque` (tenký pruh brzdy zůstává 0),
+      Range zaokrouhluje uloženou ztrátu dolů, Tires text „S@string/button_TiresSaveToB“.
+      Rozdíly proti XML: Robolectric font měří 14sp řádek o 2 px nižší (49 vs 51 px), dlouhé
+      seznamy tak ujedou ~2 px na řádek (Summary, Prediction, ChargingTech); zalamování dlouhých
+      popisků se může lišit (Charging, FieldTest, Dtc) – na zařízení neověřeno.
 - [x] **4.5** Hlavní menu (`fragments/Main|Technical|Experimental|Custom`) → `HomeScreen` s taby.
       Hotovo: `ui/home` – `HomeMenu` (tlačítka všech čtyř záložek jako ve fragmentech: Tires skryté na
       ZE50, Field test jen mimo `master`, prázdná místa zůstávají, vlastní záložka z `ActivityRegistry`),
