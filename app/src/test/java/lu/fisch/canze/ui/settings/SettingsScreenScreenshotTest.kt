@@ -37,8 +37,8 @@ class SettingsScreenScreenshotTest {
         deviceType = "ELM327Wifi",
         isotpFields = true,
         carModel = CarInfo.CAR_SPRING.toInt(),
-        startupChoices = listOf(SettingChoice("-- Main --", "m0")),
-        startup = "m0",
+        startupChoices = listOf(SettingChoice("-- Main --", "tab:main")),
+        startup = "tab:main",
         debugLog = true,
         versionInfo = "Version:1.68 (debug-debug) Build:2026-11-06 14:57:36",
     )

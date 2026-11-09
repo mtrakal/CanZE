@@ -25,7 +25,7 @@ import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.AppLog
-import lu.fisch.canze.domain.settings.AppConstants
+import lu.fisch.canze.domain.messages.MessageLevel
 
 /**
  * Ecus
@@ -67,7 +67,7 @@ class Ecus private constructor() {
         // Read text from asset
         val bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName)
         if (bufferedReader == null) {
-            AppToast.toast(AppConstants.TOAST_NONE.toInt(), "Can't access asset " + assetName)
+            AppToast.toast(MessageLevel.ALWAYS, "Can't access asset " + assetName)
             return
         }
         try {

@@ -14,14 +14,14 @@ import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.ForegroundCheckTask
 import lu.fisch.canze.devices.ELM327
 import lu.fisch.canze.domain.logging.AppLog
-import lu.fisch.canze.domain.settings.AppConstants
+import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.interfaces.BluetoothIconHandler
 
 private val connectionManager get() = CanZeApplication.container.connectionManager
 
-private fun toast(message: String) = AppToast.toast(AppConstants.TOAST_NONE.toInt(), message)
+private fun toast(message: String) = AppToast.toast(MessageLevel.ALWAYS, message)
 
-private fun toast(resource: Int) = AppToast.toast(AppConstants.TOAST_NONE.toInt(), resource)
+private fun toast(resource: Int) = AppToast.toast(MessageLevel.ALWAYS, resource)
 
 /**
  * Connects the Bluetooth manager and the direct (USB, WiFi) connection to the device

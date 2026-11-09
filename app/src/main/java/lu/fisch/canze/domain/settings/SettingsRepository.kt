@@ -2,6 +2,7 @@ package lu.fisch.canze.domain.settings
 
 import kotlinx.coroutines.flow.Flow
 import lu.fisch.canze.domain.driving.TripStart
+import lu.fisch.canze.domain.home.HomeTab
 
 /**
  * Access to the stored settings, the only one: nothing else reads or writes them.
@@ -31,8 +32,8 @@ interface SettingsRepository {
     /** `AppCompatDelegate` night mode; old versions stored a boolean (true: dark). */
     val displayTheme: Int
 
-    /** The main menu tab to open at start (`AppConstants.MENU_*`); -1 for none. */
-    val startupMenu: Int
+    /** The main menu tab to open at start; null for none. */
+    val startupTab: HomeTab?
 
     /** The screen to open at start (`ScreenCatalog` key); null for none. */
     val startupScreen: String?

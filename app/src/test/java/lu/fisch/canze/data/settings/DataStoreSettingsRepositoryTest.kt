@@ -21,8 +21,9 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.driving.TripStart
+import lu.fisch.canze.domain.home.HomeTab
 import lu.fisch.canze.domain.logging.NoOpLogger
-import lu.fisch.canze.domain.settings.AppConstants
+import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.settings.AppSettings
 import lu.fisch.canze.domain.settings.SettingKeys
 
@@ -42,7 +43,7 @@ class DataStoreSettingsRepositoryTest :
                 altFieldsMode = false,
                 debugLog = false,
                 fieldLog = false,
-                toastLevel = AppConstants.TOAST_ELM.toInt(),
+                toastLevel = MessageLevel.DONGLE,
                 car = CarInfo.CAR_NONE.toInt(),
             )
         }
@@ -60,7 +61,7 @@ class DataStoreSettingsRepositoryTest :
                     "btUseIsotp" to true,
                     "loggingDebugLog" to true,
                     "loggingFieldLog" to true,
-                    "displayToastLevel" to AppConstants.TOAST_ELMCAR.toInt(),
+                    "displayToastLevel" to MessageLevel.DONGLE_AND_CAR.value,
                     "carModel" to CarInfo.CAR_SPRING.toInt(),
                 ),
             )
@@ -76,7 +77,7 @@ class DataStoreSettingsRepositoryTest :
                 altFieldsMode = true,
                 debugLog = true,
                 fieldLog = true,
-                toastLevel = AppConstants.TOAST_ELMCAR.toInt(),
+                toastLevel = MessageLevel.DONGLE_AND_CAR,
                 car = CarInfo.CAR_SPRING.toInt(),
             )
         }
@@ -109,15 +110,29 @@ class DataStoreSettingsRepositoryTest :
             inMemorySettings(mapOf("displayTheme" to false)).displayTheme shouldBe AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
         }
 
-        should("read no startup screen as null and no tab as -1, also a screen stored as a number") {
+        should("read no startup screen as null and no tab as null, also a screen stored as a number") {
             val settings = inMemorySettings(mapOf("displayStartupScreen" to 3))
 
             settings.startupScreen shouldBe null
-            settings.startupMenu shouldBe -1
-            inMemorySettings(mapOf("displayStartupScreen" to "tires", "displayStartupMenu" to 0)).let {
+            settings.startupTab shouldBe null
+            inMemorySettings(mapOf("displayStartupScreen" to "tires", "displayStartupTab" to "main")).let {
                 it.startupScreen shouldBe "tires"
-                it.startupMenu shouldBe 0
+                it.startupTab shouldBe HomeTab.MAIN
             }
+        }
+
+        should("read an unknown or mistyped startup tab as none") {
+            inMemorySettings(mapOf("displayStartupTab" to "bogus")).startupTab shouldBe null
+            inMemorySettings(mapOf("displayStartupTab" to 1)).startupTab shouldBe null
+        }
+
+        should("read the toast level by its stored value, an unknown or mistyped one as the default") {
+            MessageLevel.entries.forEach {
+                inMemorySettings(mapOf("displayToastLevel" to it.value)).load().toastLevel shouldBe it
+            }
+            inMemorySettings(mapOf("displayToastLevel" to 7)).load().toastLevel shouldBe MessageLevel.DEFAULT
+            inMemorySettings(mapOf("displayToastLevel" to -1)).load().toastLevel shouldBe MessageLevel.DEFAULT
+            inMemorySettings(mapOf("displayToastLevel" to "1")).load().toastLevel shouldBe MessageLevel.DEFAULT
         }
 
         should("keep the driving values and read the old types as DrivingActivity") {

@@ -51,7 +51,7 @@ import lu.fisch.canze.classes.Sid
 import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.AppLog
-import lu.fisch.canze.domain.settings.AppConstants
+import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.interfaces.VirtualFieldAction
 
 /**
@@ -623,13 +623,13 @@ private constructor() {
                 if (locationManager?.isProviderEnabled(LocationManager.GPS_PROVIDER) == true) {
                     locationListener?.let { locationManager?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 5000, 10f, it) }
                 } else {
-                    AppToast.toast(AppConstants.TOAST_NONE.toInt(), "Can't start location. Please switch on location services")
+                    AppToast.toast(MessageLevel.ALWAYS, "Can't start location. Please switch on location services")
                 }
             } else {
                 locationListener?.let { locationManager?.removeUpdates(it) }
             }
         } catch (e: SecurityException) {
-            AppToast.toast(AppConstants.TOAST_NONE.toInt(), "Can't start location. Please give CanZE location permission")
+            AppToast.toast(MessageLevel.ALWAYS, "Can't start location. Please give CanZE location permission")
         }
     }
 
@@ -652,7 +652,7 @@ private constructor() {
             } else {
                 allOk = false
                 AppToast.toast(
-                    AppConstants.TOAST_NONE.toInt(),
+                    MessageLevel.ALWAYS,
                     String.format(Locale.getDefault(), AppStrings.getStringSingle(R.string.format_NoSid), "Fields", sid),
                 )
             }
@@ -660,7 +660,7 @@ private constructor() {
         if (allOk) {
             val frame = Frames.instance.getById(0x800)
             if (frame == null) {
-                AppToast.toast(AppConstants.TOAST_NONE.toInt(), "rame does not exist:0x800")
+                AppToast.toast(MessageLevel.ALWAYS, "rame does not exist:0x800")
                 AppLog.d("frame does not exist:0x800")
                 return
             }
@@ -753,14 +753,14 @@ private constructor() {
             val bufferedReader = BufferedReader(FileReader(filename))
             // removed checking for non null bufferedReader, as file not found will thow an Exception
             // if (bufferedReader == null) {
-            //    AppToast.toast(AppConstants.TOAST_NONE, "Can't access file " + filename);
+            //    AppToast.toast(MessageLevel.ALWAYS, "Can't access file " + filename);
             //    return;
             // }
             var line: String?
             while ((bufferedReader.readLine().also { line = it }) != null) fillOneLine(line!!)
             bufferedReader.close()
         } catch (e: IOException) {
-            AppToast.toast(AppConstants.TOAST_NONE.toInt(), "Can't access file " + filename)
+            AppToast.toast(MessageLevel.ALWAYS, "Can't access file " + filename)
         }
     }
 
@@ -768,7 +768,7 @@ private constructor() {
         // Read text from asset
         val bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName)
         if (bufferedReader == null) {
-            AppToast.toast(AppConstants.TOAST_NONE.toInt(), "Can't access asset " + assetName)
+            AppToast.toast(MessageLevel.ALWAYS, "Can't access asset " + assetName)
             return
         }
         try {

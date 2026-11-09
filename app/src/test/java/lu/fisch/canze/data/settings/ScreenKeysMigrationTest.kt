@@ -4,6 +4,7 @@ import androidx.datastore.preferences.core.Preferences
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
+import lu.fisch.canze.domain.home.HomeTab
 import lu.fisch.canze.ui.navigation.ScreenCatalog
 
 /** Numbers in the settings (startup id, `buttonC*` positions in the screens sorted by title) become screen keys. */
@@ -69,5 +70,50 @@ class ScreenKeysMigrationTest :
             migrated.setting("customTabScreens") shouldBe "tires"
             migrated.setting("displayStartupScreen") shouldBe "range"
             migrated.setting("buttonC0") shouldBe null
+        }
+
+        should("convert the position of the startup tab to its key") {
+            ScreenKeysMigration.OLD_MENUS shouldBe listOf(HomeTab.MAIN, HomeTab.TECHNICAL, HomeTab.EXPERIMENTAL, HomeTab.CUSTOM)
+            listOf("main", "technical", "experimental", "custom").forEachIndexed { position, key ->
+                val migrated = migrate(mapOf("displayStartupMenu" to position))
+
+                migrated.setting("displayStartupTab") shouldBe key
+                migrated.setting("displayStartupMenu") shouldBe null
+            }
+        }
+
+        should("drop an unknown position of the startup tab") {
+            for (old in listOf(4, -1, 99, "1")) {
+                val migrated = migrate(mapOf("displayStartupMenu" to old))
+
+                migrated.setting("displayStartupTab") shouldBe null
+                migrated.setting("displayStartupMenu") shouldBe null
+            }
+        }
+
+        should("convert the old m<n> value of the startup screen to the tab, and drop an unknown one") {
+            val migrated = migrate(mapOf("displayStartupScreen" to "m2"))
+
+            migrated.setting("displayStartupTab") shouldBe "experimental"
+            migrated.setting("displayStartupScreen") shouldBe null
+            runBlocking { reversed.shouldMigrate(preferencesOf(mapOf("displayStartupScreen" to "m1"))) } shouldBe true
+            migrate(mapOf("displayStartupScreen" to "m9")).setting("displayStartupTab") shouldBe null
+            migrate(mapOf("displayStartupScreen" to "m9")).setting("displayStartupScreen") shouldBe null
+        }
+
+        should("keep a screen key and the new tab key as they are") {
+            runBlocking { reversed.shouldMigrate(preferencesOf(mapOf("displayStartupScreen" to "tires", "displayStartupTab" to "main"))) } shouldBe false
+            val migrated = migrate(mapOf("displayStartupMenu" to 2, "displayStartupTab" to "custom", "displayStartupScreen" to "tires"))
+
+            migrated.setting("displayStartupTab") shouldBe "custom"
+            migrated.setting("displayStartupScreen") shouldBe "tires"
+            migrated.setting("displayStartupMenu") shouldBe null
+        }
+
+        should("keep both the tab and the screen of an old startup screen") {
+            val migrated = migrate(mapOf("displayStartupMenu" to 1, "displayStartupActivity" to 7))
+
+            migrated.setting("displayStartupTab") shouldBe "technical"
+            migrated.setting("displayStartupScreen") shouldBe "charging_tech"
         }
     })

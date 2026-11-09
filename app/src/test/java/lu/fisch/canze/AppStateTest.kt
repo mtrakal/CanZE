@@ -4,7 +4,7 @@ import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import lu.fisch.canze.domain.car.CarInfo
-import lu.fisch.canze.domain.settings.AppConstants
+import lu.fisch.canze.domain.messages.MessageLevel
 
 class AppStateTest :
     ShouldSpec({
@@ -18,7 +18,7 @@ class AppStateTest :
             state.bluetoothBackgroundMode shouldBe false
             state.debugLogMode shouldBe false
             state.fieldLogMode shouldBe false
-            state.toastLevel shouldBe AppConstants.TOAST_NONE.toInt()
+            state.toastLevel shouldBe MessageLevel.DEFAULT
             state.deviceType.shouldBeNull()
         }
 
@@ -63,8 +63,8 @@ class AppStateTest :
                 state.fieldLogMode = true
                 state.fieldLogMode shouldBe true
 
-                state.toastLevel = AppConstants.TOAST_ELM.toInt()
-                state.toastLevel shouldBe AppConstants.TOAST_ELM.toInt()
+                state.toastLevel = MessageLevel.DONGLE_AND_CAR
+                state.toastLevel shouldBe MessageLevel.DONGLE_AND_CAR
 
                 state.deviceType = "USB"
                 state.deviceType shouldBe "USB"

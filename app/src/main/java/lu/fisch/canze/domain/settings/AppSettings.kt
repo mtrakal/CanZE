@@ -1,6 +1,7 @@
 package lu.fisch.canze.domain.settings
 
 import lu.fisch.canze.domain.car.CarInfo
+import lu.fisch.canze.domain.messages.MessageLevel
 
 /**
  * The stored settings the settings load works with, read in one go by [SettingsRepository].
@@ -20,8 +21,7 @@ data class AppSettings(
     val altFieldsMode: Boolean,
     val debugLog: Boolean,
     val fieldLog: Boolean,
-    /** Same values as `MessageLevel.value`. */
-    val toastLevel: Int,
+    val toastLevel: MessageLevel,
     /** One of the `CarInfo.CAR_*` values. */
     val car: Int,
 )

@@ -21,10 +21,11 @@ import lu.fisch.canze.R
 import lu.fisch.canze.data.settings.DataStoreSettingsRepository
 import lu.fisch.canze.data.settings.inMemorySettings
 import lu.fisch.canze.domain.car.CarInfo
+import lu.fisch.canze.domain.home.HomeTab
 import lu.fisch.canze.domain.logging.NoOpLogger
+import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.messages.UserMessages
-import lu.fisch.canze.domain.settings.AppConstants
 import lu.fisch.canze.domain.settings.BleDongle
 import lu.fisch.canze.domain.settings.BleScanFailedException
 import lu.fisch.canze.domain.settings.BluetoothState
@@ -52,13 +53,13 @@ class SettingsViewModelTest :
 
         val startupScreens = mockk<StartupScreens> {
             every { choices() } returns listOf(
-                SettingChoice("-- Main --", "m0"),
+                SettingChoice("-- Main --", "tab:main"),
                 SettingChoice("CONSUMPTION", "consumption"),
-                SettingChoice("-- Technical --", "m1"),
+                SettingChoice("-- Technical --", "tab:technical"),
                 SettingChoice("CHARGING TECH", "charging_tech"),
             )
-            every { menuOf("consumption") } returns AppConstants.MENU_MAIN
-            every { menuOf("charging_tech") } returns AppConstants.MENU_TECHNICAL
+            every { menuOf("consumption") } returns HomeTab.MAIN
+            every { menuOf("charging_tech") } returns HomeTab.TECHNICAL
             every { menuOf("bogus") } returns null
         }
 
@@ -137,13 +138,13 @@ class SettingsViewModelTest :
 
                 state.carModel shouldBe CarInfo.CAR_ZOE_Q210.toInt()
                 state.safeDrivingMode shouldBe true
-                state.toastLevel shouldBe AppConstants.TOAST_NONE.toInt()
-                state.startup shouldBe "m0"
+                state.toastLevel shouldBe MessageLevel.DEFAULT
+                state.startup shouldBe "tab:main"
                 state.versionInfo shouldBe "Version:1.68"
             }
 
             should("select the stored startup tab or screen") {
-                Setup(mapOf("displayStartupMenu" to 1)).state.startup shouldBe "m1"
+                Setup(mapOf("displayStartupTab" to "technical")).state.startup shouldBe "tab:technical"
                 Setup(mapOf("displayStartupScreen" to "charging_tech")).state.startup shouldBe "charging_tech"
             }
 
@@ -342,7 +343,7 @@ class SettingsViewModelTest :
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.CAR_MODEL, CarInfo.CAR_X10PH2.toString()))
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.THEME, "2"))
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.TOAST_LEVEL, "1"))
-                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "m1"))
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "tab:technical"))
                     setup.settings[SettingKeys.carModel] shouldBe null
 
                     setup.viewModel.onIntent(SettingsIntent.Done)
@@ -350,25 +351,25 @@ class SettingsViewModelTest :
                     setup.viewModel.effects.first() shouldBe SettingsEffect.Close(saved = true)
                     setup.settings[SettingKeys.carModel] shouldBe CarInfo.CAR_X10PH2.toInt()
                     setup.settings[SettingKeys.displayTheme] shouldBe 2
-                    setup.settings[SettingKeys.toastLevel] shouldBe 1
-                    setup.settings[SettingKeys.startupMenu] shouldBe 1
+                    setup.settings[SettingKeys.toastLevel] shouldBe MessageLevel.DONGLE.value
+                    setup.settings[SettingKeys.startupTab] shouldBe "technical"
                     setup.settings[SettingKeys.startupScreen] shouldBe null
                     setup.settings[SettingKeys.deviceChoice] shouldBe null
                 }
             }
 
             should("store a startup screen with its tab, or without one") {
-                val setup = Setup(mapOf("displayStartupMenu" to 2))
+                val setup = Setup(mapOf("displayStartupTab" to "experimental"))
 
                 setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "charging_tech"))
                 setup.viewModel.onIntent(SettingsIntent.Done)
                 setup.settings.startupScreen shouldBe "charging_tech"
-                setup.settings.startupMenu shouldBe AppConstants.MENU_TECHNICAL
+                setup.settings.startupTab shouldBe HomeTab.TECHNICAL
 
                 setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "bogus"))
                 setup.viewModel.onIntent(SettingsIntent.Done)
                 setup.settings.startupScreen shouldBe "bogus"
-                setup.settings.startupMenu shouldBe -1
+                setup.settings.startupTab shouldBe null
             }
 
             should("not store the lists on Cancel") {

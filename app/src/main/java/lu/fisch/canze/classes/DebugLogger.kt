@@ -10,7 +10,7 @@ import java.util.Calendar
 import java.util.Locale
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.domain.settings.AppConstants
+import lu.fisch.canze.data.logging.AndroidLogger
 
 /**
  * Created by Chris Mattheis on 03/11/15.
@@ -29,7 +29,7 @@ class DebugLogger private constructor() {
 
     private fun createNewLog(): Boolean {
         if (!CanZeApplication.container.isExternalStorageWritable()) {
-            Log.d(AppConstants.TAG, "DiagDump: SDcard not writeable")
+            Log.d(AndroidLogger.TAG, "DiagDump: SDcard not writeable")
             return false
         }
         val file_path = CanZeApplication.container.externalFolder()
@@ -37,7 +37,7 @@ class DebugLogger private constructor() {
         val dir = File(file_path)
         if (!dir.exists()) {
             if (!dir.mkdirs()) {
-                Log.d(AppConstants.TAG, "DiagDump: can't create directory:" + file_path)
+                Log.d(AndroidLogger.TAG, "DiagDump: can't create directory:" + file_path)
                 logFile = null
                 return false
             }
@@ -49,7 +49,7 @@ class DebugLogger private constructor() {
         if (!logFile!!.exists()) {
             try {
                 if (!logFile!!.createNewFile()) {
-                    Log.d(AppConstants.TAG, "DiagDump: can't create file:" + exportdataFileName)
+                    Log.d(AndroidLogger.TAG, "DiagDump: can't create file:" + exportdataFileName)
                     logFile = null
                     return false
                 }

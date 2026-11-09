@@ -37,10 +37,11 @@ import lu.fisch.canze.classes.DataLogger
 import lu.fisch.canze.classes.SafeDriving
 import lu.fisch.canze.data.connection.ConnectionManager
 import lu.fisch.canze.database.CanzeDataSource
+import lu.fisch.canze.domain.home.HomeTab
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.AppMessages
+import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.messages.UserMessage
-import lu.fisch.canze.domain.settings.AppConstants
 import lu.fisch.canze.interfaces.ActiveTheme
 import lu.fisch.canze.interfaces.ApplicationFieldsRegistrar
 import lu.fisch.canze.interfaces.BluetoothIconHandler
@@ -51,7 +52,6 @@ import lu.fisch.canze.interfaces.SettingsReloader
 import lu.fisch.canze.ui.components.OverflowItem
 import lu.fisch.canze.ui.components.PollerHaltedHost
 import lu.fisch.canze.ui.home.HomeButton
-import lu.fisch.canze.ui.home.HomePages
 import lu.fisch.canze.ui.home.HomeRoute
 import lu.fisch.canze.ui.main.AppFieldRegistrar
 import lu.fisch.canze.ui.main.AppSettingsLoader
@@ -265,10 +265,10 @@ class ComposeMainActivity :
         // do we need to start another default screen (but leave the menu in the stack)? Once per start.
         if (!viewModel.startupHandled) {
             viewModel.startupHandled = true
-            val startMenu = settings.startupMenu
-            if (startMenu >= 0) {
+            val startTab = settings.startupTab
+            if (startTab != null) {
                 // switch to the proper tab
-                viewModel.showPage(startMenu)
+                viewModel.showTab(startTab)
                 // if also another screen is to be started
                 ScreenCatalog.find(settings.startupScreen)?.let { openScreen(it.screen) }
             }
@@ -351,7 +351,7 @@ class ComposeMainActivity :
     private fun openHomeButton(button: HomeButton) {
         if (!SafeDriving.isSafe) return
         if (container.device == null) {
-            AppToast.toast(AppConstants.TOAST_NONE.toInt(), R.string.toast_AdjustSettings)
+            AppToast.toast(MessageLevel.ALWAYS, R.string.toast_AdjustSettings)
             return
         }
         button.screen?.let { openScreen(it) }
@@ -374,7 +374,7 @@ class ComposeMainActivity :
             permissions.check()
             if (!permissions.hasBluetoothAccess()) {
                 AppToast.toast(
-                    AppConstants.TOAST_NONE.toInt(),
+                    MessageLevel.ALWAYS,
                     "Can't open settings without having the permission to use bluetooth. Sorry!",
                 )
             } else {
@@ -384,10 +384,10 @@ class ComposeMainActivity :
     }
 
     private fun homeMenuItems(): List<OverflowItem> = buildList {
-        add(OverflowItem(getString(R.string.menu_Main)) { viewModel.showPage(HomePages.MAIN) })
-        add(OverflowItem(getString(R.string.menu_Technical)) { viewModel.showPage(HomePages.TECHNICAL) })
-        add(OverflowItem(getString(R.string.menu_Experimental)) { viewModel.showPage(HomePages.EXPERIMENTAL) })
-        add(OverflowItem(getString(R.string.menu_Custom)) { viewModel.showPage(HomePages.CUSTOM) })
+        add(OverflowItem(getString(R.string.menu_Main)) { viewModel.showTab(HomeTab.MAIN) })
+        add(OverflowItem(getString(R.string.menu_Technical)) { viewModel.showTab(HomeTab.TECHNICAL) })
+        add(OverflowItem(getString(R.string.menu_Experimental)) { viewModel.showTab(HomeTab.EXPERIMENTAL) })
+        add(OverflowItem(getString(R.string.menu_Custom)) { viewModel.showTab(HomeTab.CUSTOM) })
         add(OverflowItem(getString(R.string.action_settings)) { openSettings() })
         // Demo for Android auto, when we don't have real data from vehicle; force crash: debug builds only
         if (BuildConfig.DEBUG) {
@@ -427,8 +427,8 @@ class ComposeMainActivity :
     // same display and level filter ("toast level" setting) as the former toast calls of the main activity
     private fun showUserMessage(message: UserMessage) {
         when (message) {
-            is UserMessage.Text -> AppToast.toast(message.level.value, message.text)
-            is UserMessage.Resource -> AppToast.toast(message.level.value, message.resId)
+            is UserMessage.Text -> AppToast.toast(message.level, message.text)
+            is UserMessage.Resource -> AppToast.toast(message.level, message.resId)
         }
     }
 

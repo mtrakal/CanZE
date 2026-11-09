@@ -29,7 +29,7 @@ import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.AppLog
-import lu.fisch.canze.domain.settings.AppConstants
+import lu.fisch.canze.domain.messages.MessageLevel
 
 /**
  * Frames
@@ -84,7 +84,7 @@ class Frames private constructor() {
         // Read text from asset
         val bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName)
         if (bufferedReader == null) {
-            AppToast.toast(AppConstants.TOAST_NONE.toInt(), AppStrings.getStringSingle(R.string.format_NoAsset), assetName)
+            AppToast.toast(MessageLevel.ALWAYS, AppStrings.getStringSingle(R.string.format_NoAsset), assetName)
             return
         }
         try {

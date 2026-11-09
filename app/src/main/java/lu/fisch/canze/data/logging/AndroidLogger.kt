@@ -4,7 +4,6 @@ import android.util.Log
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.classes.DebugLogger
 import lu.fisch.canze.domain.logging.Logger
-import lu.fisch.canze.domain.settings.AppConstants
 
 /**
  * Logger implementation with the behaviour of the former debug function: logcat with the
@@ -13,7 +12,7 @@ import lu.fisch.canze.domain.settings.AppConstants
  * as before, followed by the exception if there is one.
  */
 class AndroidLogger(
-    private val tag: String = AppConstants.TAG,
+    private val tag: String = TAG,
     private val fileLogEnabled: () -> Boolean = { CanZeApplication.container.appState.debugLogMode },
     private val fileLog: (String) -> Unit = { DebugLogger.instance.log(it) },
 ) : Logger {
@@ -40,5 +39,10 @@ class AndroidLogger(
         if (fileLogEnabled()) {
             fileLog(if (throwable == null) text else text + " " + Log.getStackTraceString(throwable))
         }
+    }
+
+    companion object {
+        /** The logcat tag of the app. */
+        const val TAG: String = "CanZE"
     }
 }

@@ -1,6 +1,7 @@
 package lu.fisch.canze.domain.settings
 
 import kotlinx.coroutines.flow.Flow
+import lu.fisch.canze.domain.home.HomeTab
 
 /** One entry of a settings list: the text it shows and the value behind it. */
 data class SettingChoice(val label: String, val value: String)
@@ -39,16 +40,22 @@ interface DongleFinder {
     fun scanBle(): Flow<BleDongle>?
 }
 
-/** The choices of "Startup activity": the menu tabs and their screens (values: "m" + tab, or the `ScreenCatalog` key). */
+/** The choices of "Startup activity": the menu tabs and their screens (values: "tab:" + the `HomeTab` key, or the `ScreenCatalog` key). */
 interface StartupScreens {
-    /** Each tab ("m" + `AppConstants.MENU_*`, "-- Main --") followed by its screens (key, title). */
+    /** Each tab ("tab:main", "-- Main --") followed by its screens (key, title). */
     fun choices(): List<SettingChoice>
 
-    /** The tab (`AppConstants.MENU_*`) that lists the screen [screenKey]; null when none does. */
-    fun menuOf(screenKey: String): Int?
+    /** The tab that lists the screen [screenKey]; null when none does. */
+    fun menuOf(screenKey: String): HomeTab?
 
     companion object {
-        /** Values of the tab entries: "m" + `AppConstants.MENU_*`. */
-        const val MENU_PREFIX = "m"
+        /** Values of the tab entries: this prefix and the `HomeTab` key. */
+        const val TAB_PREFIX = "tab:"
+
+        /** The choice value of [tab]. */
+        fun valueOf(tab: HomeTab): String = TAB_PREFIX + tab.key
+
+        /** The tab a choice value stands for; null for a screen key or an unknown tab. */
+        fun tabOf(value: String): HomeTab? = if (value.startsWith(TAB_PREFIX)) HomeTab.fromKey(value.removePrefix(TAB_PREFIX)) else null
     }
 }

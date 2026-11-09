@@ -62,7 +62,9 @@ object SettingKeys {
 
     /** The screen to open at start: its `ScreenCatalog` key. */
     val startupScreen = SettingKey.Text("displayStartupScreen")
-    val startupMenu = SettingKey.Number("displayStartupMenu")
+
+    /** The main menu tab to open at start: its `HomeTab.key`. */
+    val startupTab = SettingKey.Text("displayStartupTab")
 
     // logging
     val debugLog = SettingKey.Flag("loggingDebugLog")

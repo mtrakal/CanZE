@@ -5,6 +5,7 @@ import lu.fisch.canze.devices.CanSee
 import lu.fisch.canze.devices.ELM327
 import lu.fisch.canze.devices.Http
 import lu.fisch.canze.domain.logging.RecordingLogger
+import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.messages.RecordingUserMessages
 import lu.fisch.canze.domain.settings.AppSettings
 import org.junit.Assert.assertEquals
@@ -26,7 +27,7 @@ class DeviceFactoryTest {
         altFieldsMode = false,
         debugLog = false,
         fieldLog = false,
-        toastLevel = 1,
+        toastLevel = MessageLevel.DONGLE,
         car = 0,
     )
 

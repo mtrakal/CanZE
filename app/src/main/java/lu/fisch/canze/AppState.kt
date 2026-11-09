@@ -1,7 +1,7 @@
 package lu.fisch.canze
 
 import lu.fisch.canze.domain.car.CarInfo
-import lu.fisch.canze.domain.settings.AppConstants
+import lu.fisch.canze.domain.messages.MessageLevel
 
 /**
  * The global settings state (car, modes, toast level, device). It is loaded by the settings load and
@@ -18,8 +18,8 @@ class AppState {
     var debugLogMode: Boolean = false
     var fieldLogMode: Boolean = false
 
-    /** The lower the level, the fewer toasts come through (`AppConstants.TOAST_*`). */
-    var toastLevel: Int = AppConstants.TOAST_NONE.toInt()
+    /** The lower the level, the fewer toasts come through ([MessageLevel]). */
+    var toastLevel: MessageLevel = MessageLevel.DEFAULT
 
     /** Type of device: ELM327, USB, Http, CanSee. */
     var deviceType: String? = null

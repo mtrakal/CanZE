@@ -11,7 +11,6 @@ import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.database.CanzeDataSource
-import lu.fisch.canze.domain.settings.AppConstants
 
 /*
  * What the settings screen needs from the platform besides the settings themselves.
@@ -42,12 +41,15 @@ fun appVersionInfo(context: Context): String {
 /** The shared storage the logs go to is mounted (its free space is not checked). */
 fun storageAvailable(): Boolean = Environment.MEDIA_MOUNTED == Environment.getExternalStorageState()
 
+/** The name of the SharedPreferences file of the old data cache. */
+private const val DATA_FILE = "lu.fisch.canze.data"
+
 /**
- * "Clear cached data" besides the settings: the old data file (`AppConstants.DATA_FILE`, a
+ * "Clear cached data" besides the settings: the old data file (`DATA_FILE`, a
  * SharedPreferences file the app no longer writes), the stored field values and the fields in memory.
  */
 fun clearCachedData(context: Context) {
-    context.deleteSharedPreferences(AppConstants.DATA_FILE)
+    context.deleteSharedPreferences(DATA_FILE)
     CanzeDataSource.instance?.clear()
     CanZeApplication.container.fields.clearAllFields()
 }

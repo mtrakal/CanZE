@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
+import lu.fisch.canze.domain.home.HomeTab
 import lu.fisch.canze.domain.news.News
 import lu.fisch.canze.ui.home.HomeIcons
 
@@ -18,7 +19,7 @@ import lu.fisch.canze.ui.home.HomeIcons
  * make the start-up work (disclaimer, startup screen) run once.
  */
 class MainViewModel : ViewModel() {
-    var page by mutableIntStateOf(0)
+    var tab by mutableStateOf(HomeTab.MAIN)
         private set
     var icon by mutableIntStateOf(R.mipmap.ic_launcher)
         private set
@@ -42,9 +43,9 @@ class MainViewModel : ViewModel() {
         viewModelScope.launch { news = CanZeApplication.container.newsRepository.latest() }
     }
 
-    fun showPage(page: Int) {
-        this.page = page
-        icon = HomeIcons.forPage(page, icon)
+    fun showTab(tab: HomeTab) {
+        this.tab = tab
+        icon = HomeIcons.forTab(tab, icon)
     }
 
     fun rebuildMenu() {

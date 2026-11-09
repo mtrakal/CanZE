@@ -13,7 +13,7 @@ import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.domain.logging.AppLog
-import lu.fisch.canze.domain.settings.AppConstants
+import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.interfaces.FieldListener
 
 /**
@@ -243,7 +243,7 @@ class DataLogger : FieldListener {
             CanZeApplication.container.device?.addApplicationField(field, intervalMs)
             subscribedFields?.add(field)
         } else {
-            AppToast.toast(AppConstants.TOAST_NONE.toInt(), AppStrings.getStringSingle(R.string.format_NoSid), "Datalogger", sid)
+            AppToast.toast(MessageLevel.ALWAYS, AppStrings.getStringSingle(R.string.format_NoSid), "Datalogger", sid)
         }
     }
 

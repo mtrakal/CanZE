@@ -18,9 +18,9 @@ import lu.fisch.canze.devices.transport.UsbTransport
 import lu.fisch.canze.devices.transport.WifiTransport
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.Logger
+import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.messages.UserMessages
-import lu.fisch.canze.domain.settings.AppConstants
 import lu.fisch.canze.domain.settings.BleDongle
 import lu.fisch.canze.domain.settings.BleScanFailedException
 import lu.fisch.canze.domain.settings.BluetoothState
@@ -98,7 +98,7 @@ data class SettingsState(
     val miles: Boolean = false,
     val safeDrivingMode: Boolean = true,
     val theme: Int = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
-    val toastLevel: Int = AppConstants.TOAST_NONE.toInt(),
+    val toastLevel: MessageLevel = MessageLevel.DEFAULT,
     val startupChoices: List<SettingChoice> = emptyList(),
     val startup: String? = null,
     val debugLog: Boolean = false,
@@ -235,10 +235,10 @@ class SettingsViewModel(
 
     private fun loadOtherSettings() {
         val startupChoices = startupScreens.choices()
-        val startupMenu = settings.startupMenu
+        val startupTab = settings.startupTab
         val startupScreen = settings.startupScreen
         val startup = when {
-            startupMenu > NONE -> StartupScreens.MENU_PREFIX + startupMenu
+            startupTab != null -> StartupScreens.valueOf(startupTab)
             startupScreen != null -> startupScreen
             else -> startupChoices.firstOrNull()?.value
         }
@@ -248,7 +248,7 @@ class SettingsViewModel(
                 miles = settings[SettingKeys.useMiles] ?: false,
                 safeDrivingMode = settings[SettingKeys.safeDrivingMode] ?: true,
                 theme = settings.displayTheme,
-                toastLevel = settings[SettingKeys.toastLevel] ?: AppConstants.TOAST_NONE.toInt(),
+                toastLevel = MessageLevel.fromValue(settings[SettingKeys.toastLevel]) ?: MessageLevel.DEFAULT,
                 startupChoices = startupChoices,
                 startup = startup,
                 debugLog = settings[SettingKeys.debugLog] ?: false,
@@ -322,7 +322,7 @@ class SettingsViewModel(
             ChoiceSetting.DEVICE -> pickDevice(value)
             ChoiceSetting.CAR_MODEL -> value.toIntOrNull()?.let { car -> mutableState.update { it.copy(carModel = car) } }
             ChoiceSetting.THEME -> value.toIntOrNull()?.let { theme -> mutableState.update { it.copy(theme = theme) } }
-            ChoiceSetting.TOAST_LEVEL -> value.toIntOrNull()?.let { level -> mutableState.update { it.copy(toastLevel = level) } }
+            ChoiceSetting.TOAST_LEVEL -> MessageLevel.fromValue(value.toIntOrNull())?.let { level -> mutableState.update { it.copy(toastLevel = level) } }
             ChoiceSetting.STARTUP -> mutableState.update { it.copy(startup = value) }
         }
     }
@@ -505,22 +505,22 @@ class SettingsViewModel(
             }
             this[SettingKeys.carModel] = state.carModel
             this[SettingKeys.displayTheme] = state.theme
-            this[SettingKeys.toastLevel] = state.toastLevel
+            this[SettingKeys.toastLevel] = state.toastLevel.value
             if (startup != null) saveStartup(startup)
             remove(SettingKeys.deviceChoice)
         }
     }
 
-    /** A tab ("m1") or a screen; a screen also stores its tab, so the menu opens there below it. */
+    /** A tab ("tab:technical") or a screen; a screen also stores its tab, so the menu opens there below it. */
     private fun SettingsEditor.saveStartup(startup: String) {
-        val tab = startup.removePrefix(StartupScreens.MENU_PREFIX).toIntOrNull()
-        if (startup.startsWith(StartupScreens.MENU_PREFIX) && tab != null) {
+        val tab = StartupScreens.tabOf(startup)
+        if (tab != null) {
             remove(SettingKeys.startupScreen)
-            this[SettingKeys.startupMenu] = tab
+            this[SettingKeys.startupTab] = tab.key
             return
         }
         val menu = startupScreens.menuOf(startup)
-        if (menu != null) this[SettingKeys.startupMenu] = menu else remove(SettingKeys.startupMenu)
+        if (menu != null) this[SettingKeys.startupTab] = menu.key else remove(SettingKeys.startupTab)
         this[SettingKeys.startupScreen] = startup
     }
 
@@ -535,8 +535,6 @@ class SettingsViewModel(
         const val VALUE_PAIR_NEW = "PAIR_NEW"
 
         const val BLE_SCAN_DURATION_MS = 15_000L
-
-        private const val NONE = -1
 
         /** The car model list: labels and `CarInfo.CAR_*` values. */
         val CAR_MODELS: List<SettingChoice> = listOf(
@@ -557,12 +555,8 @@ class SettingsViewModel(
             AppCompatDelegate.MODE_NIGHT_NO,
         )
 
-        /** Toast level values in the order of `@array/displayToastLevel_entries`. */
-        val TOAST_LEVEL_VALUES: List<Int> = listOf(
-            AppConstants.TOAST_NONE.toInt(),
-            AppConstants.TOAST_ELM.toInt(),
-            AppConstants.TOAST_ELMCAR.toInt(),
-        )
+        /** The toast levels in the order of `@array/displayToastLevel_entries`. */
+        val TOAST_LEVELS: List<MessageLevel> = listOf(MessageLevel.ALWAYS, MessageLevel.DONGLE, MessageLevel.DONGLE_AND_CAR)
 
         private val OBD_DONGLE_HINTS = listOf("OBD", "ELM", "VLINK", "VGATE", "ICAR", "VEEPEAK", "KONNWEI", "CAR", "V-LINK", "IOS-", "ANDROID-")
 

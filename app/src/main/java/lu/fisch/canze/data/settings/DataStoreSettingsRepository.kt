@@ -26,8 +26,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.driving.TripStart
+import lu.fisch.canze.domain.home.HomeTab
 import lu.fisch.canze.domain.logging.Logger
-import lu.fisch.canze.domain.settings.AppConstants
+import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.settings.AppSettings
 import lu.fisch.canze.domain.settings.SettingKey
 import lu.fisch.canze.domain.settings.SettingKeys
@@ -105,7 +106,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
             altFieldsMode = value(SettingKeys.useIsotpFields) ?: false,
             debugLog = value(SettingKeys.debugLog) ?: false,
             fieldLog = value(SettingKeys.fieldLog) ?: false,
-            toastLevel = value(SettingKeys.toastLevel) ?: AppConstants.TOAST_ELM.toInt(),
+            toastLevel = MessageLevel.fromValue(value(SettingKeys.toastLevel)) ?: MessageLevel.DEFAULT,
             car = value(SettingKeys.carModel) ?: CarInfo.CAR_NONE.toInt(),
         )
     }
@@ -126,8 +127,8 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
             else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
         }
 
-    override val startupMenu: Int
-        get() = get(SettingKeys.startupMenu) ?: NONE
+    override val startupTab: HomeTab?
+        get() = HomeTab.fromKey(get(SettingKeys.startupTab))
 
     override val startupScreen: String?
         get() = get(SettingKeys.startupScreen)?.takeIf { it.isNotEmpty() }
@@ -203,7 +204,6 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
 
         /** The settings load read the device type with this default. */
         private const val NO_DEVICE_TYPE = "Arduino"
-        private const val NONE = -1
 
         /**
          * The app's repository: DataStore file [FILE], migrated from the SharedPreferences file

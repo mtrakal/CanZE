@@ -226,7 +226,7 @@ private fun settingsChoices(state: SettingsState): Map<ChoiceSetting, List<Setti
         ChoiceSetting.DEVICE to state.devices,
         ChoiceSetting.CAR_MODEL to SettingsViewModel.CAR_MODELS,
         ChoiceSetting.THEME to themes.zip(SettingsViewModel.THEME_VALUES) { label, value -> SettingChoice(label, value.toString()) },
-        ChoiceSetting.TOAST_LEVEL to toastLevels.zip(SettingsViewModel.TOAST_LEVEL_VALUES) { label, value -> SettingChoice(label, value.toString()) },
+        ChoiceSetting.TOAST_LEVEL to toastLevels.zip(SettingsViewModel.TOAST_LEVELS) { label, level -> SettingChoice(label, level.value.toString()) },
         ChoiceSetting.STARTUP to state.startupChoices,
     )
 }
@@ -235,7 +235,7 @@ internal fun SettingsState.valueOf(setting: ChoiceSetting): String? = when (sett
     ChoiceSetting.DEVICE -> device
     ChoiceSetting.CAR_MODEL -> carModel.toString()
     ChoiceSetting.THEME -> theme.toString()
-    ChoiceSetting.TOAST_LEVEL -> toastLevel.toString()
+    ChoiceSetting.TOAST_LEVEL -> toastLevel.value.toString()
     ChoiceSetting.STARTUP -> startup
 }
 
@@ -250,8 +250,8 @@ private val previewState = SettingsState(
     deviceType = "ELM327Wifi",
     isotpFields = true,
     carModel = CarInfo.CAR_SPRING.toInt(),
-    startupChoices = listOf(SettingChoice("-- Main --", "m0")),
-    startup = "m0",
+    startupChoices = listOf(SettingChoice("-- Main --", "tab:main")),
+    startup = "tab:main",
     debugLog = true,
     versionInfo = "Version:1.68 (debug-debug) Build:2026-11-06 14:57:36",
 )

@@ -16,6 +16,7 @@ import lu.fisch.canze.R
 import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.connection.ConnectionState
+import lu.fisch.canze.domain.home.HomeTab
 import lu.fisch.canze.domain.news.News
 import lu.fisch.canze.ui.components.OverflowItem
 import lu.fisch.canze.ui.main.MainViewModel
@@ -46,7 +47,7 @@ fun HomeContent(
 
 /**
  * The main menu of the activity: the tabs are built from the car and the custom buttons (rebuilt
- * when [MainViewModel.refresh] changes) and follow [MainViewModel.page].
+ * when [MainViewModel.refresh] changes) and follow [MainViewModel.tab].
  */
 @Composable
 fun HomeRoute(
@@ -59,19 +60,24 @@ fun HomeRoute(
 ) {
     @Suppress("UNUSED_EXPRESSION")
     viewModel.refresh // the custom buttons and the car may have changed: rebuild the tabs
-    val pages = listOf(
-        HomeMenu.main(),
-        HomeMenu.technical(carFromCode(CanZeApplication.container.appState.car)),
-        HomeMenu.experimental(),
-        HomeMenu.custom(CustomTabSelection.selectedScreens()),
-    )
-    val pagerState = rememberPagerState(initialPage = viewModel.page) { pages.size }
-    val page = viewModel.page
-    LaunchedEffect(page) {
+    // the pager page is the position in HomeTab.entries: only this screen knows it
+    val tabs = HomeTab.entries
+    val pages = tabs.map { tab ->
+        when (tab) {
+            HomeTab.MAIN -> HomeMenu.main()
+            HomeTab.TECHNICAL -> HomeMenu.technical(carFromCode(CanZeApplication.container.appState.car))
+            HomeTab.EXPERIMENTAL -> HomeMenu.experimental()
+            HomeTab.CUSTOM -> HomeMenu.custom(CustomTabSelection.selectedScreens())
+        }
+    }
+    val tab = viewModel.tab
+    val pagerState = rememberPagerState(initialPage = tabs.indexOf(tab)) { pages.size }
+    LaunchedEffect(tab) {
+        val page = tabs.indexOf(tab)
         if (pagerState.currentPage != page) pagerState.animateScrollToPage(page)
     }
     LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.collect { viewModel.showPage(it) }
+        snapshotFlow { pagerState.settledPage }.collect { tabs.getOrNull(it)?.let(viewModel::showTab) }
     }
     val connection by CanZeApplication.container.connectionManager.state.collectAsStateWithLifecycle()
     HomeContent(
@@ -81,7 +87,7 @@ fun HomeRoute(
         pages = pages,
         pagerState = pagerState,
         news = viewModel.news,
-        busyPage = if (viewModel.busy && page < HomePages.CUSTOM) page else null,
+        busyPage = if (viewModel.busy && tab != HomeTab.CUSTOM) tabs.indexOf(tab) else null,
         onBluetoothClick = onBluetoothClick,
         onOpen = onOpen,
         onLink = onLink,

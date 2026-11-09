@@ -6,7 +6,7 @@ import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.Logger
-import lu.fisch.canze.domain.settings.AppConstants
+import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.settings.SettingKey
 import lu.fisch.canze.domain.settings.SettingKeys
 
@@ -52,7 +52,7 @@ class OldSettingsMigration(private val logger: Logger) : DataMigration<Preferenc
                 "device" -> settings.putSetting(SettingKeys.deviceType, oldValue)
                 "car" -> settings.putSetting(SettingKeys.carModel, oldCar(oldValue))
                 "optDebugLog" -> settings.putSetting(SettingKeys.debugLog, oldValue.toBoolean())
-                "optToast" -> settings.putSetting(SettingKeys.toastLevel, oldValue.toIntOrNull() ?: AppConstants.TOAST_ELMCAR.toInt())
+                "optToast" -> settings.putSetting(SettingKeys.toastLevel, oldValue.toIntOrNull() ?: MessageLevel.DEFAULT.value)
                 "optBTBackground" -> settings.putSetting(SettingKeys.backgroundMode, oldValue.toBoolean())
                 "optSafe" -> settings.putSetting(SettingKeys.safeDrivingMode, oldValue.toBoolean())
                 "optMiles" -> settings.putSetting(SettingKeys.useMiles, oldValue.toBoolean())
@@ -61,7 +61,7 @@ class OldSettingsMigration(private val logger: Logger) : DataMigration<Preferenc
                 "optDataExport" -> settings.putSetting(SettingKeys.useSdCard, oldValue.toBoolean())
                 "optDark" -> settings.putSetting(SettingKeys.displayTheme, oldValue.toIntOrNull() ?: AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
                 "disclaimer" -> settings.putSetting(SettingKeys.disclaimerSeen, oldValue.toBoolean())
-                "startMenu" -> settings.putSetting(SettingKeys.startupMenu, oldValue.toIntOrNull() ?: 0)
+                "startMenu" -> settings.putSetting(SettingKey.Number(ScreenKeysMigration.OLD_STARTUP_MENU), oldValue.toIntOrNull() ?: 0)
                 else -> return false
             }
             return true
