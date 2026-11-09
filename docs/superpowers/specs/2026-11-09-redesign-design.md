@@ -123,6 +123,18 @@ používat denně.
   implementací ověřit proti Car App Library a při rozporu upravit rozvržení.
 - **Výkon AA (přijetí)**: změna hodnoty se v AA projeví do 2 s; obnova jen při změně obsahu.
 
+## Přepínač stylu (požadavek uživatele)
+
+- Aplikace má v nastavení volbu **stylu UI**: `classic` (dnešní vzhled, beze změny) a `modern`
+  (redesign včetně HUD, eco barev, domovské obrazovky s dlaždicemi). Uloženo pod textovým klíčem
+  (enum s explicitními klíči), přepnutí se projeví hned.
+- Oba styly jsou dvě sady composable obrazovek nad **stejnými ViewModely**; co potřebuje jen nový styl
+  (např. vyhlazený výkon, eco stav), je odvozený stav ve ViewModelu nebo doménovém modelu, který
+  klasický styl nečte. Klasické obrazovky se nemění (jejich screenshoty zůstávají beze změny).
+- Moje volby: výchozí `modern` pro nové i stávající uživatele; Material You (motiv) funguje v obou
+  stylech; HUD, zrcadlení a eco barvy jen v `modern`; Android Auto má jen nové dashboardy (dnešní
+  pomalý seznam se nahradí bez ohledu na styl).
+
 ## Nechávám na implementaci
 
 - Rozdělení na kroky (tokeny → komponenty → obrazovky → HUD → Android Auto), pořadí a velikost
