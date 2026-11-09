@@ -23,13 +23,13 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The four widget types of the battery screen, drawn by [LegacyWidget]; compare with
+ * The four widget types of the battery screen, drawn by [CanzeWidget]; compare with
  * `docs/screenshots/xml/BatteryActivity*.png`. No fields: a JVM test has no device or definitions.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = Application::class, sdk = [35], qualifiers = PHONE)
-class LegacyWidgetScreenshotTest {
+class CanzeWidgetScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
@@ -40,14 +40,14 @@ class LegacyWidgetScreenshotTest {
     private fun Widgets() = ConnectionScaffold("Battery", ConnectionState.CONNECTED, {}, {}) {
         Column(Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LegacyWidget(
+                CanzeWidget(
                     WidgetSpec(
                         "Label", text = "State of health (%)", axisMinY = "0", axisMaxY = "0", majorTicks = "0", minorTicks = "0",
                         foregroundColor = fg, backgroundColor = bg, titleColor = fg,
                     ),
                     Modifier.weight(1f).fillMaxSize(),
                 )
-                LegacyWidget(
+                CanzeWidget(
                     WidgetSpec(
                         "Timeplot",
                         text = "SOC real/user (%)",
@@ -62,14 +62,14 @@ class LegacyWidgetScreenshotTest {
                 )
             }
             Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                LegacyWidget(
+                CanzeWidget(
                     WidgetSpec(
                         "Plotter", text = "Cell Voltages (V)", axisMinY = "3", axisMaxY = "5", majorTicks = "1", minorTicks = "0",
                         foregroundColor = fg, backgroundColor = bg, titleColor = fg,
                     ),
                     Modifier.weight(1f).fillMaxSize(),
                 )
-                LegacyWidget(
+                CanzeWidget(
                     WidgetSpec(
                         "Plotter", text = "Battery modules temperatures (°C)", axisMinY = "0", axisMaxY = "50", majorTicks = "10",
                         minorTicks = "5", showValue = false, foregroundColor = fg, backgroundColor = bg, titleColor = fg,
@@ -81,8 +81,8 @@ class LegacyWidgetScreenshotTest {
     }
 
     @Test
-    fun light() = compose.screenshot("legacy_widgets") { Widgets() }
+    fun light() = compose.screenshot("widgets") { Widgets() }
 
     @Test
-    fun dark() = compose.screenshot("legacy_widgets_dark", darkTheme = true) { Widgets() }
+    fun dark() = compose.screenshot("widgets_dark", darkTheme = true) { Widgets() }
 }

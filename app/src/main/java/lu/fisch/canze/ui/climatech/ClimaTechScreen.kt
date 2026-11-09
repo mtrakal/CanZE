@@ -19,10 +19,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.ui.components.CanzeWidget
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
 import lu.fisch.canze.ui.components.LabelValueRow
-import lu.fisch.canze.ui.components.LegacyWidget
 import lu.fisch.canze.ui.components.ViewText
 import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.navigation.Screen
@@ -77,7 +77,7 @@ fun ClimaTechScreen(state: ClimaTechState, debugText: String, modifier: Modifier
             )
         } else {
             ValueTable(state.rows, Modifier.fillMaxWidth())
-            LegacyWidget(
+            CanzeWidget(
                 compressorPlotSpec(pollFields),
                 Modifier
                     .fillMaxWidth()
@@ -90,7 +90,7 @@ fun ClimaTechScreen(state: ClimaTechState, debugText: String, modifier: Modifier
             Modifier.padding(top = spacing.sectionLabel),
             style = CanzeTheme.text.body.copy(fontWeight = FontWeight.Bold),
         )
-        LegacyWidget(
+        CanzeWidget(
             temperaturePlotSpec(pollFields),
             Modifier
                 .fillMaxWidth()

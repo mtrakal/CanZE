@@ -376,7 +376,29 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
       „Cancel“, bez BT ikony); obrazovky nastavení mají `Screen.needsConnection = false`, takže
       `ComposeMainActivity` u nich spojení nepřipojuje ani neodpojuje. Settings ji otevírá přes
       `ScreenIntents`. Rozdíl proti XML: řádky seznamu o 2 px nižší (metrika jednořádkového `TextView`).
-- [ ] **4.8** Widgety přepsat do Compose `Canvas` (1 widget = 1 úloha), odstranit `lu.fisch.awt`.
+- [x] **4.8** Widgety přepsat do Compose `Canvas` (1 widget = 1 úloha), odstranit `lu.fisch.awt`.
+      Hotovo: `ui/components/widgets` – každý widget má `DrawScope` painter (`drawTacho`, `drawKompass`,
+      `drawBar`, `drawBatteryBar`, `drawLabel`, `drawPlotter`, `drawBarGraph`, `drawTimeplot`, výběr
+      `drawWidget`) a čistou geometrii testovanou Kotestem (`DialGeometry`, `WidgetScale` – společná
+      smyčka tiků, `BarGeometry`, `BatteryBarGeometry`, `LabelGeometry`, `PlotterGeometry`,
+      `BarGraphGeometry`, `KompassGeometry`, `TimeplotGeometry` + `TimeplotMarks`). Data zůstávají
+      v `widgets/*` (`Drawable` = hodnoty, historie, pole, intervaly, barevné rozsahy, volby; přibyly
+      `valueText()`, kopie bodů Timeplotu), vstupem je dál `WidgetSpec`. Primitiva v celých pixelech
+      a hairline jako `Graphics`, texty přes platformní `Paint` (`WidgetTextPaint`, přesné bounds a
+      baseline), gradienty bez ditheringu (Compose paint dithering zapíná). `LegacyWidget` →
+      `CanzeWidget`, `lu.fisch.awt` je pryč (barvy = Compose `Color`, `WidgetColor.decode`, pevné barvy
+      `WidgetPalette`). `WidgetView` zůstal pro staré XML aktivity (do 5.1): jeho `DrawThread` kreslí
+      tytéž paintery přes `CanvasDrawScope` na plochu `SurfaceView`, nepoužitý `repaint2` zmizel.
+      Vizuální shoda: dočasný Robolectric test kreslil starý a nový widget s daty (37 případů – všech
+      8 typů, záporné stupnice, gradienty, `full`/`colorline`/`alt`, NaN, dopředný i zpětný Timeplot)
+      a porovnal pixely: 0 rozdílů (značky BarGraphu jen testem geometrie a screenshotem – testovací pole
+      BarGraph ignoroval); screenshoty obrazovek beze změny pixelů. Nový screenshot
+      `widget_painters*.png` (widgety s hodnotami, bez Timeplotu – mřížka podle hodin).
+      Změny chování: orientace pro velikost textů Timeplotu z kompozice místo
+      `MainActivity.isLandscape`; Bar bez polí už nespadne (`sids[0]`), jediný barevný rozsah už
+      nevytvoří neplatný gradient, stupnice bez rozsahu se nezacyklí, `timeScale` > 60 nedělí nulou.
+      Zachované chyby: Plotter kreslí body nad dosavadním minimem (ne nad `min`), Tacho bez hodnoty
+      má červený titulek, BarGraph bere jen pole bez auta (`field.car == 0`) a hodnoty má dvakrát.
 - [x] **4.9** Android Auto (`androidauto/`) přepojit na `ObdRepository` místo statiky.
       Hotovo: `CanZeCarScreen` sbírá `ObdRepository.observeInBackground` (nová metoda: aplikační
       pole zařízení, přežijí `clearFields` obrazovek; po odebrání se znovu zaregistrují pole

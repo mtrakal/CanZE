@@ -19,9 +19,9 @@ import lu.fisch.canze.domain.range.ObserveRangeUseCase.Companion.AVAILABLE_ENERG
 import lu.fisch.canze.domain.range.ObserveRangeUseCase.Companion.INTERVAL_PLOT
 import lu.fisch.canze.domain.range.ObserveRangeUseCase.Companion.RANGE_ESTIMATE
 import lu.fisch.canze.ui.components.CanzeSeekBar
+import lu.fisch.canze.ui.components.CanzeWidget
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
-import lu.fisch.canze.ui.components.LegacyWidget
 import lu.fisch.canze.ui.components.ViewText
 import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.navigation.Screen
@@ -110,7 +110,7 @@ private fun LossBar(state: RangeState, onIntent: (RangeIntent) -> Unit, modifier
 @Composable
 private fun RangePlot(pollFields: Boolean, modifier: Modifier = Modifier) {
     val sids = listOf(RANGE_ESTIMATE, AVAILABLE_ENERGY)
-    LegacyWidget(
+    CanzeWidget(
         WidgetSpec(
             widget = "Timeplot", fieldSID = if (pollFields) sids.joinToString(",") else null,
             text = stringResource(R.string.graph_DistanceEnergy),

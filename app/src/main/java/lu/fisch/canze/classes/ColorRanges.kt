@@ -20,11 +20,10 @@
 */
 package lu.fisch.canze.classes
 
+import androidx.compose.ui.graphics.Color
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import lu.fisch.awt.Color
-import lu.fisch.awt.Color.Companion.decode
-import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.widgets.WidgetColor
 
 /**
  * Created by robertfisch on 26.10.2015.
@@ -40,11 +39,11 @@ class ColorRanges {
         colorRanges = gson.fromJson<ArrayList<ColorRange>>(json, tt)
     }
 
-    fun getColor(sid: String?, value: Double, defaultColor: Color?): Color? {
+    fun getColor(sid: String?, value: Double, defaultColor: Color): Color {
         for (i in colorRanges.indices) {
             val cr = colorRanges.get(i)
             if (cr.sid == sid && cr.isInside(value)) {
-                return decode(cr.color!!)
+                return WidgetColor.decode(cr.color.orEmpty())
             }
         }
         return defaultColor
@@ -72,22 +71,9 @@ class ColorRanges {
         return result;
     }
      */
-    fun getColors(sid: String?): IntArray {
-        val colors = ArrayList<Int?>()
-        for (i in colorRanges.indices) {
-            val colorRange = colorRanges.get(i)
-            if (colorRange.sid == sid) colors.add(decode(colorRange.color!!).androidColor)
-        }
-        val result = IntArray(colors.size)
-        // String debug = "Colors: ";
-        for (i in colors.indices) {
-            // debug+=", "+colors.get(i).toString();
-            result[i] = colors.get(i)!!
-        }
-        // AppLog.d(debug);
-        // AppLog.d("Colors "+result.length);
-        return result
-    }
+
+    /** The colours of the ranges of [sid], in their order (the stops of a gradient). */
+    fun getColors(sid: String?): List<Color> = colorRanges.filter { it.sid == sid }.map { WidgetColor.decode(it.color.orEmpty()) }
 
     /*
     public float[] getSpacings(String sid, int min, int max, boolean positive)

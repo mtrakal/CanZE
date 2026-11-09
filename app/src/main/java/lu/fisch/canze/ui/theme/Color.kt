@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
  * below.
  *
  * The values are today's look (`Theme.AppCompat.DayNight` with its default colours,
- * `res/values/colors.xml`, the widget colours of `lu.fisch.awt.Color`), measured in
+ * `res/values/colors.xml`, the former widget colours of `lu.fisch.awt.Color`), measured in
  * `docs/screenshots/xml`.
  */
 @Immutable
@@ -78,7 +78,7 @@ data class CanzeColors(
     val switchTrackOff: Color,
 )
 
-/** Fixed colours of graphs, bars and value ranges (`res/values/colors.xml`, `lu.fisch.awt.Color`). */
+/** Fixed colours of graphs, bars and value ranges (`res/values/colors.xml`, formerly `lu.fisch.awt.Color`). */
 @Immutable
 data class ChartColors(
     val red: Color = Color(0xFFFF0000),
@@ -204,3 +204,10 @@ internal fun CanzeColors.toColorScheme(dark: Boolean): ColorScheme {
         outlineVariant = divider,
     )
 }
+
+/**
+ * The fixed colours of the drawn widgets (formerly `lu.fisch.awt.Color`, besides black and white):
+ * [ChartColors] are the same in both themes, so they are also used outside a composition (the
+ * widgets of the old XML screens).
+ */
+val WidgetPalette = ChartColors()

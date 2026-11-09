@@ -15,8 +15,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.dash.ObserveDashUseCase
+import lu.fisch.canze.ui.components.CanzeWidget
 import lu.fisch.canze.ui.components.ConnectionScaffold
-import lu.fisch.canze.ui.components.LegacyWidget
 import lu.fisch.canze.ui.components.TorqueBar
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.CanzeTheme
@@ -85,7 +85,7 @@ fun DashScreen(state: DashState, modifier: Modifier = Modifier, pollFields: Bool
 
 @Composable
 private fun Tacho(tacho: DashTacho, pollFields: Boolean, modifier: Modifier = Modifier) {
-    LegacyWidget(
+    CanzeWidget(
         WidgetSpec(
             widget = "Tacho", fieldSID = if (pollFields) tacho.sid else null, text = tacho.text,
             axisMinY = tacho.min, axisMaxY = tacho.max, majorTicks = tacho.major, minorTicks = tacho.minor,

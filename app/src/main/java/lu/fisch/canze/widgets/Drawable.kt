@@ -23,16 +23,15 @@
  */
 package lu.fisch.canze.widgets
 
-import android.graphics.Point
-import lu.fisch.awt.Color
-import lu.fisch.awt.Graphics
-import lu.fisch.awt.Rectangle
+import androidx.compose.ui.graphics.Color
+import java.util.Locale
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.classes.ColorRanges
 import lu.fisch.canze.classes.Intervals
 import lu.fisch.canze.classes.Options
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 import lu.fisch.canze.interfaces.FieldListener
+import lu.fisch.canze.ui.theme.WidgetPalette
 
 /**
  *
@@ -64,10 +63,10 @@ abstract class Drawable : FieldListener {
     var timeScale: Int = 1
 
     // colors
-    var foreground: Color = Color.BLACK
-    var background: Color = Color.WHITE
-    var intermediate: Color = Color.GRAY_LIGHT
-    var titleColor: Color = Color.BLUE
+    var foreground: Color = Color.Black
+    var background: Color = Color.White
+    var intermediate: Color = WidgetPalette.grayLight
+    var titleColor: Color = WidgetPalette.blue
 
     var drawSurface: DrawSurfaceInterface? = null
 
@@ -78,14 +77,8 @@ abstract class Drawable : FieldListener {
     var intervals: Intervals? = Intervals()
     var options: Options = Options()
 
-    abstract fun draw(g: Graphics)
-
-    fun isInside(p: Point): Boolean {
-        val rect = Rectangle(x, y, width, height)
-        return rect.contains(p)
-    }
-
-    protected fun mkRad(degree: Double): Double = degree / 180.0 * Math.PI
+    /** The value of the last updated field with its decimals (default locale), null before the first update. */
+    fun valueText(): String? = field?.let { String.format(Locale.getDefault(), "%." + it.decimals + "f", it.getValue()) }
 
     override fun onFieldUpdateEvent(field: Field) {
         this.field = field

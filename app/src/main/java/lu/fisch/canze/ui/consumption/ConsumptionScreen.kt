@@ -27,9 +27,9 @@ import lu.fisch.canze.R
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.ui.components.BarStyle
 import lu.fisch.canze.ui.components.CanzeProgressBar
+import lu.fisch.canze.ui.components.CanzeWidget
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
-import lu.fisch.canze.ui.components.LegacyWidget
 import lu.fisch.canze.ui.components.TorqueBar
 import lu.fisch.canze.ui.components.ViewText
 import lu.fisch.canze.ui.components.rememberDebugText
@@ -86,14 +86,14 @@ fun ConsumptionScreen(
                 .weight(1f),
         ) {
             val showRange = layout != ConsumptionLayout.DASH && state.showRangePlot
-            LegacyWidget(
+            CanzeWidget(
                 powerPlotSpec(layout, pollFields),
                 Modifier
                     .fillMaxWidth()
                     .weight(1f)
                     .padding(top = spacing.widget),
             )
-            LegacyWidget(
+            CanzeWidget(
                 speedPlotSpec(layout, pollFields),
                 Modifier
                     .fillMaxWidth()
@@ -101,7 +101,7 @@ fun ConsumptionScreen(
                     .padding(vertical = spacing.widget),
             )
             if (showRange) {
-                LegacyWidget(
+                CanzeWidget(
                     rangePlotSpec(layout, pollFields),
                     Modifier
                         .fillMaxWidth()

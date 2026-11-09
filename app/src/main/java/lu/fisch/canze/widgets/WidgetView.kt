@@ -22,9 +22,6 @@ package lu.fisch.canze.widgets
 
 import android.content.Context
 import android.content.Intent
-import android.graphics.Canvas
-import android.graphics.Paint
-import android.graphics.PaintFlagsDrawFilter
 import android.graphics.Point
 import android.os.Handler
 import android.os.Message
@@ -36,7 +33,6 @@ import android.view.View
 import android.view.View.OnTouchListener
 import android.view.WindowManager
 import kotlin.math.abs
-import lu.fisch.awt.Graphics
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.activities.WidgetActivity
 import lu.fisch.canze.classes.Crashlytics
@@ -200,34 +196,6 @@ class WidgetView :
                 }
             })
             ).start()
-    }
-
-    // DIRECT repaint method
-    fun repaint2() {
-        var c: Canvas? = null
-        try {
-            c = holder.lockCanvas()
-            if (c != null) {
-                // enable anti-aliasing
-                c.drawFilter = PaintFlagsDrawFilter(1, Paint.ANTI_ALIAS_FLAG)
-                // clean background
-                val paint = Paint()
-                paint.color = drawable?.background?.androidColor ?: android.graphics.Color.WHITE
-                c.drawRect(0f, 0f, c.width.toFloat(), c.height.toFloat(), paint)
-                // set dimensions
-                drawable?.width = width
-                drawable?.height = height
-                // do the drawing
-                drawable?.draw(Graphics(c))
-            }
-        } catch (e: Exception) {
-            Crashlytics.logException(e)
-            // ignore
-        } finally {
-            if (c != null) {
-                holder.unlockCanvasAndPost(c)
-            }
-        }
     }
 
     // INDIRECT repaint method (using a separate thread
