@@ -18,7 +18,7 @@
 - No new `!!`, no new libraries. Two flavors (`fdroid`, `playstore`) must compile; code in `src/main` is shared.
 - Every new screen and component gets a `@PreviewAll` preview wrapped in `CanzePreview`. New tests: Kotest `ShouldSpec` (+ MockK); screenshot tests are JUnit4/Robolectric like `DrivingScreenScreenshotTest`.
 - New strings in all 7 locales: `values`, `values-cs`, `values-de`, `values-fr`, `values-hu`, `values-ru`, `values-uk` (missing translation fails lint). Czech and German by hand; fr/hu/ru/uk plain, short translations.
-- ktlint/detekt: new code clean, baselines at their default locations (`config/ktlint/baseline.xml`, `config/detekt/baseline-*.xml`); regenerate the ktlint baseline (`:app:ktlintGenerateBaseline`) after editing an old file. No `Color(0x...)` outside `ui/theme`.
+- ktlint/detekt: new code clean, baselines at the plugins' default locations in the module (`app/config/ktlint/baseline.xml` (CRLF, keep it), `app/detekt-baseline-<variant>.xml`); regenerate the ktlint baseline (`:app:ktlintGenerateBaseline`) after editing an old file. No `Color(0x...)` outside `ui/theme`.
 - Exact values from the spec: eco hex (dark/light) REGEN `#4DA3FF`/`#0A66D9`, ECO `#3DD68C`/`#11793F`, NORMAL `#8FA6BE`/`#4B6A89`, HIGH `#FF9A3C`/`#A84F00`; thresholds defaults 15 and 40 kW; EMA about 4 s; hysteresis +-2 kW around 15 and 40, REGEN entered below -1 kW and left above +1 kW; NEUTRAL (grey, no tint) when no data and as the initial state; thresholds ECO 5-30, HIGH 20-80, always ECO < HIGH; inner disc tint 24 % (HUD mirror 34 %), ring range -60 to 80 kW, sweep 260 deg open at the bottom, round caps.
 - Verification commands (referred to as V-*):
   - V-compile: `./gradlew :app:compileFdroidDebugJavaWithJavac :app:compilePlaystoreDebugJavaWithJavac`
