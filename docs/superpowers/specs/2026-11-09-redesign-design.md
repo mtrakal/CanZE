@@ -81,10 +81,11 @@ používat denně.
 - Android Auto dashboardy (jízda, baterie, další dle možností šablon).
 - HUD: obrazovka Driving se na šířku sama přepne na HUD a HUD má navíc vlastní dlaždici/zkratku
   ve skupině Jízda (funguje na výšku i na šířku).
-- Eco barva v HUD (a v hlavičce Driving a budíku AA) **není podbarvení pod rychlostí**: kruhový oblouk
-  kolem čísla rychlosti se vyplní od značky 0 kW k aktuálnímu výkonu (odběr po směru hodin,
-  rekuperace proti směru), **tlumenou** eco barvou, se **zakulacenými konci**. Číslo rychlosti zůstává
-  neutrální.
+- Budík v HUD (a v hlavičce Driving a budíku AA) má **dvě vrstvy**: **oblouk** kolem čísla rychlosti
+  ukazuje **okamžitý** výkon (sešlápnutí plynu), vyplněný od značky 0 kW k aktuální hodnotě (odběr po
+  směru hodin, rekuperace proti), se zakulacenými konci, barva jen podle směru (odběr neutrální akcent,
+  rekuperace modrá); **vnitřní kruh pod číslem rychlosti** je tlumeně podbarvený **vyhlazenou eco barvou**
+  (3–5 s). Číslo rychlosti zůstává neutrální.
 - HUD má tlačítko **zrcadlení pro čelní sklo**: celý obsah vodorovně překlopený, černé pozadí, vysoký
   kontrast, jen hlavní údaje (rychlost, oblouk výkonu, eco stav, SOC, dojezd); obrazovka zůstává
   zapnutá a jas na maximu. Volba se pamatuje (textový klíč).
