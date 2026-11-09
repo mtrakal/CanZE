@@ -21,10 +21,10 @@
 package lu.fisch.canze.androidauto
 
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.classes.ActivityRegistry
-import lu.fisch.canze.classes.ActivityRegistry.Companion.instance
 import lu.fisch.canze.classes.Sid
 import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.ui.navigation.CustomTabSelection
+import lu.fisch.canze.ui.navigation.ScreenCatalog
 
 /**
  * Maps activity IDs to their field SIDs for Android Auto display.
@@ -36,7 +36,7 @@ internal object ActivityFieldMapper {
     init {
         // ConsumptionActivity.initListeners()
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_CONSUMPTION,
+            ScreenCatalog.CONSUMPTION,
             arrayOf<String>(
                 Sid.TotalPositiveTorque,
                 Sid.TotalNegativeTorque,
@@ -47,7 +47,7 @@ internal object ActivityFieldMapper {
 
         // ChargingActivity.initListeners()
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_CHARGING,
+            ScreenCatalog.CHARGING,
             arrayOf<String>(
                 Sid.MaxCharge,
                 Sid.UserSoC,
@@ -62,7 +62,7 @@ internal object ActivityFieldMapper {
 
         // BatteryActivity - uses widgets, only BatterySerial in initListeners, skip
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_BATTERY,
+            ScreenCatalog.BATTERY,
             arrayOf<String>(
                 Sid.SOH,
                 Sid.RealSoC,
@@ -74,7 +74,7 @@ internal object ActivityFieldMapper {
 
         // DrivingActivity.initListeners()
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_DRIVING,
+            ScreenCatalog.DRIVING,
             arrayOf<String>(
                 Sid.RealSpeed,
                 Sid.SoC,
@@ -89,7 +89,7 @@ internal object ActivityFieldMapper {
 
         // ClimaTechActivity.initListeners()
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_CLIMATE,
+            ScreenCatalog.CLIMATE,
             arrayOf<String>(
                 Sid.EngineFanSpeed,
                 Sid.HvCoolingState,
@@ -102,7 +102,7 @@ internal object ActivityFieldMapper {
 
         // BrakingActivity.initListeners()
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_BRAKING,
+            ScreenCatalog.BRAKING,
             arrayOf<String>(
                 Sid.TotalPotentialResistiveWheelsTorque,
                 Sid.FrictionTorque,
@@ -112,7 +112,7 @@ internal object ActivityFieldMapper {
 
         // SpeedcontrolActivity.initListeners()
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_AVERAGE_SPEED,
+            ScreenCatalog.AVERAGE_SPEED,
             arrayOf<String>(
                 Sid.RealSpeed,
                 Sid.TripMeterB,
@@ -121,7 +121,7 @@ internal object ActivityFieldMapper {
 
         // ChargingTechActivity.initListeners() - key fields (full list is very long)
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_CHARGING_TECH,
+            ScreenCatalog.CHARGING_TECH,
             arrayOf<String>(
                 Sid.MaxCharge,
                 Sid.ACPilot,
@@ -140,7 +140,7 @@ internal object ActivityFieldMapper {
 
         // DtcActivity - no addField calls
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_DTC_READOUT,
+            ScreenCatalog.DTC_READOUT,
             arrayOf<String>(
                 Sid.UserSoC,
             ),
@@ -148,7 +148,7 @@ internal object ActivityFieldMapper {
 
         // ChargingGraphActivity - no addField calls, uses widgets
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_CHARGING_GRAPHS,
+            ScreenCatalog.CHARGING_GRAPHS,
             arrayOf<String>(
                 Sid.DcPowerIn,
                 Sid.UserSoC,
@@ -158,7 +158,7 @@ internal object ActivityFieldMapper {
 
         // FirmwareActivity - no addField calls
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_FIRMWARE,
+            ScreenCatalog.FIRMWARE,
             arrayOf<String>(
                 Sid.SOH,
                 Sid.UserSoC,
@@ -167,7 +167,7 @@ internal object ActivityFieldMapper {
 
         // PredictionActivity.initListeners()
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_CHARGING_PREDICTION,
+            ScreenCatalog.CHARGING_PREDICTION,
             arrayOf<String>(
                 Sid.RangeEstimate,
                 Sid.AvailableChargingPower,
@@ -179,7 +179,7 @@ internal object ActivityFieldMapper {
 
         // ElmTestActivity - no addField calls
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_ELM_TESTING,
+            ScreenCatalog.ELM_TESTING,
             arrayOf<String>(
                 Sid.UserSoC,
                 Sid.RealSpeed,
@@ -188,7 +188,7 @@ internal object ActivityFieldMapper {
 
         // ChargingHistActivity.initListeners()
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_CHARGING_HISTORY,
+            ScreenCatalog.CHARGING_HISTORY,
             arrayOf<String>(
                 Sid.Total_kWh,
                 Sid.Counter_Full,
@@ -198,7 +198,7 @@ internal object ActivityFieldMapper {
 
         // AuxBattTechActivity.initListeners()
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_12_VOLT_BATT,
+            ScreenCatalog.AUX_BATT,
             arrayOf<String>(
                 Sid.Aux12V,
                 Sid.Aux12A,
@@ -212,7 +212,7 @@ internal object ActivityFieldMapper {
 
         // LeakCurrentsActivity.initListeners()
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_LEAK_CURRENTS,
+            ScreenCatalog.LEAK_CURRENTS,
             arrayOf<String>(
                 Sid.BcbTesterAwake,
                 Sid.SOH,
@@ -222,7 +222,7 @@ internal object ActivityFieldMapper {
 
         // TiresActivity.initListeners()
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_TIRES,
+            ScreenCatalog.TIRES,
             arrayOf<String>(
                 Sid.TireFLPressure,
                 Sid.TireFRPressure,
@@ -237,7 +237,7 @@ internal object ActivityFieldMapper {
 
         // HeatmapCellvoltageActivity - generates SIDs dynamically, show summary fields
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_VOLTAGE_HEATMAP,
+            ScreenCatalog.VOLTAGE_HEATMAP,
             arrayOf<String>(
                 Sid.TractionBatteryVoltage,
                 Sid.UserSoC,
@@ -247,7 +247,7 @@ internal object ActivityFieldMapper {
 
         // HeatmapBatcompActivity - generates SIDs dynamically, show summary fields
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_TEMPERATURE_HEATMAP,
+            ScreenCatalog.TEMPERATURE_HEATMAP,
             arrayOf<String>(
                 Sid.AverageBatteryTemperature,
                 Sid.HvTemp,
@@ -257,7 +257,7 @@ internal object ActivityFieldMapper {
 
         // RangeActivity.initListeners()
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_RANGE,
+            ScreenCatalog.RANGE,
             arrayOf<String>(
                 Sid.RangeEstimate,
                 Sid.AvailableEnergy,
@@ -269,7 +269,7 @@ internal object ActivityFieldMapper {
 
         // DashActivity.initListeners()
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_ALL_DATA,
+            ScreenCatalog.ALL_DATA,
             arrayOf<String>(
                 Sid.UserSoC,
                 Sid.RealSoC,
@@ -283,7 +283,7 @@ internal object ActivityFieldMapper {
 
         // DashActivity.initListeners()
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_DASH,
+            ScreenCatalog.DASH,
             arrayOf<String>(
                 Sid.TotalPotentialResistiveWheelsTorque,
                 Sid.Instant_Consumption,
@@ -294,7 +294,7 @@ internal object ActivityFieldMapper {
 
         // ResearchActivity - no addField calls
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_RESEARCH,
+            ScreenCatalog.RESEARCH,
             arrayOf<String>(
                 Sid.UserSoC,
                 Sid.RealSpeed,
@@ -303,7 +303,7 @@ internal object ActivityFieldMapper {
 
         // FieldTestActivity - no addField calls (user-configurable)
         ACTIVITY_FIELDS.put(
-            ActivityRegistry.ACTIVITY_FIELD_TEST,
+            ScreenCatalog.FIELD_TEST,
             arrayOf<String>(
                 Sid.UserSoC,
                 Sid.RealSpeed,
@@ -348,18 +348,13 @@ internal object ActivityFieldMapper {
                 if (!CanZeApplication.container.mainActivityBound) {
                     return ids
                 }
-                val registry = instance
-                if (registry == null) return ids
 
-                registry.loadSelection()
+                CustomTabSelection.loadSelection()
 
-                for (i in 0..<registry.selectedSize()) {
-                    val activity = registry.selectedGet(i)
-                    if (activity != null) {
-                        val activityId = registry.getPos(activity)
-                        if (activityId >= 0 && activityId <= ActivityRegistry.ACTIVITY_FIELD_TEST) {
-                            ids.add(activityId)
-                        }
+                for (screen in CustomTabSelection.selectedScreens()) {
+                    val activityId = CustomTabSelection.positionOf(screen)
+                    if (activityId >= 0 && activityId <= ScreenCatalog.FIELD_TEST) {
+                        ids.add(activityId)
                     }
                 }
             } catch (e: Exception) {

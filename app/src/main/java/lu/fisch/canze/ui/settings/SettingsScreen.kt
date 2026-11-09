@@ -27,7 +27,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.data.settings.AndroidDongleFinder
-import lu.fisch.canze.data.settings.RegistryStartupScreens
+import lu.fisch.canze.data.settings.CatalogStartupScreens
 import lu.fisch.canze.data.settings.appVersionInfo
 import lu.fisch.canze.data.settings.clearCachedData
 import lu.fisch.canze.data.settings.storageAvailable
@@ -104,7 +104,7 @@ private fun settingsViewModel(context: Context): SettingsViewModel {
     return SettingsViewModel(
         settings = container.settingsRepository,
         dongles = AndroidDongleFinder(context, container.logger),
-        startupScreens = RegistryStartupScreens(context),
+        startupScreens = CatalogStartupScreens(context),
         app = SettingsAppInfo(appVersionInfo(context), ::storageAvailable) { clearCachedData(context) },
         messages = container.messages,
         logger = container.logger,

@@ -458,11 +458,17 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
     - [x] **5.1e** Statiky `MainActivity.*`, dávka 2: `ui/`, `androidauto/`, zbylé `activities/`; `ComposeMainActivity` čte stav z `AppContainer`.
           Akceptace: `MainActivity.` zbývá jen v `activities/MainActivity.kt` a v manifestu. Odhad ~30 souborů.
           Hotovo: nové objekty `classes/AppStrings` (`getStringSingle/List`), `classes/AppToast` (`toast`; test úrovně `shows`; zobrazení přes `AppContainer.postToMainActivity`, jen při navázané a nekončící aktivitě) a `classes/SafeDriving.isSafe`. `AppState` přebírá `isDriving`, `bluetoothDeviceAddress/Name`, `gatewayUrl` a `dongleAddress()`. Mode flagy, `device`, `fields` čte kód přes `CanZeApplication.container`; `CAR_*` → `CarInfo`, `TOAST_*`/`MENU_*` → `AppConstants`, `FIELD_*` → `FieldOptions`, `debug` → `AppLog.d`. Companion `MainActivity` jen deleguje. Přesunuto 42 souborů, nové 3 objekty a testy `AppStringsTest`, `AppToastTest` (+ 2 testy v `AppStateTest`). Mimo `activities/MainActivity.kt` zbývá jen `ComposeMainActivity.intent(...)` v `ui/components/CanzeWidget.kt` (jiná třída, ne statika; grep s hranicí slova je prázdný) a třídní odkazy v testech. Odchylky: `AppStrings` při chybějícím zdroji loguje přes `AppLog.d` (dřív tiše); toast v `SafeDriving` jde z `appContext`, ne z instance aktivity. Unit testy 532 zelených, ktlint a detekt zelené, ktlint baseline přegenerována, detekt baseline beze změny.
-    - [ ] **5.1f** `ActivityRegistry` + `classes.Activity` (+ `RegistryStartupScreens`, `RegistryCustomButtonsStore`,
+    - [x] **5.1f** `ActivityRegistry` + `classes.Activity` (+ `RegistryStartupScreens`, `RegistryCustomButtonsStore`,
           `ActivityFieldMapper`) nahradit seznamem nad `Screen`; uložená int id (`buttonC0…13`, startovní obrazovka, AA) zůstanou.
           Fragmenty, `Screens.byActivity`, `ScreenIntents` a `HomeButton.screen` už vyřešila 5.1a.
           Akceptace: `ActivityRegistryScreensTest` (id 0–23) převést na nový seznam a projde; `CustomButtonsViewModelTest`,
           `SettingsViewModelTest` a screenshot `HomeScreen` beze změny. Odhad ~10 souborů.
+          Hotovo: `ActivityRegistry` + `classes.Activity` → `ui/navigation/ScreenCatalog` (`CatalogScreen`, id 0–23 beze změny,
+          `ACTIVITY_12_VOLT_BATT` = `AUX_BATT`, menu ve stejném pořadí – hlídá `ScreenCatalogTest`), výběr vlastní záložky
+          `CustomTabSelection`, `CatalogStartupScreens`, `SettingsCustomButtonsStore`. Pozor (už před 5.1f): `buttonC*` ukládá
+          pozice v seznamu řazeném podle titulku, ne id, a Android Auto je předává do `ActivityFieldMapper` jako id – pole
+          vlastní záložky v AA nesedí; ponecháno, oprava zvlášť. Roborazzi: 16 screenshotů (grafy, widgety, …) selhává už
+          na HEAD před 5.1f, `ChargingGraph` light nestabilně; Home beze změny.
     - [ ] **5.1g** Životní cyklus z `MainActivity` do `ComposeMainActivity`: BT receiver, `configureBluetoothManager`, oprávnění, `onStart/onResume/onPause/onDestroy`, `handleDarkMode`, `versionChangeCheck`, `onNewIntent` pro USB.
           Akceptace: chování beze změny (BT a oprávnění ověřit na zařízení). Odhad ~8 souborů.
     - [ ] **5.1h** Action bar (menu, BT ikona s animací) a `HomeContent` jako Compose top bar; `ComposeMainActivity` = LAUNCHER s `Screen.Home`, USB filtr, `singleTask`.

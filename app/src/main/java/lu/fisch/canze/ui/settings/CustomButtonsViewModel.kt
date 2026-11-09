@@ -4,11 +4,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import lu.fisch.canze.classes.ActivityRegistry
 import lu.fisch.canze.domain.settings.SettingKeys
 import lu.fisch.canze.domain.settings.SettingsRepository
-import lu.fisch.canze.ui.home.HomeMenu
 import lu.fisch.canze.ui.mvi.MviViewModel
+import lu.fisch.canze.ui.navigation.CustomTabSelection
+import lu.fisch.canze.ui.navigation.ScreenCatalog
 
 /** The buttons of the custom tab: all screens and the chosen ones, edited in place (as before). */
 interface CustomButtonsStore {
@@ -31,25 +31,25 @@ interface CustomButtonsStore {
     fun save()
 }
 
-/** [CustomButtonsStore] over `ActivityRegistry`, whose selection the custom tab shows. */
-class RegistryCustomButtonsStore(private val settings: SettingsRepository, private val registry: ActivityRegistry = ActivityRegistry.instance) :
-    CustomButtonsStore {
-    override val allTitles: List<String> get() = registry.getActivities().map { it.orEmpty() }
+/** [CustomButtonsStore] over the settings `buttonC0…13`; the chosen screens are kept in [CustomTabSelection]. */
+class SettingsCustomButtonsStore(private val settings: SettingsRepository) : CustomButtonsStore {
+    override val allTitles: List<String> get() = CustomTabSelection.titles()
 
-    override fun selectedTitles(): List<String> = registry.getSelected().map { it.orEmpty() }
+    override fun selectedTitles(): List<String> = CustomTabSelection.selectedTitles()
 
-    override fun add(allIndex: Int) = registry.addToSelected(allIndex)
+    override fun add(allIndex: Int) = CustomTabSelection.add(allIndex)
 
-    override fun remove(selectedIndex: Int) = registry.removeFromSelected(selectedIndex)
+    override fun remove(selectedIndex: Int) = CustomTabSelection.remove(selectedIndex)
 
-    override fun moveUp(selectedIndex: Int) = registry.moveSelectedUp(selectedIndex)
+    override fun moveUp(selectedIndex: Int) = CustomTabSelection.moveUp(selectedIndex)
 
-    override fun moveDown(selectedIndex: Int) = registry.moveSelectedDown(selectedIndex)
+    override fun moveDown(selectedIndex: Int) = CustomTabSelection.moveDown(selectedIndex)
 
     override fun save() {
+        val chosen = CustomTabSelection.selectedScreens()
         settings.edit {
-            for (i in 0 until HomeMenu.CUSTOM_BUTTONS) {
-                this[SettingKeys.customButton(i)] = if (i < registry.selectedSize()) registry.getPos(registry.selectedGet(i)) else -1
+            for (i in 0 until ScreenCatalog.CUSTOM_BUTTONS) {
+                this[SettingKeys.customButton(i)] = chosen.getOrNull(i)?.let { CustomTabSelection.positionOf(it) } ?: -1
             }
         }
     }

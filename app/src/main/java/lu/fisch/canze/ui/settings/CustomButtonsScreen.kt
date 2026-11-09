@@ -34,7 +34,7 @@ fun CustomButtonsRoute(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: CustomButtonsViewModel = viewModel {
-        CustomButtonsViewModel(RegistryCustomButtonsStore(CanZeApplication.container.settingsRepository))
+        CustomButtonsViewModel(SettingsCustomButtonsStore(CanZeApplication.container.settingsRepository))
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <baseline version="1.0">
     <file name="src/main/java/lu/fisch/canze/activities/MainActivity.kt">
-        <error line="132" column="22" source="standard:comment-wrapping" />
-        <error line="396" column="13" source="standard:property-naming" />
-        <error line="1160" column="17" source="standard:property-naming" />
-        <error line="1175" column="19" source="standard:property-naming" />
-        <error line="1203" column="19" source="standard:property-naming" />
-        <error line="1276" column="19" source="standard:property-naming" />
+        <error line="133" column="22" source="standard:comment-wrapping" />
+        <error line="397" column="13" source="standard:property-naming" />
+        <error line="1161" column="17" source="standard:property-naming" />
+        <error line="1176" column="19" source="standard:property-naming" />
+        <error line="1204" column="19" source="standard:property-naming" />
+        <error line="1277" column="19" source="standard:property-naming" />
     </file>
     <file name="src/main/java/lu/fisch/canze/actors/Field.kt">
         <error line="216" column="5" source="standard:kdoc" />

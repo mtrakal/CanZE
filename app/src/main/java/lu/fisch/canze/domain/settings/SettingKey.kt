@@ -87,7 +87,7 @@ object SettingKeys {
     val loggingFields = SettingKey.TextSet("loggingFields")
     val loggingIntervals = SettingKey.TextSet("loggingIntervals")
 
-    /** The custom tab: index into `ActivityRegistry`'s screens of button [index], -1 for none. */
+    /** The custom tab: position of button [index]'s screen in the screens sorted by title (`CustomTabSelection.byTitle`), -1 for none. */
     fun customButton(index: Int) = SettingKey.Number("buttonC$index")
 }
 

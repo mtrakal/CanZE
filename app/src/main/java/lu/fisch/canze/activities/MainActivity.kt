@@ -79,7 +79,6 @@ import lu.fisch.canze.actors.Frames
 import lu.fisch.canze.androidauto.AaDemoManager
 import lu.fisch.canze.androidauto.CanZeCarScreen.Companion.isActive
 import lu.fisch.canze.bluetooth.BluetoothManager
-import lu.fisch.canze.classes.ActivityRegistry
 import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.Crashlytics
@@ -116,7 +115,9 @@ import lu.fisch.canze.ui.ComposeMainActivity
 import lu.fisch.canze.ui.home.HomeButton
 import lu.fisch.canze.ui.home.HomeMenu
 import lu.fisch.canze.ui.home.HomeScreen
+import lu.fisch.canze.ui.navigation.CustomTabSelection
 import lu.fisch.canze.ui.navigation.Screen
+import lu.fisch.canze.ui.navigation.ScreenCatalog
 import lu.fisch.canze.ui.theme.CanzeTheme
 
 // import com.google.firebase.crashlytics.FirebaseCrashlytics;
@@ -329,7 +330,7 @@ class MainActivity :
             HomeMenu.main(),
             HomeMenu.technical(carFromCode(car)),
             HomeMenu.experimental(),
-            HomeMenu.custom((0 until ActivityRegistry.instance.selectedSize()).map { ActivityRegistry.instance.selectedGet(it) }),
+            HomeMenu.custom(CustomTabSelection.selectedScreens()),
         )
         val pagerState = rememberPagerState(initialPage = homePage.intValue) { pages.size }
         val page = homePage.intValue
@@ -734,7 +735,7 @@ class MainActivity :
             // not been read in yet
             startAnotherFragmentIndex = -1
             // if also another activity is to be started
-            val a = ActivityRegistry.instance.getById(startAnotherActivityIndex)
+            val a = ScreenCatalog.find(startAnotherActivityIndex)
             if (a != null) {
                 try {
                     // get it's class and start it

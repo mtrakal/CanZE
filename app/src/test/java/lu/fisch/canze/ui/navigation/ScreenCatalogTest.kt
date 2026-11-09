@@ -1,17 +1,16 @@
-package lu.fisch.canze.classes
+package lu.fisch.canze.ui.navigation
 
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.shouldBe
-import lu.fisch.canze.ui.navigation.Screen
 
 /**
- * The ids of `ActivityRegistry` are stored in the settings (startup screen, custom buttons) and
- * used by Android Auto, so each must keep opening the screen it opened as an Activity.
+ * The ids of [ScreenCatalog] are stored in the settings (startup screen, custom buttons) and used by
+ * Android Auto, so each must keep opening the screen it opened as an Activity.
  */
-class ActivityRegistryScreensTest :
+class ScreenCatalogTest :
     ShouldSpec({
         should("open the same screens as the former activities for the stored ids") {
-            ActivityRegistry.SCREENS shouldBe mapOf(
+            ScreenCatalog.all.associate { it.id to it.screen } shouldBe mapOf(
                 0 to Screen.Consumption,
                 1 to Screen.Charging,
                 2 to Screen.Battery,
@@ -40,7 +39,13 @@ class ActivityRegistryScreensTest :
         }
 
         should("list every id of the three menus") {
-            val menus = ActivityRegistry.ACTIVITIES_MAIN + ActivityRegistry.ACTIVITIES_TECHNICAL + ActivityRegistry.ACTIVITIES_EXPERIMENTAL
-            menus.sorted() shouldBe ActivityRegistry.SCREENS.keys.sorted()
+            val menus = ScreenCatalog.mainMenu + ScreenCatalog.technicalMenu + ScreenCatalog.experimentalMenu
+            menus.sorted() shouldBe ScreenCatalog.all.map { it.id }.sorted()
+        }
+
+        should("keep the order of the three menus") {
+            ScreenCatalog.mainMenu shouldBe listOf(0, 1, 2, 3, 4, 5, 6)
+            ScreenCatalog.technicalMenu shouldBe (7..20).toList()
+            ScreenCatalog.experimentalMenu shouldBe listOf(21, 22, 23)
         }
     })
