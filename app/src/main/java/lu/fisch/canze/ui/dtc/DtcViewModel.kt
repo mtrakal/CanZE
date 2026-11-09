@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lu.fisch.canze.R
+import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.domain.dtc.DiagnosticEcu
 import lu.fisch.canze.domain.dtc.Dtc
 import lu.fisch.canze.domain.dtc.DtcClearResult
@@ -46,7 +47,7 @@ sealed interface DtcIntent {
  * again when it goes ([onCleared]); a query runs until it ends, a new query or the screen going
  * stop it first (the old `StoppableThread`). The log is the activity's text, line by line.
  *
- * [text] resolves the string resources (`MainActivity.getStringSingle`); [cleanupScope] outlives
+ * [text] resolves the string resources (`AppStrings.getStringSingle`); [cleanupScope] outlives
  * the ViewModel to wait for a running query and restart the poller.
  */
 class DtcViewModel(

@@ -79,4 +79,21 @@ class AppStateTest :
                 MainActivity.deviceType = savedType
             }
         }
+
+        should("give the gateway URL for an HTTP gateway and the Bluetooth address otherwise") {
+            val state = AppState()
+            state.dongleAddress().shouldBeNull()
+
+            state.bluetoothDeviceAddress = "00:11:22:33:44:55"
+            state.bluetoothDeviceName = "OBDII"
+            state.gatewayUrl = "http://192.168.0.10:8080"
+            state.dongleAddress() shouldBe "00:11:22:33:44:55"
+
+            state.bluetoothDeviceName = "HTTP Gateway"
+            state.dongleAddress() shouldBe "http://192.168.0.10:8080"
+        }
+
+        should("start not driving") {
+            AppState().isDriving shouldBe false
+        }
     })

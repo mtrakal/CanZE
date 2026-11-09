@@ -44,6 +44,8 @@ import kotlin.also
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.AppStrings
+import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.classes.FieldLogger
 import lu.fisch.canze.classes.Sid
@@ -145,7 +147,7 @@ private constructor() {
     }
 
     private fun addVirtualFieldFrictionTorque() {
-        if ((MainActivity.altFieldsMode || CarInfo.isPh2) && !CarInfo.isSpring) {
+        if ((CanZeApplication.container.appState.altFieldsMode || CarInfo.isPh2) && !CarInfo.isSpring) {
             addVirtualFieldCommon(
                 "6101",
                 "Nm",
@@ -187,7 +189,7 @@ private constructor() {
     }
 
     private fun addVirtualFieldElecBrakeTorque() {
-        if (MainActivity.altFieldsMode || CarInfo.isPh2 || CarInfo.isSpring) {
+        if (CanZeApplication.container.appState.altFieldsMode || CarInfo.isPh2 || CarInfo.isSpring) {
             addVirtualFieldCommon(
                 "610a",
                 "Nm",
@@ -216,7 +218,7 @@ private constructor() {
     }
 
     private fun addVirtualFieldTotalPositiveTorque() {
-        if (MainActivity.altFieldsMode || CarInfo.isPh2 || CarInfo.isSpring) {
+        if (CanZeApplication.container.appState.altFieldsMode || CarInfo.isPh2 || CarInfo.isSpring) {
             addVirtualFieldCommon(
                 "610b",
                 "Nm",
@@ -243,7 +245,7 @@ private constructor() {
     }
 
     private fun addVirtualFieldTotalNegativeTorque() {
-        if ((MainActivity.altFieldsMode || CarInfo.isPh2) && !CarInfo.isSpring) {
+        if ((CanZeApplication.container.appState.altFieldsMode || CarInfo.isPh2) && !CarInfo.isSpring) {
             addVirtualFieldCommon(
                 "610c",
                 "Nm",
@@ -393,7 +395,7 @@ private constructor() {
                     value
                 },
             )
-        } else if (MainActivity.altFieldsMode) {
+        } else if (CanZeApplication.container.appState.altFieldsMode) {
             addVirtualFieldCommon(
                 "6105",
                 "°C",
@@ -555,7 +557,7 @@ private constructor() {
     }
 
     private fun addVirtualFieldPilotAmp() {
-        if (MainActivity.altFieldsMode || CarInfo.isPh2 || CarInfo.isSpring) {
+        if (CanZeApplication.container.appState.altFieldsMode || CarInfo.isPh2 || CarInfo.isSpring) {
             // Spring reads the pilot duty cycle from the DCDC, the others from the BCB
             val sid = if (CarInfo.isSpring) Sid.ACSPilotDutyCycle else Sid.ACPilotDutyCycle
             addVirtualFieldCommon(
@@ -590,7 +592,7 @@ private constructor() {
             val gpsField = getBySID("800.610e.24")
             if (gpsField != null) {
                 gpsField.setValue(String.format(Locale.US, "%.6f/%.6f/%.1f", loc.latitude, loc.longitude, loc.altitude))
-                if (MainActivity.fieldLogMode) FieldLogger.instance.log(gpsField.debugValue)
+                if (CanZeApplication.container.appState.fieldLogMode) FieldLogger.instance.log(gpsField.debugValue)
             }
         }
 
@@ -622,13 +624,13 @@ private constructor() {
                 if (locationManager?.isProviderEnabled(LocationManager.GPS_PROVIDER) == true) {
                     locationListener?.let { locationManager?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 5000, 10f, it) }
                 } else {
-                    MainActivity.toast(AppConstants.TOAST_NONE.toInt(), "Can't start location. Please switch on location services")
+                    AppToast.toast(AppConstants.TOAST_NONE.toInt(), "Can't start location. Please switch on location services")
                 }
             } else {
                 locationListener?.let { locationManager?.removeUpdates(it) }
             }
         } catch (e: SecurityException) {
-            MainActivity.toast(AppConstants.TOAST_NONE.toInt(), "Can't start location. Please give CanZE location permission")
+            AppToast.toast(AppConstants.TOAST_NONE.toInt(), "Can't start location. Please give CanZE location permission")
         }
     }
 
@@ -650,16 +652,16 @@ private constructor() {
                 }
             } else {
                 allOk = false
-                MainActivity.toast(
+                AppToast.toast(
                     AppConstants.TOAST_NONE.toInt(),
-                    String.format(Locale.getDefault(), MainActivity.getStringSingle(R.string.format_NoSid), "Fields", sid),
+                    String.format(Locale.getDefault(), AppStrings.getStringSingle(R.string.format_NoSid), "Fields", sid),
                 )
             }
         }
         if (allOk) {
             val frame = Frames.instance.getById(0x800)
             if (frame == null) {
-                MainActivity.toast(AppConstants.TOAST_NONE.toInt(), "rame does not exist:0x800")
+                AppToast.toast(AppConstants.TOAST_NONE.toInt(), "rame does not exist:0x800")
                 AppLog.d("frame does not exist:0x800")
                 return
             }
@@ -752,14 +754,14 @@ private constructor() {
             val bufferedReader = BufferedReader(FileReader(filename))
             // removed checking for non null bufferedReader, as file not found will thow an Exception
             // if (bufferedReader == null) {
-            //    MainActivity.toast(AppConstants.TOAST_NONE, "Can't access file " + filename);
+            //    AppToast.toast(AppConstants.TOAST_NONE, "Can't access file " + filename);
             //    return;
             // }
             var line: String?
             while ((bufferedReader.readLine().also { line = it }) != null) fillOneLine(line!!)
             bufferedReader.close()
         } catch (e: IOException) {
-            MainActivity.toast(AppConstants.TOAST_NONE.toInt(), "Can't access file " + filename)
+            AppToast.toast(AppConstants.TOAST_NONE.toInt(), "Can't access file " + filename)
         }
     }
 
@@ -767,7 +769,7 @@ private constructor() {
         // Read text from asset
         val bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName)
         if (bufferedReader == null) {
-            MainActivity.toast(AppConstants.TOAST_NONE.toInt(), "Can't access asset " + assetName)
+            AppToast.toast(AppConstants.TOAST_NONE.toInt(), "Can't access asset " + assetName)
             return
         }
         try {
@@ -787,7 +789,7 @@ private constructor() {
         // if settings were not done, no fields would be loaded from file, and then the system will
         // complain because it can't get register the virtual fields because it cannot find the
         // required dependantfields.
-        if (MainActivity.device == null) return
+        if (CanZeApplication.container.device == null) return
 
         if (assetName == "") {
             fillFromAsset(this.defaultAssetName)
@@ -812,7 +814,7 @@ private constructor() {
 
     fun get(index: Int): Field? {
         if (index < 0 || index >= allFields.size) return null
-        // avoid a rare outofbounds crash when MainActivity.onCreate is reloading values from the
+        // avoid a rare outofbounds crash when the settings are reloading values from the
         // SQL while another thread is loading the fields.
         try {
             return allFields.get(index)
@@ -838,7 +840,7 @@ private constructor() {
         get() {
             // note - we might ditch non-alt mode. I doubt if it's worth the effort for CanSee dongle only
             if (CarInfo.isZOE) {
-                if (MainActivity.altFieldsMode) {
+                if (CanZeApplication.container.appState.altFieldsMode) {
                     return CarInfo.assetPrefix + "_FieldsAlt.csv"
                 }
             }

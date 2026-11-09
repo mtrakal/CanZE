@@ -13,13 +13,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.devices.transport.BleTransport
 import lu.fisch.canze.devices.transport.UsbTransport
 import lu.fisch.canze.devices.transport.WifiTransport
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.messages.UserMessages
+import lu.fisch.canze.domain.settings.AppConstants
 import lu.fisch.canze.domain.settings.BleDongle
 import lu.fisch.canze.domain.settings.BleScanFailedException
 import lu.fisch.canze.domain.settings.BluetoothState
@@ -93,11 +94,11 @@ data class SettingsState(
     val deviceType: String = DeviceTypes.ELM_327,
     val isotpFields: Boolean = false,
     val backgroundMode: Boolean = false,
-    val carModel: Int = MainActivity.CAR_ZOE_Q210.toInt(),
+    val carModel: Int = CarInfo.CAR_ZOE_Q210.toInt(),
     val miles: Boolean = false,
     val safeDrivingMode: Boolean = true,
     val theme: Int = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
-    val toastLevel: Int = MainActivity.TOAST_NONE.toInt(),
+    val toastLevel: Int = AppConstants.TOAST_NONE.toInt(),
     val startupChoices: List<SettingChoice> = emptyList(),
     val startup: String? = null,
     val debugLog: Boolean = false,
@@ -243,11 +244,11 @@ class SettingsViewModel(
         }
         mutableState.update {
             it.copy(
-                carModel = settings[SettingKeys.carModel] ?: MainActivity.CAR_ZOE_Q210.toInt(),
+                carModel = settings[SettingKeys.carModel] ?: CarInfo.CAR_ZOE_Q210.toInt(),
                 miles = settings[SettingKeys.useMiles] ?: false,
                 safeDrivingMode = settings[SettingKeys.safeDrivingMode] ?: true,
                 theme = settings.displayTheme,
-                toastLevel = settings[SettingKeys.toastLevel] ?: MainActivity.TOAST_NONE.toInt(),
+                toastLevel = settings[SettingKeys.toastLevel] ?: AppConstants.TOAST_NONE.toInt(),
                 startupChoices = startupChoices,
                 startup = startup,
                 debugLog = settings[SettingKeys.debugLog] ?: false,
@@ -537,16 +538,16 @@ class SettingsViewModel(
 
         private const val NONE = -1
 
-        /** The car model list: labels and `MainActivity.CAR_*` values. */
+        /** The car model list: labels and `CarInfo.CAR_*` values. */
         val CAR_MODELS: List<SettingChoice> = listOf(
-            SettingChoice("ZOE Q210 (ZE22)", MainActivity.CAR_ZOE_Q210.toString()),
-            SettingChoice("ZOE R240 (ZE22)", MainActivity.CAR_ZOE_R240.toString()),
-            SettingChoice("ZOE Q90 (ZE40)", MainActivity.CAR_ZOE_Q90.toString()),
-            SettingChoice("ZOE R90/R110 (ZE40)", MainActivity.CAR_ZOE_R90.toString()),
-            SettingChoice("ZOE Ph2 R110/R135 (ZE50)", MainActivity.CAR_X10PH2.toString()),
-            SettingChoice("DACIA SPRING", MainActivity.CAR_SPRING.toString()),
-            SettingChoice("TWINGO 3 Ph2 (unsupported)", MainActivity.CAR_TWINGO.toString()),
-            SettingChoice("TWIZY (unsupported)", MainActivity.CAR_TWIZY.toString()),
+            SettingChoice("ZOE Q210 (ZE22)", CarInfo.CAR_ZOE_Q210.toString()),
+            SettingChoice("ZOE R240 (ZE22)", CarInfo.CAR_ZOE_R240.toString()),
+            SettingChoice("ZOE Q90 (ZE40)", CarInfo.CAR_ZOE_Q90.toString()),
+            SettingChoice("ZOE R90/R110 (ZE40)", CarInfo.CAR_ZOE_R90.toString()),
+            SettingChoice("ZOE Ph2 R110/R135 (ZE50)", CarInfo.CAR_X10PH2.toString()),
+            SettingChoice("DACIA SPRING", CarInfo.CAR_SPRING.toString()),
+            SettingChoice("TWINGO 3 Ph2 (unsupported)", CarInfo.CAR_TWINGO.toString()),
+            SettingChoice("TWIZY (unsupported)", CarInfo.CAR_TWIZY.toString()),
         )
 
         /** Theme values in the order of `@array/displayTheme_entries`. */
@@ -558,9 +559,9 @@ class SettingsViewModel(
 
         /** Toast level values in the order of `@array/displayToastLevel_entries`. */
         val TOAST_LEVEL_VALUES: List<Int> = listOf(
-            MainActivity.TOAST_NONE.toInt(),
-            MainActivity.TOAST_ELM.toInt(),
-            MainActivity.TOAST_ELMCAR.toInt(),
+            AppConstants.TOAST_NONE.toInt(),
+            AppConstants.TOAST_ELM.toInt(),
+            AppConstants.TOAST_ELMCAR.toInt(),
         )
 
         private val OBD_DONGLE_HINTS = listOf("OBD", "ELM", "VLINK", "VGATE", "ICAR", "VEEPEAK", "KONNWEI", "CAR", "V-LINK", "IOS-", "ANDROID-")

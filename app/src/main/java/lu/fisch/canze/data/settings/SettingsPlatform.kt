@@ -7,8 +7,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 import lu.fisch.canze.BuildConfig
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.domain.settings.AppConstants
@@ -49,5 +49,5 @@ fun storageAvailable(): Boolean = Environment.MEDIA_MOUNTED == Environment.getEx
 fun clearCachedData(context: Context) {
     context.deleteSharedPreferences(AppConstants.DATA_FILE)
     CanzeDataSource.instance?.clear()
-    MainActivity.fields.clearAllFields()
+    CanZeApplication.container.fields.clearAllFields()
 }

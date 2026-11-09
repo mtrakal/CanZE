@@ -27,7 +27,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Locale
 import lu.fisch.canze.BuildConfig
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
 import lu.fisch.canze.data.connection.AppConnectionRestart
@@ -157,7 +157,7 @@ class Http @JvmOverloads constructor(
     override fun initDevice(toughness: Int): Boolean = initDevice(toughness, 1)
 
     override fun initDevice(toughness: Int, retries: Int): Boolean {
-        urlLeader = MainActivity.getBluetoothDeviceAddress() + "?command="
+        urlLeader = CanZeApplication.container.appState.dongleAddress() + "?command="
         if (BuildConfig.BRANCH == "master") {
             sendAndWaitForAnswer("n110,0", 0, TIMEOUT_DUMMMY) // disable all serial when on master branch
             sendAndWaitForAnswer("n114,0", 0, TIMEOUT_DUMMMY) // disable all debugging when on master branch

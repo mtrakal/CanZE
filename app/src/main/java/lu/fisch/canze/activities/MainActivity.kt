@@ -31,7 +31,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.Configuration
-import android.content.res.Resources.NotFoundException
 import android.content.res.Resources.Theme
 import android.graphics.Point
 import android.graphics.drawable.AnimationDrawable
@@ -66,7 +65,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import java.util.Locale
 import java.util.concurrent.ExecutionException
 import kotlinx.coroutines.launch
 import lu.fisch.canze.AppState
@@ -82,10 +80,13 @@ import lu.fisch.canze.androidauto.AaDemoManager
 import lu.fisch.canze.androidauto.CanZeCarScreen.Companion.isActive
 import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.classes.ActivityRegistry
+import lu.fisch.canze.classes.AppStrings
+import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.classes.DataLogger
 import lu.fisch.canze.classes.DebugLogger
 import lu.fisch.canze.classes.ForegroundCheckTask
+import lu.fisch.canze.classes.SafeDriving
 import lu.fisch.canze.data.connection.ConnectionManager
 import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.database.CanzeDataSource
@@ -117,7 +118,6 @@ import lu.fisch.canze.ui.home.HomeMenu
 import lu.fisch.canze.ui.home.HomeScreen
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.CanzeTheme
-import me.drakeet.support.toast.ToastCompat
 
 // import com.google.firebase.crashlytics.FirebaseCrashlytics;
 class MainActivity :
@@ -229,9 +229,9 @@ class MainActivity :
 
             versionChangeCheck(repository)
             val stored = repository.load()
-            bluetoothDeviceName = stored.deviceName
-            bluetoothDeviceAddress = stored.deviceAddress
-            gatewayUrl = stored.httpGatewayUrl
+            appState.bluetoothDeviceName = stored.deviceName
+            appState.bluetoothDeviceAddress = stored.deviceAddress
+            appState.gatewayUrl = stored.httpGatewayUrl
             deviceType = stored.deviceType
             safeDrivingMode = stored.safeDrivingMode
             bluetoothBackgroundMode = stored.backgroundMode
@@ -241,7 +241,7 @@ class MainActivity :
             fieldLogMode = stored.fieldLog
             toastLevel = stored.toastLevel
 
-            val btName = bluetoothDeviceName
+            val btName = appState.bluetoothDeviceName
             if (btName != null && btName.length > 4) {
                 BluetoothManager.instance.isDummyMode =
                     btName.substring(0, 4).compareTo("HTTP") == 0
@@ -260,7 +260,7 @@ class MainActivity :
             // create a new device
             device = CanZeApplication.container.deviceFactory.create(stored)
             // classic Bluetooth: go insecure if ELM and in altFieldsMode
-            connectionManager.setBluetoothTarget(bluetoothDeviceAddress, !(altFieldsMode && device is ELM327))
+            connectionManager.setBluetoothTarget(appState.bluetoothDeviceAddress, !(altFieldsMode && device is ELM327))
 
             // since the car type may have changed, reload the ecus (ze50 and non ze50), frame timings and fields
             Ecus.instance.load()
@@ -1071,7 +1071,7 @@ class MainActivity :
     override fun onFieldUpdateEvent(field: Field) {
         if (field.sID == "5d7.0") {
             // debug("Speed "+field.getValue());
-            isDriving = (field.getValue() > 10)
+            appState.isDriving = (field.getValue() > 10)
         }
     }
 
@@ -1174,13 +1174,6 @@ class MainActivity :
 
         const val pokeSecureGateway: Boolean = CarInfo.POKE_SECURE_GATEWAY
 
-        // MAC-address of Bluetooth module (you must edit this line)
-        private var bluetoothDeviceAddress: String? = null
-        private var bluetoothDeviceName: String? = null
-
-        // url of gateway if in use
-        private var gatewayUrl: String? = null
-
         // public final static int RECEIVE_MESSAGE      = 1;
         const val REQUEST_ENABLE_BT: Int = 3
         const val SETTINGS_ACTIVITY: Int = 7
@@ -1262,8 +1255,6 @@ class MainActivity :
                 appState.car = value
             }
 
-        private var isDriving = false
-
         var milesMode: Boolean
             get() = appState.milesMode
             set(value) {
@@ -1320,55 +1311,23 @@ class MainActivity :
             AppLog.d(text)
         }
 
-        // ***** Toasts *******
-        // message is non-null on purpose: with String? Kotlin would resolve toast(level, text) to the
-        // vararg format overload below, which then calls itself (StackOverflowError)
-        fun toast(level: Int, message: String) {
-            // the lower the level is set, the higer the prio by convension. TOAST_NONE is the highest prio possible
-            if (level > toastLevel) return
-            if (instance?.isFinishing == false) {
-                instance?.runOnUiThread {
-                    // the application context comes from the container, so no null pointer can happen here
-                    val c: Context? = CanZeApplication.container.appContext
-                    if (c != null) {
-                        ToastCompat.makeText(c, message, Toast.LENGTH_SHORT).show()
-                    }
-                }
-            }
-        }
+        // ***** Toasts: see AppToast *******
+        fun toast(level: Int, message: String) = AppToast.toast(level, message)
 
-        private fun toast(message: String) {
-            toast(TOAST_NONE.toInt(), message)
-        }
+        fun toast(level: Int, format: String, vararg arguments: Any?) = AppToast.toast(level, format, *arguments)
 
-        fun toast(level: Int, format: String, vararg arguments: Any?) {
-            val finalMessage = String.format(Locale.getDefault(), format, *arguments)
-            toast(level, finalMessage)
-        }
+        fun toast(level: Int, resource: Int) = AppToast.toast(level, resource)
 
-        private fun toast(format: String, vararg arguments: Any?) {
-            toast(TOAST_NONE.toInt(), format, *arguments)
-        }
+        private fun toast(message: String) = AppToast.toast(TOAST_NONE.toInt(), message)
 
-        fun toast(level: Int, resource: Int) {
-            val finalMessage: String = getStringSingle(resource)
-            toast(level, finalMessage)
-        }
+        private fun toast(format: String, vararg arguments: Any?) = AppToast.toast(TOAST_NONE.toInt(), format, *arguments)
 
-        private fun toast(resource: Int) {
-            toast(TOAST_NONE.toInt(), resource)
-        }
+        private fun toast(resource: Int) = AppToast.toast(TOAST_NONE.toInt(), resource)
 
         private const val MY_PERMISSIONS_REQUEST = 123
 
         val isSafe: Boolean
-            get() {
-                val safe = !isDriving || !safeDrivingMode
-                if (!safe) {
-                    Toast.makeText(instance, string.toast_NotWhileDriving, Toast.LENGTH_LONG).show()
-                }
-                return safe
-            }
+            get() = SafeDriving.isSafe
 
         val isZOE: Boolean
             get() = CarInfo.isZOE
@@ -1396,27 +1355,10 @@ class MainActivity :
         // public static boolean isTwizy() {
         //    return (car == CAR_TWIZY);
         // }
-        fun getBluetoothDeviceAddress(): String? {
-            if ("HTTP Gateway" == bluetoothDeviceName) return gatewayUrl
-            return bluetoothDeviceAddress
-        }
+        fun getBluetoothDeviceAddress(): String? = appState.dongleAddress()
 
-        fun getStringSingle(resId: Int): String {
-            val res = CanZeApplication.container.appContext?.resources ?: return ""
-            try {
-                return res.getString(resId)
-            } catch (e: NotFoundException) {
-                return ""
-            }
-        }
+        fun getStringSingle(resId: Int): String = AppStrings.getStringSingle(resId)
 
-        fun getStringList(resId: Int): Array<String?>? {
-            val res = CanZeApplication.container.appContext?.resources ?: return null
-            try {
-                return res.getStringArray(resId)
-            } catch (e: NotFoundException) {
-                return null
-            }
-        }
+        fun getStringList(resId: Int): Array<String?>? = AppStrings.getStringList(resId)
     }
 }

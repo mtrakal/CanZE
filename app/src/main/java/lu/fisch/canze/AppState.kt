@@ -6,8 +6,8 @@ import lu.fisch.canze.domain.settings.AppConstants
 
 /**
  * The global settings state that used to live in the [MainActivity] companion. It is loaded by
- * `MainActivity.loadSettings` and read everywhere through the `MainActivity` properties, which
- * delegate here. Owned by the [AppContainer]; the defaults are the values before the settings load.
+ * the settings load and read everywhere through this holder (the `MainActivity` companion properties
+ * delegate here too). Owned by the [AppContainer]; the defaults are the values before the settings load.
  */
 class AppState {
     /** The car code (`CarInfo.CAR_*`). */
@@ -24,4 +24,17 @@ class AppState {
 
     /** Type of device: ELM327, USB, Http, CanSee. */
     var deviceType: String? = null
+
+    /** The car is moving (a field update showed a speed above 10). Read by the safe driving mode. */
+    var isDriving: Boolean = false
+
+    /** MAC address of the Bluetooth dongle from the settings. */
+    var bluetoothDeviceAddress: String? = null
+    var bluetoothDeviceName: String? = null
+
+    /** URL of the HTTP gateway if in use. */
+    var gatewayUrl: String? = null
+
+    /** The address the dongle connects to: the gateway URL for an HTTP gateway, else the Bluetooth address. */
+    fun dongleAddress(): String? = if ("HTTP Gateway" == bluetoothDeviceName) gatewayUrl else bluetoothDeviceAddress
 }

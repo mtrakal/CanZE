@@ -29,10 +29,10 @@ import java.util.regex.Pattern
 import kotlin.math.max
 import kotlin.math.min
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
 import lu.fisch.canze.bluetooth.BluetoothManager
+import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.data.connection.AppConnectionRestart
 import lu.fisch.canze.devices.transport.BluetoothTransport
 import lu.fisch.canze.devices.transport.ElmTransport
@@ -327,14 +327,14 @@ class ELM327 @JvmOverloads constructor(
             // does the job. Do not set lastInitProblem, as it did work
             messages.show(
                 UserMessage.Text(
-                    MainActivity.getStringSingle(R.string.message_ELMReady) + " [" + response.replace("\r", " ").trim {
+                    AppStrings.getStringSingle(R.string.message_ELMReady) + " [" + response.replace("\r", " ").trim {
                         it <= ' '
                     } + "]",
                     MessageLevel.DONGLE,
                 ),
             )
         } else {
-            lastInitProblem = MainActivity.getStringSingle(R.string.message_ELMUnknown)
+            lastInitProblem = AppStrings.getStringSingle(R.string.message_ELMUnknown)
             messages.show(UserMessage.Text(lastInitProblem + " (no custom flow control)", MessageLevel.DONGLE))
         }
     }

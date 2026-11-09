@@ -7,9 +7,9 @@ import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.activities.SystemUiCompat
 import lu.fisch.canze.androidauto.CanZeCarScreen
+import lu.fisch.canze.classes.SafeDriving
 import lu.fisch.canze.ui.components.PollerHaltedHost
 import lu.fisch.canze.ui.navigation.CanzeNavigation
 import lu.fisch.canze.ui.navigation.Screen
@@ -64,7 +64,7 @@ class ComposeMainActivity :
             CanzeTheme {
                 CanzeNavigation(
                     start = start,
-                    canNavigate = { MainActivity.isSafe }, // no navigation while driving in safe mode
+                    canNavigate = { SafeDriving.isSafe }, // no navigation while driving in safe mode
                     onExit = {
                         back = true
                         finish()
@@ -90,14 +90,14 @@ class ComposeMainActivity :
         // stop here if the screen has halted the poller (`CanzeActivity.doReStartQueueOnResume`)
         if (pollerHalted) return
         // stop here if the connection should stay up (also while Android Auto shows CanZE)
-        if (!handlesConnection || MainActivity.bluetoothBackgroundMode || CanZeCarScreen.isActive) return
+        if (!handlesConnection || CanZeApplication.container.appState.bluetoothBackgroundMode || CanZeCarScreen.isActive) return
         if (!back && !isFinishing && !widgetClicked) connection.disconnect(reset = false)
         if (!widgetClicked) leftOnItsOwn = true
     }
 
     override fun onDestroy() {
         // leaving the screens: the main menu polls only the application fields again
-        if (handlesConnection && isFinishing) MainActivity.device?.clearFields()
+        if (handlesConnection && isFinishing) CanZeApplication.container.device?.clearFields()
         super.onDestroy()
     }
 

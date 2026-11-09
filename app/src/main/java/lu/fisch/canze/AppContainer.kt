@@ -83,7 +83,7 @@ import lu.fisch.canze.interfaces.SettingsReloader
 
 /**
  * The app-wide objects in one place (composition root), created by [CanZeApplication].
- * `MainActivity.device` / `fields` delegate here; new code should get these passed in.
+ * [device] and [fields] are held here; new code should get these passed in.
  *
  * [fields] and [ecus] are still the `Fields` / `Ecus` singletons, the container only hands them out.
  * The [settingsRepository] is created on first use (its first read blocks once, see
@@ -125,6 +125,13 @@ class AppContainer(
     val bluetoothIconHandler: BluetoothIconHandler?
         get() = mainActivity
 
+    /** Runs [action] on the UI thread of the bound MainActivity; nothing happens without one or while it is finishing. */
+    fun postToMainActivity(action: () -> Unit) {
+        val main = mainActivity ?: return
+        if (main.isFinishing) return
+        main.runOnUiThread { action() }
+    }
+
     /** Called by MainActivity in onCreate. */
     fun bindMainActivity(main: MainActivity) {
         mainActivity = main
@@ -135,10 +142,10 @@ class AppContainer(
         if (mainActivity === main) mainActivity = null
     }
 
-    /** Whether the CanZE folder may be written: permission granted and storage mounted. False without a MainActivity. */
+    /** Whether the CanZE folder may be written: permission granted and storage mounted. False without a bound activity. */
     fun isExternalStorageWritable(): Boolean = externalStorage?.isExternalStorageWritable == true
 
-    /** The CanZE folder on the shared storage (created if missing); the path is the same with or without a MainActivity. */
+    /** The CanZE folder on the shared storage (created if missing); the path is the same with or without a bound activity. */
     fun externalFolder(): String {
         // moved to new data storage framework starting Android 10
         // On a Samsung J6 this returns /storage/emulated/0/Android/data/lu.fisch.canze/files/
@@ -161,7 +168,7 @@ class AppContainer(
 
     private val deviceState = MutableStateFlow<Device?>(null)
 
-    /** The configured dongle; null while none is configured. Set by `MainActivity.loadSettings`. */
+    /** The configured dongle; null while none is configured. Set when the settings load. */
     var device: Device?
         get() = deviceState.value
         set(value) {
@@ -199,7 +206,7 @@ class AppContainer(
         )
     }
 
-    /** The car chosen in the settings (as last loaded by `MainActivity.loadSettings`). */
+    /** The car chosen in the settings (as last loaded from the settings). */
     val currentCar: () -> Car = { carFromCode(CarInfo.car) }
 
     val observeBattery: ObserveBatteryUseCase by lazy { ObserveBatteryUseCase(obdRepository, currentCar) }
@@ -222,7 +229,7 @@ class AppContainer(
         ObserveChargingTechUseCase(
             obdRepository,
             currentCar,
-            altFieldsMode = { MainActivity.altFieldsMode },
+            altFieldsMode = { appState.altFieldsMode },
             setFieldResolution = { sid, resolution -> fields.getBySID(sid)?.resolution = resolution },
         )
     }
@@ -285,8 +292,8 @@ class AppContainer(
     val rangeLoss: RangeLossStore by lazy { SettingsRangeLossStore({ settingsRepository }, logger) }
     val observeConsumption: ObserveConsumptionUseCase by lazy { ObserveConsumptionUseCase(obdRepository) }
 
-    /** Miles instead of km (as last loaded by `MainActivity.loadSettings`). */
-    val milesMode: () -> Boolean = { MainActivity.milesMode }
+    /** Miles instead of km (as last loaded from the settings). */
+    val milesMode: () -> Boolean = { appState.milesMode }
 
     val observeDriving: ObserveDrivingUseCase by lazy { ObserveDrivingUseCase(obdRepository) }
 
@@ -314,7 +321,7 @@ class AppContainer(
             connectionManager = connectionManager,
             reloadSettings = { settingsReloader?.reloadSettings() },
             spring = { CarInfo.isSpring },
-            altFields = { MainActivity.altFieldsMode },
+            altFields = { appState.altFieldsMode },
         )
     }
 

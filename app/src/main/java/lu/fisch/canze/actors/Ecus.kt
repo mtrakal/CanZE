@@ -21,7 +21,7 @@
 package lu.fisch.canze.actors
 
 import java.io.IOException
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.AppLog
@@ -67,7 +67,7 @@ class Ecus private constructor() {
         // Read text from asset
         val bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName)
         if (bufferedReader == null) {
-            MainActivity.toast(AppConstants.TOAST_NONE.toInt(), "Can't access asset " + assetName)
+            AppToast.toast(AppConstants.TOAST_NONE.toInt(), "Can't access asset " + assetName)
             return
         }
         try {

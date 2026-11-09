@@ -29,7 +29,7 @@ class FirmwareUseCase(
     private val poller: PollerControl,
     private val dump: FirmwareDump,
     private val messages: UserMessages,
-    /** The debug line of the screen (`MainActivity.dropDebugMessage`). */
+    /** The debug line of the screen (`DebugConsole.dropDebugMessage`). */
     private val debugMessage: (String) -> Unit,
     private val logger: Logger = AppLog,
     private val now: () -> Long = System::currentTimeMillis,

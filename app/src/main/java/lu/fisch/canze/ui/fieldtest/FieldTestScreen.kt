@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
 import lu.fisch.canze.ui.components.PlainProgressBar
@@ -30,7 +30,7 @@ fun FieldTestRoute(
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FieldTestViewModel = viewModel {
-        FieldTestViewModel(CanZeApplication.container.observeFieldTest, MainActivity.reduction)
+        FieldTestViewModel(CanZeApplication.container.observeFieldTest, CarInfo.REDUCTION)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

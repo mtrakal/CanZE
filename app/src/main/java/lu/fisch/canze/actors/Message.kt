@@ -23,7 +23,7 @@
  */
 package lu.fisch.canze.actors
 
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.classes.FieldLogger
 import lu.fisch.canze.domain.logging.AppLog
 
@@ -144,7 +144,7 @@ class Message(frame: Frame, data: String, error: Boolean) {
                 }
 
                 // do field logging
-                if (MainActivity.fieldLogMode) FieldLogger.instance.log(field.debugValue)
+                if (CanZeApplication.container.appState.fieldLogMode) FieldLogger.instance.log(field.debugValue)
             } catch (e: Exception) {
                 AppLog.w("Message.onMessageCompleteEventField: Exception:")
                 AppLog.d(e.message)

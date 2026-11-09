@@ -2,8 +2,10 @@ package lu.fisch.canze.widgets
 
 import androidx.compose.ui.graphics.Color
 import java.util.Locale
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.AppStrings
+import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.ColorRanges
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.classes.Intervals
@@ -87,7 +89,7 @@ object WidgetFactory {
             d.timeScale = spec.timeScale
             fieldSid = spec.fieldSID
             registerFields(d, fieldSid)
-            if (MainActivity.milesMode) d.title = d.title.replace("km", "mi")
+            if (CanZeApplication.container.appState.milesMode) d.title = d.title.replace("km", "mi")
         } catch (e: Exception) {
             Crashlytics.logException(e)
         }
@@ -98,27 +100,27 @@ object WidgetFactory {
     fun freeListeners(built: Built) {
         val sids = built.fieldSid ?: return
         for (sid in sids.splitList()) {
-            MainActivity.fields.getBySID(sid)?.removeListener(built.drawable)
+            CanZeApplication.container.fields.getBySID(sid)?.removeListener(built.drawable)
         }
     }
 
     private fun registerFields(d: Drawable, fieldSid: String?) {
         if (fieldSid == null || fieldSid == "") return
         for (sid in fieldSid.splitList()) {
-            val field = MainActivity.fields.getBySID(sid)
+            val field = CanZeApplication.container.fields.getBySID(sid)
             if (field == null) {
-                MainActivity.toast(
+                AppToast.toast(
                     AppConstants.TOAST_NONE.toInt(),
-                    String.format(Locale.getDefault(), MainActivity.getStringSingle(R.string.format_NoSid), "Widget", sid),
+                    String.format(Locale.getDefault(), AppStrings.getStringSingle(R.string.format_NoSid), "Widget", sid),
                 )
             } else if (field.responseId != "999999") {
                 d.addField(field.sID)
                 field.addListener(d)
                 val interval = d.intervals!!.getInterval(field.sID)
                 if (interval == -1) {
-                    MainActivity.device?.addActivityField(field, 0) // JM added 0, see that method for rationale
+                    CanZeApplication.container.device?.addActivityField(field, 0) // JM added 0, see that method for rationale
                 } else {
-                    MainActivity.device?.addActivityField(field, interval)
+                    CanZeApplication.container.device?.addActivityField(field, interval)
                 }
             }
         }

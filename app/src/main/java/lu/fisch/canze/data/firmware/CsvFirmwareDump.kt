@@ -9,7 +9,7 @@ import java.util.Calendar
 import java.util.Locale
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.domain.firmware.FirmwareDump
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
@@ -30,7 +30,7 @@ class CsvFirmwareDump(private val messages: UserMessages, private val logger: Lo
         return try {
             // BufferedWriter for performance, true to set append to file flag
             writer = BufferedWriter(FileWriter(file, true))
-            val format = MainActivity.getStringSingle(R.string.format_DumpWriting)
+            val format = AppStrings.getStringSingle(R.string.format_DumpWriting)
             messages.show(UserMessage.Text(String.format(Locale.getDefault(), format, file.path), MessageLevel.ALWAYS))
             true
         } catch (e: IOException) {
@@ -57,7 +57,7 @@ class CsvFirmwareDump(private val messages: UserMessages, private val logger: Lo
 
     /** `Firmwares-<date>.csv` in [folder], created if it does not exist; null if that fails. */
     private fun createFile(folder: String): File? {
-        val sdf = SimpleDateFormat(MainActivity.getStringSingle(R.string.format_YMDHMS), Locale.getDefault())
+        val sdf = SimpleDateFormat(AppStrings.getStringSingle(R.string.format_YMDHMS), Locale.getDefault())
         val file = File(folder + "Firmwares-" + sdf.format(Calendar.getInstance().time) + ".csv")
         val exists = try {
             file.exists() || file.createNewFile().also { created ->

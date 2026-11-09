@@ -1,7 +1,6 @@
 package lu.fisch.canze.classes
 
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.adapters.LoggerField
@@ -30,7 +29,7 @@ class LoggingLogger private constructor() : FieldListener {
     fun add(field: Field, interval: Int) {
         val loggerField = LoggerField(field, interval)
         if (!loggingFields.contains(loggerField)) {
-            MainActivity.device?.addApplicationField(field, interval * 1000)
+            CanZeApplication.container.device?.addApplicationField(field, interval * 1000)
             loggingFields.add(loggerField)
             save()
         }

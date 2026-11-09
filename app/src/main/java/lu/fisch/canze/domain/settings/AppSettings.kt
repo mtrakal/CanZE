@@ -3,7 +3,7 @@ package lu.fisch.canze.domain.settings
 import lu.fisch.canze.domain.car.CarInfo
 
 /**
- * The stored settings `MainActivity.loadSettings` works with, read in one go by [SettingsRepository].
+ * The stored settings the settings load works with, read in one go by [SettingsRepository].
  */
 data class AppSettings(
     /** Name of the chosen dongle ("HTTP Gateway" for the HTTP gateway). */

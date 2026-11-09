@@ -24,7 +24,7 @@
 package lu.fisch.canze.actors
 
 import java.util.Locale
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.CanZeApplication
 
 /**
  *
@@ -121,7 +121,7 @@ class Utils {
 
         @JvmStatic
         fun kmOrMiles(km: Double): Double {
-            if (MainActivity.milesMode) return km / 1.609344
+            if (CanZeApplication.container.appState.milesMode) return km / 1.609344
             return km
         }
 

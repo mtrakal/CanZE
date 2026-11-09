@@ -26,12 +26,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.data.settings.AndroidDongleFinder
 import lu.fisch.canze.data.settings.RegistryStartupScreens
 import lu.fisch.canze.data.settings.appVersionInfo
 import lu.fisch.canze.data.settings.clearCachedData
 import lu.fisch.canze.data.settings.storageAvailable
+import lu.fisch.canze.domain.car.CarInfo
+import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.settings.SettingChoice
 import lu.fisch.canze.ui.components.SettingCategory
 import lu.fisch.canze.ui.components.SettingRow
@@ -73,9 +74,9 @@ fun SettingsRoute(
                 SettingsEffect.RequestEnableBluetooth -> try {
                     enableBluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
                 } catch (e: ActivityNotFoundException) {
-                    MainActivity.debug("Cannot ask to switch Bluetooth on: " + e.message)
+                    AppLog.d("Cannot ask to switch Bluetooth on: " + e.message)
                 } catch (e: SecurityException) {
-                    MainActivity.debug("Cannot ask to switch Bluetooth on: " + e.message)
+                    AppLog.d("Cannot ask to switch Bluetooth on: " + e.message)
                 }
 
                 SettingsEffect.RequestScanPermission -> scanPermission.launch(AndroidDongleFinder.scanPermissions())
@@ -248,7 +249,7 @@ private val previewState = SettingsState(
     deviceAddressEnabled = true,
     deviceType = "ELM327Wifi",
     isotpFields = true,
-    carModel = MainActivity.CAR_SPRING.toInt(),
+    carModel = CarInfo.CAR_SPRING.toInt(),
     startupChoices = listOf(SettingChoice("-- Main --", "m0")),
     startup = "m0",
     debugLog = true,

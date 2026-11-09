@@ -11,7 +11,6 @@ import java.util.Date
 import java.util.Locale
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.settings.AppConstants
@@ -44,7 +43,7 @@ class DataLogger : FieldListener {
 
     private val z: Long = 2
 
-    private val sdf = SimpleDateFormat(MainActivity.getStringSingle(R.string.format_YMDHMS), Locale.getDefault())
+    private val sdf = SimpleDateFormat(AppStrings.getStringSingle(R.string.format_YMDHMS), Locale.getDefault())
 
     // milliSeconds == 0 --> get current time
     // milliSeconds > 0 --> use the time given as parameter
@@ -141,7 +140,7 @@ class DataLogger : FieldListener {
             // Long tsLong = System.currentTimeMillis(); // Method 1
             var tsLong = Date().time // Method 2
 
-            val DateString = getDateString(0, MainActivity.getStringSingle(R.string.format_YMDHMS))
+            val DateString = getDateString(0, AppStrings.getStringSingle(R.string.format_YMDHMS))
             // String DateString = getDateString( 0 , "yyyy-MM-dd-HH-mm-ss");
             tsLong = tsLong shr 8
             val timestamp = tsLong.toString()
@@ -237,14 +236,14 @@ class DataLogger : FieldListener {
 
     private fun addListener(sid: String, intervalMs: Int) {
         val field: Field?
-        field = MainActivity.fields.getBySID(sid)
+        field = CanZeApplication.container.fields.getBySID(sid)
         if (field != null) {
             field.addListener(this)
-            // MainActivity.device.addActivityField(field, intervalMs);
-            MainActivity.device?.addApplicationField(field, intervalMs)
+            // CanZeApplication.container.device.addActivityField(field, intervalMs);
+            CanZeApplication.container.device?.addApplicationField(field, intervalMs)
             subscribedFields?.add(field)
         } else {
-            MainActivity.toast(AppConstants.TOAST_NONE.toInt(), MainActivity.getStringSingle(R.string.format_NoSid), "Datalogger", sid)
+            AppToast.toast(AppConstants.TOAST_NONE.toInt(), AppStrings.getStringSingle(R.string.format_NoSid), "Datalogger", sid)
         }
     }
 

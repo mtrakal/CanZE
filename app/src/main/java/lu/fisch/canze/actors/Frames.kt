@@ -22,8 +22,10 @@ package lu.fisch.canze.actors
 
 import java.io.IOException
 import java.util.Locale
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.AppStrings
+import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.AppLog
@@ -82,7 +84,7 @@ class Frames private constructor() {
         // Read text from asset
         val bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName)
         if (bufferedReader == null) {
-            MainActivity.toast(AppConstants.TOAST_NONE.toInt(), MainActivity.getStringSingle(R.string.format_NoAsset), assetName)
+            AppToast.toast(AppConstants.TOAST_NONE.toInt(), AppStrings.getStringSingle(R.string.format_NoAsset), assetName)
             return
         }
         try {
@@ -150,7 +152,7 @@ class Frames private constructor() {
         get() {
             // note - we might ditch non-alt mode. I doubt if it's worth the effort for CanSee dongle only
             if (CarInfo.isZOE) {
-                if (MainActivity.altFieldsMode) {
+                if (CanZeApplication.container.appState.altFieldsMode) {
                     return CarInfo.assetPrefix + "_FramesAlt.csv"
                 }
             }

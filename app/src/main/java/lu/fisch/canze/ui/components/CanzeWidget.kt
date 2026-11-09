@@ -28,7 +28,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.SafeDriving
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 import lu.fisch.canze.ui.ComposeMainActivity
@@ -101,7 +101,7 @@ fun CanzeWidget(
         drawable,
         frame = { frame },
         modifier.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {
-            if (MainActivity.isSafe) {
+            if (SafeDriving.isSafe) {
                 if (openWidget != null) {
                     // same activity: the connection stays, WidgetHost.widgetClicked is not needed
                     openWidget(drawable)

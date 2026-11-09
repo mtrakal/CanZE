@@ -10,7 +10,6 @@ import java.util.Calendar
 import java.util.Locale
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.settings.AppConstants
 
 /**
@@ -21,7 +20,7 @@ class DebugLogger private constructor() {
     /* ****************************
      * Datalogger stuff
      * ****************************/
-    private var sdf = SimpleDateFormat(MainActivity.getStringSingle(R.string.format_YMDHMS), Locale.US)
+    private var sdf = SimpleDateFormat(AppStrings.getStringSingle(R.string.format_YMDHMS), Locale.US)
     private var firstLog = true
     private var logFile: File? = null
 
@@ -77,7 +76,7 @@ class DebugLogger private constructor() {
             bufferedWriter.append("Datetime,Message")
             bufferedWriter.close()
 
-            sdf = SimpleDateFormat(MainActivity.getStringSingle(R.string.format_YMDHMSs), Locale.US)
+            sdf = SimpleDateFormat(AppStrings.getStringSingle(R.string.format_YMDHMSs), Locale.US)
 
             return true
         } catch (e: IOException) {

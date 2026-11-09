@@ -23,7 +23,6 @@ package lu.fisch.canze.devices
 import java.util.Calendar
 import java.util.Collections
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.actors.Frame
@@ -670,7 +669,10 @@ abstract class Device(
         if (frame.isIsoTp) {
             msg = requestIsoTpFrame(frame)
         } else {
-            if (MainActivity.altFieldsMode) messages.show(UserMessage.Text("Free frame in ISOTP mode:" + frame.rID, MessageLevel.ALWAYS)) // logger.d("********* free frame in alt mode ********: " + frame.getRID());
+            // logger.d("********* free frame in alt mode ********: " + frame.getRID());
+            if (CanZeApplication.container.appState.altFieldsMode) {
+                messages.show(UserMessage.Text("Free frame in ISOTP mode:" + frame.rID, MessageLevel.ALWAYS))
+            }
 
             msg = requestFreeFrame(frame)
         }

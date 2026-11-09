@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.fieldtest.FieldTestValue
 import lu.fisch.canze.domain.fieldtest.ObserveFieldTestUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel
@@ -21,7 +22,7 @@ sealed interface FieldTestIntent
 
 sealed interface FieldTestEffect
 
-/** `FieldTestActivity`; [reduction] is the gearbox reduction (`MainActivity.reduction`). */
+/** `FieldTestActivity`; [reduction] is the gearbox reduction (`CarInfo.REDUCTION`). */
 class FieldTestViewModel(observeFieldTest: ObserveFieldTestUseCase, reduction: Double) : MviViewModel<FieldTestState, FieldTestIntent, FieldTestEffect>() {
 
     override val state: StateFlow<FieldTestState> = observeFieldTest()

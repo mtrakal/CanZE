@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.actors.Frame
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.ui.components.DrawableCanvas
 import lu.fisch.canze.widgets.Drawable
 
@@ -23,5 +24,5 @@ private const val PREVIEW_SID = "preview"
 private const val PREVIEW_FRAME_ID = 0x7ff
 private const val LAST_BIT: Short = 31
 
-/** The car bits of the field options (`MainActivity.CAR_*`). */
+/** The car bits of the field options (`CarInfo.CAR_*`). */
 private const val ALL_CARS: Short = 0xFF

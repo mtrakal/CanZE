@@ -18,7 +18,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
@@ -121,7 +120,7 @@ private fun FullScreenDrawable(
     if (pollFields) {
         DisposableEffect(drawable) {
             val listener = FieldListener { drawable.onFieldUpdateEvent(it) }
-            val fields = drawable.sids.mapNotNull { MainActivity.fields.getBySID(it) }
+            val fields = drawable.sids.mapNotNull { CanZeApplication.container.fields.getBySID(it) }
             fields.forEach { it.addListener(listener) }
             onDispose { fields.forEach { it.removeListener(listener) } }
         }

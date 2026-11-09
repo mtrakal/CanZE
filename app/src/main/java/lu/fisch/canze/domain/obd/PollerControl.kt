@@ -1,11 +1,13 @@
 package lu.fisch.canze.domain.obd
 
+import lu.fisch.canze.CanZeApplication
+
 /**
  * The poller of the configured dongle, for screens that stop it to send their own requests
  * (firmware versions, research, TPMS) and start it again when they close.
  */
 interface PollerControl {
-    /** A dongle is configured (`MainActivity.device != null`). */
+    /** A dongle is configured (`CanZeApplication.container.device != null`). */
     val hasDevice: Boolean
 
     /** Stops the poller and waits until it has stopped (`Device.stopAndJoin`). */

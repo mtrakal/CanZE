@@ -2,7 +2,6 @@ package lu.fisch.canze.data.research
 
 import java.io.File
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.actors.Frames
 import lu.fisch.canze.domain.logging.AppLog
@@ -57,9 +56,9 @@ class FileResearchDefinitions(private val definitionsReloaded: () -> Unit = {}, 
     }
 
     override var fieldLogMode: Boolean
-        get() = MainActivity.fieldLogMode
+        get() = CanZeApplication.container.appState.fieldLogMode
         set(value) {
-            MainActivity.fieldLogMode = value
+            CanZeApplication.container.appState.fieldLogMode = value
         }
 
     private companion object {

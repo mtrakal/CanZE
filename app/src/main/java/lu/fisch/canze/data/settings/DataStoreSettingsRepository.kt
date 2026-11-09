@@ -38,7 +38,7 @@ import lu.fisch.canze.domain.settings.SettingsRepository
  * [SettingsRepository] over a Preferences [DataStore]; [create] makes the app's one, migrated from
  * the SharedPreferences file `lu.fisch.canze.settings` (key names and value types stay as they were).
  *
- * **Synchronous snapshot.** The poller, `MainActivity.loadSettings` and the old activities read
+ * **Synchronous snapshot.** The poller, the settings load and the old activities read
  * settings synchronously, so the repository keeps the latest [Preferences] in memory:
  * - filled once from [initial], the result of a blocking first read of the DataStore when the
  *   repository is created (on first use of `AppContainer.settingsRepository`, at app start); that
@@ -91,7 +91,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
 
     override fun load(): AppSettings = snapshot.value.toAppSettings()
 
-    /** The values and defaults of `MainActivity.loadSettings`. */
+    /** The values and defaults of the settings load. */
     private fun Preferences.toAppSettings(): AppSettings {
         fun <T : Any> value(key: SettingKey<T>): T? = key.cast(setting(key.name))
         return AppSettings(
@@ -118,7 +118,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
         get() = get(SettingKeys.disclaimerSeen) ?: false
         set(value) = edit { this[SettingKeys.disclaimerSeen] = value }
 
-    /** As `MainActivity.handleDarkMode`: an old boolean means dark (true) or follow the system. */
+    /** As the dark mode handling of `MainActivity`: an old boolean means dark (true) or follow the system. */
     override val displayTheme: Int
         get() = when (val stored = raw(SettingKeys.displayTheme)) {
             is Int -> stored
@@ -202,7 +202,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
         /** The name of the settings file (SharedPreferences before, now the DataStore file). */
         const val FILE = "lu.fisch.canze.settings"
 
-        /** `MainActivity.loadSettings` read the device type with this default. */
+        /** The settings load read the device type with this default. */
         private const val NO_DEVICE_TYPE = "Arduino"
         private const val NONE = -1
 

@@ -6,7 +6,7 @@ import lu.fisch.canze.domain.driving.TripStart
 /**
  * Access to the stored settings, the only one: nothing else reads or writes them.
  *
- * Reads are synchronous (the poller and `MainActivity.loadSettings` need them so) and see every
+ * Reads are synchronous (the poller and the settings load need them so) and see every
  * [edit] at once; Compose screens observe [settings].
  */
 interface SettingsRepository {

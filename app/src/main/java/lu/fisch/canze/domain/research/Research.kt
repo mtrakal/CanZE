@@ -1,5 +1,7 @@
 package lu.fisch.canze.domain.research
 
+import lu.fisch.canze.CanZeApplication
+
 /** A field of the user's `_Research.csv`. */
 data class ResearchField(
     val sid: String,
@@ -27,6 +29,6 @@ interface ResearchDefinitions {
     /** Loads the car's frames and fields again. */
     fun restore()
 
-    /** Every received field value is logged (`MainActivity.fieldLogMode`). */
+    /** Every received field value is logged (`CanZeApplication.container.appState.fieldLogMode`). */
     var fieldLogMode: Boolean
 }

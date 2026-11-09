@@ -35,7 +35,6 @@ import com.hoho.android.usbserial.util.SerialInputOutputManager
 import java.io.IOException
 import java.util.ArrayDeque
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
@@ -294,7 +293,7 @@ class UsbTransport @JvmOverloads constructor(private val address: String?, priva
                             AppMessages.show(UserMessage.Text("USB permission denied. CanZE can't use the dongle.", MessageLevel.ALWAYS))
                             return
                         }
-                        val device = MainActivity.device
+                        val device = CanZeApplication.container.device
                         if (device != null && !device.usesBluetoothManager() && !device.isConnected) {
                             Thread(Runnable { device.connect() }).start()
                         }

@@ -3,7 +3,7 @@ package lu.fisch.canze.widgets
 import android.util.TypedValue
 import androidx.compose.ui.graphics.Color
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.classes.Crashlytics
 
 /** The colours of the widget attributes and colour ranges (formerly `lu.fisch.awt.Color.decode`). */
@@ -29,7 +29,7 @@ object WidgetColor {
     private fun resourceColor(name: String): Long? {
         val context = CanZeApplication.container.appContext ?: return null
         val id = context.resources.getIdentifier(name, "color", context.packageName)
-        return java.lang.Long.decode(MainActivity.getStringSingle(id))
+        return java.lang.Long.decode(AppStrings.getStringSingle(id))
     }
 
     /** A decoded number as colour: without an alpha byte it is opaque. */

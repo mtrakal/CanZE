@@ -27,6 +27,7 @@ package lu.fisch.canze.actors
 import java.util.Calendar
 import java.util.Locale
 import kotlin.math.pow
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.settings.FieldOptions
 import lu.fisch.canze.interfaces.FieldListener
@@ -156,7 +157,7 @@ open class Field(
         // This is a tricky one. If we are in miles mode, in a virtual field the sources for that
         // field have already been corrected, so this should not be done twice. I.O.W. virtual
         // field values are, by definition already properly corrected.
-        if (MainActivity.milesMode and !this.isVirtual) {
+        if (CanZeApplication.container.appState.milesMode and !this.isVirtual) {
             if (unit.lowercase(Locale.getDefault()).startsWith("km")) {
                 `val` = Math.round(`val` / 1.609344 * 10.0) / 10.0
             } else if (unit.lowercase(Locale.getDefault()).endsWith("km")) {
@@ -298,7 +299,7 @@ open class Field(
     fun setCalculatedValue(value: Double) {
         // inverted conversion.
         var value = value
-        if (MainActivity.milesMode and !this.isVirtual) {
+        if (CanZeApplication.container.appState.milesMode and !this.isVirtual) {
             if (unit.lowercase(Locale.getDefault()).startsWith("km")) {
                 value = value * 1.609344
             } else if (unit.lowercase(Locale.getDefault()).endsWith("km")) {
@@ -316,7 +317,7 @@ open class Field(
         get() = frame.fromIdHex
 
     fun getUnit(): String {
-        if (MainActivity.milesMode) {
+        if (CanZeApplication.container.appState.milesMode) {
             return (unit + "").replace("km", "mi")
         } else {
             return unit
