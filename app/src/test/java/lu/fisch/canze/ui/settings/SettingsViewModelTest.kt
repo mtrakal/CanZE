@@ -341,7 +341,7 @@ class SettingsViewModelTest :
                     val setup = Setup(mapOf("displayStartupScreen" to "charging_tech", "btDeviceChoice" to "x"))
 
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.CAR_MODEL, CarInfo.CAR_X10PH2.toString()))
-                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.THEME, "2"))
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.THEME, "dynamic"))
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.TOAST_LEVEL, "1"))
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "tab:technical"))
                     setup.settings[SettingKeys.carModel] shouldBe null
@@ -350,7 +350,7 @@ class SettingsViewModelTest :
 
                     setup.viewModel.effects.first() shouldBe SettingsEffect.Close(saved = true)
                     setup.settings[SettingKeys.carModel] shouldBe CarInfo.CAR_X10PH2.toInt()
-                    setup.settings[SettingKeys.displayTheme] shouldBe 2
+                    setup.settings[SettingKeys.themeMode] shouldBe "dynamic"
                     setup.settings[SettingKeys.toastLevel] shouldBe MessageLevel.DONGLE.value
                     setup.settings[SettingKeys.startupTab] shouldBe "technical"
                     setup.settings[SettingKeys.startupScreen] shouldBe null

@@ -21,6 +21,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
@@ -43,6 +46,7 @@ import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.messages.UserMessage
+import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.interfaces.ActiveTheme
 import lu.fisch.canze.interfaces.ApplicationFieldsRegistrar
 import lu.fisch.canze.interfaces.BluetoothIconHandler
@@ -133,6 +137,9 @@ class ComposeMainActivity :
     /** A screen halted the poller (firmware): keep the connection as it is on pause. */
     override var pollerHalted: Boolean = false
 
+    /** The theme setting; Compose reads it, [handleDarkMode] updates it. */
+    private var themeMode by mutableStateOf(ThemeMode.DEFAULT)
+
     override var localTheme: Theme? = null
         get() = field ?: theme // we can't do better than this
 
@@ -151,7 +158,7 @@ class ComposeMainActivity :
         }
 
         setContent {
-            CanzeTheme {
+            CanzeTheme(themeMode) {
                 CanzeNavigation(
                     start = Screen.Home,
                     canNavigate = { SafeDriving.isSafe }, // no navigation while driving in safe mode
@@ -449,8 +456,9 @@ class ComposeMainActivity :
     }
 
     override fun handleDarkMode() {
-        // the repository handles the old boolean preference
-        val darkModeSetting = container.settingsRepository.displayTheme
+        val mode = container.settingsRepository.themeMode
+        themeMode = mode
+        val darkModeSetting = mode.nightMode
         if (AppCompatDelegate.getDefaultNightMode() != darkModeSetting) {
             AppCompatDelegate.setDefaultNightMode(darkModeSetting)
             if (Build.VERSION.SDK_INT < DARK_MODE_NO_RECREATE_SDK) {

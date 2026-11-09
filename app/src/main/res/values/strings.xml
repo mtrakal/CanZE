@@ -773,6 +773,7 @@
     <string name="label_ThemeFollowSystem">Follow system</string>
     <string name="label_ThemeDark">Dark</string>
     <string name="label_ThemeLight">Light</string>
+    <string name="label_ThemeDynamic">Material You (wallpaper colors)</string>
     <string name="label_ToastLevelNone">None</string>
     <string name="label_ToastLevelElm">Device</string>
     <string name="label_ToastLevelElmCar">All</string>

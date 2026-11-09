@@ -79,7 +79,18 @@ internal object TimeplotGeometry {
     data class Layout(val graphWidth: Int, val altSpace: Int, val graphHeight: Int)
 
     /** [timeText] is the current time as "HH:mm:ss" (its height sizes the time axis). */
-    fun layout(width: Int, height: Int, min: Int, max: Int, minAlt: Int, maxAlt: Int, timeText: String, metrics: TextMetrics, majorTicks: Int = 0, labelSize: Float = SCALE_SIZE): Layout {
+    fun layout(
+        width: Int,
+        height: Int,
+        min: Int,
+        max: Int,
+        minAlt: Int,
+        maxAlt: Int,
+        timeText: String,
+        metrics: TextMetrics,
+        majorTicks: Int = 0,
+        labelSize: Float = SCALE_SIZE,
+    ): Layout {
         val altSpace = if (minAlt == 0 && maxAlt == 0) {
             0
         } else {

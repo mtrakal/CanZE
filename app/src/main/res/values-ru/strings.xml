@@ -692,6 +692,7 @@
     <string name="label_ThemeDark">Тёмная</string>
     <string name="label_ThemeFollowSystem">Как в системе</string>
     <string name="label_ThemeLight">Светлая</string>
+    <string name="label_ThemeDynamic">Material You (цвета обоев)</string>
     <string name="label_ThermalComfortPower">Потребление мощности климат-контроля (Вт)</string>
     <string name="label_ToastLevelElm">Устройство</string>
     <string name="label_ToastLevelElmCar">Все</string>

@@ -17,13 +17,6 @@
         <item>ELM327Ble</item>
     </string-array>
 
-    <!-- Display contrast modes -->
-    <string-array name="displayTheme_entries">
-        <item>@string/label_ThemeFollowSystem</item>
-        <item>@string/label_ThemeDark</item>
-        <item>@string/label_ThemeLight</item>
-    </string-array>
-
     <!-- Display toast levels -->
     <string-array name="displayToastLevel_entries">
         <item>@string/label_ToastLevelNone</item>

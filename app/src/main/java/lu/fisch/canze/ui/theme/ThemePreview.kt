@@ -1,6 +1,7 @@
 package lu.fisch.canze.ui.theme
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.DynamicPreviewSchemes
 import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /** The tokens at a glance (colours and text sizes), to check them against `docs/screenshots/xml`. */
@@ -51,3 +53,11 @@ private fun Swatch(color: Color) = Box(Modifier.size(24.dp).background(color))
 @PreviewAll
 @Composable
 private fun TokensPreview() = CanzePreview { TokenSheet() }
+
+/** Material You with a fixed stand-in for the wallpaper colours. */
+@PreviewAll
+@Composable
+private fun TokensDynamicPreview() {
+    val dark = isSystemInDarkTheme()
+    CanzeTheme(darkTheme = dark, dynamicScheme = DynamicPreviewSchemes.of(dark)) { TokenSheet() }
+}

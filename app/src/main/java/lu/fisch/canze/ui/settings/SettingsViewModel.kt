@@ -1,6 +1,5 @@
 package lu.fisch.canze.ui.settings
 
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.Job
@@ -32,6 +31,7 @@ import lu.fisch.canze.domain.settings.SettingKeys
 import lu.fisch.canze.domain.settings.SettingsEditor
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.domain.settings.StartupScreens
+import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** The lists of the settings screen (a `ListPreference` each). */
@@ -97,7 +97,7 @@ data class SettingsState(
     val carModel: Int = CarInfo.CAR_ZOE_Q210.toInt(),
     val miles: Boolean = false,
     val safeDrivingMode: Boolean = true,
-    val theme: Int = AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
+    val theme: ThemeMode = ThemeMode.DEFAULT,
     val toastLevel: MessageLevel = MessageLevel.DEFAULT,
     val startupChoices: List<SettingChoice> = emptyList(),
     val startup: String? = null,
@@ -247,7 +247,7 @@ class SettingsViewModel(
                 carModel = settings[SettingKeys.carModel] ?: CarInfo.CAR_ZOE_Q210.toInt(),
                 miles = settings[SettingKeys.useMiles] ?: false,
                 safeDrivingMode = settings[SettingKeys.safeDrivingMode] ?: true,
-                theme = settings.displayTheme,
+                theme = settings.themeMode,
                 toastLevel = MessageLevel.fromValue(settings[SettingKeys.toastLevel]) ?: MessageLevel.DEFAULT,
                 startupChoices = startupChoices,
                 startup = startup,
@@ -321,7 +321,7 @@ class SettingsViewModel(
         when (setting) {
             ChoiceSetting.DEVICE -> pickDevice(value)
             ChoiceSetting.CAR_MODEL -> value.toIntOrNull()?.let { car -> mutableState.update { it.copy(carModel = car) } }
-            ChoiceSetting.THEME -> value.toIntOrNull()?.let { theme -> mutableState.update { it.copy(theme = theme) } }
+            ChoiceSetting.THEME -> ThemeMode.fromKey(value)?.let { theme -> mutableState.update { it.copy(theme = theme) } }
             ChoiceSetting.TOAST_LEVEL -> MessageLevel.fromValue(value.toIntOrNull())?.let { level -> mutableState.update { it.copy(toastLevel = level) } }
             ChoiceSetting.STARTUP -> mutableState.update { it.copy(startup = value) }
         }
@@ -504,7 +504,7 @@ class SettingsViewModel(
                 }
             }
             this[SettingKeys.carModel] = state.carModel
-            this[SettingKeys.displayTheme] = state.theme
+            this[SettingKeys.themeMode] = state.theme.key
             this[SettingKeys.toastLevel] = state.toastLevel.value
             if (startup != null) saveStartup(startup)
             remove(SettingKeys.deviceChoice)
@@ -546,13 +546,6 @@ class SettingsViewModel(
             SettingChoice("DACIA SPRING", CarInfo.CAR_SPRING.toString()),
             SettingChoice("TWINGO 3 Ph2 (unsupported)", CarInfo.CAR_TWINGO.toString()),
             SettingChoice("TWIZY (unsupported)", CarInfo.CAR_TWIZY.toString()),
-        )
-
-        /** Theme values in the order of `@array/displayTheme_entries`. */
-        val THEME_VALUES: List<Int> = listOf(
-            AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,
-            AppCompatDelegate.MODE_NIGHT_YES,
-            AppCompatDelegate.MODE_NIGHT_NO,
         )
 
         /** The toast levels in the order of `@array/displayToastLevel_entries`. */

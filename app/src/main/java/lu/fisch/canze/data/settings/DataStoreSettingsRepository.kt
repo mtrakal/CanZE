@@ -1,7 +1,6 @@
 package lu.fisch.canze.data.settings
 
 import android.content.Context
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.SharedPreferencesMigration
@@ -34,6 +33,7 @@ import lu.fisch.canze.domain.settings.SettingKey
 import lu.fisch.canze.domain.settings.SettingKeys
 import lu.fisch.canze.domain.settings.SettingsEditor
 import lu.fisch.canze.domain.settings.SettingsRepository
+import lu.fisch.canze.domain.settings.ThemeMode
 
 /**
  * [SettingsRepository] over a Preferences [DataStore]; [create] makes the app's one, migrated from
@@ -119,13 +119,8 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
         get() = get(SettingKeys.disclaimerSeen) ?: false
         set(value) = edit { this[SettingKeys.disclaimerSeen] = value }
 
-    /** As the dark mode handling of the former main activity: an old boolean means dark (true) or follow the system. */
-    override val displayTheme: Int
-        get() = when (val stored = raw(SettingKeys.displayTheme)) {
-            is Int -> stored
-            true -> AppCompatDelegate.MODE_NIGHT_YES
-            else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-        }
+    override val themeMode: ThemeMode
+        get() = ThemeMode.fromKey(get(SettingKeys.themeMode)) ?: ThemeMode.DEFAULT
 
     override val startupTab: HomeTab?
         get() = HomeTab.fromKey(get(SettingKeys.startupTab))
@@ -222,6 +217,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
                     SharedPreferencesMigration(appContext, FILE),
                     OldSettingsMigration(logger),
                     ScreenKeysMigration { appContext.getString(it).uppercase(Locale.getDefault()) },
+                    ThemeModeMigration(),
                 ),
                 scope = scope,
                 produceFile = { appContext.preferencesDataStoreFile(FILE) },

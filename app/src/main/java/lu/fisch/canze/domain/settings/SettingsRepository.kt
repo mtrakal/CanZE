@@ -29,8 +29,8 @@ interface SettingsRepository {
     /** The disclaimer was accepted. */
     var disclaimerSeen: Boolean
 
-    /** `AppCompatDelegate` night mode; old versions stored a boolean (true: dark). */
-    val displayTheme: Int
+    /** The colour theme; [ThemeMode.DEFAULT] when none (or an unknown one) is stored. */
+    val themeMode: ThemeMode
 
     /** The main menu tab to open at start; null for none. */
     val startupTab: HomeTab?

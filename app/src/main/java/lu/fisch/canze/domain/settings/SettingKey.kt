@@ -4,7 +4,7 @@ package lu.fisch.canze.domain.settings
  * One stored setting: its [name] (the key of the former SharedPreferences file
  * `lu.fisch.canze.settings`, which the DataStore migration keeps) and the type of its value.
  * [cast] gives null for a value of another type, as old app versions stored some settings with
- * other types (e.g. `destOdo` as an integer, `displayTheme` as a boolean).
+ * other types (e.g. `destOdo` as an integer).
  */
 sealed class SettingKey<T : Any>(val name: String) {
     abstract fun cast(value: Any?): T?
@@ -57,7 +57,9 @@ object SettingKeys {
     val safeDrivingMode = SettingKey.Flag("securitySafeMode")
 
     // display
-    val displayTheme = SettingKey.Number("displayTheme")
+
+    /** The colour theme: its `ThemeMode.key`. (The former number `displayTheme` is moved by `ThemeModeMigration`.) */
+    val themeMode = SettingKey.Text("displayThemeMode")
     val toastLevel = SettingKey.Number("displayToastLevel")
 
     /** The screen to open at start: its `ScreenCatalog` key. */

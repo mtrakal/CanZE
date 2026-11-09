@@ -1,6 +1,5 @@
 package lu.fisch.canze.data.settings
 
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.engine.spec.tempdir
@@ -26,6 +25,7 @@ import lu.fisch.canze.domain.logging.NoOpLogger
 import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.settings.AppSettings
 import lu.fisch.canze.domain.settings.SettingKeys
+import lu.fisch.canze.domain.settings.ThemeMode
 
 /** [DataStoreSettingsRepository]: the values and defaults of the old SharedPreferences readers, the snapshot and the writes. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -103,11 +103,12 @@ class DataStoreSettingsRepositoryTest :
             inMemorySettings(dataStore = InMemoryDataStore(dataStore.data.value)).appVersion shouldBe "1.68"
         }
 
-        should("read the theme as handleDarkMode did, also the old boolean") {
-            inMemorySettings().displayTheme shouldBe AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-            inMemorySettings(mapOf("displayTheme" to AppCompatDelegate.MODE_NIGHT_NO)).displayTheme shouldBe AppCompatDelegate.MODE_NIGHT_NO
-            inMemorySettings(mapOf("displayTheme" to true)).displayTheme shouldBe AppCompatDelegate.MODE_NIGHT_YES
-            inMemorySettings(mapOf("displayTheme" to false)).displayTheme shouldBe AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        should("read the theme by its key, the system one for none or an unknown key") {
+            inMemorySettings().themeMode shouldBe ThemeMode.SYSTEM
+            inMemorySettings(mapOf("displayThemeMode" to "light")).themeMode shouldBe ThemeMode.LIGHT
+            inMemorySettings(mapOf("displayThemeMode" to "dynamic")).themeMode shouldBe ThemeMode.DYNAMIC
+            inMemorySettings(mapOf("displayThemeMode" to "bogus")).themeMode shouldBe ThemeMode.SYSTEM
+            inMemorySettings(mapOf("displayThemeMode" to 2)).themeMode shouldBe ThemeMode.SYSTEM
         }
 
         should("read no startup screen as null and no tab as null, also a screen stored as a number") {

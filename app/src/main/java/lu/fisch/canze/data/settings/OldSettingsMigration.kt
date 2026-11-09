@@ -28,6 +28,8 @@ class OldSettingsMigration(private val logger: Logger) : DataMigration<Preferenc
     override suspend fun cleanUp() = Unit
 
     companion object {
+        private val OLD_THEME_KEY = SettingKey.Number(ThemeModeMigration.OLD_DISPLAY_THEME)
+
         /** `SettingsActivity.convertOldSettings` on [settings]: the values are read as text, as before. */
         fun convertOldSettings(settings: MutablePreferences, logger: Logger) {
             if (settings.isTrue(SettingKeys.oldSettingsMigrated)) return
@@ -59,7 +61,7 @@ class OldSettingsMigration(private val logger: Logger) : DataMigration<Preferenc
                 "optAltFields" -> settings.putSetting(SettingKeys.useIsotpFields, oldValue.toBoolean())
                 "optFieldLog" -> settings.putSetting(SettingKeys.fieldLog, oldValue.toBoolean())
                 "optDataExport" -> settings.putSetting(SettingKeys.useSdCard, oldValue.toBoolean())
-                "optDark" -> settings.putSetting(SettingKeys.displayTheme, oldValue.toIntOrNull() ?: AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+                "optDark" -> settings.putSetting(OLD_THEME_KEY, oldValue.toIntOrNull() ?: AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
                 "disclaimer" -> settings.putSetting(SettingKeys.disclaimerSeen, oldValue.toBoolean())
                 "startMenu" -> settings.putSetting(SettingKey.Number(ScreenKeysMigration.OLD_STARTUP_MENU), oldValue.toIntOrNull() ?: 0)
                 else -> return false

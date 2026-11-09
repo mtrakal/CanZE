@@ -4,10 +4,12 @@ import android.bluetooth.BluetoothAdapter
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -34,6 +36,7 @@ import lu.fisch.canze.data.settings.storageAvailable
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.settings.SettingChoice
+import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.ui.components.SettingCategory
 import lu.fisch.canze.ui.components.SettingRow
 import lu.fisch.canze.ui.components.SettingSwitchRow
@@ -216,16 +219,24 @@ private fun LazyListScope.loggingAndInfo(state: SettingsState, onIntent: (Settin
 /** The summary of the debug log switch (a text in `fragment_settings_main.xml`, not a resource). */
 private const val DEBUG_LOG_SUMMARY = "Logs go to the internal shared storage, folder CanZE"
 
+@StringRes
+private fun ThemeMode.labelRes(): Int = when (this) {
+    ThemeMode.SYSTEM -> R.string.label_ThemeFollowSystem
+    ThemeMode.DARK -> R.string.label_ThemeDark
+    ThemeMode.LIGHT -> R.string.label_ThemeLight
+    ThemeMode.DYNAMIC -> R.string.label_ThemeDynamic
+}
+
 /** The entries of each list. */
 @Composable
 @ReadOnlyComposable
 private fun settingsChoices(state: SettingsState): Map<ChoiceSetting, List<SettingChoice>> {
-    val themes = stringArrayResource(R.array.displayTheme_entries)
+    val themes = ThemeMode.available(Build.VERSION.SDK_INT).map { SettingChoice(stringResource(it.labelRes()), it.key) }
     val toastLevels = stringArrayResource(R.array.displayToastLevel_entries)
     return mapOf(
         ChoiceSetting.DEVICE to state.devices,
         ChoiceSetting.CAR_MODEL to SettingsViewModel.CAR_MODELS,
-        ChoiceSetting.THEME to themes.zip(SettingsViewModel.THEME_VALUES) { label, value -> SettingChoice(label, value.toString()) },
+        ChoiceSetting.THEME to themes,
         ChoiceSetting.TOAST_LEVEL to toastLevels.zip(SettingsViewModel.TOAST_LEVELS) { label, level -> SettingChoice(label, level.value.toString()) },
         ChoiceSetting.STARTUP to state.startupChoices,
     )
@@ -234,7 +245,7 @@ private fun settingsChoices(state: SettingsState): Map<ChoiceSetting, List<Setti
 internal fun SettingsState.valueOf(setting: ChoiceSetting): String? = when (setting) {
     ChoiceSetting.DEVICE -> device
     ChoiceSetting.CAR_MODEL -> carModel.toString()
-    ChoiceSetting.THEME -> theme.toString()
+    ChoiceSetting.THEME -> theme.key
     ChoiceSetting.TOAST_LEVEL -> toastLevel.value.toString()
     ChoiceSetting.STARTUP -> startup
 }

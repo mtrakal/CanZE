@@ -206,6 +206,43 @@ internal fun CanzeColors.toColorScheme(dark: Boolean): ColorScheme {
 }
 
 /**
+ * The tokens of the Material You theme: the UI chrome (backgrounds, text, app bar, buttons, dialogs,
+ * dividers, accents, widget surfaces) takes the roles of the dynamic [scheme]. Fixed on purpose and
+ * the same as in [LightCanzeColors] / [DarkCanzeColors]: [CanzeColors.chart] (gauge, delta and
+ * series colours carry meaning), the tire [CanzeColors.alarm] and the firmware [CanzeColors.selection].
+ */
+internal fun dynamicCanzeColors(scheme: ColorScheme, dark: Boolean): CanzeColors {
+    val base = if (dark) DarkCanzeColors else LightCanzeColors
+    return base.copy(
+        background = scheme.background,
+        onBackground = scheme.onBackground,
+        textSecondary = scheme.onSurfaceVariant,
+        appBar = scheme.surfaceContainer,
+        onAppBar = scheme.onSurface,
+        accent = scheme.primary,
+        button = scheme.secondaryContainer,
+        onButton = scheme.onSecondaryContainer,
+        floating = scheme.surfaceContainerHigh,
+        divider = scheme.outlineVariant,
+        widgetBackground = scheme.surfaceContainerLow,
+        widgetForeground = scheme.onSurface,
+        widgetGrid = scheme.outline,
+        textDisabled = scheme.onSurface.copy(alpha = DISABLED_ALPHA),
+        progress = scheme.primary,
+        progressTrack = scheme.onSurface.copy(alpha = TRACK_ALPHA),
+        spinnerCaret = scheme.onSurfaceVariant,
+        settingAccent = scheme.primary,
+        switchTrackOn = scheme.primary.copy(alpha = SWITCH_TRACK_ALPHA),
+        switchThumbOff = scheme.outline,
+        switchTrackOff = scheme.onSurface.copy(alpha = SWITCH_TRACK_ALPHA),
+    )
+}
+
+private const val DISABLED_ALPHA = 0.38f
+private const val TRACK_ALPHA = 0.12f
+private const val SWITCH_TRACK_ALPHA = 0.26f
+
+/**
  * The fixed colours of the drawn widgets (formerly `lu.fisch.awt.Color` and colour resources, besides black and white):
  * [ChartColors] are the same in both themes, so they are also used outside a composition (the
  * widgets of the old XML screens).

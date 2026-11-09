@@ -761,6 +761,7 @@
     <string name="label_ThemeFollowSystem">Rendszertéma követése</string>
     <string name="label_ThemeDark">Sötét</string>
     <string name="label_ThemeLight">Világos</string>
+    <string name="label_ThemeDynamic">Material You (a háttérkép színei)</string>
     <string name="label_ToastLevelNone">Nincs</string>
     <string name="label_ToastLevelElm">Eszköz</string>
     <string name="label_ToastLevelElmCar">Minden</string>
