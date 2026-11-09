@@ -43,7 +43,7 @@ import lu.fisch.canze.ui.theme.TokenSheet
 import lu.fisch.canze.ui.tires.TiresRoute
 import lu.fisch.canze.ui.widget.WidgetRoute
 import lu.fisch.canze.widgets.Drawable
-import lu.fisch.canze.widgets.WidgetView
+import lu.fisch.canze.widgets.SelectedWidget
 
 /**
  * The Navigation 3 host of [lu.fisch.canze.ui.ComposeMainActivity]. The back stack survives
@@ -68,7 +68,7 @@ fun CanzeNavigation(
     }
     // a tapped widget opens full screen on top of its screen (Screen.Widget shows the selected drawable)
     val openWidget: (Drawable) -> Unit = { drawable ->
-        WidgetView.selectedDrawable = drawable
+        SelectedWidget.drawable = drawable
         backStack.add(Screen.Widget)
     }
     CompositionLocalProvider(LocalWidgetOpener provides openWidget) {

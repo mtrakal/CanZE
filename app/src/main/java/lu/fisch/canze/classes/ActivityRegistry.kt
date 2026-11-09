@@ -1,35 +1,13 @@
 package lu.fisch.canze.classes
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import java.util.Collections
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.AllDataActivity
-import lu.fisch.canze.activities.AuxBattTechActivity
-import lu.fisch.canze.activities.BatteryActivity
-import lu.fisch.canze.activities.BrakingActivity
-import lu.fisch.canze.activities.ChargingActivity
-import lu.fisch.canze.activities.ChargingGraphActivity
-import lu.fisch.canze.activities.ChargingHistActivity
-import lu.fisch.canze.activities.ChargingTechActivity
-import lu.fisch.canze.activities.ClimaTechActivity
-import lu.fisch.canze.activities.ConsumptionActivity
-import lu.fisch.canze.activities.DashActivity
-import lu.fisch.canze.activities.DrivingActivity
-import lu.fisch.canze.activities.DtcActivity
-import lu.fisch.canze.activities.ElmTestActivity
-import lu.fisch.canze.activities.FieldTestActivity
-import lu.fisch.canze.activities.FirmwareActivity
-import lu.fisch.canze.activities.HeatmapBatcompActivity
-import lu.fisch.canze.activities.HeatmapCellvoltageActivity
-import lu.fisch.canze.activities.LeakCurrentsActivity
 import lu.fisch.canze.activities.MainActivity
-import lu.fisch.canze.activities.PredictionActivity
-import lu.fisch.canze.activities.RangeActivity
-import lu.fisch.canze.activities.ResearchActivity
-import lu.fisch.canze.activities.SpeedcontrolActivity
-import lu.fisch.canze.activities.TiresActivity
 import lu.fisch.canze.domain.settings.SettingKeys
-import lu.fisch.canze.fragments.CustomFragment
+import lu.fisch.canze.ui.navigation.Screen
 
 class ActivityRegistry private constructor() {
     private val activities = ArrayList<Activity>()
@@ -41,7 +19,7 @@ class ActivityRegistry private constructor() {
         if (MainActivity.getInstance().baseContext == null) return
 
         val settings = CanZeApplication.container.settingsRepository
-        for (i in 0..<CustomFragment.BUTTONCOUNT) {
+        for (i in 0..<BUTTONCOUNT) {
             val act = settings[SettingKeys.customButton(i)] ?: -1
             if (act != -1) {
                 selected.add(activities.get(act))
@@ -49,65 +27,38 @@ class ActivityRegistry private constructor() {
         }
     }
 
+    private fun add(id: Int, @StringRes title: Int, @DrawableRes drawable: Int) {
+        activities.add(Activity(id, title, drawable, SCREENS.getValue(id)))
+    }
+
     init {
-        /*// main
-        activities.add(new Activity("CONSUMPTION", @drawable/button_consumption",ConsumptionActivity.class));
-        activities.add(new Activity("CHARGING","@drawable/button_charge",ChargingActivity.class));
-        activities.add(new Activity("BATTERY","@drawable/button_battery",BatteryActivity.class));
-        activities.add(new Activity("DRIVING","@drawable/button_drive",DrivingActivity.class));
-        activities.add(new Activity("CLIMATE","@drawable/button_climate",ClimaTechActivity.class));
-        activities.add(new Activity("BRAKING","@drawable/button_brake",BrakingActivity.class));
-        activities.add(new Activity("AVG SPEED","@drawable/button_speedcam",SpeedcontrolActivity.class));
-        // technical
-        activities.add(new Activity("CHARGING TECH","@drawable/button_charge", ChargingTechActivity.class));
-        activities.add(new Activity("CHARGING GRAPHS","@drawable/button_charging_graphs", ChargingGraphActivity.class));
-        activities.add(new Activity("CHARGING PREDICTION","@drawable/button_prediction", PredictionActivity.class));
-        activities.add(new Activity("CHARGING HISTORY","@drawable/button_charginghist", ChargingHistActivity.class));
-        activities.add(new Activity("LEAK CURRENTS","@drawable/button_leak", LeakCurrentsActivity.class));
-        activities.add(new Activity("VOLTAGE HEATMAP","@drawable/button_lightning", HeatmapCellvoltageActivity.class));
-        activities.add(new Activity("RANGE","@drawable/button_range", RangeActivity.class));
-        activities.add(new Activity("DTC READOUT","@drawable/button_attention", DtcActivity.class));
-        activities.add(new Activity("FIRMWARE","@drawable/button_firmware", FirmwareActivity.class));
-        activities.add(new Activity("ELM TESTING","@drawable/button_elm327", ElmTestActivity.class));
-        activities.add(new Activity("12 VOLT BATT","@drawable/button_auxbat", AuxBattTechActivity.class));
-        activities.add(new Activity("TIRES","@drawable/button_tire", TiresActivity.class));
-        activities.add(new Activity("TEMPERATURE HEATMAP","@drawable/button_batterytemp", HeatmapBatcompActivity.class));
-        activities.add(new Activity("ALL DATA","@drawable/button_alldata", AllDataActivity.class));
-        // experimental
-        activities.add(new Activity("DASH","@drawable/button_dash", DashActivity.class));
-        activities.add(new Activity("RESEARCH","@drawable/button_microscope", ResearchActivity.class));
-        activities.add(new Activity("FIELD TEST","@drawable/button_test", FieldTestActivity.class));*/
-
         // main
-
-        activities.add(Activity(ACTIVITY_CONSUMPTION, R.string.button_Consumption, R.drawable.button_consumption, ConsumptionActivity::class.java))
-        activities.add(Activity(ACTIVITY_CHARGING, R.string.button_Charging, R.drawable.button_charge, ChargingActivity::class.java))
-        activities.add(Activity(ACTIVITY_BATTERY, R.string.button_Battery, R.drawable.button_battery, BatteryActivity::class.java))
-        activities.add(Activity(ACTIVITY_DRIVING, R.string.button_Driving, R.drawable.button_drive, DrivingActivity::class.java))
-        activities.add(Activity(ACTIVITY_CLIMATE, R.string.button_Climate, R.drawable.button_climate, ClimaTechActivity::class.java))
-        activities.add(Activity(ACTIVITY_BRAKING, R.string.button_Braking, R.drawable.button_brake, BrakingActivity::class.java))
-        activities.add(Activity(ACTIVITY_AVERAGE_SPEED, R.string.button_speedcontrol, R.drawable.button_speedcam, SpeedcontrolActivity::class.java))
+        add(ACTIVITY_CONSUMPTION, R.string.button_Consumption, R.drawable.button_consumption)
+        add(ACTIVITY_CHARGING, R.string.button_Charging, R.drawable.button_charge)
+        add(ACTIVITY_BATTERY, R.string.button_Battery, R.drawable.button_battery)
+        add(ACTIVITY_DRIVING, R.string.button_Driving, R.drawable.button_drive)
+        add(ACTIVITY_CLIMATE, R.string.button_Climate, R.drawable.button_climate)
+        add(ACTIVITY_BRAKING, R.string.button_Braking, R.drawable.button_brake)
+        add(ACTIVITY_AVERAGE_SPEED, R.string.button_speedcontrol, R.drawable.button_speedcam)
         // technical
-        activities.add(Activity(ACTIVITY_CHARGING_TECH, R.string.button_ChargingTech, R.drawable.button_charge, ChargingTechActivity::class.java))
-        activities.add(Activity(ACTIVITY_DTC_READOUT, R.string.button_DtcReadout, R.drawable.button_attention, DtcActivity::class.java))
-        activities.add(Activity(ACTIVITY_CHARGING_GRAPHS, R.string.button_ChargingGraphs, R.drawable.button_charging_graphs, ChargingGraphActivity::class.java))
-        activities.add(Activity(ACTIVITY_FIRMWARE, R.string.button_Firmware, R.drawable.button_firmware, FirmwareActivity::class.java))
-        activities.add(Activity(ACTIVITY_CHARGING_PREDICTION, R.string.button_ChargingPrediction, R.drawable.button_prediction, PredictionActivity::class.java))
-        activities.add(Activity(ACTIVITY_ELM_TESTING, R.string.button_ElmTesting, R.drawable.button_elm327, ElmTestActivity::class.java))
-        activities.add(Activity(ACTIVITY_CHARGING_HISTORY, R.string.button_chargingHistory, R.drawable.button_charginghist, ChargingHistActivity::class.java))
-        activities.add(Activity(ACTIVITY_12_VOLT_BATT, R.string.button_AuxBatt, R.drawable.button_auxbat, AuxBattTechActivity::class.java))
-        activities.add(Activity(ACTIVITY_LEAK_CURRENTS, R.string.button_LeakCurrents, R.drawable.button_leak, LeakCurrentsActivity::class.java))
-        activities.add(Activity(ACTIVITY_TIRES, R.string.button_Tires, R.drawable.button_tire, TiresActivity::class.java))
-        activities.add(Activity(ACTIVITY_VOLTAGE_HEATMAP, R.string.button_HeatmapVoltage, R.drawable.button_lightning, HeatmapCellvoltageActivity::class.java))
-        activities.add(
-            Activity(ACTIVITY_TEMPERATURE_HEATMAP, R.string.button_HeatmapTemperature, R.drawable.button_batterytemp, HeatmapBatcompActivity::class.java),
-        )
-        activities.add(Activity(ACTIVITY_RANGE, R.string.button_Range, R.drawable.button_range, RangeActivity::class.java))
-        activities.add(Activity(ACTIVITY_ALL_DATA, R.string.button_AllData, R.drawable.button_alldata, AllDataActivity::class.java))
+        add(ACTIVITY_CHARGING_TECH, R.string.button_ChargingTech, R.drawable.button_charge)
+        add(ACTIVITY_DTC_READOUT, R.string.button_DtcReadout, R.drawable.button_attention)
+        add(ACTIVITY_CHARGING_GRAPHS, R.string.button_ChargingGraphs, R.drawable.button_charging_graphs)
+        add(ACTIVITY_FIRMWARE, R.string.button_Firmware, R.drawable.button_firmware)
+        add(ACTIVITY_CHARGING_PREDICTION, R.string.button_ChargingPrediction, R.drawable.button_prediction)
+        add(ACTIVITY_ELM_TESTING, R.string.button_ElmTesting, R.drawable.button_elm327)
+        add(ACTIVITY_CHARGING_HISTORY, R.string.button_chargingHistory, R.drawable.button_charginghist)
+        add(ACTIVITY_12_VOLT_BATT, R.string.button_AuxBatt, R.drawable.button_auxbat)
+        add(ACTIVITY_LEAK_CURRENTS, R.string.button_LeakCurrents, R.drawable.button_leak)
+        add(ACTIVITY_TIRES, R.string.button_Tires, R.drawable.button_tire)
+        add(ACTIVITY_VOLTAGE_HEATMAP, R.string.button_HeatmapVoltage, R.drawable.button_lightning)
+        add(ACTIVITY_TEMPERATURE_HEATMAP, R.string.button_HeatmapTemperature, R.drawable.button_batterytemp)
+        add(ACTIVITY_RANGE, R.string.button_Range, R.drawable.button_range)
+        add(ACTIVITY_ALL_DATA, R.string.button_AllData, R.drawable.button_alldata)
         // experimental
-        activities.add(Activity(ACTIVITY_DASH, R.string.button_Dash, R.drawable.button_dash, DashActivity::class.java))
-        activities.add(Activity(ACTIVITY_RESEARCH, R.string.button_Research, R.drawable.button_microscope, ResearchActivity::class.java))
-        activities.add(Activity(ACTIVITY_FIELD_TEST, R.string.button_FieldTest, R.drawable.button_test, FieldTestActivity::class.java))
+        add(ACTIVITY_DASH, R.string.button_Dash, R.drawable.button_dash)
+        add(ACTIVITY_RESEARCH, R.string.button_Research, R.drawable.button_microscope)
+        add(ACTIVITY_FIELD_TEST, R.string.button_FieldTest, R.drawable.button_test)
 
         // sort by title
         Collections.sort(activities, Comparator<Activity> { o1, o2 -> o1.title.compareTo(o2.title) })
@@ -192,6 +143,9 @@ class ActivityRegistry private constructor() {
     }
 
     companion object {
+        /** Number of places on the custom tab (was `CustomFragment.BUTTONCOUNT`). */
+        const val BUTTONCOUNT: Int = 14
+
         private var registry: ActivityRegistry? = null
 
         const val ACTIVITY_CONSUMPTION: Int = 0
@@ -218,6 +172,34 @@ class ActivityRegistry private constructor() {
         const val ACTIVITY_DASH: Int = 21
         const val ACTIVITY_RESEARCH: Int = 22
         const val ACTIVITY_FIELD_TEST: Int = 23
+
+        /** The screen each id opens. The ids are stored in the settings (startup screen, custom buttons): keep them. */
+        val SCREENS: Map<Int, Screen> = mapOf(
+            ACTIVITY_CONSUMPTION to Screen.Consumption,
+            ACTIVITY_CHARGING to Screen.Charging,
+            ACTIVITY_BATTERY to Screen.Battery,
+            ACTIVITY_DRIVING to Screen.Driving,
+            ACTIVITY_CLIMATE to Screen.ClimaTech,
+            ACTIVITY_BRAKING to Screen.Braking,
+            ACTIVITY_AVERAGE_SPEED to Screen.Speedcontrol,
+            ACTIVITY_CHARGING_TECH to Screen.ChargingTech,
+            ACTIVITY_DTC_READOUT to Screen.Dtc,
+            ACTIVITY_CHARGING_GRAPHS to Screen.ChargingGraph,
+            ACTIVITY_FIRMWARE to Screen.Firmware,
+            ACTIVITY_CHARGING_PREDICTION to Screen.Prediction,
+            ACTIVITY_ELM_TESTING to Screen.ElmTest,
+            ACTIVITY_CHARGING_HISTORY to Screen.ChargingHist,
+            ACTIVITY_12_VOLT_BATT to Screen.AuxBattTech,
+            ACTIVITY_LEAK_CURRENTS to Screen.LeakCurrents,
+            ACTIVITY_TIRES to Screen.Tires,
+            ACTIVITY_VOLTAGE_HEATMAP to Screen.HeatmapCellvoltage,
+            ACTIVITY_TEMPERATURE_HEATMAP to Screen.HeatmapBatcomp,
+            ACTIVITY_RANGE to Screen.Range,
+            ACTIVITY_ALL_DATA to Screen.AllData,
+            ACTIVITY_DASH to Screen.Dash,
+            ACTIVITY_RESEARCH to Screen.Research,
+            ACTIVITY_FIELD_TEST to Screen.FieldTest,
+        )
 
         val ACTIVITIES_MAIN: IntArray = intArrayOf(
             ACTIVITY_CONSUMPTION,

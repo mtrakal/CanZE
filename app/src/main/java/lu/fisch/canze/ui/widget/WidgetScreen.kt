@@ -30,12 +30,12 @@ import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
 import lu.fisch.canze.ui.theme.preview.PreviewAll
 import lu.fisch.canze.widgets.Drawable
+import lu.fisch.canze.widgets.SelectedWidget
 import lu.fisch.canze.widgets.WidgetFactory
 import lu.fisch.canze.widgets.WidgetSpec
-import lu.fisch.canze.widgets.WidgetView
 
 /**
- * A tapped widget full screen (was `WidgetActivity`): the drawable of [WidgetView.selectedDrawable]
+ * A tapped widget full screen (was `WidgetActivity`): the drawable of [SelectedWidget.drawable]
  * (the one on the screen below), titled with its title. Its values keep coming while it is shown.
  */
 @Composable
@@ -43,7 +43,7 @@ fun WidgetRoute(
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
-    drawable: Drawable? = remember { WidgetView.selectedDrawable },
+    drawable: Drawable? = remember { SelectedWidget.drawable },
 ) {
     val connection by CanZeApplication.container.connectionManager.state.collectAsStateWithLifecycle()
     WidgetScaffold(drawable, connection, onBack, onBluetoothClick, modifier) {

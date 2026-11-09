@@ -428,6 +428,24 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
 ## Fáze 5 – úklid
 
 - [ ] **5.1** Smazat staré Activity, layouty, `ActivityRegistry`, manifest položky.
+    - Hotovo (5.1a): smazáno 33 View aktivit (vše kromě `MainActivity` a `SystemUiCompat`, i
+      `CanzeActivity`), jejich `<activity>` položky v manifestu, staré fragmenty
+      (`MainFragment`, `TechnicalFragment`, `ExperimentalFragment`, `CustomFragment`) s
+      `AppSectionsPagerAdapter` (menu už kreslí `HomeScreen`), `WidgetView` s `DrawThread` a
+      `WidgetSpec.fromAttributes` + `attr.xml` (styleable `WidgetView`), `FieldAdapter`,
+      `ScreenIntents` a `Screens.byActivity`, 43 layoutů a z nich osiřelé menu (`menu_driving`,
+      `menu_empty`, `menu_settings`), `xml/fragment_settings_main`, `progressbar_canze*`,
+      `circular_progress_bar`, `border`. Obrazovku teď určuje `Screen`: `classes.Activity.classOf`
+      → `screen: Screen`, `HomeButton.activity` → `screen`, `MainActivity` otevírá
+      `ComposeMainActivity.intent(this, screen)`. Uložené hodnoty (`buttonC0…13`, startup screen,
+      Android Auto) jsou pořád celočíselná id z `ActivityRegistry` (`ACTIVITY_*`); tabulku id →
+      `Screen` (`ActivityRegistry.SCREENS`) hlídá `ActivityRegistryScreensTest`. Vybraný widget
+      přes obrazovky nese `widgets.SelectedWidget` (dřív `WidgetView.selectedDrawable`).
+      Zůstává: `MainActivity` + `layout/animated_menu_item` + `menu_main` (spouštěč, statický stav),
+      `ComposeMainActivity`, `ActivityRegistry` / `classes.Activity` (seznam a výběr vlastních
+      tlačítek, `RegistryStartupScreens`, `ActivityFieldMapper`), `SystemUiCompat` (používá
+      `ComposeMainActivity`). Nepoužité řetězce v `strings*.xml` a `values/colors|dimens|styles`
+      nechány (lint UnusedResources je jen varuje).
 - [x] **5.2** Zbývající Java → Kotlin (hotovo s fází 1; `MainActivity` zmizí s 5.1).
 - [ ] **5.3** Lint, R8 (skill `r8-analyzer`), edge-to-edge kontrola (skill `edge-to-edge`).
 

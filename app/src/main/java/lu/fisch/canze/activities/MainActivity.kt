@@ -102,10 +102,11 @@ import lu.fisch.canze.domain.news.News
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
+import lu.fisch.canze.ui.ComposeMainActivity
 import lu.fisch.canze.ui.home.HomeButton
 import lu.fisch.canze.ui.home.HomeMenu
 import lu.fisch.canze.ui.home.HomeScreen
-import lu.fisch.canze.ui.navigation.ScreenIntents
+import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.CanzeTheme
 import me.drakeet.support.toast.ToastCompat
 
@@ -338,8 +339,10 @@ class MainActivity :
             toast(TOAST_NONE.toInt(), R.string.toast_AdjustSettings)
             return
         }
-        leaveBluetoothOn = true
-        startActivityForResult(ScreenIntents.forActivity(this, button.activity), LEAVE_BLUETOOTH_ON)
+        button.screen?.let { screen ->
+            leaveBluetoothOn = true
+            startActivityForResult(ComposeMainActivity.intent(this, screen), LEAVE_BLUETOOTH_ON)
+        }
     }
 
     private fun updateActionBar() {
@@ -717,7 +720,7 @@ class MainActivity :
             if (a != null) {
                 try {
                     // get it's class and start it
-                    val intent = ScreenIntents.forActivity(this, a.classOf)
+                    val intent = ComposeMainActivity.intent(this, a.screen)
                     leaveBluetoothOn = true
                     this.startActivityForResult(intent, LEAVE_BLUETOOTH_ON)
                     // do NOT finish this activity so the main stack is intact
@@ -985,8 +988,7 @@ class MainActivity :
                             ) {
                                 toast("Can't open settings without having the permission to use bluetooth. Sorry!")
                             } else {
-                                // the Compose settings screen (Screens.byActivity)
-                                val intent = ScreenIntents.forActivity(this@MainActivity, SettingsActivity::class.java)
+                                val intent = ComposeMainActivity.intent(this@MainActivity, Screen.Settings)
                                 startActivityForResult(intent, SETTINGS_ACTIVITY)
                             }
                         },

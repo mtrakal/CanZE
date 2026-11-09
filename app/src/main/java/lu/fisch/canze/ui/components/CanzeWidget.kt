@@ -29,25 +29,26 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.activities.MainActivity
-import lu.fisch.canze.activities.WidgetActivity
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
+import lu.fisch.canze.ui.ComposeMainActivity
 import lu.fisch.canze.ui.components.widgets.WidgetDrawEnv
 import lu.fisch.canze.ui.components.widgets.drawWidget
+import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.CanzeColors
 import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
 import lu.fisch.canze.ui.theme.preview.PreviewAll
 import lu.fisch.canze.widgets.Drawable
+import lu.fisch.canze.widgets.SelectedWidget
 import lu.fisch.canze.widgets.WidgetColor
 import lu.fisch.canze.widgets.WidgetFactory
 import lu.fisch.canze.widgets.WidgetHost
 import lu.fisch.canze.widgets.WidgetSpec
-import lu.fisch.canze.widgets.WidgetView
 
 /**
  * Opens a widget full screen inside the Compose navigation (provided by `CanzeNavigation`, which
- * pushes `Screen.Widget`). Without it a tapped widget starts `WidgetActivity`, as before.
+ * pushes `Screen.Widget`). Without it a tapped widget starts `ComposeMainActivity` on that screen.
  */
 val LocalWidgetOpener = staticCompositionLocalOf<((Drawable) -> Unit)?> { null }
 
@@ -106,8 +107,8 @@ fun CanzeWidget(
                     openWidget(drawable)
                 } else {
                     (context as? WidgetHost)?.widgetClicked = true
-                    WidgetView.selectedDrawable = drawable
-                    context.startActivity(Intent(context, WidgetActivity::class.java))
+                    SelectedWidget.drawable = drawable
+                    context.startActivity(ComposeMainActivity.intent(context, Screen.Widget))
                 }
             }
         },

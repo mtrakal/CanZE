@@ -1,7 +1,5 @@
 package lu.fisch.canze.widgets
 
-import android.content.Context
-import android.util.AttributeSet
 import androidx.compose.ui.graphics.Color
 import java.util.Locale
 import lu.fisch.canze.R
@@ -14,9 +12,9 @@ import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
 /**
- * The `custom:*` attributes of a `WidgetView` (see `res/values/attr.xml`), so a widget can be
- * built from XML ([fromAttributes]) or from code (Compose screens). Values are kept as the XML
- * strings: axis values may hold per-car alternatives (`"0,16:20"`), colours theme references.
+ * The attributes of a widget (formerly the `custom:*` attributes of `WidgetView`), so a widget
+ * can be built from code (Compose screens). Values are kept as the former XML strings: axis values
+ * may hold per-car alternatives (`"0,16:20"`), colours theme references.
  */
 data class WidgetSpec(
     /** Tacho, Kompass, Bar, BatteryBar, Plotter, Label, Timeplot or BarGraph. */
@@ -40,48 +38,7 @@ data class WidgetSpec(
     val intermediateColor: String? = null,
     val titleColor: String? = null,
     val timeScale: Int = 1,
-) {
-    companion object {
-        /** The widget classes in the order of the `widget` enum in `attr.xml`. */
-        val WIDGETS = arrayOf("Tacho", "Kompass", "Bar", "BatteryBar", "Plotter", "Label", "Timeplot", "BarGraph")
-
-        /** The spec of a `WidgetView` in a layout; null if the widget index is unknown. */
-        fun fromAttributes(context: Context, attrs: AttributeSet): WidgetSpec? {
-            val a = context.theme.obtainStyledAttributes(attrs, R.styleable.WidgetView, 0, 0)
-            try {
-                val index = a.getInt(R.styleable.WidgetView_widget, 0)
-                if (index >= WIDGETS.size) {
-                    AppLog.w("WidgetView: init: WidgetIndex $index is wrong!? Not registered in <WidgetView>?")
-                    return null
-                }
-                return WidgetSpec(
-                    widget = WIDGETS[index],
-                    fieldSID = a.getString(R.styleable.WidgetView_fieldSID),
-                    text = a.getString(R.styleable.WidgetView_text),
-                    axisMinY = a.getString(R.styleable.WidgetView_axisMinY),
-                    axisMaxY = a.getString(R.styleable.WidgetView_axisMaxY),
-                    majorTicks = a.getString(R.styleable.WidgetView_majorTicks),
-                    minorTicks = a.getString(R.styleable.WidgetView_minorTicks),
-                    axisMinYAlt = a.getString(R.styleable.WidgetView_axisMinYAlt),
-                    axisMaxYAlt = a.getString(R.styleable.WidgetView_axisMaxYAlt),
-                    showLabels = a.getBoolean(R.styleable.WidgetView_showLabels, true),
-                    showValue = a.getBoolean(R.styleable.WidgetView_showValue, true),
-                    isInverted = a.getBoolean(R.styleable.WidgetView_isInverted, false),
-                    colorRanges = a.getString(R.styleable.WidgetView_colorRanges),
-                    intervals = a.getString(R.styleable.WidgetView_intervals),
-                    options = a.getString(R.styleable.WidgetView_options),
-                    foregroundColor = a.getString(R.styleable.WidgetView_foregroundColor),
-                    backgroundColor = a.getString(R.styleable.WidgetView_backgroundColor),
-                    intermediateColor = a.getString(R.styleable.WidgetView_intermediateColor),
-                    titleColor = a.getString(R.styleable.WidgetView_titleColor),
-                    timeScale = a.getInt(R.styleable.WidgetView_timeScale, 1),
-                )
-            } finally {
-                a.recycle()
-            }
-        }
-    }
-}
+)
 
 /**
  * Builds the [Drawable] of a [WidgetSpec] and registers its fields with the device and as field

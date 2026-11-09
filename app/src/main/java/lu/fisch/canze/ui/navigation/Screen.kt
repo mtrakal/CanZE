@@ -4,42 +4,10 @@ import androidx.annotation.StringRes
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.AllDataActivity
-import lu.fisch.canze.activities.AuxBattTechActivity
-import lu.fisch.canze.activities.BatteryActivity
-import lu.fisch.canze.activities.BrakingActivity
-import lu.fisch.canze.activities.CanSeeActivity
-import lu.fisch.canze.activities.ChargingActivity
-import lu.fisch.canze.activities.ChargingGraphActivity
-import lu.fisch.canze.activities.ChargingHistActivity
-import lu.fisch.canze.activities.ChargingTechActivity
-import lu.fisch.canze.activities.ClimaTechActivity
-import lu.fisch.canze.activities.ConsumptionActivity
-import lu.fisch.canze.activities.DashActivity
-import lu.fisch.canze.activities.DrivingActivity
-import lu.fisch.canze.activities.DtcActivity
-import lu.fisch.canze.activities.ElmTestActivity
-import lu.fisch.canze.activities.FieldTestActivity
-import lu.fisch.canze.activities.FirmwareActivity
-import lu.fisch.canze.activities.HeatmapBatcompActivity
-import lu.fisch.canze.activities.HeatmapCellvoltageActivity
-import lu.fisch.canze.activities.LeakCurrentsActivity
-import lu.fisch.canze.activities.LoggingActivity
-import lu.fisch.canze.activities.PredictionActivity
-import lu.fisch.canze.activities.RangeActivity
-import lu.fisch.canze.activities.ResearchActivity
-import lu.fisch.canze.activities.SettingsActivity
-import lu.fisch.canze.activities.SettingsCustomActivity
-import lu.fisch.canze.activities.SpeedcontrolActivity
-import lu.fisch.canze.activities.SummaryActivity
-import lu.fisch.canze.activities.TiresActivity
-import lu.fisch.canze.activities.TwingoTestActivity
-import lu.fisch.canze.activities.TwizyTestActivity
-import lu.fisch.canze.activities.WidgetActivity
 
 /**
- * The Compose screens (Navigation 3 keys). A screen converted from an Activity gets a key here,
- * an entry in [Screens.byActivity] and a branch in `ScreenContent`.
+ * The Compose screens (Navigation 3 keys). A new screen gets a key here, an entry in [Screens.all]
+ * and a branch in `ScreenContent`.
  */
 @Serializable
 sealed interface Screen : NavKey {
@@ -261,42 +229,6 @@ object Screens {
         Screen.ClimaTech,
         Screen.AuxBattTech,
         Screen.Widget,
-    )
-
-    /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
-    val byActivity: Map<Class<*>, Screen> = mapOf(
-        BatteryActivity::class.java to Screen.Battery,
-        SettingsActivity::class.java to Screen.Settings,
-        SettingsCustomActivity::class.java to Screen.SettingsCustom,
-        ChargingTechActivity::class.java to Screen.ChargingTech,
-        ChargingHistActivity::class.java to Screen.ChargingHist,
-        HeatmapBatcompActivity::class.java to Screen.HeatmapBatcomp,
-        HeatmapCellvoltageActivity::class.java to Screen.HeatmapCellvoltage,
-        ChargingActivity::class.java to Screen.Charging,
-        FirmwareActivity::class.java to Screen.Firmware,
-        TwingoTestActivity::class.java to Screen.TwingoTest,
-        TwizyTestActivity::class.java to Screen.TwizyTest,
-        ResearchActivity::class.java to Screen.Research,
-        TiresActivity::class.java to Screen.Tires,
-        BrakingActivity::class.java to Screen.Braking,
-        DrivingActivity::class.java to Screen.Driving,
-        SpeedcontrolActivity::class.java to Screen.Speedcontrol,
-        SummaryActivity::class.java to Screen.Summary,
-        PredictionActivity::class.java to Screen.Prediction,
-        FieldTestActivity::class.java to Screen.FieldTest,
-        DtcActivity::class.java to Screen.Dtc,
-        AllDataActivity::class.java to Screen.AllData,
-        ElmTestActivity::class.java to Screen.ElmTest,
-        CanSeeActivity::class.java to Screen.CanSee,
-        LoggingActivity::class.java to Screen.Logging,
-        ChargingGraphActivity::class.java to Screen.ChargingGraph,
-        LeakCurrentsActivity::class.java to Screen.LeakCurrents,
-        DashActivity::class.java to Screen.Dash,
-        RangeActivity::class.java to Screen.Range,
-        ConsumptionActivity::class.java to Screen.Consumption,
-        ClimaTechActivity::class.java to Screen.ClimaTech,
-        AuxBattTechActivity::class.java to Screen.AuxBattTech,
-        WidgetActivity::class.java to Screen.Widget,
     )
 
     fun id(screen: Screen): String = screen::class.java.simpleName
