@@ -1,21 +1,55 @@
 package lu.fisch.canze.domain.settings
 
+import kotlinx.coroutines.flow.Flow
 import lu.fisch.canze.domain.driving.TripStart
 
-/** Access to the stored settings. */
+/**
+ * Access to the stored settings, the only one: nothing else reads or writes them.
+ *
+ * Reads are synchronous (the poller and `MainActivity.loadSettings` need them so) and see every
+ * [edit] at once; Compose screens observe [settings].
+ */
 interface SettingsRepository {
 
-    /** Moves settings stored under the keys of old app versions to the current keys (once). */
-    fun migrateOldSettings()
+    /** The stored value; null when nothing (or a value of another type) is stored under the key. */
+    operator fun <T : Any> get(key: SettingKey<T>): T?
+
+    /** Changes settings together, like a `SharedPreferences` editor with `apply`: visible at once, written in the background. */
+    fun edit(block: SettingsEditor.() -> Unit)
+
+    /** [load], again after each change. */
+    val settings: Flow<AppSettings>
+
+    fun load(): AppSettings
 
     /** The app version the settings were last used with; "" when unknown. */
     var appVersion: String
 
-    fun load(): AppSettings
+    /** The disclaimer was accepted. */
+    var disclaimerSeen: Boolean
+
+    /** `AppCompatDelegate` night mode; old versions stored a boolean (true: dark). */
+    val displayTheme: Int
+
+    /** The main menu tab to open at start (`MainActivity.MENU_*`); -1 for none. */
+    val startupMenu: Int
+
+    /** The screen to open at start (`ActivityRegistry.ACTIVITY_*`); -1 for none. */
+    val startupActivity: Int
 
     /** Driving screen: the odometer at the destination; 0 when none was set. */
     var destinationOdometer: Float
 
     /** Driving screen: where the trip consumption starts. */
     var tripStart: TripStart
+}
+
+/** The changes of one [SettingsRepository.edit]. */
+interface SettingsEditor {
+    operator fun <T : Any> set(key: SettingKey<T>, value: T)
+
+    fun remove(key: SettingKey<*>)
+
+    /** Removes all settings ("Clear cached data"). */
+    fun clear()
 }

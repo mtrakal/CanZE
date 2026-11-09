@@ -65,6 +65,17 @@ data class CanzeColors(
     val progressTrack: Color,
     /** The dropdown triangle of a `Spinner` (`?colorControlNormal` on the caret), #646464 / #C1C1C1 measured. */
     val spinnerCaret: Color,
+    /**
+     * The settings (`androidx.preference` on the platform theme): category titles and the "on"
+     * switch thumb in the device default accent (#008577 measured in `SettingsActivity.png`, the
+     * dark value is the dark accent), not the app's [accent].
+     */
+    val settingAccent: Color,
+    /** Switch track on: [settingAccent] at 26 % (#B9DBD8 measured on the light background). */
+    val switchTrackOn: Color,
+    /** Switch off: thumb #ECECEC measured (dark: `material_grey_400`), track black / white at 26 % / 30 %. */
+    val switchThumbOff: Color,
+    val switchTrackOff: Color,
 )
 
 /** Fixed colours of graphs, bars and value ranges (`res/values/colors.xml`, `lu.fisch.awt.Color`). */
@@ -140,6 +151,10 @@ val LightCanzeColors = CanzeColors(
     progress = Color(0xFF008577),
     progressTrack = Color(0x29000000),
     spinnerCaret = Color(0x99000000),
+    settingAccent = Color(0xFF008577),
+    switchTrackOn = Color(0x42008577),
+    switchThumbOff = Color(0xFFECECEC),
+    switchTrackOff = Color(0x42000000),
 )
 
 val DarkCanzeColors = CanzeColors(
@@ -162,6 +177,10 @@ val DarkCanzeColors = CanzeColors(
     progress = Color(0xFF80CBC4),
     progressTrack = Color(0x36FFFFFF),
     spinnerCaret = Color(0xB3FFFFFF),
+    settingAccent = Color(0xFF80CBC4),
+    switchTrackOn = Color(0x4D80CBC4),
+    switchThumbOff = Color(0xFFBDBDBD),
+    switchTrackOff = Color(0x4DFFFFFF),
 )
 
 /** The Material 3 roles taken from the CanZE palette, for Material components (switches, dialogs). */

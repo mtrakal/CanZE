@@ -9,7 +9,7 @@ data class AppSettings(
     /** Address of the dongle; a prefix ("BLE:", "USB:", "WIFI:") selects the transport. */
     val deviceAddress: String?,
     val httpGatewayUrl: String?,
-    /** ELM327, ELM327Wifi, ELM327Ble, USB, CanSee, Http, ...; "" when not stored. */
+    /** ELM327, ELM327Wifi, ELM327Ble, USB, CanSee, Http, ... (see [DeviceTypes]); "Arduino" when not stored (no device). */
     val deviceType: String,
     val safeDrivingMode: Boolean,
     val backgroundMode: Boolean,

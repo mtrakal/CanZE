@@ -34,15 +34,16 @@ import android.widget.ProgressBar
 import android.widget.TextView
 import java.util.Locale
 import kotlin.Boolean
-import kotlin.ClassCastException
 import kotlin.Int
 import kotlin.NumberFormatException
 import kotlin.String
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.R.string
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.classes.Sid
 import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.domain.driving.TripStart
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.interfaces.FieldListener
 
@@ -186,24 +187,15 @@ class DrivingActivity :
 
     private fun saveDestOdo(d: Float) {
         if (!java.lang.Float.isNaN(d)) {
-            val settings = getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
-            val editor = settings.edit()
-            editor.putFloat("destOdo", d)
-            editor.apply()
+            CanZeApplication.container.settingsRepository.destinationOdometer = d
             destOdo = d
             displayDistToDest()
         }
     }
 
     private fun getDestOdo() {
-        val settings = getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
-        destOdo = 0f
-        try {
-            destOdo = settings.getFloat("destOdo", 0f)
-        } catch (e: ClassCastException) {
-            // This happens when an old integer value is in the pref file
-            destOdo = settings.getInt("destOdo", 0).toFloat()
-        }
+        // the repository reads an old integer value too
+        destOdo = CanZeApplication.container.settingsRepository.destinationOdometer
         displayDistToDest()
     }
 
@@ -230,12 +222,7 @@ class DrivingActivity :
             savedTripStart = odo - tripBdistance
             startBdistance = tripBdistance
             startBenergy = tripBenergy
-            val settings = getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
-            val editor = settings.edit()
-            editor.putFloat("savedTripStart", savedTripStart)
-            editor.putFloat("startBdistance", startBdistance)
-            editor.putFloat("startBenergy", startBenergy)
-            editor.apply()
+            CanZeApplication.container.settingsRepository.tripStart = TripStart(savedTripStart, startBdistance, startBenergy)
             displayTripData()
             // } else {
             //    MainActivity.toast(MainActivity.TOAST_NONE, "Could not reset Trip Consumption yet");
@@ -243,14 +230,11 @@ class DrivingActivity :
     }
 
     private fun getSavedTripStart() {
-        val settings = getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
-        try {
-            savedTripStart = settings.getFloat("savedTripStart", 0f)
-            startBdistance = settings.getFloat("startBdistance", 0f)
-            startBenergy = settings.getFloat("startBenergy", 0f)
-        } catch (e: ClassCastException) {
-            // do nothing, too unimportant to try getInt
-        }
+        // a value of the wrong type keeps the values from there on (the repository's defaults are the initial ones here)
+        val start = CanZeApplication.container.settingsRepository.tripStart
+        savedTripStart = start.savedTripStart
+        startBdistance = start.startDistance
+        startBenergy = start.startEnergy
     }
 
     private fun displayTripData() {

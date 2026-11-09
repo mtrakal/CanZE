@@ -1,0 +1,405 @@
+package lu.fisch.canze.ui.settings
+
+import io.kotest.core.spec.style.ShouldSpec
+import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.verify
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import lu.fisch.canze.R
+import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.data.settings.DataStoreSettingsRepository
+import lu.fisch.canze.data.settings.inMemorySettings
+import lu.fisch.canze.domain.logging.NoOpLogger
+import lu.fisch.canze.domain.messages.UserMessage
+import lu.fisch.canze.domain.messages.UserMessages
+import lu.fisch.canze.domain.settings.BleDongle
+import lu.fisch.canze.domain.settings.BleScanFailedException
+import lu.fisch.canze.domain.settings.BluetoothState
+import lu.fisch.canze.domain.settings.DongleFinder
+import lu.fisch.canze.domain.settings.SettingChoice
+import lu.fisch.canze.domain.settings.SettingKeys
+import lu.fisch.canze.domain.settings.StartupScreens
+
+/** `SettingsActivity.SettingsFragment` as a ViewModel: what it shows, stores at once and on save. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class SettingsViewModelTest :
+    ShouldSpec({
+        beforeTest { Dispatchers.setMain(UnconfinedTestDispatcher()) }
+        afterTest { Dispatchers.resetMain() }
+
+        val paired = SettingChoice("KONNWEI\n00:11:22:33:44:55", "00:11:22:33:44:55")
+        val usb = SettingChoice("USB: 0x0403/0x6001 (Port 0)\nFtdiSerialDriver", "USB:1002:0")
+
+        fun dongles(bluetooth: BluetoothState = BluetoothState.ON, canScan: Boolean = true): DongleFinder = mockk {
+            every { bluetoothState() } returns bluetooth
+            every { pairedDevices() } returns listOf(paired)
+            every { usbDevices() } returns listOf(usb)
+            every { canScan() } returns canScan
+        }
+
+        val startupScreens = mockk<StartupScreens> {
+            every { choices() } returns listOf(
+                SettingChoice("-- Main --", "m0"),
+                SettingChoice("CONSUMPTION", "0"),
+                SettingChoice("-- Technical --", "m1"),
+                SettingChoice("CHARGING TECH", "7"),
+            )
+            every { menuOf(0) } returns MainActivity.MENU_MAIN
+            every { menuOf(7) } returns MainActivity.MENU_TECHNICAL
+            every { menuOf(99) } returns null
+        }
+
+        class Setup(stored: Map<String, Any> = emptyMap(), val dongles: DongleFinder = dongles(), storage: Boolean = true) {
+            val settings: DataStoreSettingsRepository = inMemorySettings(stored)
+            val messages = mockk<UserMessages>(relaxed = true)
+            var cleared = 0
+            val viewModel = SettingsViewModel(
+                settings = settings,
+                dongles = dongles,
+                startupScreens = startupScreens,
+                app = SettingsAppInfo("Version:1.68", storageAvailable = { storage }, clearCachedData = { cleared++ }),
+                messages = messages,
+                logger = NoOpLogger,
+            )
+            val state get() = viewModel.state.value
+        }
+
+        val wifi = mapOf(
+            "btDeviceName" to "WiFi ELM327\n192.168.0.10:35000",
+            "btDeviceAddress" to "10.0.2.2:35000",
+            "btDeviceType" to "ELM327Wifi",
+        )
+
+        context("opening") {
+            should("list the paired devices, HTTP, WiFi, scan, pair and the USB ports") {
+                Setup().state.devices.map { it.value } shouldContainExactly listOf(
+                    paired.value,
+                    "Http",
+                    SettingsViewModel.VALUE_WIFI,
+                    SettingsViewModel.VALUE_SCAN_BLE,
+                    SettingsViewModel.VALUE_PAIR_NEW,
+                    usb.value,
+                )
+            }
+
+            should("show the stored WiFi dongle with the address the user entered, and store type and ISOTP") {
+                val setup = Setup(wifi)
+
+                setup.state.device shouldBe SettingsViewModel.VALUE_WIFI
+                setup.state.deviceAddress shouldBe "10.0.2.2:35000"
+                setup.state.deviceAddressEnabled shouldBe true
+                setup.state.deviceType shouldBe "ELM327Wifi"
+                setup.state.isotpFields shouldBe true
+                setup.settings[SettingKeys.useIsotpFields] shouldBe true
+            }
+
+            should("show the HTTP gateway with the gateway URL as address") {
+                val setup = Setup(mapOf("btDeviceName" to "HTTP Gateway\n-", "btHttpGateway" to "https://gw"))
+
+                setup.state.device shouldBe "Http"
+                setup.state.deviceAddress shouldBe "https://gw"
+                setup.state.deviceAddressEnabled shouldBe true
+                setup.state.deviceType shouldBe "Http"
+                setup.settings[SettingKeys.deviceAddress] shouldBe "https://gw"
+            }
+
+            should("list a BLE dongle chosen before under its name") {
+                val setup = Setup(mapOf("btDeviceName" to "Vgate (BLE)\nAA:BB", "btDeviceAddress" to "BLE:AA:BB", "btDeviceType" to "ELM327Ble"))
+
+                setup.state.devices.first { it.value == "BLE:AA:BB" }.label shouldBe "Vgate (BLE)\nAA:BB"
+                setup.state.device shouldBe "BLE:AA:BB"
+                setup.state.deviceType shouldBe "ELM327Ble"
+                setup.state.deviceAddressEnabled shouldBe false
+            }
+
+            should("pick the first entry without a stored address") {
+                val setup = Setup()
+
+                setup.state.device shouldBe paired.value
+                setup.state.deviceType shouldBe "ELM327"
+            }
+
+            should("read the other settings with the screen's defaults") {
+                val state = Setup().state
+
+                state.carModel shouldBe MainActivity.CAR_ZOE_Q210.toInt()
+                state.safeDrivingMode shouldBe true
+                state.toastLevel shouldBe MainActivity.TOAST_NONE.toInt()
+                state.startup shouldBe "m0"
+                state.versionInfo shouldBe "Version:1.68"
+            }
+
+            should("select the stored startup tab or screen") {
+                Setup(mapOf("displayStartupMenu" to 1)).state.startup shouldBe "m1"
+                Setup(mapOf("displayStartupActivity" to 7)).state.startup shouldBe "7"
+            }
+
+            should("ask to switch Bluetooth on, or tell there is none") {
+                runTest {
+                    val off = Setup(dongles = dongles(BluetoothState.OFF))
+                    off.viewModel.effects.first() shouldBe SettingsEffect.RequestEnableBluetooth
+
+                    val missing = Setup(dongles = dongles(BluetoothState.MISSING))
+                    verify { missing.messages.show(UserMessage.Resource(R.string.toast_NoBluetooth)) }
+                }
+            }
+        }
+
+        context("the device list") {
+            should("store address, type and ISOTP of a paired dongle at once, its name on save") {
+                val setup = Setup(wifi)
+
+                setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.DEVICE, paired.value))
+
+                setup.state.device shouldBe paired.value
+                setup.settings[SettingKeys.deviceAddress] shouldBe paired.value
+                setup.settings[SettingKeys.deviceType] shouldBe "ELM327"
+                setup.settings[SettingKeys.deviceName] shouldBe wifi["btDeviceName"]
+
+                setup.viewModel.onIntent(SettingsIntent.Done)
+                setup.settings[SettingKeys.deviceName] shouldBe paired.label
+            }
+
+            should("store a picked USB port with its name at once") {
+                val setup = Setup()
+
+                setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.DEVICE, usb.value))
+
+                setup.settings[SettingKeys.deviceName] shouldBe usb.label
+                setup.settings[SettingKeys.deviceAddress] shouldBe usb.value
+                setup.settings[SettingKeys.deviceType] shouldBe "USB"
+            }
+
+            should("use the default WiFi address unless WiFi was stored with an address") {
+                val setup = Setup()
+
+                setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.DEVICE, SettingsViewModel.VALUE_WIFI))
+                setup.state.deviceAddress shouldBe SettingsViewModel.VALUE_WIFI
+
+                setup.viewModel.onIntent(SettingsIntent.SetDeviceAddress("WIFI:10.0.0.1:35000"))
+                setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.DEVICE, SettingsViewModel.VALUE_WIFI))
+                setup.state.deviceAddress shouldBe "WIFI:10.0.0.1:35000"
+                setup.settings[SettingKeys.deviceAddress] shouldBe "WIFI:10.0.0.1:35000"
+            }
+
+            should("open Android's Bluetooth settings for a new pairing and keep the device") {
+                runTest {
+                    val setup = Setup(wifi)
+
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.DEVICE, SettingsViewModel.VALUE_PAIR_NEW))
+
+                    setup.viewModel.effects.first() shouldBe SettingsEffect.OpenBluetoothSettings
+                    setup.state.device shouldBe SettingsViewModel.VALUE_WIFI
+                }
+            }
+
+            should("store the HTTP gateway address as https on save") {
+                val setup = Setup()
+
+                setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.DEVICE, "Http"))
+                setup.viewModel.onIntent(SettingsIntent.SetDeviceAddress("http://gw:8080"))
+                setup.viewModel.onIntent(SettingsIntent.Done)
+
+                setup.settings[SettingKeys.deviceName] shouldBe "HTTP Gateway\n-"
+                setup.settings[SettingKeys.httpGateway] shouldBe "https://gw:8080"
+            }
+        }
+
+        context("the BLE scan") {
+            should("ask for the permission first and tell when it is refused") {
+                runTest {
+                    val setup = Setup(dongles = dongles(canScan = false))
+
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.DEVICE, SettingsViewModel.VALUE_SCAN_BLE))
+                    setup.viewModel.effects.first() shouldBe SettingsEffect.RequestScanPermission
+
+                    setup.viewModel.onIntent(SettingsIntent.ScanPermissionResult(granted = false))
+                    verify { setup.messages.show(UserMessage.Text("Bluetooth scan permission is needed to find BLE dongles")) }
+                    setup.state.bleScan shouldBe null
+                }
+            }
+
+            should("list likely OBD dongles first, each once, and stop after 15 s") {
+                runTest {
+                    val results = MutableSharedFlow<BleDongle>()
+                    val setup = Setup(dongles = dongles().also { every { it.scanBle() } returns results })
+
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.DEVICE, SettingsViewModel.VALUE_SCAN_BLE))
+                    results.emit(BleDongle("Phone ", "11:22"))
+                    results.emit(BleDongle("Vgate iCar Pro", "AA:BB"))
+                    results.emit(BleDongle("Phone", "11:22"))
+
+                    setup.state.bleScan?.dongles?.map { it.label } shouldBe listOf("Vgate iCar Pro (BLE)\nAA:BB", "Phone (BLE)\n11:22")
+                    setup.state.bleScan?.searching shouldBe true
+
+                    advanceTimeBy(SettingsViewModel.BLE_SCAN_DURATION_MS + 1)
+                    setup.state.bleScan?.searching shouldBe false
+                    results.subscriptionCount.value shouldBe 0
+                }
+            }
+
+            should("store a picked dongle at once and list it") {
+                runTest {
+                    val results = MutableSharedFlow<BleDongle>()
+                    val setup = Setup(dongles = dongles().also { every { it.scanBle() } returns results })
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.DEVICE, SettingsViewModel.VALUE_SCAN_BLE))
+                    results.emit(BleDongle("Vgate", "AA:BB"))
+
+                    setup.viewModel.onIntent(SettingsIntent.PickBleDongle(0))
+
+                    setup.state.bleScan shouldBe null
+                    results.subscriptionCount.value shouldBe 0
+                    setup.state.device shouldBe "BLE:AA:BB"
+                    setup.state.devices.first { it.value == "BLE:AA:BB" }.label shouldBe "Vgate (BLE)\nAA:BB"
+                    setup.settings[SettingKeys.deviceName] shouldBe "Vgate (BLE)\nAA:BB"
+                    setup.settings[SettingKeys.deviceType] shouldBe "ELM327Ble"
+                }
+            }
+
+            should("tell when the scan fails and keep searching until the time is up") {
+                runTest {
+                    val setup = Setup(dongles = dongles().also { every { it.scanBle() } returns flow { throw BleScanFailedException(2) } })
+
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.DEVICE, SettingsViewModel.VALUE_SCAN_BLE))
+
+                    verify { setup.messages.show(UserMessage.Text("BLE scan failed (2)")) }
+                    setup.state.bleScan?.searching shouldBe true
+                    advanceUntilIdle()
+                    setup.state.bleScan?.searching shouldBe false
+                }
+            }
+        }
+
+        context("the switches") {
+            should("store a switch at once") {
+                val setup = Setup()
+
+                setup.viewModel.onIntent(SettingsIntent.Toggle(SwitchSetting.MILES, true))
+
+                setup.state.miles shouldBe true
+                setup.settings[SettingKeys.useMiles] shouldBe true
+            }
+
+            should("warn when the safe driving mode goes off; No switches it on again, dismissing keeps it off") {
+                val setup = Setup()
+
+                setup.viewModel.onIntent(SettingsIntent.Toggle(SwitchSetting.SAFE_DRIVING_MODE, false))
+                setup.state.dialog shouldBe SettingsDialog.SafeModeWarning
+                setup.settings[SettingKeys.safeDrivingMode] shouldBe false
+
+                setup.viewModel.onIntent(SettingsIntent.AnswerWarning(yes = false))
+                setup.state.safeDrivingMode shouldBe true
+                setup.settings[SettingKeys.safeDrivingMode] shouldBe true
+                setup.state.dialog shouldBe null
+
+                setup.viewModel.onIntent(SettingsIntent.Toggle(SwitchSetting.SAFE_DRIVING_MODE, false))
+                setup.viewModel.onIntent(SettingsIntent.DismissDialog)
+                setup.state.safeDrivingMode shouldBe false
+            }
+
+            should("warn when the background mode goes on; Yes keeps it") {
+                val setup = Setup()
+
+                setup.viewModel.onIntent(SettingsIntent.Toggle(SwitchSetting.BACKGROUND_MODE, true))
+                setup.state.dialog shouldBe SettingsDialog.BackgroundModeWarning
+                setup.viewModel.onIntent(SettingsIntent.AnswerWarning(yes = true))
+
+                setup.settings[SettingKeys.backgroundMode] shouldBe true
+                setup.viewModel.onIntent(SettingsIntent.Toggle(SwitchSetting.BACKGROUND_MODE, false))
+                setup.state.dialog shouldBe null
+            }
+
+            should("switch a log off again without storage") {
+                val setup = Setup(storage = false)
+
+                setup.viewModel.onIntent(SettingsIntent.Toggle(SwitchSetting.DEBUG_LOG, true))
+                setup.state.dialog shouldBe SettingsDialog.NoStorage(SwitchSetting.DEBUG_LOG)
+                setup.viewModel.onIntent(SettingsIntent.AnswerWarning(yes = true))
+
+                setup.state.debugLog shouldBe false
+                setup.settings[SettingKeys.debugLog] shouldBe false
+            }
+        }
+
+        context("leaving") {
+            should("store the lists on Done and close") {
+                runTest {
+                    val setup = Setup(mapOf("displayStartupActivity" to 7, "btDeviceChoice" to "x"))
+
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.CAR_MODEL, MainActivity.CAR_X10PH2.toString()))
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.THEME, "2"))
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.TOAST_LEVEL, "1"))
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "m1"))
+                    setup.settings[SettingKeys.carModel] shouldBe null
+
+                    setup.viewModel.onIntent(SettingsIntent.Done)
+
+                    setup.viewModel.effects.first() shouldBe SettingsEffect.Close(saved = true)
+                    setup.settings[SettingKeys.carModel] shouldBe MainActivity.CAR_X10PH2.toInt()
+                    setup.settings[SettingKeys.displayTheme] shouldBe 2
+                    setup.settings[SettingKeys.toastLevel] shouldBe 1
+                    setup.settings[SettingKeys.startupMenu] shouldBe 1
+                    setup.settings[SettingKeys.startupActivity] shouldBe null
+                    setup.settings[SettingKeys.deviceChoice] shouldBe null
+                }
+            }
+
+            should("store a startup screen with its tab, or without one") {
+                val setup = Setup(mapOf("displayStartupMenu" to 2))
+
+                setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "7"))
+                setup.viewModel.onIntent(SettingsIntent.Done)
+                setup.settings.startupActivity shouldBe 7
+                setup.settings.startupMenu shouldBe MainActivity.MENU_TECHNICAL
+
+                setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "99"))
+                setup.viewModel.onIntent(SettingsIntent.Done)
+                setup.settings.startupActivity shouldBe 99
+                setup.settings.startupMenu shouldBe -1
+            }
+
+            should("not store the lists on Cancel") {
+                runTest {
+                    val setup = Setup()
+
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.CAR_MODEL, MainActivity.CAR_X10PH2.toString()))
+                    setup.viewModel.onIntent(SettingsIntent.Cancel)
+
+                    setup.viewModel.effects.first() shouldBe SettingsEffect.Close(saved = false)
+                    setup.settings[SettingKeys.carModel] shouldBe null
+                }
+            }
+
+            should("clear the settings and the cached data") {
+                val setup = Setup(mapOf("carModel" to 2, "appVersion" to "1.68"))
+
+                setup.viewModel.onIntent(SettingsIntent.ClearCache)
+
+                setup.settings[SettingKeys.appVersion] shouldBe null
+                setup.cleared shouldBe 1
+                verify { setup.messages.show(UserMessage.Resource(R.string.toast_CacheCleared)) }
+            }
+
+            should("open the custom buttons") {
+                runTest {
+                    val setup = Setup()
+
+                    setup.viewModel.onIntent(SettingsIntent.ConfigureCustomButtons)
+
+                    setup.viewModel.effects.first() shouldBe SettingsEffect.OpenCustomButtons
+                }
+            }
+        }
+    })

@@ -78,6 +78,21 @@ data class CanzeDimens(
     val buttonIconGap: Dp = 8.dp,
     /** One line of a setting. */
     val settingMinHeight: Dp = 56.dp,
+    /** `androidx.preference` rows: 16dp above and below the title and summary. */
+    val settingPaddingVertical: Dp = 16.dp,
+    /** Category title: 24dp above, 8dp below (measured in `SettingsActivity.png`); a 1dp divider above all but the first. */
+    val settingCategoryTop: Dp = 24.dp,
+    val settingCategoryBottom: Dp = 8.dp,
+    /**
+     * Platform `Switch` of a `SwitchPreference` (measured): 47dp wide, a 20dp thumb 3.5dp from the
+     * ends with a 1dp shadow, a 23dp × 14dp track centred under the thumb's path.
+     */
+    val switchWidth: Dp = 47.dp,
+    val switchThumb: Dp = 20.dp,
+    val switchThumbInset: Dp = 3.5.dp,
+    val switchThumbElevation: Dp = 1.dp,
+    val switchTrackWidth: Dp = 23.dp,
+    val switchTrackHeight: Dp = 14.dp,
     /** Horizontal progress bars: `android:minHeight="25dp"`; the thin "aim" bars 9dp. */
     val progressBarHeight: Dp = 25.dp,
     val progressBarThinHeight: Dp = 9.dp,

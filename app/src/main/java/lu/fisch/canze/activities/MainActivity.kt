@@ -29,7 +29,6 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.SharedPreferences
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.content.res.Resources
@@ -118,8 +117,8 @@ class MainActivity :
     // private String buffer = "";
     // private int count;
     // private long start;
-    private val settings: SharedPreferences
-        get() = CanZeApplication.container.settings
+    private val settings: SettingsRepository
+        get() = CanZeApplication.container.settingsRepository
 
     private val connectionManager: ConnectionManager
         get() = CanZeApplication.container.connectionManager
@@ -204,9 +203,8 @@ class MainActivity :
     fun loadSettings() {
         debug("MainActivity: loadSettings")
         try {
-            // First, migrate old settings if needed
+            // old settings are migrated when the settings are read the first time (DataStoreSettingsRepository)
             val repository = CanZeApplication.container.settingsRepository
-            repository.migrateOldSettings()
 
             versionChangeCheck(repository)
             val stored = repository.load()
@@ -596,25 +594,8 @@ class MainActivity :
         // this is another check against NPE
         if (instance?.baseContext == null) return
 
-        // due to a few NullPointerExceptions on getSharedPreferences, now explicitely using the application context jm20191223
-        val c: Context = instance?.applicationContext ?: return
-
-        val set = c.getSharedPreferences(PREFERENCES_FILE, 0)
-        var darkModeSetting: Int
-        try { // handle old boolean preference
-            darkModeSetting = set.getInt(SettingsActivity.SETTING_DISPLAY_THEME, AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
-        } catch (e: ClassCastException) {
-            darkModeSetting =
-                if (set.getBoolean(
-                        SettingsActivity.SETTING_DISPLAY_THEME,
-                        false,
-                    )
-                ) {
-                    AppCompatDelegate.MODE_NIGHT_YES
-                } else {
-                    AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-                }
-        }
+        // the repository handles the old boolean preference
+        val darkModeSetting = settings.displayTheme
 
         if (AppCompatDelegate.getDefaultNightMode() != darkModeSetting) { // 2
             AppCompatDelegate.setDefaultNightMode(darkModeSetting)
@@ -656,7 +637,7 @@ class MainActivity :
             (Thread(Runnable { this.reloadBluetooth() })).start()
         }
 
-        if (!displayDone) if (!this.settings.getBoolean(SettingsActivity.SETTING_APP_DISCLAIMER_SEEN, false)) {
+        if (!displayDone) if (!this.settings.disclaimerSeen) {
             val alertDialogBuilder = AlertDialog.Builder(this)
             displayDone = true
 
@@ -687,10 +668,7 @@ class MainActivity :
                     yes,
                     DialogInterface.OnClickListener { dialog: DialogInterface?, id: Int ->
                         // if this button is clicked, close
-                        val editor = settings.edit()
-                        editor.putBoolean(SettingsActivity.SETTING_APP_DISCLAIMER_SEEN, true)
-                        // editor.commit();
-                        editor.apply()
+                        settings.disclaimerSeen = true
                         // current activity
                         dialog?.cancel()
                     },
@@ -722,15 +700,11 @@ class MainActivity :
         // activity. -1 means no change, 0 means you might actually also select an activity even
         // if it is on the 0th fragment.
         if (startAnotherFragmentIndex == -2) {
-            startAnotherFragmentIndex = settings.getInt(SettingsActivity.SETTING_DISPLAY_STARTUP_MENU, -1)
+            startAnotherFragmentIndex = settings.startupMenu
         }
         // debug("LOADING: "+startAnotherFragmentIndex);
-        var startAnotherActivityIndex = -1
-        try { // try as in a test version this was a string
-            startAnotherActivityIndex = settings.getInt(SettingsActivity.SETTING_DISPLAY_STARTUP_ACTIVITY, -1)
-        } catch (e: Exception) {
-            // do nothing
-        }
+        // -1 also when a test version stored it as a string
+        val startAnotherActivityIndex = settings.startupActivity
         if (startAnotherFragmentIndex >= 0) {
             // switch to the proper fragment
             homePage.intValue = startAnotherFragmentIndex
@@ -1011,7 +985,8 @@ class MainActivity :
                             ) {
                                 toast("Can't open settings without having the permission to use bluetooth. Sorry!")
                             } else {
-                                val intent = Intent(this@MainActivity, SettingsActivity::class.java)
+                                // the Compose settings screen (Screens.byActivity)
+                                val intent = ScreenIntents.forActivity(this@MainActivity, SettingsActivity::class.java)
                                 startActivityForResult(intent, SETTINGS_ACTIVITY)
                             }
                         },

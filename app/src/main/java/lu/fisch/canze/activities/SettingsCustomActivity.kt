@@ -10,9 +10,11 @@ import android.widget.ArrayAdapter
 import android.widget.ListView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.classes.ActivityRegistry
 import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
+import lu.fisch.canze.domain.settings.SettingKeys
 import lu.fisch.canze.fragments.CustomFragment
 
 class SettingsCustomActivity : AppCompatActivity() {
@@ -131,16 +133,15 @@ class SettingsCustomActivity : AppCompatActivity() {
 
     private fun saveSettings() {
         // removed the MainActivity.getInstance(), as we got a nullException, 20210104
-        val settings = getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
-        val editor = settings.edit()
-        for (i in 0..<CustomFragment.BUTTONCOUNT) {
-            if (i < registry.selectedSize()) {
-                editor.putInt("buttonC" + i, registry.getPos(registry.selectedGet(i)))
-            } else {
-                editor.putInt("buttonC" + i, -1)
+        CanZeApplication.container.settingsRepository.edit {
+            for (i in 0..<CustomFragment.BUTTONCOUNT) {
+                if (i < registry.selectedSize()) {
+                    this[SettingKeys.customButton(i)] = registry.getPos(registry.selectedGet(i))
+                } else {
+                    this[SettingKeys.customButton(i)] = -1
+                }
             }
         }
-        editor.apply()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {

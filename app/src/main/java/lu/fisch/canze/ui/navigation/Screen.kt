@@ -28,6 +28,7 @@ import lu.fisch.canze.activities.LoggingActivity
 import lu.fisch.canze.activities.PredictionActivity
 import lu.fisch.canze.activities.RangeActivity
 import lu.fisch.canze.activities.ResearchActivity
+import lu.fisch.canze.activities.SettingsActivity
 import lu.fisch.canze.activities.SettingsCustomActivity
 import lu.fisch.canze.activities.SpeedcontrolActivity
 import lu.fisch.canze.activities.SummaryActivity
@@ -52,6 +53,13 @@ sealed interface Screen : NavKey {
     @Serializable
     data object Battery : Screen {
         override val title: Int get() = R.string.title_activity_battery
+    }
+
+    /** The settings (was `SettingsActivity`). */
+    @Serializable
+    data object Settings : Screen {
+        override val title: Int get() = R.string.title_activity_settings
+        override val needsConnection: Boolean get() = false
     }
 
     /** "Configure custom fragment" (was `SettingsCustomActivity`). */
@@ -221,6 +229,7 @@ object Screens {
     /** Every screen, to find one by [id] (intent extras carry the id). */
     val all: List<Screen> = listOf(
         Screen.Battery,
+        Screen.Settings,
         Screen.SettingsCustom,
         Screen.ThemeTokens,
         Screen.ChargingTech,
@@ -257,6 +266,7 @@ object Screens {
     /** Activities replaced by a Compose screen: their buttons open [ComposeMainActivity] instead. */
     val byActivity: Map<Class<*>, Screen> = mapOf(
         BatteryActivity::class.java to Screen.Battery,
+        SettingsActivity::class.java to Screen.Settings,
         SettingsCustomActivity::class.java to Screen.SettingsCustom,
         ChargingTechActivity::class.java to Screen.ChargingTech,
         ChargingHistActivity::class.java to Screen.ChargingHist,

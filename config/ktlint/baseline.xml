@@ -51,12 +51,12 @@
         <error line="372" column="13" source="standard:property-naming" />
     </file>
     <file name="src/main/java/lu/fisch/canze/activities/MainActivity.kt">
-        <error line="116" column="19" source="standard:comment-wrapping" />
-        <error line="375" column="13" source="standard:property-naming" />
-        <error line="1164" column="17" source="standard:property-naming" />
-        <error line="1206" column="19" source="standard:property-naming" />
-        <error line="1254" column="19" source="standard:property-naming" />
-        <error line="1287" column="19" source="standard:property-naming" />
+        <error line="115" column="19" source="standard:comment-wrapping" />
+        <error line="373" column="13" source="standard:property-naming" />
+        <error line="1139" column="17" source="standard:property-naming" />
+        <error line="1181" column="19" source="standard:property-naming" />
+        <error line="1229" column="19" source="standard:property-naming" />
+        <error line="1262" column="19" source="standard:property-naming" />
     </file>
     <file name="src/main/java/lu/fisch/canze/activities/PredictionActivity.kt">
         <error line="20" column="17" source="standard:property-naming" />
@@ -69,9 +69,6 @@
         <error line="27" column="17" source="standard:property-naming" />
         <error line="145" column="13" source="standard:property-naming" />
         <error line="200" column="90" source="standard:comment-wrapping" />
-    </file>
-    <file name="src/main/java/lu/fisch/canze/activities/SettingsActivity.kt">
-        <error line="1357" column="21" source="standard:function-naming" />
     </file>
     <file name="src/main/java/lu/fisch/canze/activities/TiresActivity.kt">
         <error line="300" column="13" source="standard:property-naming" />

@@ -1,11 +1,12 @@
 package lu.fisch.canze.ui.settings
 
-import android.content.SharedPreferences
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import lu.fisch.canze.classes.ActivityRegistry
+import lu.fisch.canze.domain.settings.SettingKeys
+import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.ui.home.HomeMenu
 import lu.fisch.canze.ui.mvi.MviViewModel
 
@@ -31,7 +32,7 @@ interface CustomButtonsStore {
 }
 
 /** [CustomButtonsStore] over `ActivityRegistry`, whose selection the custom tab shows. */
-class RegistryCustomButtonsStore(private val settings: SharedPreferences, private val registry: ActivityRegistry = ActivityRegistry.instance) :
+class RegistryCustomButtonsStore(private val settings: SettingsRepository, private val registry: ActivityRegistry = ActivityRegistry.instance) :
     CustomButtonsStore {
     override val allTitles: List<String> get() = registry.getActivities().map { it.orEmpty() }
 
@@ -46,11 +47,11 @@ class RegistryCustomButtonsStore(private val settings: SharedPreferences, privat
     override fun moveDown(selectedIndex: Int) = registry.moveSelectedDown(selectedIndex)
 
     override fun save() {
-        val editor = settings.edit()
-        for (i in 0 until HomeMenu.CUSTOM_BUTTONS) {
-            editor.putInt("buttonC$i", if (i < registry.selectedSize()) registry.getPos(registry.selectedGet(i)) else -1)
+        settings.edit {
+            for (i in 0 until HomeMenu.CUSTOM_BUTTONS) {
+                this[SettingKeys.customButton(i)] = if (i < registry.selectedSize()) registry.getPos(registry.selectedGet(i)) else -1
+            }
         }
-        editor.apply()
     }
 }
 

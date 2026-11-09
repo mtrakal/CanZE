@@ -334,9 +334,40 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
       Rozdíl proti XML: `TableLayout` měří řádek „Temperature / Voltage heatmap“ o 20 px nižší než
       ostatní řádky s dvouřádkovými popisky (jeho vlastní měření), Compose je má stejně vysoké.
       Staré fragmenty a `AppSectionsPagerAdapter` smaže 5.1.
-- [ ] **4.6 [vzor]** Settings → Compose obrazovka + DataStore (migrace z `SharedPreferences`
+- [x] **4.6 [vzor]** Settings → Compose obrazovka + DataStore (migrace z `SharedPreferences`
       přes `SharedPreferencesMigration`). Výběr zařízení: BT (spárovaná + skenování),
       USB, WiFi (IP:port), HTTP.
+      Hotovo: **DataStore** – `data/settings/DataStoreSettingsRepository` (soubor
+      `lu.fisch.canze.settings`, migrace `SharedPreferencesMigration` všech klíčů + `OldSettingsMigration`
+      = bývalé `convertOldSettings`), klíče a typy beze změny (`domain/settings/SettingKeys`, typované
+      `SettingKey`; staré typy `destOdo` int, `displayTheme` boolean, `startupActivity` text čte repozitář
+      jako dřív). Synchronní čtení: repozitář drží poslední `Preferences` ve `StateFlow` (jedno blokující
+      první čtení při prvním použití `AppContainer.settingsRepository`, to spustí i migrace), `edit {}`
+      změní snímek hned (jako `apply`) a do souboru zapisuje na pozadí v pořadí úprav; Compose čte
+      `Flow<AppSettings>`. Přes `SettingsRepository` jdou všichni: `MainActivity` (loadSettings, disclaimer,
+      startovní obrazovka, `handleDarkMode`), `LoggingLogger`, `ActivityRegistry`, vlastní tlačítka
+      (`RegistryCustomButtonsStore`, `SettingsCustomActivity`), Range (`SettingsRangeLossStore`),
+      Driving, staré `DrivingActivity`/`RangeActivity`; `getSharedPreferences`/`PreferenceManager` už
+      v kódu nejsou (jen `deleteSharedPreferences` starého `DATA_FILE` při „Clear cached data“).
+      **Obrazovka** – `ui/settings/SettingsScreen` + `SettingsViewModel` (+ `SettingsDialogs`), komponenty
+      `SettingCategory`, `SettingRow`, `SettingSwitchRow`, `CanzeSwitch` (kreslený platformní přepínač),
+      dialogy `SettingChoiceDialog`/`SettingTextDialog`/`SettingMessageDialog`/`SettingListDialog`; platforma
+      za rozhraními `DongleFinder` (`AndroidDongleFinder`: spárovaná BT, USB porty, BLE sken jako `Flow`)
+      a `StartupScreens`. `Screen.Settings` (`needsConnection = false`), `SettingsActivity` je jen přesměrování
+      (smaže ho 5.1), `MainActivity` otevírá nastavení přes `ScreenIntents`; „Configure custom fragment“ se
+      otevře na back stacku (`onOpen`). Povolení BT / BLE skenu přes `rememberLauncherForActivityResult`.
+      Ukládá se jako dřív: přepínače, adresa, typ a ISOTP (i ty, které nastaví seznam zařízení při
+      otevření) a jméno vybraného WiFi/BLE/USB donglu hned; jméno zařízení, HTTP gateway (https), auto,
+      téma, úroveň toastů a startovní obrazovka až zpět / šipkou (+ `handleDarkMode`); „Cancel“ v menu je
+      neuloží. Varování (bezpečný režim, BT na pozadí, chybějící úložiště) se chovají jako dřív, i zavření
+      dialogu mimo tlačítka nechá přepínač, jak ho uživatel přepnul.
+      Změny chování (vědomé): seznam „Startup activity“ zase obsahuje obrazovky jednotlivých záložek
+      (od převodu do Kotlinu tam byly jen 4 záložky – reflexe `getField("ACTIVITIES_…")` na companion
+      `val` nic nenašla); dialogy jsou Material 3 `AlertDialog` a přežijí rotaci (stav ve ViewModelu),
+      žádost o zapnutí BT se po rotaci neopakuje; staré uložené `displayTheme` jako boolean už obrazovku
+      neshodí; skrytá tlačítka CanSee / Logging (`isPreferenceVisible="false"`) v Compose nejsou.
+      Rozdíly proti XML: řádky se shrnutím jsou o 2 px nižší (Robolectric měří 14sp řádek, viz 4.4),
+      na konci seznamu to dělá ~11 px; přepínač sedí na 1–3 px.
 - [x] **4.7** `SettingsCustomActivity` → Compose.
       Hotovo: `ui/settings/CustomButtonsScreen` + `CustomButtonsViewModel` nad `CustomButtonsStore`
       (`RegistryCustomButtonsStore` mění výběr `ActivityRegistry` přímo, jako dřív; uložení do
