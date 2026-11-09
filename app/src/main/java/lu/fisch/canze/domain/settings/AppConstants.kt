@@ -9,8 +9,6 @@ object AppConstants {
     const val PREFERENCES_FILE: String = "lu.fisch.canze.settings"
     const val DATA_FILE: String = "lu.fisch.canze.data"
 
-    const val STORAGE_IS_AVAILABLE: Boolean = true
-
     // The lower the toast level is set, the fewer messages come through (TOAST_NONE is the highest prio)
     const val TOAST_NONE: Short = 0
     const val TOAST_ELM: Short = 1

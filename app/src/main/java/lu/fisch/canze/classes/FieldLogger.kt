@@ -10,7 +10,6 @@ import java.util.Locale
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.logging.AppLog
-import lu.fisch.canze.domain.settings.AppConstants
 
 /**
  * Created by Chris Mattheis on 03/11/15.
@@ -28,10 +27,6 @@ class FieldLogger private constructor() {
         get() = (logFile != null)
 
     private fun createNewLog(): Boolean {
-        if (!AppConstants.STORAGE_IS_AVAILABLE) {
-            AppLog.w("AllDataActivity.createDump: SDcard not available")
-            return false
-        }
         if (!CanZeApplication.container.isExternalStorageWritable()) {
             AppLog.w("DiagDump: SDcard not writeable")
             return false

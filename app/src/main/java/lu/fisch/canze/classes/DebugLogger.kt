@@ -28,10 +28,6 @@ class DebugLogger private constructor() {
         get() = (logFile != null)
 
     private fun createNewLog(): Boolean {
-        if (!AppConstants.STORAGE_IS_AVAILABLE) {
-            Log.d(AppConstants.TAG, "AllDataActivity.createDump: SDcard not available")
-            return false
-        }
         if (!CanZeApplication.container.isExternalStorageWritable()) {
             Log.d(AppConstants.TAG, "DiagDump: SDcard not writeable")
             return false

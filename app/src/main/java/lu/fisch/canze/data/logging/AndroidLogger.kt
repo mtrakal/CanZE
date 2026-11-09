@@ -14,7 +14,7 @@ import lu.fisch.canze.domain.settings.AppConstants
  */
 class AndroidLogger(
     private val tag: String = AppConstants.TAG,
-    private val fileLogEnabled: () -> Boolean = { AppConstants.STORAGE_IS_AVAILABLE && CanZeApplication.container.appState.debugLogMode },
+    private val fileLogEnabled: () -> Boolean = { CanZeApplication.container.appState.debugLogMode },
     private val fileLog: (String) -> Unit = { DebugLogger.instance.log(it) },
 ) : Logger {
 
