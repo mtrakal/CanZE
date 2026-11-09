@@ -81,7 +81,7 @@ Roboto (text) and Roboto Flex (live values) from Google Fonts. Live values use t
 | card | 20 | cards, Android Auto images |
 | tile | 24 | Home group tiles |
 | hero | 28 | status card, charging hero |
-| full | pill | speed halo, state chips, buttons |
+| full | pill | state chips, buttons, mirror toggle |
 
 Spacing scale (dp): 4, 8, 10, 12, 16, 24. Screen side padding 16, gaps between cards 8 to 10. Touch targets 48 or more: app bar buttons 48x48, tiles 167x104, quick chips 48 high, Android Auto buttons 56 high.
 
@@ -132,14 +132,16 @@ E = colour of the current eco state (section 1.2). Mockup state: ECO, P 9.6 kW, 
 | Element | Position / size (dp) | Content |
 |---|---|---|
 | Back + title | left 8, top 8, 48 high | back arrow, "Driving" |
-| Bluetooth, overflow | right 8, top 8, 48x48 each | connection icon (primary), more |
+| Mirror toggle, Bluetooth, overflow | right 8, top 8, 48x48 each | toggle labelled "Windshield mirror" (flip icon), connection icon (primary), more |
 | Left column | left 20, top 84, width 190, gap 20 | Pedal position (%, 36 sp, bar 10 high, primary); Wheel torque (Nm, bipolar bar around a centre tick); Usable state of charge (%, bar) |
 | Right column | right 20, top 84, width 190, right aligned | Instant consumption (kWh/100km, 36 sp); Trip consumption (kWh/100km, 36 sp); Trip distance (km, 24 sp) and Trip energy (kWh, 24 sp) side by side |
-| Power arc | centre column (416 wide), radius 150, stroke 20, 240 deg sweep open at the bottom | range -60 to 80 kW, filled from the zero tick to the value in E, 14 dp translucent aura, 4 dp outer band showing the four zones; end labels "-60 kW" and "80 kW" |
-| Speed halo | centre column, 300x168 pill, top 80, 2 dp border E, fill E at 18% | tint of the eco state |
-| Speed | centre, top 84, Roboto Flex 132 sp, weight 300 | speed, unit "km/h" 18 sp below |
+| Power ring | centre (416,176), radius 150, stroke 22, 260 deg sweep open at the bottom, round caps | neutral track (outlineVariant); range -60 to 80 kW; segment from the 0 kW tick to the current power filled with E at 38% opacity (consumption clockwise, regen counter-clockwise), solid E dot (radius 10, 3 dp surface outline) at the current value; end labels "-60 kW" and "80 kW" in onSurfaceVariant |
+| Speed | centre, top 84, Roboto Flex 132 sp, weight 300, onSurface (neutral, not tinted) | speed, unit "km/h" 18 sp below |
 | Power line | centre, top 268 | eco chip (30 high, border and text E) + power in kW (36 sp); in REGEN also three chevrons and a horizontal battery icon in E |
 | Destination row | centre, bottom 14, gap 36 | To destination (km, 26 sp); Available at destination (km, 26 sp) |
+
+**Mirror mode** (artboard Driving HUD mirrored): the toggle (56 dp circle, primaryContainer when on, top left, not mirrored) flips the whole HUD content horizontally (scaleX(-1)) for reflection in the windshield; background pure black, content white and #E3E8EA, ring track #2A2F32, fill E at 60%, ring stroke 24, speed 150 sp weight 400. Only speed, power ring, eco chip with kW, Usable SOC (56 sp, 28 from the edge) and Range (56 sp) are shown. Keeps the screen on at maximum brightness while active.
+
 
 Other states (artboard "Driving HUD states"): REGEN P -35.0 kW, 74 km/h; NORMAL 28.4 kW, 110 km/h; HIGH 52.0 kW, 128 km/h. Landscape is locked while this view is open.
 
@@ -149,7 +151,7 @@ Other states (artboard "Driving HUD states"): REGEN P -35.0 kW, 74 km/h; NORMAL 
 |---|---|---|---|
 | 1 | App bar | 56 | "Driving info", Bluetooth, overflow |
 | 2 | Card (radius 20, padding 14) | 346 wide | Pedal position (%, bar 12 high); Wheel torque (Nm, bipolar bar) |
-| 3 | Hero | 346x290 | power arc (radius 128, stroke 16, coloured as in the HUD), speed halo pill 220x136 in E, speed 104 sp with "km/h", eco chip + kW (30 sp) at y 222, Instant consumption kWh/100km at y 262, end labels -60 kW / 80 kW |
+| 3 | Hero | 346x290 | power ring (radius 128, stroke 18, same muted fill, round caps and end dot as the HUD, no pill), speed 104 sp neutral with "km/h", eco chip + kW (30 sp) at y 222, Instant consumption kWh/100km at y 262, end labels -60 kW / 80 kW |
 | 4 | Value grid 2x3 | cells about 169x76, gap 8 | Distance to destination (km); Dist. available at dest. (km); Trip consumption (kWh/100km); Trip distance (km); Trip energy (kWh); Usable state of charge (%) |
 
 ### 3.3 Battery (378x832)
@@ -190,7 +192,7 @@ CanZE is a CHARGING category app, so only templates are allowed (Pane, List, Gri
 
 | Screen | Template | Rows (title / text) | Image (300x300 bitmap) | Actions |
 |---|---|---|---|---|
-| Driving | PaneTemplate | 1. ECO with a coloured CarIcon dot (E) / Smooth driving, smoothed power 9.6 kW; 2. 11.2 kWh/100km / Instant consumption; 3. 72 % . 214 km / Usable state of charge . Available range; 4. 42.6 km . 6.8 kWh / Trip distance . Trip energy . 15.9 kWh/100km; 5. 38 km . 171 km / Distance to destination . Available at destination | gauge: power arc in E with zone band, speed halo in E, 90 km/h, 9.6 kW, pedal bar 38 %, torque bar 210 Nm | Battery, Charging |
+| Driving | PaneTemplate | 1. ECO with a coloured CarIcon dot (E) / Smooth driving, smoothed power 9.6 kW; 2. 11.2 kWh/100km / Instant consumption; 3. 72 % . 214 km / Usable state of charge . Available range; 4. 42.6 km . 6.8 kWh / Trip distance . Trip energy . 15.9 kWh/100km; 5. 38 km . 171 km / Distance to destination . Available at destination | gauge: ring with muted E fill from the 0 kW tick and end dot, 90 km/h neutral, 9.6 kW, pedal bar 38 %, torque bar 210 Nm | Battery, Charging |
 | Battery | TabTemplate (tabs Driving, Battery, Charging) with a PaneTemplate on the Battery tab | 1. 72 % . 76 % / Usable and real state of charge; 2. 91 % / State of health; 3. 3.842 to 3.861 V / Cell voltage range . difference 19 mV; 4. 25.0 °C / Battery modules, mean . 24.0 to 26.0 °C | cell voltage heatmap 12x8 (96 cells) with title, low 3.842, high 3.861, legend | Voltage (selected), Temperature (toggles the image) |
 | Charging | PaneTemplate | 1. 21.6 kW / DC power . 22.0 kW available; 2. 64 % / Usable state of charge . real 68 %; 3. 168 km / Available range; 4. 32 A . 27.5 °C / Charge pilot . mean battery temperature | charging power graph, last 40 minutes, 0 to 30 kW, green | Battery |
 
