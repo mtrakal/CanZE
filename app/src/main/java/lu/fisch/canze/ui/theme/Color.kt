@@ -11,8 +11,8 @@ import androidx.compose.ui.graphics.Color
  * `MaterialTheme.colorScheme`, never `Color(0x…)`: a redesign then only swaps the two palettes
  * below.
  *
- * The values are today's look (`Theme.AppCompat.DayNight` with its default colours,
- * `res/values/colors.xml`, the former widget colours of `lu.fisch.awt.Color`), measured in
+ * The values are today's look (`Theme.AppCompat.DayNight` with its default colours, the former
+ * colour resources and the widget colours of `lu.fisch.awt.Color`), measured in
  * `docs/screenshots/xml`.
  */
 @Immutable
@@ -78,7 +78,7 @@ data class CanzeColors(
     val switchTrackOff: Color,
 )
 
-/** Fixed colours of graphs, bars and value ranges (`res/values/colors.xml`, formerly `lu.fisch.awt.Color`). */
+/** Fixed colours of graphs, bars and value ranges (formerly colour resources and `lu.fisch.awt.Color`). */
 @Immutable
 data class ChartColors(
     val red: Color = Color(0xFFFF0000),
@@ -89,23 +89,23 @@ data class ChartColors(
     val gray: Color = Color(0xFF8A8A8A),
     val grayLight: Color = Color(0xFFCCCCCC),
     val grayDark: Color = Color(0xFF505050),
-    /** `@color/Navy`: aim bar. */
+    /** Navy: aim bar. */
     val navy: Color = Color(0xFF000080),
-    /** `@color/Lime` / `@color/Green`: green bar. */
+    /** Lime / green: green bar. */
     val lime: Color = Color(0xFF00FF00),
     val barGreen: Color = Color(0xFF009900),
-    /** `@color/Red` / `@color/DarkRed`: red bar. */
+    /** Red / dark red: red bar. */
     val barRed: Color = Color(0xFFFF0000),
     val darkRed: Color = Color(0xFF8B0000),
-    /** `@color/DodgerBlue` / `@color/DarkViolet`: acceleration bar. */
+    /** Dodger blue / dark violet: acceleration bar. */
     val dodgerBlue: Color = Color(0xFF1E90FF),
     val darkViolet: Color = Color(0xFF9400D3),
-    /** `@color/transGreen` / `@color/transRed`: delta bar graph. */
+    /** Transparent green / red: delta bar graph (see `WidgetColor`, colour ranges). */
     val deltaGreen: Color = Color(0xFF30FF30),
     val deltaRed: Color = Color(0xFFFF3030),
-    /** `@color/second`: second series. */
+    /** Second series. */
     val second: Color = Color(0xFFE0A000),
-    /** `@color/grey`. */
+    /** Grey. */
     val grey: Color = Color(0xFF808080),
     val renaultRed: Color = Color(0xFFFA2404),
     val renaultBlue: Color = Color(0xFF0BC6D1),
@@ -206,7 +206,7 @@ internal fun CanzeColors.toColorScheme(dark: Boolean): ColorScheme {
 }
 
 /**
- * The fixed colours of the drawn widgets (formerly `lu.fisch.awt.Color`, besides black and white):
+ * The fixed colours of the drawn widgets (formerly `lu.fisch.awt.Color` and colour resources, besides black and white):
  * [ChartColors] are the same in both themes, so they are also used outside a composition (the
  * widgets of the old XML screens).
  */

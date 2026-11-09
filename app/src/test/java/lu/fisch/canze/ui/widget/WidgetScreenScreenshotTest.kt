@@ -8,7 +8,6 @@ import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 import lu.fisch.canze.ui.PHONE
 import lu.fisch.canze.ui.components.ConnectionScaffold
-import lu.fisch.canze.ui.components.colorOf
 import lu.fisch.canze.ui.screenshot
 import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.widgets.WidgetFactory
@@ -35,15 +34,15 @@ class WidgetScreenScreenshotTest {
     private fun CellVoltages() {
         val colors = CanzeTheme.colors
         val drawable = remember {
-            val fg = "?android:attr/colorForeground"
+            val fg = colors.widgetForeground
             val spec = WidgetSpec(
                 widget = "Plotter", text = "Cell Voltages (V)", axisMinY = "3", axisMaxY = "5", majorTicks = "1", minorTicks = "0",
-                foregroundColor = fg, backgroundColor = "?android:attr/colorBackground", titleColor = fg,
+                foregroundColor = fg, backgroundColor = colors.widgetBackground, titleColor = fg,
             )
             val surface = object : DrawSurfaceInterface {
                 override fun repaint() = Unit
             }
-            WidgetFactory.create(spec, surface) { colorOf(it, colors) }?.drawable
+            WidgetFactory.create(spec, surface)?.drawable
         }
         ConnectionScaffold(drawable?.title.orEmpty(), ConnectionState.CONNECTED, onBack = {}, onBluetoothClick = {}) {
             WidgetScreen(drawable, pollFields = false)

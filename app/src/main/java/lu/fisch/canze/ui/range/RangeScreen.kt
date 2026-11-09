@@ -29,6 +29,7 @@ import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
 import lu.fisch.canze.ui.theme.preview.PreviewAll
 import lu.fisch.canze.widgets.WidgetSpec
+import lu.fisch.canze.widgets.toWidgetHex
 
 /** The range screen (was `RangeActivity`). */
 @Composable
@@ -116,16 +117,14 @@ private fun RangePlot(pollFields: Boolean, modifier: Modifier = Modifier) {
             text = stringResource(R.string.graph_DistanceEnergy),
             axisMinY = "0", axisMaxY = "180,64:320,128:320", axisMinYAlt = "0", axisMaxYAlt = "30",
             majorTicks = "20", minorTicks = "10",
-            colorRanges = "[{'sid':'$AVAILABLE_ENERGY','color':'$FOREGROUND','from':-40,'to':100}]",
+            colorRanges = "[{'sid':'$AVAILABLE_ENERGY','color':'${CanzeTheme.colors.widgetForeground.toWidgetHex()}','from':-40,'to':100}]",
             options = "{'$AVAILABLE_ENERGY':'alt,dot'}",
             intervals = sids.joinToString(",", "{", "}") { "'$it':$INTERVAL_PLOT" },
-            backgroundColor = "?android:attr/colorBackground", foregroundColor = FOREGROUND,
+            backgroundColor = CanzeTheme.colors.widgetBackground, foregroundColor = CanzeTheme.colors.widgetForeground,
         ),
         modifier,
     )
 }
-
-private const val FOREGROUND = "?android:attr/colorForeground"
 
 private const val PREVIEW_PROGRESS = 60
 

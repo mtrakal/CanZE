@@ -30,6 +30,7 @@ import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
 import lu.fisch.canze.ui.theme.preview.PreviewAll
 import lu.fisch.canze.widgets.WidgetSpec
+import lu.fisch.canze.widgets.toWidgetHex
 
 /** The climate screen (was `ClimaTechActivity`). */
 @Composable
@@ -121,7 +122,7 @@ private fun compressorPlotSpec(pollFields: Boolean): WidgetSpec {
             "{'sid':'$power','color':'#FF0000','from':3000,'to':4500},{'sid':'$power','color':'#cc00ff','from':4500,'to':6000}," +
             "{'sid':'$state','color':'#008a1d','from':1,'to':1},{'sid':'$state','color':'#ffffff','from':2,'to':2}]",
         intervals = "{}", options = "{'$power':'gradient','$state':'colorline[6800],dot'}",
-        backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
+        backgroundColor = CanzeTheme.colors.widgetBackground, foregroundColor = CanzeTheme.colors.widgetForeground,
     )
 }
 
@@ -135,14 +136,12 @@ private fun temperaturePlotSpec(pollFields: Boolean): WidgetSpec {
         widget = "Timeplot", fieldSID = if (pollFields) "$external,$internal,$setpoint,$battery" else null,
         text = stringResource(R.string.graph_Climatech),
         axisMinY = "-10", axisMaxY = "40", majorTicks = "10", minorTicks = "2",
-        colorRanges = "[{'sid':'$battery','color':'#808080','from':-100,'to':100},{'sid':'$internal','color':'$FOREGROUND','from':-40,'to':100}]",
+        colorRanges = "[{'sid':'$battery','color':'#808080','from':-100,'to':100}," +
+            "{'sid':'$internal','color':'${CanzeTheme.colors.widgetForeground.toWidgetHex()}','from':-40,'to':100}]",
         intervals = "{'$external':10000,'$internal':10000,'$setpoint':2000,'$battery':10000}",
-        backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
+        backgroundColor = CanzeTheme.colors.widgetBackground, foregroundColor = CanzeTheme.colors.widgetForeground,
     )
 }
-
-private const val FOREGROUND = "?android:attr/colorForeground"
-private const val BACKGROUND = "?android:attr/colorBackground"
 
 @PreviewAll
 @Composable

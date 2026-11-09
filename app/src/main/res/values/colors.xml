@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- read by name at runtime (WidgetColor, colorRanges in ConsumptionLayout), lint cannot see that -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:keep="@color/transGreen,@color/transRed">
-    <color name="transGreen">#ff30ff30</color>
-    <color name="transRed">#ffff3030</color>
-</resources>

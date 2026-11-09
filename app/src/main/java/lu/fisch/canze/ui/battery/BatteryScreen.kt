@@ -32,6 +32,7 @@ import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
 import lu.fisch.canze.ui.theme.preview.PreviewAll
 import lu.fisch.canze.widgets.WidgetSpec
+import lu.fisch.canze.widgets.toWidgetHex
 
 /**
  * The battery screen (was `BatteryActivity`): ViewModel, effects, scaffold. The template for every
@@ -129,7 +130,9 @@ private fun HealthAndChargeRow(pollFields: Boolean, modifier: Modifier = Modifie
             WidgetSpec(
                 widget = "Label", fieldSID = fields(soh, pollFields), text = stringResource(R.string.graph_SOH),
                 axisMinY = "0", axisMaxY = "0", majorTicks = "0", minorTicks = "0",
-                foregroundColor = FOREGROUND, backgroundColor = BACKGROUND, titleColor = FOREGROUND,
+                foregroundColor = CanzeTheme.colors.widgetForeground,
+                backgroundColor = CanzeTheme.colors.widgetBackground,
+                titleColor = CanzeTheme.colors.widgetForeground,
                 intervals = intervals(soh, INTERVAL_SLOW),
             ),
             Modifier
@@ -140,8 +143,8 @@ private fun HealthAndChargeRow(pollFields: Boolean, modifier: Modifier = Modifie
             WidgetSpec(
                 widget = "Timeplot", fieldSID = fields(soc, pollFields), text = stringResource(R.string.graph_RealIndicatedSoc),
                 axisMinY = "0", axisMaxY = "120", majorTicks = "10", minorTicks = "5",
-                foregroundColor = FOREGROUND, backgroundColor = BACKGROUND,
-                colorRanges = "[{'sid':'${ObserveBatteryUseCase.USER_SOC}','color':'$FOREGROUND','from':-40,'to':100}]",
+                foregroundColor = CanzeTheme.colors.widgetForeground, backgroundColor = CanzeTheme.colors.widgetBackground,
+                colorRanges = "[{'sid':'${ObserveBatteryUseCase.USER_SOC}','color':'${CanzeTheme.colors.widgetForeground.toWidgetHex()}','from':-40,'to':100}]",
                 intervals = intervals(soc, INTERVAL_SOC),
             ),
             Modifier
@@ -162,7 +165,9 @@ private fun CellsAndTemperaturesRow(cells: List<String>, pollFields: Boolean, mo
             WidgetSpec(
                 widget = "Plotter", fieldSID = fields(cells, pollFields), text = stringResource(R.string.graph_CellVoltages),
                 axisMinY = "3", axisMaxY = "5", majorTicks = "1", minorTicks = "0",
-                foregroundColor = FOREGROUND, backgroundColor = BACKGROUND, titleColor = FOREGROUND,
+                foregroundColor = CanzeTheme.colors.widgetForeground,
+                backgroundColor = CanzeTheme.colors.widgetBackground,
+                titleColor = CanzeTheme.colors.widgetForeground,
                 intervals = intervals(cells, INTERVAL_SLOW),
             ),
             Modifier
@@ -174,7 +179,9 @@ private fun CellsAndTemperaturesRow(cells: List<String>, pollFields: Boolean, mo
             WidgetSpec(
                 widget = "Plotter", fieldSID = fields(temperatures, pollFields), text = stringResource(R.string.graph_ModuleTemperatures),
                 axisMinY = "0", axisMaxY = "50", majorTicks = "10", minorTicks = "5", showValue = false,
-                foregroundColor = FOREGROUND, backgroundColor = BACKGROUND, titleColor = FOREGROUND,
+                foregroundColor = CanzeTheme.colors.widgetForeground,
+                backgroundColor = CanzeTheme.colors.widgetBackground,
+                titleColor = CanzeTheme.colors.widgetForeground,
                 intervals = intervals(temperatures, INTERVAL_SLOW),
             ),
             Modifier
@@ -187,9 +194,6 @@ private fun CellsAndTemperaturesRow(cells: List<String>, pollFields: Boolean, mo
 
 /** The `custom:fieldSID` of a widget; null draws it without polling (screenshot tests). */
 private fun fields(sids: List<String>, pollFields: Boolean) = if (pollFields) sids.joinToString(",") else null
-
-private const val FOREGROUND = "?android:attr/colorForeground"
-private const val BACKGROUND = "?android:attr/colorBackground"
 
 /** The `custom:intervals` JSON of a widget: every field at [ms]. */
 private fun intervals(sids: List<String>, ms: Int) = sids.joinToString(",", "{", "}") { "'$it':$ms" }

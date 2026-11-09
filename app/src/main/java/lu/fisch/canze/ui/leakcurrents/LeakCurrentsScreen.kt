@@ -89,7 +89,7 @@ private fun LeakCurrentPlot(plot: LeakPlot, pollFields: Boolean, modifier: Modif
         WidgetSpec(
             widget = "Timeplot", fieldSID = if (pollFields) plot.sid else null, text = stringResource(plot.title),
             axisMinY = "0", axisMaxY = plot.max, majorTicks = plot.major, minorTicks = plot.minor,
-            backgroundColor = "?android:attr/colorBackground", foregroundColor = "?android:attr/colorForeground",
+            backgroundColor = CanzeTheme.colors.widgetBackground, foregroundColor = CanzeTheme.colors.widgetForeground,
         ),
         modifier,
     )

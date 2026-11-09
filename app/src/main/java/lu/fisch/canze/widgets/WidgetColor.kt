@@ -1,35 +1,26 @@
 package lu.fisch.canze.widgets
 
-import android.util.TypedValue
 import androidx.compose.ui.graphics.Color
-import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.classes.AppStrings
-import lu.fisch.canze.classes.Crashlytics
+import androidx.compose.ui.graphics.toArgb
 
-/** The colours of the widget attributes and colour ranges (formerly `lu.fisch.awt.Color.decode`). */
+/**
+ * The colours of the widget attributes and colour ranges (formerly `lu.fisch.awt.Color.decode`).
+ * Colours are never looked up by name: specs take [Color]s, colour ranges take the hex text of
+ * [toWidgetHex].
+ */
 object WidgetColor {
     /** An undecodable colour. */
     val INVALID = Color(red = 0xFF, green = 0x00, blue = 0xFF)
 
     /**
-     * `#rrggbb`, `#aarrggbb`, `0x…` and decimal values, `@color/name` resources and `?android:attr/name`
-     * theme attributes (of the topmost activity). A value below 0x1000000 is opaque.
+     * `#rrggbb`, `#aarrggbb`, `0x…` and decimal values, as `Long.decode` reads them. A value below
+     * 0x1000000 is opaque. Anything else, `@color/name` and `?android:attr/name` included, is
+     * [INVALID]: those were resource and theme lookups by name, which are gone.
      */
     fun decode(value: String): Color = try {
-        when {
-            value.startsWith("@") -> resourceColor(value)?.let(::fromLong) ?: INVALID
-            value.startsWith("?") -> themeColor(value.substring(value.lastIndexOf('/') + 1))?.let(::fromLong) ?: INVALID
-            else -> fromLong(java.lang.Long.decode(value))
-        }
+        fromLong(java.lang.Long.decode(value))
     } catch (_: NumberFormatException) {
         INVALID
-    }
-
-    /** The value of a `@color/…` resource: its id in colors.xml, its value as a string. */
-    private fun resourceColor(name: String): Long? {
-        val context = CanZeApplication.container.appContext ?: return null
-        val id = context.resources.getIdentifier(name, "color", context.packageName)
-        return java.lang.Long.decode(AppStrings.getStringSingle(id))
     }
 
     /** A decoded number as colour: without an alpha byte it is opaque. */
@@ -37,22 +28,6 @@ object WidgetColor {
         Color(red = value.byte(RED_SHIFT), green = value.byte(GREEN_SHIFT), blue = value.byte(0))
     } else {
         Color(red = value.byte(RED_SHIFT), green = value.byte(GREEN_SHIFT), blue = value.byte(0), alpha = value.byte(ALPHA_SHIFT))
-    }
-
-    /** The value of a theme attribute (dynamic: the theme of the topmost activity), null without a theme. */
-    private fun themeColor(attribute: String): Long? {
-        val theme = CanZeApplication.container.activeTheme?.localTheme ?: return null
-        val value = TypedValue()
-        theme.resolveAttribute(attributeId(attribute), value, true)
-        return value.data.toLong()
-    }
-
-    /** The id of an `android.R.attr`, by reflection. */
-    private fun attributeId(name: String): Int = try {
-        android.R.attr::class.java.getDeclaredField(name).getInt(null)
-    } catch (e: ReflectiveOperationException) {
-        Crashlytics.logException(e)
-        -1
     }
 
     private fun Long.byte(shift: Int): Int = ((this shr shift) and BYTE_MASK).toInt()
@@ -63,3 +38,9 @@ object WidgetColor {
     private const val RED_SHIFT = 16
     private const val GREEN_SHIFT = 8
 }
+
+/** The `#aarrggbb` text [WidgetColor.decode] reads back as this colour (for colour ranges of a spec). */
+fun Color.toWidgetHex(): String = "#" + toArgb().toUInt().toString(HEX_RADIX).padStart(ARGB_HEX_DIGITS, '0')
+
+private const val HEX_RADIX = 16
+private const val ARGB_HEX_DIGITS = 8

@@ -3,7 +3,10 @@ package lu.fisch.canze.ui.consumption
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import lu.fisch.canze.R
+import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.WidgetPalette
 import lu.fisch.canze.widgets.WidgetSpec
+import lu.fisch.canze.widgets.toWidgetHex
 
 /**
  * Which of the three layouts `ConsumptionActivity` inflated: `activity_consumption`,
@@ -31,15 +34,13 @@ enum class ConsumptionLayout {
     }
 }
 
-private const val FOREGROUND = "?android:attr/colorForeground"
-private const val BACKGROUND = "?android:attr/colorBackground"
 private const val POWER = "800.6109.24"
 private const val SOC = "42e.0"
 private const val POWER_DELTA = "800.6108.24"
 private const val SPEED = "5d7.0"
 private const val CONSUMPTION = "800.6104.24"
 private const val USAGE = "800.6100.24"
-private const val RANGE_DELTA = "800.6107.24"
+internal const val RANGE_DELTA = "800.6107.24"
 private const val RANGE = "654.42"
 
 /** `custom:intervals` of the plots (ms). */
@@ -71,7 +72,7 @@ internal fun powerPlotSpec(layout: ConsumptionLayout, pollFields: Boolean): Widg
         colorRanges = "[$POWER_RANGES,{'sid':'$POWER_DELTA','color':'#ffff00','from':-30,'to':0}," +
             "{'sid':'$POWER_DELTA','color':'#ff0000','from':0,'to':70}]",
         intervals = "{'$POWER_DELTA':$INTERVAL_POWER_DELTA}", options = "{'$POWER':'gradient','$POWER_DELTA':'alt'}",
-        backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
+        backgroundColor = CanzeTheme.colors.widgetBackground, foregroundColor = CanzeTheme.colors.widgetForeground,
     )
 
     else -> WidgetSpec(
@@ -82,10 +83,10 @@ internal fun powerPlotSpec(layout: ConsumptionLayout, pollFields: Boolean): Widg
         colorRanges = if (layout == ConsumptionLayout.MILES) {
             "[$POWER_RANGES]"
         } else {
-            "[$POWER_RANGES,{'sid':'$SOC','color':'$FOREGROUND','from':0, 'to':100}]"
+            "[$POWER_RANGES,{'sid':'$SOC','color':'${CanzeTheme.colors.widgetForeground.toWidgetHex()}','from':0, 'to':100}]"
         },
         intervals = "{'$SOC':$INTERVAL_SLOW}", options = "{'$POWER':'gradient','$SOC':'alt,dot'}",
-        backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
+        backgroundColor = CanzeTheme.colors.widgetBackground, foregroundColor = CanzeTheme.colors.widgetForeground,
     )
 }
 
@@ -97,12 +98,17 @@ internal fun speedPlotSpec(layout: ConsumptionLayout, pollFields: Boolean): Widg
     axisMinYAlt = "0", axisMaxYAlt = if (layout == ConsumptionLayout.MILES) "64" else "40",
     majorTicks = "20", minorTicks = "10",
     colorRanges = when (layout) {
-        ConsumptionLayout.STANDARD -> "[$SPEED_RANGES,{'sid':'$CONSUMPTION','color':'$FOREGROUND','from':0,'to':40}]"
+        ConsumptionLayout.STANDARD -> "[$SPEED_RANGES,{'sid':'$CONSUMPTION','color':'${CanzeTheme.colors.widgetForeground.toWidgetHex()}','from':0,'to':40}]"
         else -> "[$USAGE_RANGES,$SPEED_RANGES]"
     },
     intervals = "{}", options = "{'$SPEED':'gradient','$CONSUMPTION':'alt'}",
-    backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
+    backgroundColor = CanzeTheme.colors.widgetBackground, foregroundColor = CanzeTheme.colors.widgetForeground,
 )
+
+/** The delta colour ranges of the range plot (without brackets): transparent green below 0, red above. */
+internal fun deltaColorRanges(): String =
+    "{'sid':'$RANGE_DELTA','color':'${WidgetPalette.deltaGreen.toWidgetHex()}','from':-12,'to':0}," +
+        "{'sid':'$RANGE_DELTA','color':'${WidgetPalette.deltaRed.toWidgetHex()}','from':0,'to':12}"
 
 /** The lower plot (not in the dash layout): range delta and range, the other way round in miles. */
 @Composable
@@ -112,16 +118,14 @@ internal fun rangePlotSpec(layout: ConsumptionLayout, pollFields: Boolean): Widg
         axisMinY = "0", axisMaxY = "120,64:200,128:200", axisMinYAlt = "-8", axisMaxYAlt = "8", majorTicks = "30", minorTicks = "10",
         colorRanges = "[{'sid':'$RANGE_DELTA','color':'#8000ff00','from':-12,'to':0},{'sid':'$RANGE_DELTA','color':'#80ff0000','from':0,'to':12}]",
         intervals = "{'$RANGE':$INTERVAL_SLOW,'$RANGE_DELTA':$INTERVAL_SLOW}", options = "{'$RANGE':'dot','$RANGE_DELTA':'alt,gradient'}",
-        backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
+        backgroundColor = CanzeTheme.colors.widgetBackground, foregroundColor = CanzeTheme.colors.widgetForeground,
     )
 } else {
     WidgetSpec(
         widget = "Timeplot", fieldSID = fields(pollFields, RANGE_DELTA, RANGE), text = stringResource(R.string.graph_DeltaRange),
         axisMinY = "-12", axisMaxY = "12", axisMinYAlt = "0", axisMaxYAlt = "180,64:320,128:320", majorTicks = "6", minorTicks = "2",
-        colorRanges = "[{'sid':'$RANGE_DELTA','color':'@color/transGreen','from':-12,'to':0}," +
-            "{'sid':'$RANGE_DELTA','color':'@color/transRed','from':0,'to':12}," +
-            "{'sid':'$RANGE','color':'$FOREGROUND','from':0,'to':1000}]",
+        colorRanges = "[${deltaColorRanges()},{'sid':'$RANGE','color':'${CanzeTheme.colors.widgetForeground.toWidgetHex()}','from':0,'to':1000}]",
         intervals = "{'$RANGE_DELTA':$INTERVAL_SLOW,'$RANGE':$INTERVAL_SLOW}", options = "{'$RANGE_DELTA':'gradient','$RANGE':'alt,dot'}",
-        backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
+        backgroundColor = CanzeTheme.colors.widgetBackground, foregroundColor = CanzeTheme.colors.widgetForeground,
     )
 }

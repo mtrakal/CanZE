@@ -27,6 +27,7 @@ import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
 import lu.fisch.canze.ui.theme.preview.PreviewAll
 import lu.fisch.canze.widgets.WidgetSpec
+import lu.fisch.canze.widgets.toWidgetHex
 
 /** The charging graphs (was `ChargingGraphActivity`). */
 @Composable
@@ -96,9 +97,9 @@ private fun PilotPowerPlot(pollFields: Boolean, modifier: Modifier = Modifier) {
         WidgetSpec(
             widget = "Timeplot", fieldSID = fields(sids, pollFields), text = stringResource(R.string.graph_PilotPower),
             axisMinY = "0", axisMaxY = "64", axisMinYAlt = "0", axisMaxYAlt = "40", majorTicks = "16", minorTicks = "4",
-            colorRanges = "[{'sid':'$CHARGING_POWER','color':'$FOREGROUND','from':-40,'to':100}]",
+            colorRanges = "[{'sid':'$CHARGING_POWER','color':'${CanzeTheme.colors.widgetForeground.toWidgetHex()}','from':-40,'to':100}]",
             timeScale = TIME_SCALE, intervals = intervals(sids, INTERVAL), options = "{'$CHARGING_POWER':'alt'}",
-            backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
+            backgroundColor = CanzeTheme.colors.widgetBackground, foregroundColor = CanzeTheme.colors.widgetForeground,
         ),
         modifier,
     )
@@ -113,9 +114,9 @@ private fun ChargingPowerPlot(pollFields: Boolean, modifier: Modifier = Modifier
             widget = "Timeplot", fieldSID = fields(sids, pollFields), text = stringResource(R.string.graph_MaxRealChPwr),
             axisMinY = "0", axisMaxY = "40,16:50,64:40,128:40", axisMinYAlt = "0", axisMaxYAlt = "40,16:50,64:40,128:40",
             majorTicks = "10", minorTicks = "5",
-            colorRanges = "[{'sid':'$DC_CHARGING_POWER','color':'$FOREGROUND','from':-40,'to':100}]",
+            colorRanges = "[{'sid':'$DC_CHARGING_POWER','color':'${CanzeTheme.colors.widgetForeground.toWidgetHex()}','from':-40,'to':100}]",
             timeScale = TIME_SCALE, intervals = intervals(sids, INTERVAL),
-            backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
+            backgroundColor = CanzeTheme.colors.widgetBackground, foregroundColor = CanzeTheme.colors.widgetForeground,
         ),
         modifier,
     )
@@ -133,11 +134,11 @@ private fun EnergyPlot(pollFields: Boolean, modifier: Modifier = Modifier) {
             colorRanges = "[{'sid':'$AVAILABLE_ENERGY','color':'#3ee9ff','from':0,'to':8}," +
                 "{'sid':'$AVAILABLE_ENERGY','color':'#008a1d','from':8,'to':17}," +
                 "{'sid':'$AVAILABLE_ENERGY','color':'#ffaa17','from':17,'to':25}," +
-                "{'sid':'$BATTERY_TEMPERATURE','color':'$FOREGROUND','from':-40,'to':100}]",
+                "{'sid':'$BATTERY_TEMPERATURE','color':'${CanzeTheme.colors.widgetForeground.toWidgetHex()}','from':-40,'to':100}]",
             options = "{'$AVAILABLE_ENERGY':'gradient','$BATTERY_TEMPERATURE':'alt'}",
             // the temperature has no interval: the widget polls it at the frame rate
             timeScale = TIME_SCALE, intervals = intervals(listOf(AVAILABLE_ENERGY), INTERVAL),
-            backgroundColor = BACKGROUND, foregroundColor = FOREGROUND,
+            backgroundColor = CanzeTheme.colors.widgetBackground, foregroundColor = CanzeTheme.colors.widgetForeground,
         ),
         modifier,
     )
@@ -145,9 +146,6 @@ private fun EnergyPlot(pollFields: Boolean, modifier: Modifier = Modifier) {
 
 /** The `custom:fieldSID` of a widget; null draws it without polling (screenshot tests). */
 private fun fields(sids: List<String>, pollFields: Boolean) = if (pollFields) sids.joinToString(",") else null
-
-private const val FOREGROUND = "?android:attr/colorForeground"
-private const val BACKGROUND = "?android:attr/colorBackground"
 
 /** `custom:timeScale` of the graphs. */
 private const val TIME_SCALE = 4

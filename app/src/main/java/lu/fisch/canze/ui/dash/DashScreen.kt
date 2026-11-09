@@ -89,14 +89,13 @@ private fun Tacho(tacho: DashTacho, pollFields: Boolean, modifier: Modifier = Mo
         WidgetSpec(
             widget = "Tacho", fieldSID = if (pollFields) tacho.sid else null, text = tacho.text,
             axisMinY = tacho.min, axisMaxY = tacho.max, majorTicks = tacho.major, minorTicks = tacho.minor,
-            backgroundColor = BACKGROUND, foregroundColor = FOREGROUND, intermediateColor = FOREGROUND,
+            backgroundColor = CanzeTheme.colors.widgetBackground,
+            foregroundColor = CanzeTheme.colors.widgetForeground,
+            intermediateColor = CanzeTheme.colors.widgetForeground,
         ),
         modifier.padding(CanzeTheme.spacing.small),
     )
 }
-
-private const val FOREGROUND = "?android:attr/colorForeground"
-private const val BACKGROUND = "?android:attr/colorBackground"
 
 @PreviewAll
 @Composable

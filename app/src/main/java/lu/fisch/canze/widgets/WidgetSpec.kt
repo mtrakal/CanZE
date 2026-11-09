@@ -18,7 +18,7 @@ import lu.fisch.canze.interfaces.DrawSurfaceInterface
 /**
  * The attributes of a widget (formerly the `custom:*` attributes of `WidgetView`), so a widget
  * can be built from code (Compose screens). Values are kept as the former XML strings: axis values
- * may hold per-car alternatives (`"0,16:20"`), colours theme references.
+ * may hold per-car alternatives (`"0,16:20"`); colours are typed [Color]s, colour ranges hold hex text.
  */
 data class WidgetSpec(
     /** Tacho, Kompass, Bar, BatteryBar, Plotter, Label, Timeplot or BarGraph. */
@@ -37,10 +37,10 @@ data class WidgetSpec(
     val colorRanges: String? = null,
     val intervals: String? = null,
     val options: String? = null,
-    val foregroundColor: String? = null,
-    val backgroundColor: String? = null,
-    val intermediateColor: String? = null,
-    val titleColor: String? = null,
+    val foregroundColor: Color? = null,
+    val backgroundColor: Color? = null,
+    val intermediateColor: Color? = null,
+    val titleColor: Color? = null,
     val timeScale: Int = 1,
 )
 
@@ -54,7 +54,7 @@ object WidgetFactory {
     /** The registered field SIDs of a built widget, to unregister them later. */
     class Built(val drawable: Drawable, val fieldSid: String?)
 
-    fun create(spec: WidgetSpec, surface: DrawSurfaceInterface, decodeColor: (String) -> Color = WidgetColor::decode): Built? {
+    fun create(spec: WidgetSpec, surface: DrawSurfaceInterface): Built? {
         val d: Drawable
         try {
             d = Class.forName("lu.fisch.canze.widgets." + spec.widget).getConstructor().newInstance() as Drawable
@@ -76,10 +76,10 @@ object WidgetFactory {
             d.isInverted = spec.isInverted
             val colorRangesJson = spec.colorRanges
             if (colorRangesJson != null && colorRangesJson.isNotBlank()) d.colorRanges = ColorRanges(colorRangesJson.replace("'", "\""))
-            spec.foregroundColor?.takeIf { it.isNotEmpty() }?.let { d.foreground = decodeColor(it) }
-            spec.backgroundColor?.takeIf { it.isNotEmpty() }?.let { d.background = decodeColor(it) }
-            spec.intermediateColor?.takeIf { it.isNotEmpty() }?.let { d.intermediate = decodeColor(it) }
-            spec.titleColor?.takeIf { it.isNotEmpty() }?.let { d.titleColor = decodeColor(it) }
+            spec.foregroundColor?.let { d.foreground = it }
+            spec.backgroundColor?.let { d.background = it }
+            spec.intermediateColor?.let { d.intermediate = it }
+            spec.titleColor?.let { d.titleColor = it }
             val intervalJson = spec.intervals
             if (intervalJson != null && intervalJson.isNotBlank()) d.intervals = Intervals(intervalJson.replace("'", "\""))
             val optionsJson = spec.options

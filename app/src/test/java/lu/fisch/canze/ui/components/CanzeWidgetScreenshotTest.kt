@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.ui.PHONE
 import lu.fisch.canze.ui.screenshot
+import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.widgets.WidgetSpec
 import org.junit.Rule
 import org.junit.Test
@@ -33,9 +34,6 @@ class CanzeWidgetScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val fg = "?android:attr/colorForeground"
-    private val bg = "?android:attr/colorBackground"
-
     @Composable
     private fun Widgets() = ConnectionScaffold("Battery", ConnectionState.CONNECTED, {}, {}) {
         Column(Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -43,7 +41,9 @@ class CanzeWidgetScreenshotTest {
                 CanzeWidget(
                     WidgetSpec(
                         "Label", text = "State of health (%)", axisMinY = "0", axisMaxY = "0", majorTicks = "0", minorTicks = "0",
-                        foregroundColor = fg, backgroundColor = bg, titleColor = fg,
+                        foregroundColor = CanzeTheme.colors.widgetForeground,
+                        backgroundColor = CanzeTheme.colors.widgetBackground,
+                        titleColor = CanzeTheme.colors.widgetForeground,
                     ),
                     Modifier.weight(1f).fillMaxSize(),
                 )
@@ -55,8 +55,8 @@ class CanzeWidgetScreenshotTest {
                         axisMaxY = "120",
                         majorTicks = "10",
                         minorTicks = "5",
-                        foregroundColor = fg,
-                        backgroundColor = bg,
+                        foregroundColor = CanzeTheme.colors.widgetForeground,
+                        backgroundColor = CanzeTheme.colors.widgetBackground,
                     ),
                     Modifier.weight(1f).fillMaxSize(),
                 )
@@ -65,14 +65,20 @@ class CanzeWidgetScreenshotTest {
                 CanzeWidget(
                     WidgetSpec(
                         "Plotter", text = "Cell Voltages (V)", axisMinY = "3", axisMaxY = "5", majorTicks = "1", minorTicks = "0",
-                        foregroundColor = fg, backgroundColor = bg, titleColor = fg,
+                        foregroundColor = CanzeTheme.colors.widgetForeground,
+                        backgroundColor = CanzeTheme.colors.widgetBackground,
+                        titleColor = CanzeTheme.colors.widgetForeground,
                     ),
                     Modifier.weight(1f).fillMaxSize(),
                 )
                 CanzeWidget(
                     WidgetSpec(
                         "Plotter", text = "Battery modules temperatures (°C)", axisMinY = "0", axisMaxY = "50", majorTicks = "10",
-                        minorTicks = "5", showValue = false, foregroundColor = fg, backgroundColor = bg, titleColor = fg,
+                        minorTicks = "5",
+                        showValue = false,
+                        foregroundColor = CanzeTheme.colors.widgetForeground,
+                        backgroundColor = CanzeTheme.colors.widgetBackground,
+                        titleColor = CanzeTheme.colors.widgetForeground,
                     ),
                     Modifier.weight(1f).fillMaxSize(),
                 )

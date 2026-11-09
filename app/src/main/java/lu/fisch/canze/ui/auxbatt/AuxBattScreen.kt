@@ -95,7 +95,7 @@ private fun VoltagePlot(pollFields: Boolean, modifier: Modifier = Modifier) {
                 ).joinToString(",", "[", "]"),
             options = "{'$VOLTAGE':'gradient','$VEHICLE_STATE':'colorline[14.8],dot'}",
             timeScale = TIME_SCALE,
-            backgroundColor = "?android:attr/colorBackground", foregroundColor = "?android:attr/colorForeground",
+            backgroundColor = CanzeTheme.colors.widgetBackground, foregroundColor = CanzeTheme.colors.widgetForeground,
         ),
         modifier,
     )

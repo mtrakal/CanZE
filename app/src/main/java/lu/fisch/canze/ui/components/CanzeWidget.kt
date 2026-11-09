@@ -35,13 +35,11 @@ import lu.fisch.canze.ui.ComposeMainActivity
 import lu.fisch.canze.ui.components.widgets.WidgetDrawEnv
 import lu.fisch.canze.ui.components.widgets.drawWidget
 import lu.fisch.canze.ui.navigation.Screen
-import lu.fisch.canze.ui.theme.CanzeColors
 import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
 import lu.fisch.canze.ui.theme.preview.PreviewAll
 import lu.fisch.canze.widgets.Drawable
 import lu.fisch.canze.widgets.SelectedWidget
-import lu.fisch.canze.widgets.WidgetColor
 import lu.fisch.canze.widgets.WidgetFactory
 import lu.fisch.canze.widgets.WidgetHost
 import lu.fisch.canze.widgets.WidgetSpec
@@ -62,7 +60,6 @@ val LocalWidgetOpener = staticCompositionLocalOf<((Drawable) -> Unit)?> { null }
  * Its fields are also kept polled through [obd] while it is shown: the repository counts who polls
  * a field, so a screen or the full-screen widget leaving cannot stop a field this widget needs.
  *
- * Theme colour references of the spec are resolved from [CanzeTheme] tokens.
  */
 @Composable
 fun CanzeWidget(
@@ -71,7 +68,6 @@ fun CanzeWidget(
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     obd: () -> ObdRepository = { CanZeApplication.container.obdRepository },
 ) {
-    val colors = CanzeTheme.colors
     val context = LocalContext.current
     val openWidget = LocalWidgetOpener.current
     var frame by remember { mutableIntStateOf(0) }
@@ -82,7 +78,7 @@ fun CanzeWidget(
                 frame++
             }
         }
-        WidgetFactory.create(spec, surface) { colorOf(it, colors) }
+        WidgetFactory.create(spec, surface)
     } ?: return
 
     DisposableEffect(built) {
@@ -156,13 +152,6 @@ internal suspend fun keepPolled(drawable: Drawable, obd: () -> ObdRepository) {
 /** `Intervals.getInterval` of a field without an interval. */
 private const val NO_INTERVAL = -1
 
-/** A colour of a widget attribute: theme references from the tokens, everything else as before. */
-internal fun colorOf(value: String, colors: CanzeColors): Color = when (value.substringAfterLast('/')) {
-    "colorForeground" -> colors.widgetForeground
-    "colorBackground" -> colors.widgetBackground
-    else -> WidgetColor.decode(value)
-}
-
 @PreviewAll
 @Composable
 private fun CanzeWidgetPreview() = CanzePreview {
@@ -174,8 +163,8 @@ private fun CanzeWidgetPreview() = CanzePreview {
             axisMaxY = "5",
             majorTicks = "1",
             minorTicks = "0",
-            foregroundColor = "?android:attr/colorForeground",
-            backgroundColor = "?android:attr/colorBackground",
+            foregroundColor = CanzeTheme.colors.widgetForeground,
+            backgroundColor = CanzeTheme.colors.widgetBackground,
         ),
         Modifier.fillMaxWidth().height(CanzeTheme.dimens.appBarHeight * PREVIEW_HEIGHT_FACTOR),
     )
