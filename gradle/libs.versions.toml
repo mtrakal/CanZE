@@ -19,10 +19,10 @@ usbSerialForAndroid = "3.9.0"
 kotlin = "2.4.21"
 coreKtx = "1.19.1"
 # already in the build transitively at these versions; declared because the code uses them directly
-coroutines = "1.9.0"
+coroutines = "1.11.0"
 lifecycle = "2.11.0"
 # settings storage (4.6): Preferences DataStore, migrated from the SharedPreferences file
-datastore = "1.2.1"
+datastore = "1.3.0"
 # Compose (phase 4): BOM pins ui / foundation / material3
 composeBom = "2026.09.00"
 activityCompose = "1.13.0"
@@ -37,13 +37,13 @@ composeRules = "0.6.8"
 kover = "0.9.11"
 # tests: Kotest specs + MockK on the JUnit Platform; JUnit 4 tests (Robolectric) run on the vintage engine
 kotest = "6.2.6"
-mockk = "1.14.11"
+mockk = "1.14.12"
 junitJupiter = "6.1.3"
 junit5Android = "2.0.2"
 serialization = "1.12.0"
 # screenshot tests of the Compose screens on the JVM (no device), compared with docs/screenshots/xml
 robolectric = "4.17"
-roborazzi = "1.77.0"
+roborazzi = "1.78.0"
 
 [libraries]
 androidx-app = { group = "androidx.car.app", name = "app", version.ref = "app" }
