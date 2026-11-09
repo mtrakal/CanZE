@@ -31,8 +31,9 @@ android {
     }
     buildTypes {
         release {
-            //  minifyEnabled false
-            //  minifyEnabled true
+            // R8 is opt-in until the release build has been checked on a device:
+            // ./gradlew :app:minifyFdroidReleaseWithR8 -Pcanze.minify=true
+            minifyEnabled project.hasProperty('canze.minify')
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         //debug {
