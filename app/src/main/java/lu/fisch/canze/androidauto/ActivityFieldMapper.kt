@@ -20,7 +20,7 @@
 */
 package lu.fisch.canze.androidauto
 
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.classes.ActivityRegistry
 import lu.fisch.canze.classes.ActivityRegistry.Companion.instance
 import lu.fisch.canze.classes.Sid
@@ -345,9 +345,7 @@ internal object ActivityFieldMapper {
         get() {
             val ids: MutableList<Int?> = ArrayList<Int?>()
             try {
-                if (MainActivity.getInstance() == null ||
-                    MainActivity.getInstance().baseContext == null
-                ) {
+                if (!CanZeApplication.container.mainActivityBound) {
                     return ids
                 }
                 val registry = instance

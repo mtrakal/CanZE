@@ -19,8 +19,8 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.fromHtml
 import androidx.compose.ui.text.style.TextDecoration
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.interfaces.DebugListener
 import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
@@ -78,8 +78,8 @@ fun rememberDebugText(): String {
                 text = text.orEmpty() + msg.orEmpty()
             }
         }
-        MainActivity.getInstance().setDebugListener(listener)
-        onDispose { MainActivity.getInstance().setDebugListener(null) }
+        CanZeApplication.container.debugConsole?.setDebugListener(listener)
+        onDispose { CanZeApplication.container.debugConsole?.setDebugListener(null) }
     }
     return text ?: stringResource(R.string.default_debug)
 }

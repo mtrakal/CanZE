@@ -117,7 +117,7 @@
     <ID>ImplicitDefaultLocale:Utils.kt:Utils.Companion$String.format("%8s", Integer.toBinaryString(b and 0xFF))</ID>
     <ID>LargeClass:ELM327.kt:ELM327 : Device</ID>
     <ID>LargeClass:Fields.kt:Fields</ID>
-    <ID>LargeClass:MainActivity.kt:MainActivity : AppCompatActivityFieldListener</ID>
+    <ID>LargeClass:MainActivity.kt:MainActivity : AppCompatActivityFieldListenerActiveThemeApplicationFieldsRegistrarBluetoothIconHandlerDarkModeHandlerDebugConsoleExternalStorageSettingsReloader</ID>
     <ID>LongMethod:AllDataActivity.kt:AllDataActivity$private fun dogetAllData</ID>
     <ID>LongMethod:BluetoothManager.kt:BluetoothManager$private fun privateConnect</ID>
     <ID>LongMethod:CanZeCarScreen.kt:CanZeCarScreen$private fun buildRowForSid: Row</ID>
@@ -774,7 +774,7 @@
     <ID>TooManyFunctions:Field.kt:Field</ID>
     <ID>TooManyFunctions:Fields.kt:Fields</ID>
     <ID>TooManyFunctions:FirmwareActivity.kt:FirmwareActivity : CanzeActivityFieldListenerDebugListener</ID>
-    <ID>TooManyFunctions:MainActivity.kt:MainActivity : AppCompatActivityFieldListener</ID>
+    <ID>TooManyFunctions:MainActivity.kt:MainActivity : AppCompatActivityFieldListenerActiveThemeApplicationFieldsRegistrarBluetoothIconHandlerDarkModeHandlerDebugConsoleExternalStorageSettingsReloader</ID>
     <ID>TooManyFunctions:SettingsActivity.kt:SettingsActivity$SettingsFragment : PreferenceFragmentCompat</ID>
     <ID>TooManyFunctions:TiresActivity.kt:TiresActivity : CanzeActivityFieldListenerDebugListener</ID>
     <ID>TooManyFunctions:TwingoTestActivity.kt:TwingoTestActivity : CanzeActivityFieldListenerDebugListener</ID>
@@ -928,10 +928,10 @@
     <ID>VariableNaming:DataLogger.kt:DataLogger$private var var_dcVolt: String? = null</ID>
     <ID>VariableNaming:DataLogger.kt:DataLogger$private var var_rangeInBat: String? = null</ID>
     <ID>VariableNaming:DataLogger.kt:DataLogger$private var var_realSpeed: String? = null</ID>
-    <ID>VariableNaming:DataLogger.kt:DataLogger$val file_path = MainActivity.getInstance().externalFolder</ID>
-    <ID>VariableNaming:DebugLogger.kt:DebugLogger$val file_path = MainActivity.getInstance().externalFolder</ID>
+    <ID>VariableNaming:DataLogger.kt:DataLogger$val file_path = CanZeApplication.container.externalFolder()</ID>
+    <ID>VariableNaming:DebugLogger.kt:DebugLogger$val file_path = CanZeApplication.container.externalFolder()</ID>
     <ID>VariableNaming:DtcActivity.kt:DtcActivity$val file_path: String = MainActivity.getInstance().externalFolder</ID>
-    <ID>VariableNaming:FieldLogger.kt:FieldLogger$val file_path = MainActivity.getInstance().externalFolder</ID>
+    <ID>VariableNaming:FieldLogger.kt:FieldLogger$val file_path = CanZeApplication.container.externalFolder()</ID>
     <ID>VariableNaming:Fields.kt:Fields$val Coasting_Torque = privateField!!.getValue() * MainActivity.reduction</ID>
     <ID>VariableNaming:Fields.kt:Fields$val DriverBrakeWheel_Torque_Request = privateField!!.getValue()</ID>
     <ID>VariableNaming:Fields.kt:Fields$val SID_VirtualUsage = "800.6100.24"</ID>

@@ -7,6 +7,7 @@ import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.firmware.FirmwareDump
@@ -43,9 +44,9 @@ class CsvFirmwareDump(private val messages: UserMessages, private val logger: Lo
             !MainActivity.storageIsAvailable -> null.also { logger.d("FirmwareActivity.createDump: SDcard not available") }
 
             // ensure that there is a CanZE Folder in SDcard
-            !MainActivity.getInstance().isExternalStorageWritable -> null.also { logger.d("FirmwareActivity.createDump: SDcard not writeable") }
+            !CanZeApplication.container.isExternalStorageWritable() -> null.also { logger.d("FirmwareActivity.createDump: SDcard not writeable") }
 
-            else -> MainActivity.getInstance().externalFolder
+            else -> CanZeApplication.container.externalFolder()
         } ?: return null
         val dir = File(path)
         val ready = dir.exists() || dir.mkdirs()

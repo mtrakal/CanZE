@@ -56,7 +56,7 @@ class ComposeMainActivity :
         SystemUiCompat.applySafeSystemBars(this)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         // the old widgets resolve theme colours with the theme of the screen on top
-        MainActivity.getInstance().localTheme = theme
+        CanZeApplication.container.activeTheme?.localTheme = theme
         handlesConnection = start.needsConnection
         if (handlesConnection) connection.ensureConnected()
 
@@ -69,7 +69,7 @@ class ComposeMainActivity :
                         back = true
                         finish()
                     },
-                    onBluetoothClick = { MainActivity.getInstance().onBluetoothIconClick() },
+                    onBluetoothClick = { CanZeApplication.container.bluetoothIconHandler?.onBluetoothIconClick() },
                 )
             }
         }
@@ -77,7 +77,7 @@ class ComposeMainActivity :
 
     override fun onResume() {
         super.onResume()
-        MainActivity.getInstance().localTheme = theme
+        CanZeApplication.container.activeTheme?.localTheme = theme
         if (handlesConnection && leftOnItsOwn && !widgetClicked) {
             Thread { connection.connect() }.start()
             leftOnItsOwn = false

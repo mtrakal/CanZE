@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import java.util.Collections
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.settings.SettingKeys
 import lu.fisch.canze.ui.navigation.Screen
 
@@ -16,7 +15,7 @@ class ActivityRegistry private constructor() {
     fun loadSelection() {
         selected.clear()
         // avoid crash on context problem
-        if (MainActivity.getInstance().baseContext == null) return
+        if (!CanZeApplication.container.mainActivityBound) return
 
         val settings = CanZeApplication.container.settingsRepository
         for (i in 0..<BUTTONCOUNT) {

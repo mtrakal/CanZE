@@ -66,7 +66,7 @@ fun SettingsRoute(
             when (effect) {
                 is SettingsEffect.Close -> {
                     // the theme may have changed
-                    if (effect.saved) MainActivity.getInstance().handleDarkMode()
+                    if (effect.saved) CanZeApplication.container.darkModeHandler?.handleDarkMode()
                     close()
                 }
 

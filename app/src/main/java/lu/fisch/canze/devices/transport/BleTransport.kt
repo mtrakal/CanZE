@@ -36,6 +36,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.Volatile
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.devices.transport.BleUart.Characteristic
 import lu.fisch.canze.domain.logging.AppLog
@@ -171,7 +172,7 @@ class BleTransport @JvmOverloads constructor(address: String?, private val logge
             return false
         }
         try {
-            val context = MainActivity.getInstance().applicationContext
+            val context = CanZeApplication.container.appContext ?: return fail("no application context")
             val device = adapter.getRemoteDevice(macAddress)
             adapter.cancelDiscovery()
 

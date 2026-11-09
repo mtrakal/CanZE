@@ -9,6 +9,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Field
@@ -83,11 +84,11 @@ class DataLogger : FieldListener {
         var result = false
 
         // ensure that there is a CanZE Folder in SDcard
-        if (!MainActivity.getInstance().isExternalStorageWritable) {
+        if (!CanZeApplication.container.isExternalStorageWritable()) {
             AppLog.w("DataLogger: SDcard not writeable")
             return false
         }
-        val file_path = MainActivity.getInstance().externalFolder
+        val file_path = CanZeApplication.container.externalFolder()
         val dir = File(file_path)
         if (!dir.exists()) {
             dir.mkdirs()

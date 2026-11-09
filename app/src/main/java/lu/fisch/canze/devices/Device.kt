@@ -22,6 +22,7 @@ package lu.fisch.canze.devices
 
 import java.util.Calendar
 import java.util.Collections
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.actors.Fields
@@ -282,14 +283,14 @@ abstract class Device(
                 } else {
                     // long start = Calendar.getInstance().getTimeInMillis();
                     // logger.d("Device: queryNextFilter: " + field.getSID());
-                    MainActivity.getInstance().dropDebugMessage(field.sID)
+                    CanZeApplication.container.debugConsole?.dropDebugMessage(field.sID)
 
                     // get the data
                     var message = requestNonNullFrame(field.frame)
 
                     // test if we got something
                     if (!message.isError) {
-                        MainActivity.getInstance().appendDebugMessage("ok")
+                        CanZeApplication.container.debugConsole?.appendDebugMessage("ok")
                         // trigger the compete event of the message. It will update all fields linked to it's corresponding frame
                         message.onMessageCompleteEvent()
                         if (field.getInterval() == INTERVAL_ONCE) {
@@ -301,10 +302,10 @@ abstract class Device(
                             return
                         }
                         // one plain retry
-                        MainActivity.getInstance().appendDebugMessage("...")
+                        CanZeApplication.container.debugConsole?.appendDebugMessage("...")
                         message = requestNonNullFrame(field.frame)
                         if (!message.isError) {
-                            MainActivity.getInstance().appendDebugMessage("ok")
+                            CanZeApplication.container.debugConsole?.appendDebugMessage("ok")
                             message.onMessageCompleteEvent()
                             if (field.getInterval() == INTERVAL_ONCE) {
                                 removeActivityField(field)
@@ -314,7 +315,7 @@ abstract class Device(
                                 message.onMessageIncompleteEvent()
                                 return
                             }
-                            MainActivity.getInstance().appendDebugMessage("fail")
+                            CanZeApplication.container.debugConsole?.appendDebugMessage("fail")
                             // failed after single retry. Mark underlying fields as updated to avoid
                             // queue clogging. The frame will have to get back to the end of the queue
                             message.onMessageIncompleteEvent()

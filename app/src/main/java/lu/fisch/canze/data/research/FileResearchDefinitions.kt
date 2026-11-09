@@ -1,6 +1,7 @@
 package lu.fisch.canze.data.research
 
 import java.io.File
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.actors.Frames
@@ -16,10 +17,10 @@ import lu.fisch.canze.domain.research.ResearchLoad
  */
 class FileResearchDefinitions(private val definitionsReloaded: () -> Unit = {}, private val logger: Logger = AppLog) : ResearchDefinitions {
     override fun load(): ResearchLoad {
-        val fileName by lazy { MainActivity.getInstance().externalFolder + RESEARCH_FILE }
+        val fileName by lazy { CanZeApplication.container.externalFolder() + RESEARCH_FILE }
         val problem = when {
             !MainActivity.storageIsAvailable -> "SDcard not available"
-            !MainActivity.getInstance().isExternalStorageWritable -> "SDcard not writeable"
+            !CanZeApplication.container.isExternalStorageWritable() -> "SDcard not writeable"
             !File(fileName).exists() -> "$fileName does not exist"
             else -> null
         }

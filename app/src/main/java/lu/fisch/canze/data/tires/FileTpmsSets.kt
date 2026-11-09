@@ -2,6 +2,7 @@ package lu.fisch.canze.data.tires
 
 import java.io.File
 import java.io.IOException
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
@@ -37,14 +38,14 @@ class FileTpmsSets(private val logger: Logger = AppLog) : TpmsSets {
         }
     }
 
-    private fun fileName(set: String) = MainActivity.getInstance().externalFolder + "_Tires" + set + ".csv"
+    private fun fileName(set: String) = CanZeApplication.container.externalFolder() + "_Tires" + set + ".csv"
 
     /** `ensureFolderThere`: its result was not used. */
     private fun ensureFolder() {
         when {
             !MainActivity.storageIsAvailable -> logger.d("AllDataActivity.createDump: SDcard not available")
-            !MainActivity.getInstance().isExternalStorageWritable -> logger.d("DiagDump: SDcard not writeable")
-            else -> File(MainActivity.getInstance().externalFolder).mkdirs()
+            !CanZeApplication.container.isExternalStorageWritable() -> logger.d("DiagDump: SDcard not writeable")
+            else -> File(CanZeApplication.container.externalFolder()).mkdirs()
         }
     }
 }

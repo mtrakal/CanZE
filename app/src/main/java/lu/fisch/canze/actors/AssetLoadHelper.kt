@@ -4,14 +4,14 @@ import java.io.BufferedReader
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStreamReader
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.classes.Crashlytics
 
 object AssetLoadHelper {
     fun getBufferedReaderFromAsset(asset: String?): BufferedReader? {
         if (asset == null) return null
         try {
-            val myContext = MainActivity.getInstance().applicationContext
+            val myContext = CanZeApplication.container.appContext
             // call getAssets() on the private Context myContext
             if (myContext == null) return null
             val assetmanager = myContext.assets

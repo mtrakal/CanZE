@@ -20,7 +20,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.ui.components.CanzeButton
 import lu.fisch.canze.ui.components.SettingsScaffold
 import lu.fisch.canze.ui.components.ViewText
@@ -50,7 +49,7 @@ fun CustomButtonsRoute(
     // the back gesture saved and re-applied the dark mode setting, the up arrow only saved
     BackHandler {
         viewModel.onIntent(CustomButtonsIntent.Done)
-        MainActivity.getInstance().handleDarkMode()
+        CanZeApplication.container.darkModeHandler?.handleDarkMode()
     }
     SettingsScaffold(
         title = stringResource(Screen.SettingsCustom.title),

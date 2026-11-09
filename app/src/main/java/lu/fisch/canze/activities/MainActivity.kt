@@ -66,7 +66,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
-import java.io.File
 import java.util.Locale
 import java.util.concurrent.ExecutionException
 import kotlinx.coroutines.launch
@@ -100,8 +99,15 @@ import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.news.News
 import lu.fisch.canze.domain.settings.SettingsRepository
+import lu.fisch.canze.interfaces.ActiveTheme
+import lu.fisch.canze.interfaces.ApplicationFieldsRegistrar
+import lu.fisch.canze.interfaces.BluetoothIconHandler
+import lu.fisch.canze.interfaces.DarkModeHandler
+import lu.fisch.canze.interfaces.DebugConsole
 import lu.fisch.canze.interfaces.DebugListener
+import lu.fisch.canze.interfaces.ExternalStorage
 import lu.fisch.canze.interfaces.FieldListener
+import lu.fisch.canze.interfaces.SettingsReloader
 import lu.fisch.canze.ui.ComposeMainActivity
 import lu.fisch.canze.ui.home.HomeButton
 import lu.fisch.canze.ui.home.HomeMenu
@@ -113,7 +119,14 @@ import me.drakeet.support.toast.ToastCompat
 // import com.google.firebase.crashlytics.FirebaseCrashlytics;
 class MainActivity :
     AppCompatActivity(),
-    FieldListener /*, android.support.v7.app.ActionBar.TabListener */ {
+    FieldListener,
+    ActiveTheme,
+    ApplicationFieldsRegistrar,
+    BluetoothIconHandler,
+    DarkModeHandler,
+    DebugConsole,
+    ExternalStorage,
+    SettingsReloader /*, android.support.v7.app.ActionBar.TabListener */ {
     // private StringBuilder sb = new StringBuilder();
     // private String buffer = "";
     // private int count;
@@ -130,7 +143,7 @@ class MainActivity :
 
     private var debugListener: DebugListener? = null
 
-    var localTheme: Theme? = null
+    override var localTheme: Theme? = null
         get() {
             if (field == null) return this.theme // we can't do better than this. So still default to something in the Color.decode
 
@@ -201,6 +214,10 @@ class MainActivity :
         }
     }
 
+    override fun reloadSettings() {
+        runOnUiThread { loadSettings() }
+    }
+
     fun loadSettings() {
         debug("MainActivity: loadSettings")
         try {
@@ -268,7 +285,7 @@ class MainActivity :
         }
     }
 
-    fun registerApplicationFields() {
+    override fun registerApplicationFields() {
         var field: Field? = fields.getBySID("5d7.0")
         if (safeDrivingMode) {
             // speed
@@ -478,6 +495,7 @@ class MainActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         // always create an instance
         instance = this
+        CanZeApplication.container.bindMainActivity(this)
 
         handleDarkMode()
 
@@ -584,7 +602,7 @@ class MainActivity :
             ).start()
     }
 
-    fun handleDarkMode() {
+    override fun handleDarkMode() {
         // dark mode handling
 
         // this is a silly extra check against surious NPEs
@@ -799,6 +817,7 @@ class MainActivity :
 
         // un-register for bluetooth changes
         this.unregisterReceiver(broadcastReceiver)
+        CanZeApplication.container.unbindMainActivity(this)
 
         super.onDestroy()
     }
@@ -864,7 +883,7 @@ class MainActivity :
      * The Bluetooth icon in the app bar was tapped (any screen): toggle a USB / WiFi / BLE dongle,
      * reconnect a classic Bluetooth one. Runs on a background thread.
      */
-    fun onBluetoothIconClick() {
+    override fun onBluetoothIconClick() {
         Thread {
             // Ensure device is initialized
             if (device == null) {
@@ -1094,15 +1113,15 @@ class MainActivity :
         }
     }
 
-    fun setDebugListener(debugListener: DebugListener?) {
+    override fun setDebugListener(debugListener: DebugListener?) {
         this.debugListener = debugListener
     }
 
-    fun dropDebugMessage(msg: String?) {
+    override fun dropDebugMessage(msg: String?) {
         debugListener?.dropDebugMessage(msg)
     }
 
-    fun appendDebugMessage(msg: String?) {
+    override fun appendDebugMessage(msg: String?) {
         debugListener?.appendDebugMessage(msg)
     }
 
@@ -1132,7 +1151,7 @@ class MainActivity :
             return screenOrientation == Configuration.ORIENTATION_PORTRAIT
         }
 
-    val isExternalStorageWritable: Boolean
+    override val isExternalStorageWritable: Boolean
         get() {
             if (!storageGranted) return false
             val SDstate = Environment.getExternalStorageState()
@@ -1140,34 +1159,7 @@ class MainActivity :
         }
 
     val externalFolder: String
-        get() {
-            // old code path
-            // return Environment.getExternalStorageDirectory().getAbsolutePath() + "/CanZE/";
-
-            // moved to new data storage framework starting Android 10
-            // On a Samsung J6 this returns /storage/emulated/0/Android/data/lu.fisch.canze/files/
-            // In the My Files app this is visible under Internal Storage > Android > data > lu.fisch.canze > files
-            // In a connected Ubuntu PC this shows up as Samsung Android > Phone > Android > data > lu.fisch.canze > files
-            // Two isues
-            // - through USB the folder is unfortunately read-only. This makes it almost impossible to use the _Research facility
-            // - it selects Internal storage instead of SD card. Why is somewhat unclear, but more or less OK for now
-            // Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE);
-            // startActivityForResult(intent, 713);
-
-            // Android 11+ (scoped storage) does not allow new folders in the storage root, but an
-            // app may write its own files to Download without any permission
-
-            val path = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "CanZE")
-            } else {
-                Environment.getExternalStoragePublicDirectory("CanZE")
-            }
-            // debug("Datalogger: "+Environment.DIRECTORY_DCIM);
-            path.mkdirs()
-            return path.absolutePath + "/"
-
-            // return getExternalFilesDir(null).getAbsolutePath() + "/";
-        }
+        get() = CanZeApplication.container.externalFolder()
 
     companion object {
         const val TAG: String = "CanZE"

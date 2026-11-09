@@ -2,6 +2,7 @@ package lu.fisch.canze.widgets
 
 import android.util.TypedValue
 import androidx.compose.ui.graphics.Color
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.Crashlytics
 
@@ -16,7 +17,7 @@ object WidgetColor {
      */
     fun decode(value: String): Color = try {
         when {
-            value.startsWith("@") -> fromLong(resourceColor(value))
+            value.startsWith("@") -> resourceColor(value)?.let(::fromLong) ?: INVALID
             value.startsWith("?") -> themeColor(value.substring(value.lastIndexOf('/') + 1))?.let(::fromLong) ?: INVALID
             else -> fromLong(java.lang.Long.decode(value))
         }
@@ -25,9 +26,9 @@ object WidgetColor {
     }
 
     /** The value of a `@color/…` resource: its id in colors.xml, its value as a string. */
-    private fun resourceColor(name: String): Long {
-        val activity = MainActivity.getInstance()
-        val id = activity.resources.getIdentifier(name, "color", activity.packageName)
+    private fun resourceColor(name: String): Long? {
+        val context = CanZeApplication.container.appContext ?: return null
+        val id = context.resources.getIdentifier(name, "color", context.packageName)
         return java.lang.Long.decode(MainActivity.getStringSingle(id))
     }
 
@@ -40,7 +41,7 @@ object WidgetColor {
 
     /** The value of a theme attribute (dynamic: the theme of the topmost activity), null without a theme. */
     private fun themeColor(attribute: String): Long? {
-        val theme = MainActivity.getInstance().localTheme ?: return null
+        val theme = CanZeApplication.container.activeTheme?.localTheme ?: return null
         val value = TypedValue()
         theme.resolveAttribute(attributeId(attribute), value, true)
         return value.data.toLong()

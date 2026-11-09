@@ -1,6 +1,9 @@
 package lu.fisch.canze
 
 import android.content.Context
+import android.os.Build
+import android.os.Environment
+import java.io.File
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -69,6 +72,13 @@ import lu.fisch.canze.domain.speedcontrol.ObserveSpeedcontrolUseCase
 import lu.fisch.canze.domain.summary.ObserveSummaryUseCase
 import lu.fisch.canze.domain.tires.ObserveTiresUseCase
 import lu.fisch.canze.domain.tires.TpmsUseCase
+import lu.fisch.canze.interfaces.ActiveTheme
+import lu.fisch.canze.interfaces.ApplicationFieldsRegistrar
+import lu.fisch.canze.interfaces.BluetoothIconHandler
+import lu.fisch.canze.interfaces.DarkModeHandler
+import lu.fisch.canze.interfaces.DebugConsole
+import lu.fisch.canze.interfaces.ExternalStorage
+import lu.fisch.canze.interfaces.SettingsReloader
 
 /**
  * The app-wide objects in one place (composition root), created by [CanZeApplication].
@@ -90,6 +100,57 @@ class AppContainer(
 ) {
     /** The global settings state (car, modes, toast level) that `MainActivity` used to hold. */
     val appState: AppState = AppState()
+
+    /** The MainActivity while it exists (bound in its onCreate, unbound in its onDestroy). */
+    private var mainActivity: MainActivity? = null
+
+    /** Whether a MainActivity is bound. Without one, the services below are null and the calls do nothing. */
+    val mainActivityBound: Boolean
+        get() = mainActivity != null
+
+    /** The services MainActivity provides while it is bound. */
+    val debugConsole: DebugConsole?
+        get() = mainActivity
+    val applicationFields: ApplicationFieldsRegistrar?
+        get() = mainActivity
+    val settingsReloader: SettingsReloader?
+        get() = mainActivity
+    val externalStorage: ExternalStorage?
+        get() = mainActivity
+    val activeTheme: ActiveTheme?
+        get() = mainActivity
+    val darkModeHandler: DarkModeHandler?
+        get() = mainActivity
+    val bluetoothIconHandler: BluetoothIconHandler?
+        get() = mainActivity
+
+    /** Called by MainActivity in onCreate. */
+    fun bindMainActivity(main: MainActivity) {
+        mainActivity = main
+    }
+
+    /** Called by MainActivity in onDestroy; ignored when another MainActivity was bound in the meantime. */
+    fun unbindMainActivity(main: MainActivity) {
+        if (mainActivity === main) mainActivity = null
+    }
+
+    /** Whether the CanZE folder may be written: permission granted and storage mounted. False without a MainActivity. */
+    fun isExternalStorageWritable(): Boolean = externalStorage?.isExternalStorageWritable == true
+
+    /** The CanZE folder on the shared storage (created if missing); the path is the same with or without a MainActivity. */
+    fun externalFolder(): String {
+        // moved to new data storage framework starting Android 10
+        // On a Samsung J6 this returns /storage/emulated/0/Android/data/lu.fisch.canze/files/
+        // Android 11+ (scoped storage) does not allow new folders in the storage root, but an
+        // app may write its own files to Download without any permission
+        val path = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "CanZE")
+        } else {
+            Environment.getExternalStoragePublicDirectory("CanZE")
+        }
+        path.mkdirs()
+        return path.absolutePath + "/"
+    }
 
     val fields: Fields
         get() = Fields.instance
@@ -133,7 +194,7 @@ class AppContainer(
             devices = pollingTarget,
             logger = logger,
             // MainActivity's own application field (speed for the safe driving mode) may have been among them
-            afterBackgroundFieldsRemoved = { MainActivity.getInstance().registerApplicationFields() },
+            afterBackgroundFieldsRemoved = { applicationFields?.registerApplicationFields() },
         )
     }
 
@@ -146,7 +207,7 @@ class AppContainer(
         DeviceDtcRepository(
             device = { device },
             obd = obdRepository,
-            registerApplicationFields = { MainActivity.getInstance().registerApplicationFields() },
+            registerApplicationFields = { applicationFields?.registerApplicationFields() },
         )
     }
 
@@ -182,7 +243,7 @@ class AppContainer(
 
     /** Stopping and restarting the poller for screens that send their own requests. */
     val pollerControl: PollerControl by lazy {
-        DevicePollerControl(device = { device }, registerApplicationFields = { MainActivity.getInstance().registerApplicationFields() })
+        DevicePollerControl(device = { device }, registerApplicationFields = { applicationFields?.registerApplicationFields() })
     }
 
     /** A new firmware query for each firmware screen (it remembers its CSV dump). */
@@ -193,7 +254,7 @@ class AppContainer(
         poller = pollerControl,
         dump = CsvFirmwareDump(messages, logger),
         messages = messages,
-        debugMessage = { MainActivity.getInstance().dropDebugMessage(it) },
+        debugMessage = { debugConsole?.dropDebugMessage(it) },
         logger = logger,
     )
 
@@ -242,7 +303,7 @@ class AppContainer(
     val allDataSource: AllDataSource by lazy {
         DeviceAllDataSource(
             device = { device },
-            registerApplicationFields = { MainActivity.getInstance().registerApplicationFields() },
+            registerApplicationFields = { applicationFields?.registerApplicationFields() },
         )
     }
 
@@ -250,7 +311,7 @@ class AppContainer(
         DeviceDongleTestPort(
             device = { device },
             connectionManager = connectionManager,
-            reloadSettings = { MainActivity.getInstance().let { main -> main.runOnUiThread { main.loadSettings() } } },
+            reloadSettings = { settingsReloader?.reloadSettings() },
             spring = { MainActivity.isSpring },
             altFields = { MainActivity.altFieldsMode },
         )
@@ -258,8 +319,8 @@ class AppContainer(
 
     /** A new dump file writer (one per screen that writes one). */
     fun dumpWriter(): DumpWriter = DumpFile(
-        writable = { MainActivity.getInstance().isExternalStorageWritable },
-        folder = { MainActivity.getInstance().externalFolder },
+        writable = { isExternalStorageWritable() },
+        folder = { externalFolder() },
         logger = logger,
     )
 

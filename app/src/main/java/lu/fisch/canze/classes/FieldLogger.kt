@@ -7,6 +7,7 @@ import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.logging.AppLog
@@ -31,11 +32,11 @@ class FieldLogger private constructor() {
             AppLog.w("AllDataActivity.createDump: SDcard not available")
             return false
         }
-        if (!MainActivity.getInstance().isExternalStorageWritable) {
+        if (!CanZeApplication.container.isExternalStorageWritable()) {
             AppLog.w("DiagDump: SDcard not writeable")
             return false
         }
-        val file_path = MainActivity.getInstance().externalFolder
+        val file_path = CanZeApplication.container.externalFolder()
 
         val dir = File(file_path)
         if (!dir.exists()) {

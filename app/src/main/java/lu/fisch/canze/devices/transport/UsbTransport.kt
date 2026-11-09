@@ -34,6 +34,7 @@ import com.hoho.android.usbserial.driver.UsbSerialProber
 import com.hoho.android.usbserial.util.SerialInputOutputManager
 import java.io.IOException
 import java.util.ArrayDeque
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
@@ -74,8 +75,8 @@ class UsbTransport @JvmOverloads constructor(private val address: String?, priva
                 logger.w("USB: Invalid USB device address format: " + address)
             }
 
-            val context: Context = MainActivity.getInstance()
-            val usbManager = context.getSystemService(Context.USB_SERVICE) as UsbManager?
+            val context: Context? = CanZeApplication.container.appContext
+            val usbManager = context?.getSystemService(Context.USB_SERVICE) as UsbManager?
             if (usbManager == null) {
                 logger.w("USB: UsbManager not available")
                 return false

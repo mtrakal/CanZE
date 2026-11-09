@@ -41,6 +41,7 @@ import kotlin.Int
 import kotlin.Long
 import kotlin.String
 import kotlin.also
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.Crashlytics
@@ -600,7 +601,7 @@ private constructor() {
 
     private fun addVirtualFieldGps() {
         if (locationManager == null) {
-            locationManager = MainActivity.getInstance().baseContext.getSystemService(Context.LOCATION_SERVICE) as LocationManager?
+            locationManager = CanZeApplication.container.appContext?.getSystemService(Context.LOCATION_SERVICE) as LocationManager?
             locationListener = MyLocationListener()
         }
         var gpsField = getBySID("800.610e.24")
@@ -797,7 +798,7 @@ private constructor() {
             //    addVirtualFields();
             // }
         }
-        MainActivity.getInstance().registerApplicationFields() // this registers i.e. speed for save driving mode
+        CanZeApplication.container.applicationFields?.registerApplicationFields() // this registers i.e. speed for save driving mode
     }
 
     fun getBySID(sid: String?): Field? {
