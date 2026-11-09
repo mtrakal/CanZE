@@ -36,6 +36,7 @@ import lu.fisch.canze.ui.prediction.PredictionRoute
 import lu.fisch.canze.ui.range.RangeRoute
 import lu.fisch.canze.ui.research.ResearchRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
+import lu.fisch.canze.ui.settings.SettingsRoute
 import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
 import lu.fisch.canze.ui.summary.SummaryRoute
 import lu.fisch.canze.ui.theme.TokenSheet
@@ -81,18 +82,19 @@ fun CanzeNavigation(
             ),
             entryProvider = { key ->
                 NavEntry(key) {
-                    ScreenContent(key as Screen, onBack = back, onBluetoothClick = onBluetoothClick)
+                    ScreenContent(key as Screen, onBack = back, onOpen = { screen -> backStack.add(screen) }, onBluetoothClick = onBluetoothClick)
                 }
             },
         )
     }
 }
 
-/** The composable of each [Screen]. */
+/** The composable of each [Screen]; [onOpen] puts another screen on top. */
 @Composable
-private fun ScreenContent(screen: Screen, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
+private fun ScreenContent(screen: Screen, onBack: () -> Unit, onOpen: (Screen) -> Unit, onBluetoothClick: () -> Unit) {
     when (screen) {
         Screen.Battery -> BatteryRoute(onBack, onBluetoothClick)
+        Screen.Settings -> SettingsRoute(onClose = onBack, onOpen = onOpen)
         Screen.SettingsCustom -> CustomButtonsRoute(onClose = onBack)
         Screen.ThemeTokens -> ConnectionScaffold(screen.title, onBack, onBluetoothClick) { TokenSheet() }
         Screen.ChargingTech -> ChargingTechRoute(onBack, onBluetoothClick)

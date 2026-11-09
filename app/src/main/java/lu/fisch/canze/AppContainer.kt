@@ -1,6 +1,5 @@
 package lu.fisch.canze
 
-import android.content.SharedPreferences
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -26,8 +25,7 @@ import lu.fisch.canze.data.obd.DeviceObdRepository
 import lu.fisch.canze.data.obd.DevicePollerControl
 import lu.fisch.canze.data.obd.FieldsCatalog
 import lu.fisch.canze.data.research.FileResearchDefinitions
-import lu.fisch.canze.data.settings.SharedPreferencesRangeLossStore
-import lu.fisch.canze.data.settings.SharedPreferencesSettingsRepository
+import lu.fisch.canze.data.settings.SettingsRangeLossStore
 import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.data.tires.FileTpmsSets
 import lu.fisch.canze.devices.Device
@@ -76,11 +74,12 @@ import lu.fisch.canze.domain.tires.TpmsUseCase
  * `MainActivity.device` / `fields` delegate here; new code should get these passed in.
  *
  * [fields] and [ecus] are still the `Fields` / `Ecus` singletons, the container only hands them out.
- * [settings] are read on first use, so a container without an Android context (unit tests) works
- * as long as nobody asks for them.
+ * The [settingsRepository] is created on first use (its first read blocks once, see
+ * `DataStoreSettingsRepository`), so a container without an Android context (unit tests) works
+ * as long as nobody asks for it.
  */
 class AppContainer(
-    settingsProvider: () -> SharedPreferences,
+    settingsProvider: () -> SettingsRepository,
     val logger: Logger = AppLog,
     val messages: UserMessages = AppMessages,
     /** Where blocking work of the screens runs (requests, files). */
@@ -115,9 +114,8 @@ class AppContainer(
      */
     val pollingTarget: Flow<Device?> = combine(deviceState, definitionsState) { device, _ -> device }
 
-    val settings: SharedPreferences by lazy(settingsProvider)
-
-    val settingsRepository: SettingsRepository by lazy { SharedPreferencesSettingsRepository(settings) }
+    /** The stored settings; the only access to them. */
+    val settingsRepository: SettingsRepository by lazy(settingsProvider)
 
     val deviceFactory: DeviceFactory by lazy {
         DeviceFactory(logger, messages, connectionRestart = { connectionManager.restart() })
@@ -216,7 +214,7 @@ class AppContainer(
     val observeLeakCurrents: ObserveLeakCurrentsUseCase by lazy { ObserveLeakCurrentsUseCase(obdRepository) }
     val observeDash: ObserveDashUseCase by lazy { ObserveDashUseCase(obdRepository) }
     val observeRange: ObserveRangeUseCase by lazy { ObserveRangeUseCase(obdRepository) }
-    val rangeLoss: RangeLossStore by lazy { SharedPreferencesRangeLossStore({ settings }, logger) }
+    val rangeLoss: RangeLossStore by lazy { SettingsRangeLossStore({ settingsRepository }, logger) }
     val observeConsumption: ObserveConsumptionUseCase by lazy { ObserveConsumptionUseCase(obdRepository) }
 
     /** Miles instead of km (as last loaded by `MainActivity.loadSettings`). */

@@ -6,6 +6,7 @@ import android.widget.SeekBar
 import android.widget.SeekBar.OnSeekBarChangeListener
 import android.widget.TextView
 import java.util.Locale
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.classes.Sid
@@ -32,8 +33,7 @@ class RangeActivity :
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_range)
 
-        val settings = getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
-        loss = settings.getInt("loss", 10) / 100.0
+        loss = CanZeApplication.container.rangeLoss.load() / 100.0
         MainActivity.debug("LOSS (load): " + loss)
 
         val seekBar = findViewById<SeekBar>(R.id.seekBar)
@@ -47,11 +47,7 @@ class RangeActivity :
                 updateSeekBar(seekBar)
 
                 // save value
-                val settings = getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
-                val editor = settings.edit()
-                editor.putInt("loss", (loss * 100).toInt())
-                editor.apply()
-                MainActivity.debug("LOSS (save): " + loss)
+                CanZeApplication.container.rangeLoss.save((loss * 100).toInt())
             }
 
             override fun onStartTrackingTouch(seekBar: SeekBar) {

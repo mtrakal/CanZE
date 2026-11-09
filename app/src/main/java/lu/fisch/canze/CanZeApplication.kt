@@ -1,8 +1,8 @@
 package lu.fisch.canze
 
 import android.app.Application
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.data.logging.AndroidLogger
+import lu.fisch.canze.data.settings.DataStoreSettingsRepository
 import lu.fisch.canze.domain.logging.AppLog
 
 /**
@@ -13,7 +13,7 @@ class CanZeApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         AppLog.init(AndroidLogger())
-        current = AppContainer({ getSharedPreferences(MainActivity.PREFERENCES_FILE, MODE_PRIVATE) })
+        current = AppContainer({ DataStoreSettingsRepository.create(this, AppLog) })
     }
 
     companion object {

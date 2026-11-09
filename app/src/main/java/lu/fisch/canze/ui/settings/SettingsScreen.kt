@@ -1,0 +1,262 @@
+package lu.fisch.canze.ui.settings
+
+import android.bluetooth.BluetoothAdapter
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import lu.fisch.canze.CanZeApplication
+import lu.fisch.canze.R
+import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.data.settings.AndroidDongleFinder
+import lu.fisch.canze.data.settings.RegistryStartupScreens
+import lu.fisch.canze.data.settings.appVersionInfo
+import lu.fisch.canze.data.settings.clearCachedData
+import lu.fisch.canze.data.settings.storageAvailable
+import lu.fisch.canze.domain.settings.SettingChoice
+import lu.fisch.canze.ui.components.SettingCategory
+import lu.fisch.canze.ui.components.SettingRow
+import lu.fisch.canze.ui.components.SettingSwitchRow
+import lu.fisch.canze.ui.components.SettingsScaffold
+import lu.fisch.canze.ui.navigation.Screen
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
+
+/** The settings (was `SettingsActivity`); [onOpen] puts "Configure custom fragment" on top. */
+@Composable
+fun SettingsRoute(
+    onClose: () -> Unit,
+    onOpen: (Screen) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: SettingsViewModel = LocalContext.current.applicationContext.let { context ->
+        viewModel { settingsViewModel(context) }
+    },
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val close by rememberUpdatedState(onClose)
+    val open by rememberUpdatedState(onOpen)
+    val enableBluetooth = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        viewModel.onIntent(SettingsIntent.BluetoothRequestDone)
+    }
+    val scanPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+        viewModel.onIntent(SettingsIntent.ScanPermissionResult(results.isNotEmpty() && results.values.all { it }))
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                is SettingsEffect.Close -> {
+                    // the theme may have changed
+                    if (effect.saved) MainActivity.getInstance().handleDarkMode()
+                    close()
+                }
+
+                SettingsEffect.RequestEnableBluetooth -> try {
+                    enableBluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
+                } catch (e: ActivityNotFoundException) {
+                    MainActivity.debug("Cannot ask to switch Bluetooth on: " + e.message)
+                } catch (e: SecurityException) {
+                    MainActivity.debug("Cannot ask to switch Bluetooth on: " + e.message)
+                }
+
+                SettingsEffect.RequestScanPermission -> scanPermission.launch(AndroidDongleFinder.scanPermissions())
+
+                SettingsEffect.OpenBluetoothSettings -> context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
+
+                SettingsEffect.OpenCustomButtons -> open(Screen.SettingsCustom)
+            }
+        }
+    }
+    // the back gesture and the up arrow save; "Cancel" in the menu does not
+    BackHandler { viewModel.onIntent(SettingsIntent.Done) }
+    SettingsScaffold(
+        title = stringResource(Screen.Settings.title),
+        onBack = { viewModel.onIntent(SettingsIntent.Done) },
+        onCancel = { viewModel.onIntent(SettingsIntent.Cancel) },
+        modifier = modifier,
+    ) {
+        SettingsScreen(state, viewModel::onIntent)
+    }
+}
+
+private fun settingsViewModel(context: Context): SettingsViewModel {
+    val container = CanZeApplication.container
+    return SettingsViewModel(
+        settings = container.settingsRepository,
+        dongles = AndroidDongleFinder(context, container.logger),
+        startupScreens = RegistryStartupScreens(context),
+        app = SettingsAppInfo(appVersionInfo(context), ::storageAvailable) { clearCachedData(context) },
+        messages = container.messages,
+        logger = container.logger,
+    )
+}
+
+/** `fragment_settings_main.xml` 1:1 (the hidden CanSee and logger rows left out); dialogs on top. */
+@Composable
+fun SettingsScreen(
+    state: SettingsState,
+    onIntent: (SettingsIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
+) {
+    val notSet = stringResource(androidx.preference.R.string.not_set)
+    val choices = settingsChoices(state)
+    val summary = { setting: ChoiceSetting -> choices.getValue(setting).firstOrNull { it.value == state.valueOf(setting) }?.label ?: notSet }
+    LazyColumn(modifier.fillMaxSize(), state = listState) {
+        deviceSettings(state, summary, notSet, onIntent)
+        carAndDisplaySettings(state, summary, onIntent)
+        loggingAndInfo(state, onIntent)
+    }
+    SettingsDialogs(state, choices, onIntent)
+}
+
+private fun open(onIntent: (SettingsIntent) -> Unit, setting: ChoiceSetting) = onIntent(SettingsIntent.OpenDialog(SettingsDialog.Choice(setting)))
+
+private fun toggle(onIntent: (SettingsIntent) -> Unit, setting: SwitchSetting): (Boolean) -> Unit = { onIntent(SettingsIntent.Toggle(setting, it)) }
+
+private fun LazyListScope.deviceSettings(state: SettingsState, summary: (ChoiceSetting) -> String, notSet: String, onIntent: (SettingsIntent) -> Unit) {
+    item { SettingCategory(stringResource(R.string.label_Settings_Device), divider = false) }
+    item {
+        SettingRow(stringResource(R.string.label_RemoteDevice), summary(ChoiceSetting.DEVICE), onClick = { open(onIntent, ChoiceSetting.DEVICE) })
+    }
+    item {
+        SettingRow(
+            stringResource(R.string.label_DeviceAddress),
+            state.deviceAddress.ifEmpty { notSet },
+            onClick = { onIntent(SettingsIntent.OpenDialog(SettingsDialog.DeviceAddress)) },
+            enabled = state.deviceAddressEnabled,
+        )
+    }
+    item {
+        // the type follows the chosen device: the list is always disabled
+        val types = stringArrayResource(R.array.btDeviceType_entries).zip(stringArrayResource(R.array.btDeviceType_values))
+        val type = types.firstOrNull { it.second == state.deviceType }?.first ?: notSet
+        SettingRow(stringResource(R.string.label_DeviceType), type, onClick = null, enabled = false)
+    }
+    item { SettingSwitchRow(stringResource(R.string.label_AltFields), state.isotpFields, toggle(onIntent, SwitchSetting.ISOTP_FIELDS)) }
+    item {
+        SettingSwitchRow(stringResource(R.string.label_BluetoothBackgroundMode), state.backgroundMode, toggle(onIntent, SwitchSetting.BACKGROUND_MODE))
+    }
+}
+
+private fun LazyListScope.carAndDisplaySettings(state: SettingsState, summary: (ChoiceSetting) -> String, onIntent: (SettingsIntent) -> Unit) {
+    item { SettingCategory(stringResource(R.string.label_Car)) }
+    item {
+        SettingRow(stringResource(R.string.label_CarModel), summary(ChoiceSetting.CAR_MODEL), onClick = { open(onIntent, ChoiceSetting.CAR_MODEL) })
+    }
+    item {
+        SettingSwitchRow(
+            stringResource(R.string.label_DistanceUnit),
+            state.miles,
+            toggle(onIntent, SwitchSetting.MILES),
+            summary = stringResource(if (state.miles) R.string.label_Miles else R.string.label_Kilometers),
+        )
+    }
+
+    item { SettingCategory(stringResource(R.string.label_Security)) }
+    item { SettingSwitchRow(stringResource(R.string.label_SafeDrivingMode), state.safeDrivingMode, toggle(onIntent, SwitchSetting.SAFE_DRIVING_MODE)) }
+
+    item { SettingCategory(stringResource(R.string.label_Display)) }
+    item { SettingRow(stringResource(R.string.label_Theme), summary(ChoiceSetting.THEME), onClick = { open(onIntent, ChoiceSetting.THEME) }) }
+    item {
+        // a fixed summary, not the chosen level
+        SettingRow(
+            stringResource(R.string.label_LogLevel),
+            stringResource(R.string.label_LogLevelSummary),
+            onClick = { open(onIntent, ChoiceSetting.TOAST_LEVEL) },
+        )
+    }
+    item {
+        SettingRow(stringResource(R.string.label_StartupActivity), summary(ChoiceSetting.STARTUP), onClick = { open(onIntent, ChoiceSetting.STARTUP) })
+    }
+}
+
+private fun LazyListScope.loggingAndInfo(state: SettingsState, onIntent: (SettingsIntent) -> Unit) {
+    item { SettingCategory(stringResource(R.string.label_Logging)) }
+    item { SettingSwitchRow(stringResource(R.string.label_Debug), state.debugLog, toggle(onIntent, SwitchSetting.DEBUG_LOG), summary = DEBUG_LOG_SUMMARY) }
+    item {
+        SettingSwitchRow(
+            stringResource(R.string.label_Fields),
+            state.fieldLog,
+            toggle(onIntent, SwitchSetting.FIELD_LOG),
+            summary = stringResource(R.string.help_Fields),
+        )
+    }
+
+    item { SettingCategory(stringResource(R.string.label_Actions)) }
+    item { SettingRow(stringResource(R.string.label_ClearCachedData), null, onClick = { onIntent(SettingsIntent.ClearCache) }) }
+    item {
+        SettingRow(stringResource(R.string.label_ConfigureCustomFragment), null, onClick = { onIntent(SettingsIntent.ConfigureCustomButtons) })
+    }
+
+    item { SettingCategory(stringResource(R.string.label_Info)) }
+    item { SettingRow(state.versionInfo.ifEmpty { stringResource(R.string.version) }, null, onClick = null) }
+}
+
+/** The summary of the debug log switch (a text in `fragment_settings_main.xml`, not a resource). */
+private const val DEBUG_LOG_SUMMARY = "Logs go to the internal shared storage, folder CanZE"
+
+/** The entries of each list. */
+@Composable
+@ReadOnlyComposable
+private fun settingsChoices(state: SettingsState): Map<ChoiceSetting, List<SettingChoice>> {
+    val themes = stringArrayResource(R.array.displayTheme_entries)
+    val toastLevels = stringArrayResource(R.array.displayToastLevel_entries)
+    return mapOf(
+        ChoiceSetting.DEVICE to state.devices,
+        ChoiceSetting.CAR_MODEL to SettingsViewModel.CAR_MODELS,
+        ChoiceSetting.THEME to themes.zip(SettingsViewModel.THEME_VALUES) { label, value -> SettingChoice(label, value.toString()) },
+        ChoiceSetting.TOAST_LEVEL to toastLevels.zip(SettingsViewModel.TOAST_LEVEL_VALUES) { label, value -> SettingChoice(label, value.toString()) },
+        ChoiceSetting.STARTUP to state.startupChoices,
+    )
+}
+
+internal fun SettingsState.valueOf(setting: ChoiceSetting): String? = when (setting) {
+    ChoiceSetting.DEVICE -> device
+    ChoiceSetting.CAR_MODEL -> carModel.toString()
+    ChoiceSetting.THEME -> theme.toString()
+    ChoiceSetting.TOAST_LEVEL -> toastLevel.toString()
+    ChoiceSetting.STARTUP -> startup
+}
+
+private val previewState = SettingsState(
+    devices = listOf(
+        SettingChoice("HTTP Gateway\n-", "Http"),
+        SettingChoice("WiFi ELM327\n192.168.0.10:35000", SettingsViewModel.VALUE_WIFI),
+    ),
+    device = SettingsViewModel.VALUE_WIFI,
+    deviceAddress = "10.0.2.2:35000",
+    deviceAddressEnabled = true,
+    deviceType = "ELM327Wifi",
+    isotpFields = true,
+    carModel = MainActivity.CAR_SPRING.toInt(),
+    startupChoices = listOf(SettingChoice("-- Main --", "m0")),
+    startup = "m0",
+    debugLog = true,
+    versionInfo = "Version:1.68 (debug-debug) Build:2026-11-06 14:57:36",
+)
+
+@PreviewAll
+@Composable
+private fun SettingsScreenPreview() = CanzePreview(showWholeScreen = true) {
+    SettingsScreen(previewState, onIntent = {})
+}

@@ -1,6 +1,7 @@
 package lu.fisch.canze.classes
 
 import java.util.Collections
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.AllDataActivity
 import lu.fisch.canze.activities.AuxBattTechActivity
@@ -27,6 +28,7 @@ import lu.fisch.canze.activities.RangeActivity
 import lu.fisch.canze.activities.ResearchActivity
 import lu.fisch.canze.activities.SpeedcontrolActivity
 import lu.fisch.canze.activities.TiresActivity
+import lu.fisch.canze.domain.settings.SettingKeys
 import lu.fisch.canze.fragments.CustomFragment
 
 class ActivityRegistry private constructor() {
@@ -38,10 +40,9 @@ class ActivityRegistry private constructor() {
         // avoid crash on context problem
         if (MainActivity.getInstance().baseContext == null) return
 
-        val settings = MainActivity.getInstance().getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
-        // SharedPreferences.Editor editor = settings.edit();
+        val settings = CanZeApplication.container.settingsRepository
         for (i in 0..<CustomFragment.BUTTONCOUNT) {
-            val act = settings.getInt("buttonC" + i, -1)
+            val act = settings[SettingKeys.customButton(i)] ?: -1
             if (act != -1) {
                 selected.add(activities.get(act))
             }

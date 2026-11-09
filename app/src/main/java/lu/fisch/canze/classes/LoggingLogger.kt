@@ -1,10 +1,12 @@
 package lu.fisch.canze.classes
 
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.adapters.LoggerField
 import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.settings.SettingKeys
 import lu.fisch.canze.interfaces.FieldListener
 
 /**
@@ -59,17 +61,18 @@ class LoggingLogger private constructor() : FieldListener {
      * save / load a set of SIDs
      * ****************************/
     fun save() {
-        val settings = MainActivity.getInstance().getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
-        val editor = settings.edit()
-        editor.putStringSet("loggingFields", this.fields)
-        editor.putStringSet("loggingIntervals", this.intervals)
-        editor.apply()
+        val fields = this.fields.filterNotNull().toSet()
+        val intervals = this.intervals.filterNotNull().toSet()
+        CanZeApplication.container.settingsRepository.edit {
+            this[SettingKeys.loggingFields] = fields
+            this[SettingKeys.loggingIntervals] = intervals
+        }
     }
 
     fun load() {
-        val settings = MainActivity.getInstance().getSharedPreferences(MainActivity.PREFERENCES_FILE, 0)
-        val storedFields: MutableSet<String?> = settings.getStringSet("loggingFields", java.util.HashSet<String?>()) ?: java.util.HashSet<String?>()
-        val storedIntervals: MutableSet<String?> = settings.getStringSet("loggingIntervals", java.util.HashSet<String?>()) ?: java.util.HashSet<String?>()
+        val settings = CanZeApplication.container.settingsRepository
+        val storedFields: MutableSet<String?> = HashSet<String?>(settings[SettingKeys.loggingFields].orEmpty())
+        val storedIntervals: MutableSet<String?> = HashSet<String?>(settings[SettingKeys.loggingIntervals].orEmpty())
         setFieldsIntervals(storedFields, storedIntervals)
     }
 

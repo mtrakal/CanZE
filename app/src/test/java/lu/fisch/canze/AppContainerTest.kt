@@ -1,10 +1,9 @@
 package lu.fisch.canze
 
-import android.content.SharedPreferences
-import java.lang.reflect.Proxy
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
+import lu.fisch.canze.data.settings.inMemorySettings
 import lu.fisch.canze.devices.Http
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -16,21 +15,21 @@ class AppContainerTest {
     @Test
     fun settingsAreReadOnFirstUseAndOnlyOnce() {
         var reads = 0
-        val prefs = fakePreferences()
+        val settings = inMemorySettings()
         val container = AppContainer({
             reads++
-            prefs
+            settings
         })
 
         assertEquals(0, reads)
-        assertSame(prefs, container.settings)
-        assertSame(prefs, container.settings)
+        assertSame(settings, container.settingsRepository)
+        assertSame(settings, container.settingsRepository)
         assertEquals(1, reads)
     }
 
     @Test
     fun fieldsAndEcusAreTheSingletons() {
-        val container = AppContainer({ fakePreferences() })
+        val container = AppContainer({ inMemorySettings() })
 
         assertSame(Fields.instance, container.fields)
         assertSame(Ecus.instance, container.ecus)
@@ -52,8 +51,4 @@ class AppContainerTest {
             container.device = previous
         }
     }
-
-    private fun fakePreferences(): SharedPreferences =
-        Proxy.newProxyInstance(javaClass.classLoader, arrayOf(SharedPreferences::class.java)) { _, _, _ -> null }
-            as SharedPreferences
 }
