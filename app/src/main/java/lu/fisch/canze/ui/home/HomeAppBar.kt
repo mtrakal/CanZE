@@ -32,7 +32,7 @@ private val ICON_START = 16.dp
 private val TITLE_START = 64.dp
 
 /**
- * The app bar of the main menu (was the View action bar of `MainActivity`): tab icon, app name,
+ * The app bar of the main menu (was the View action bar of the old main activity): tab icon, app name,
  * Bluetooth state icon, overflow menu with [items].
  */
 @Composable

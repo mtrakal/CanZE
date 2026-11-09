@@ -37,7 +37,6 @@ import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.Volatile
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.devices.transport.BleUart.Characteristic
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
@@ -50,7 +49,7 @@ import lu.fisch.canze.domain.logging.Logger
  * GATT is asynchronous, the ELM327 driver is not: every step of the connect sequence and every
  * written packet waits for its callback.
  */
-@SuppressLint("MissingPermission") // BLUETOOTH_CONNECT is requested by MainActivity, SecurityException is caught
+@SuppressLint("MissingPermission") // BLUETOOTH_CONNECT is requested by ComposeMainActivity, SecurityException is caught
 class BleTransport @JvmOverloads constructor(address: String?, private val logger: Logger = AppLog) : ElmTransport {
     private val macAddress: String
 

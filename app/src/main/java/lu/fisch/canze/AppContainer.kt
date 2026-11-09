@@ -99,7 +99,7 @@ class AppContainer(
     /** The application context: strings and toasts for code without an Activity; null in unit tests. */
     val appContext: Context? = null,
 ) {
-    /** The global settings state (car, modes, toast level) that `MainActivity` used to hold. */
+    /** The global settings state (car, modes, toast level). */
     val appState: AppState = AppState()
 
     /** The ComposeMainActivity while it exists (bound in its onCreate, unbound in its onDestroy). */
@@ -109,7 +109,7 @@ class AppContainer(
     val activityBound: Boolean
         get() = mainActivity != null
 
-    /** The services MainActivity provides while it is bound. */
+    /** The services the ComposeMainActivity provides while it is bound. */
     val debugConsole: DebugConsole?
         get() = mainActivity
     val applicationFields: ApplicationFieldsRegistrar?
@@ -125,19 +125,19 @@ class AppContainer(
     val bluetoothIconHandler: BluetoothIconHandler?
         get() = mainActivity
 
-    /** Runs [action] on the UI thread of the bound MainActivity; nothing happens without one or while it is finishing. */
-    fun postToMainActivity(action: () -> Unit) {
+    /** Runs [action] on the UI thread of the bound ComposeMainActivity; nothing happens without one or while it is finishing. */
+    fun postToUi(action: () -> Unit) {
         val main = mainActivity ?: return
         if (main.isFinishing) return
         main.runOnUiThread { action() }
     }
 
-    /** Called by MainActivity in onCreate. */
+    /** Called by ComposeMainActivity in onCreate. */
     fun bindActivity(main: ComposeMainActivity) {
         mainActivity = main
     }
 
-    /** Called by MainActivity in onDestroy; ignored when another MainActivity was bound in the meantime. */
+    /** Called by ComposeMainActivity in onDestroy; ignored when another one was bound in the meantime. */
     fun unbindActivity(main: ComposeMainActivity) {
         if (mainActivity === main) mainActivity = null
     }

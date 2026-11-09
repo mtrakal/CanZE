@@ -9,7 +9,7 @@ import androidx.core.content.ContextCompat
 
 /**
  * Which runtime permissions CanZE asks for, per Android version (the logic of the former
- * `MainActivity.checkPermissions` and `onRequestPermissionsResult`), free of the Android framework
+ * `checkPermissions` and `onRequestPermissionsResult` of the old main activity), free of the Android framework
  * so that it can be tested.
  */
 object AppPermissions {

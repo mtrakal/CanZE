@@ -16,7 +16,7 @@ data class AppSettings(
     val safeDrivingMode: Boolean,
     val backgroundMode: Boolean,
     val milesMode: Boolean,
-    /** As stored; `MainActivity` switches it off for cars without alternative fields. */
+    /** As stored; the settings load switches it off for cars without alternative fields. */
     val altFieldsMode: Boolean,
     val debugLog: Boolean,
     val fieldLog: Boolean,

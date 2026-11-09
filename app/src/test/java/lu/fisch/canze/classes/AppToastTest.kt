@@ -17,7 +17,7 @@ class AppToastTest :
             AppToast.shows(level = 1, toastLevel = 0) shouldBe false
         }
 
-        should("show nothing and not fail without a bound MainActivity") {
+        should("show nothing and not fail without a bound activity") {
             val container = AppContainer({ error("no settings in this test") })
             container.appState.toastLevel = AppConstants.TOAST_ELMCAR.toInt()
 

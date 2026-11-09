@@ -1,4 +1,4 @@
-# SID (defaults to ID.startBit.[responseId]), ID (hex), startBit, endBit, resolution, offset (applied BEFORE resolution multiplication), decimals, unit, requestID (hex string), responseID (hex string), options (hex, see MainActivity for definitions), optional name, optional list
+# SID (defaults to ID.startBit.[responseId]), ID (hex), startBit, endBit, resolution, offset (applied BEFORE resolution multiplication), decimals, unit, requestID (hex string), responseID (hex string), options (hex, see FieldOptions for definitions), optional name, optional list
 130.44,7ec,28,39,-1,4096,0,Nm,999999,999999,ff,DriverBrakeWheelTq_Req
 186.16,7ec,24,39,.03125,32768,2,N·m,222243,622243,ff,Final effective torque request to the electric motor (EM)
 186.40,7ec,24,39,.00125,0,3,,22202E,62202E,ff,Accelerator pedal position

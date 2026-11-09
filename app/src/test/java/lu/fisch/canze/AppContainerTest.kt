@@ -1,6 +1,5 @@
 package lu.fisch.canze
 
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.data.settings.inMemorySettings
@@ -36,17 +35,16 @@ class AppContainerTest {
     }
 
     @Test
-    fun mainActivityDeviceAndFieldsGoThroughTheContainer() {
+    fun deviceAndFieldsGoThroughTheContainer() {
         val container = CanZeApplication.container
         val previous = container.device
         try {
             val device = Http()
-            MainActivity.device = device
+            container.device = device
             assertSame(device, container.device)
 
             container.device = null
-            assertNull(MainActivity.device)
-            assertSame(container.fields, MainActivity.fields)
+            assertNull(container.device)
         } finally {
             container.device = previous
         }

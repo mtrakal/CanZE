@@ -18,7 +18,7 @@ object DrivingSpeedListener : FieldListener {
     }
 }
 
-/** Registers the application wide fields with the device (was `MainActivity.registerApplicationFields`). */
+/** Registers the application wide fields with the device (was `registerApplicationFields` of the old main activity). */
 class AppFieldRegistrar : ApplicationFieldsRegistrar {
     override fun registerApplicationFields() {
         val container = CanZeApplication.container

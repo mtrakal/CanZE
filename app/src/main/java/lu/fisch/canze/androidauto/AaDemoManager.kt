@@ -23,7 +23,6 @@ package lu.fisch.canze.androidauto
 import android.os.Handler
 import android.os.Looper
 import java.util.Random
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.Sid
 import lu.fisch.canze.domain.logging.AppLog
 

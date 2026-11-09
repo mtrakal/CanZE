@@ -33,7 +33,6 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.security.InvalidParameterException
 import java.util.UUID
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.BluetoothEvent
 

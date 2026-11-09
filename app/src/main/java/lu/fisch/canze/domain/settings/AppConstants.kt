@@ -1,6 +1,6 @@
 package lu.fisch.canze.domain.settings
 
-/** Application-wide constants that used to live in the `MainActivity` companion: names, toast levels, menus. */
+/** Application-wide constants: names, toast levels, menus. */
 object AppConstants {
     const val TAG: String = "CanZE"
 

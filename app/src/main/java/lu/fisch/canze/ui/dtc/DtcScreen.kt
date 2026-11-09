@@ -12,7 +12,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.ui.components.CanzeButton
 import lu.fisch.canze.ui.components.CanzeSpinner
 import lu.fisch.canze.ui.components.ConnectionScaffold
@@ -29,7 +29,7 @@ fun DtcRoute(
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: DtcViewModel = viewModel { DtcViewModel(CanZeApplication.container.dtcRepository, MainActivity::getStringSingle) },
+    viewModel: DtcViewModel = viewModel { DtcViewModel(CanZeApplication.container.dtcRepository, AppStrings::getStringSingle) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ConnectionScaffold(Screen.Dtc.title, onBack, onBluetoothClick, modifier) {

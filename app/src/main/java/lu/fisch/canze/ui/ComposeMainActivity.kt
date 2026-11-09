@@ -74,7 +74,7 @@ import lu.fisch.canze.widgets.WidgetHost
 /**
  * The single activity of CanZE and its launcher: the main menu ([Screen.Home], with its Compose
  * app bar) and every other screen live on one Navigation 3 back stack. It owns the app lifecycle
- * that `MainActivity` had: permissions, the Bluetooth receiver, settings loading, dark mode,
+ * that the old main activity had: permissions, the Bluetooth receiver, settings loading, dark mode,
  * starting and stopping the device.
  *
  * Connection handling as `CanzeActivity` had: a screen connects the dongle when it opens,
@@ -244,7 +244,7 @@ class ComposeMainActivity :
         this.permissions.onResult(requestCode, grantResults)
     }
 
-    // ----- the main menu: what MainActivity did in onResume / onPause -----
+    // ----- the main menu: what the old main activity did in onResume / onPause -----
 
     private fun homeResume() {
         // remove progress spinners, show the current custom buttons
@@ -424,7 +424,7 @@ class ComposeMainActivity :
         button.layoutParams = layoutParams
     }
 
-    // same display and level filter ("toast level" setting) as the former MainActivity.toast calls
+    // same display and level filter ("toast level" setting) as the former toast calls of the main activity
     private fun showUserMessage(message: UserMessage) {
         when (message) {
             is UserMessage.Text -> AppToast.toast(message.level.value, message.text)

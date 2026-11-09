@@ -15,8 +15,9 @@ import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
 
-import lu.fisch.canze.activities.MainActivity;
+import lu.fisch.canze.CanZeApplication;
 import lu.fisch.canze.classes.Sid;
+import lu.fisch.canze.domain.car.CarInfo;
 
 /**
  * Loads the Dacia Spring definitions (assets/Spring) through the real CSV loaders and checks
@@ -30,8 +31,8 @@ public class SpringAssetsTest {
 
     @BeforeClass
     public static void loadSpring() throws Exception {
-        previousCar = MainActivity.getCar();
-        MainActivity.setCar(MainActivity.CAR_SPRING);
+        previousCar = CanZeApplication.getContainer().getAppState().getCar();
+        CanZeApplication.getContainer().getAppState().setCar(CarInfo.CAR_SPRING);
         resetSingletons();
         // the constructors try to load the default assets, which fails quietly without a context
         Ecus ecus = Ecus.getInstance();
@@ -53,7 +54,7 @@ public class SpringAssetsTest {
     @AfterClass
     public static void restore() throws Exception {
         resetSingletons();
-        MainActivity.setCar(previousCar);
+        CanZeApplication.getContainer().getAppState().setCar(previousCar);
     }
 
     private static void resetSingletons() throws Exception {
@@ -70,8 +71,8 @@ public class SpringAssetsTest {
 
     @Test
     public void springIsItsOwnModel() {
-        assertTrue(MainActivity.isSpring());
-        assertEquals("Spring/", MainActivity.getAssetPrefix());
+        assertTrue(CarInfo.isSpring());
+        assertEquals("Spring/", CarInfo.getAssetPrefix());
     }
 
     @Test

@@ -3,7 +3,7 @@ package lu.fisch.canze.ui.main
 import android.content.Context
 import lu.fisch.canze.domain.settings.SettingsRepository
 
-/** Notices that the app was updated since the last start (was `MainActivity.versionChangeCheck`). */
+/** Notices that the app was updated since the last start (was `versionChangeCheck` of the old main activity). */
 object VersionChange {
     /** The version name of the installed app; "" if it cannot be read. */
     @Suppress("TooGenericExceptionCaught", "SwallowedException")

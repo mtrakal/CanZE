@@ -19,9 +19,10 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.driving.TripStart
 import lu.fisch.canze.domain.logging.NoOpLogger
+import lu.fisch.canze.domain.settings.AppConstants
 import lu.fisch.canze.domain.settings.AppSettings
 import lu.fisch.canze.domain.settings.SettingKeys
 
@@ -41,8 +42,8 @@ class DataStoreSettingsRepositoryTest :
                 altFieldsMode = false,
                 debugLog = false,
                 fieldLog = false,
-                toastLevel = MainActivity.TOAST_ELM.toInt(),
-                car = MainActivity.CAR_NONE.toInt(),
+                toastLevel = AppConstants.TOAST_ELM.toInt(),
+                car = CarInfo.CAR_NONE.toInt(),
             )
         }
 
@@ -59,8 +60,8 @@ class DataStoreSettingsRepositoryTest :
                     "btUseIsotp" to true,
                     "loggingDebugLog" to true,
                     "loggingFieldLog" to true,
-                    "displayToastLevel" to MainActivity.TOAST_ELMCAR.toInt(),
-                    "carModel" to MainActivity.CAR_SPRING.toInt(),
+                    "displayToastLevel" to AppConstants.TOAST_ELMCAR.toInt(),
+                    "carModel" to CarInfo.CAR_SPRING.toInt(),
                 ),
             )
 
@@ -75,8 +76,8 @@ class DataStoreSettingsRepositoryTest :
                 altFieldsMode = true,
                 debugLog = true,
                 fieldLog = true,
-                toastLevel = MainActivity.TOAST_ELMCAR.toInt(),
-                car = MainActivity.CAR_SPRING.toInt(),
+                toastLevel = AppConstants.TOAST_ELMCAR.toInt(),
+                car = CarInfo.CAR_SPRING.toInt(),
             )
         }
 
@@ -84,7 +85,7 @@ class DataStoreSettingsRepositoryTest :
             val settings = inMemorySettings(mapOf("carModel" to "2"))
 
             settings[SettingKeys.carModel] shouldBe null
-            settings.load().car shouldBe MainActivity.CAR_NONE.toInt()
+            settings.load().car shouldBe CarInfo.CAR_NONE.toInt()
         }
 
         should("store and read back the app version and the disclaimer") {
@@ -195,11 +196,11 @@ class DataStoreSettingsRepositoryTest :
                 val seen = mutableListOf<Int>()
                 backgroundScope.launch { settings.settings.collect { seen += it.car } }
 
-                settings.edit { this[SettingKeys.carModel] = MainActivity.CAR_X10PH2.toInt() }
+                settings.edit { this[SettingKeys.carModel] = CarInfo.CAR_X10PH2.toInt() }
                 // not part of AppSettings: no new emission
                 settings.appVersion = "1.68"
 
-                seen shouldBe listOf(MainActivity.CAR_NONE.toInt(), MainActivity.CAR_X10PH2.toInt())
+                seen shouldBe listOf(CarInfo.CAR_NONE.toInt(), CarInfo.CAR_X10PH2.toInt())
             }
         }
 

@@ -3,7 +3,7 @@ package lu.fisch.canze.ui.settings
 import android.app.Application
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.ui.test.junit4.createComposeRule
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.settings.SettingChoice
 import lu.fisch.canze.ui.PHONE
 import lu.fisch.canze.ui.components.SettingsScaffold
@@ -36,7 +36,7 @@ class SettingsScreenScreenshotTest {
         deviceAddressEnabled = true,
         deviceType = "ELM327Wifi",
         isotpFields = true,
-        carModel = MainActivity.CAR_SPRING.toInt(),
+        carModel = CarInfo.CAR_SPRING.toInt(),
         startupChoices = listOf(SettingChoice("-- Main --", "m0")),
         startup = "m0",
         debugLog = true,

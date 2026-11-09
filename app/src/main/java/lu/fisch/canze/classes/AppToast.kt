@@ -8,7 +8,7 @@ import lu.fisch.canze.CanZeApplication
 import me.drakeet.support.toast.ToastCompat
 
 /**
- * Toasts for code without an Activity. A toast is shown only while a MainActivity is bound to the
+ * Toasts for code without an Activity. A toast is shown only while a ComposeMainActivity is bound to the
  * [AppContainer] and not finishing, and only when its level passes the `toastLevel` setting.
  */
 object AppToast {
@@ -32,7 +32,7 @@ object AppToast {
 
     internal fun show(container: AppContainer, level: Int, message: String) {
         if (!shows(level, container.appState.toastLevel)) return
-        container.postToMainActivity {
+        container.postToUi {
             // the application context comes from the container, so no null pointer can happen here
             val c: Context? = container.appContext
             if (c != null) {

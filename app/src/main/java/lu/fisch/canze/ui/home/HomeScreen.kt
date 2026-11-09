@@ -40,7 +40,7 @@ import lu.fisch.canze.ui.theme.preview.CanzePreview
 import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /**
- * The main menu (was the `ViewPager` of `MainActivity` with four fragments): swipe between the
+ * The main menu (was the `ViewPager` of the old main activity with four fragments): swipe between the
  * [pages]; [busyPage] shows the loading spinner on that tab (while Settings open).
  */
 @Composable

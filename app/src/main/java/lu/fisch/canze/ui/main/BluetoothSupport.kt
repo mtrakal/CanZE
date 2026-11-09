@@ -25,7 +25,7 @@ private fun toast(resource: Int) = AppToast.toast(AppConstants.TOAST_NONE.toInt(
 
 /**
  * Connects the Bluetooth manager and the direct (USB, WiFi) connection to the device
- * (was `configureBluetoothManager` and `configureDirectConnectionListener` of `MainActivity`).
+ * (was `configureBluetoothManager` and `configureDirectConnectionListener` of the old main activity).
  * [isHomeVisible] tells whether the main menu is shown: after a connect the device then resets its fields.
  */
 class BluetoothSetup(private val isHomeVisible: () -> Boolean, private val requestEnable: () -> Unit) {

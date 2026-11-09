@@ -7,7 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.NoOpLogger
 import lu.fisch.canze.domain.settings.SettingKey
 import lu.fisch.canze.domain.settings.SettingKeys
@@ -45,7 +45,7 @@ class SharedPreferencesMigrationTest {
             .putString("btDeviceName", "WiFi ELM327\n192.168.0.10:35000")
             .putString("btDeviceAddress", "WIFI:10.0.2.2:35000")
             .putString("btDeviceType", "ELM327Wifi")
-            .putInt("carModel", MainActivity.CAR_SPRING.toInt())
+            .putInt("carModel", CarInfo.CAR_SPRING.toInt())
             .putBoolean("securitySafeMode", false)
             .putInt("destOdo", 500) // an old version stored an integer
             .putFloat("savedTripStart", 900f)
@@ -60,7 +60,7 @@ class SharedPreferencesMigrationTest {
         assertEquals("WiFi ELM327\n192.168.0.10:35000", stored.deviceName)
         assertEquals("WIFI:10.0.2.2:35000", stored.deviceAddress)
         assertEquals("ELM327Wifi", stored.deviceType)
-        assertEquals(MainActivity.CAR_SPRING.toInt(), stored.car)
+        assertEquals(CarInfo.CAR_SPRING.toInt(), stored.car)
         assertFalse(stored.safeDrivingMode)
         assertEquals(500f, settings.destinationOdometer)
         assertEquals(900f, settings.tripStart.savedTripStart)
@@ -80,7 +80,7 @@ class SharedPreferencesMigrationTest {
         val settings = DataStoreSettingsRepository.create(context, NoOpLogger, scope)
 
         assertEquals("OBDII", settings.load().deviceName)
-        assertEquals(MainActivity.CAR_ZOE_Q90.toInt(), settings.load().car)
+        assertEquals(CarInfo.CAR_ZOE_Q90.toInt(), settings.load().car)
         assertTrue(settings.load().milesMode)
         assertEquals(true, settings[SettingKeys.oldSettingsMigrated])
         assertEquals(null, settings[SettingKey.Text("car")])

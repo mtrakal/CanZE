@@ -1,11 +1,11 @@
 package lu.fisch.canze.actors;
 
+import lu.fisch.canze.domain.settings.FieldOptions;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
-import lu.fisch.canze.activities.MainActivity;
 
 /**
  * Characterization tests: how a received Message is decoded into Field values. These pin the
@@ -50,7 +50,7 @@ public class FieldDecodingTest {
     @Test
     public void signedValue() {
         Frame frame = new Frame(0x186, 100, null, null, null);
-        Field field = field(frame, 0, 7, 1, 0, MainActivity.FIELD_TYPE_SIGNED);
+        Field field = field(frame, 0, 7, 1, 0, FieldOptions.FIELD_TYPE_SIGNED);
 
         receive(frame, "f6");
 
@@ -81,7 +81,7 @@ public class FieldDecodingTest {
     @Test
     public void stringValue() {
         Frame frame = new Frame(0x7ec, 0, null, "62f190", null);
-        Field field = field(frame, 24, 63, 1, 0, MainActivity.FIELD_TYPE_STRING);
+        Field field = field(frame, 24, 63, 1, 0, FieldOptions.FIELD_TYPE_STRING);
 
         receive(frame, "62f1905646314147"); // "VF1AG"
 

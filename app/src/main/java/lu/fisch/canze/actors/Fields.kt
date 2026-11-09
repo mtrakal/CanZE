@@ -43,7 +43,6 @@ import kotlin.String
 import kotlin.also
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.Crashlytics

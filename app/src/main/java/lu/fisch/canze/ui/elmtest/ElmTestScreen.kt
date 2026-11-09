@@ -8,7 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.domain.elmtest.TestDongleUseCase
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.LogText
@@ -25,7 +25,7 @@ fun ElmTestRoute(
     modifier: Modifier = Modifier,
     viewModel: ElmTestViewModel = viewModel {
         val container = CanZeApplication.container
-        ElmTestViewModel(TestDongleUseCase(container.dongleTestPort, container.obdRepository, container.logger), MainActivity::getStringSingle)
+        ElmTestViewModel(TestDongleUseCase(container.dongleTestPort, container.obdRepository, container.logger), AppStrings::getStringSingle)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

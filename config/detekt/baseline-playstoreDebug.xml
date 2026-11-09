@@ -26,8 +26,6 @@
     <ID>ComplexCondition:DtcActivity.kt:DtcActivity$ecu.fromId &gt; 0 &amp;&amp; ecu.fromId != 0x800 &amp;&amp; ecu.fromId != 0x801 &amp;&amp; ( BuildConfig.BRANCH != "master" || ( !ecu.aliases.contains("AIRBAG") &amp;&amp; !ecu.aliases.contains("ESC") ) )</ID>
     <ID>ComplexCondition:Fields.kt:Fields$dcVolt &lt; 300 || dcVolt &gt; 450 || dcCur &lt; -200 || dcCur &gt; 100</ID>
     <ID>ComplexCondition:FirmwareActivity.kt:FirmwareActivity$ecu.fromId &gt; 0 &amp;&amp; ecu.fromId != 0x800 &amp;&amp; ecu.fromId != 0x801 &amp;&amp; ( BuildConfig.BRANCH != "master" || ( !ecu.aliases.contains("AIRBAG") &amp;&amp; !ecu.aliases.contains("ESC") ) )</ID>
-    <ID>ComplexCondition:MainActivity.kt:MainActivity$( ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED &amp;&amp; Build.VERSION.SDK_INT &gt; 30 ) || ( ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED &amp;&amp; Build.VERSION.SDK_INT &lt;= 30 )</ID>
-    <ID>ComplexCondition:MainActivity.kt:MainActivity$( ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED &amp;&amp; Build.VERSION.SDK_INT &gt; 30 ) || ( ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) == PackageManager.PERMISSION_GRANTED &amp;&amp; Build.VERSION.SDK_INT &lt;= 30 )</ID>
     <ID>ComplexCondition:TiresActivity.kt:TiresActivity$idsWrite[0] == -1 || idsWrite[1] == -1 || idsWrite[2] == -1 || idsWrite[3] == -1</ID>
     <ID>ComplexCondition:TiresActivity.kt:TiresActivity$idsWrite[0] == 0 &amp;&amp; idsWrite[1] == 0 &amp;&amp; idsWrite[2] == 0 &amp;&amp; idsWrite[3] == 0</ID>
     <ID>ComplexCondition:TiresActivity.kt:TiresActivity$state == previousState || ecu == null || ecuFromId == 0 || MainActivity.device == null</ID>
@@ -53,7 +51,6 @@
     <ID>CyclomaticComplexMethod:Fields.kt:Fields$private fun addVirtualFieldTotalNegativeTorque</ID>
     <ID>CyclomaticComplexMethod:Fields.kt:Fields$private fun addVirtualFieldUsage</ID>
     <ID>CyclomaticComplexMethod:FirmwareActivity.kt:FirmwareActivity$private fun processOneEcu</ID>
-    <ID>CyclomaticComplexMethod:MainActivity.kt:MainActivity$override fun onOptionsItemSelected: Boolean</ID>
     <ID>CyclomaticComplexMethod:SettingsActivity.kt:SettingsActivity.Companion$fun convertOldSettings</ID>
     <ID>CyclomaticComplexMethod:SettingsActivity.kt:SettingsActivity.SettingsFragment$fun fillDeviceList</ID>
     <ID>CyclomaticComplexMethod:SettingsActivity.kt:SettingsActivity.SettingsFragment$fun fillStartupActivityList</ID>
@@ -117,7 +114,6 @@
     <ID>ImplicitDefaultLocale:Utils.kt:Utils.Companion$String.format("%8s", Integer.toBinaryString(b and 0xFF))</ID>
     <ID>LargeClass:ELM327.kt:ELM327 : Device</ID>
     <ID>LargeClass:Fields.kt:Fields</ID>
-    <ID>LargeClass:MainActivity.kt:MainActivity : AppCompatActivityFieldListenerActiveThemeApplicationFieldsRegistrarBluetoothIconHandlerDarkModeHandlerDebugConsoleExternalStorageSettingsReloader</ID>
     <ID>LongMethod:AllDataActivity.kt:AllDataActivity$private fun dogetAllData</ID>
     <ID>LongMethod:BluetoothManager.kt:BluetoothManager$private fun privateConnect</ID>
     <ID>LongMethod:CanZeCarScreen.kt:CanZeCarScreen$private fun buildRowForSid: Row</ID>
@@ -129,8 +125,6 @@
     <ID>LongMethod:ELM327.kt:ELM327$@Synchronized override fun requestIsoTpFrame: Message</ID>
     <ID>LongMethod:ElmTestActivity.kt:ElmTestActivity$private fun doTest</ID>
     <ID>LongMethod:Fields.kt:Fields$private fun addVirtualFieldHeaterSetpoint</ID>
-    <ID>LongMethod:MainActivity.kt:MainActivity$override fun onOptionsItemSelected: Boolean</ID>
-    <ID>LongMethod:MainActivity.kt:MainActivity$public override fun onResume</ID>
     <ID>LongMethod:ResearchActivity.kt:ResearchActivity$override fun onCreate</ID>
     <ID>LongMethod:SettingsActivity.kt:SettingsActivity.Companion$fun convertOldSettings</ID>
     <ID>LongMethod:SettingsActivity.kt:SettingsActivity.SettingsFragment$fun fillDeviceList</ID>
@@ -368,20 +362,6 @@
     <ID>MagicNumber:LoggingActivity.kt:LoggingActivity$30</ID>
     <ID>MagicNumber:LoggingActivity.kt:LoggingActivity$5</ID>
     <ID>MagicNumber:LoggingLogger.kt:LoggingLogger$1000</ID>
-    <ID>MagicNumber:MainActivity.kt:MainActivity$10</ID>
-    <ID>MagicNumber:MainActivity.kt:MainActivity$100</ID>
-    <ID>MagicNumber:MainActivity.kt:MainActivity$1000</ID>
-    <ID>MagicNumber:MainActivity.kt:MainActivity$10000</ID>
-    <ID>MagicNumber:MainActivity.kt:MainActivity$101</ID>
-    <ID>MagicNumber:MainActivity.kt:MainActivity$102</ID>
-    <ID>MagicNumber:MainActivity.kt:MainActivity$2</ID>
-    <ID>MagicNumber:MainActivity.kt:MainActivity$28</ID>
-    <ID>MagicNumber:MainActivity.kt:MainActivity$3</ID>
-    <ID>MagicNumber:MainActivity.kt:MainActivity$30</ID>
-    <ID>MagicNumber:MainActivity.kt:MainActivity$3000</ID>
-    <ID>MagicNumber:MainActivity.kt:MainActivity$4</ID>
-    <ID>MagicNumber:MainActivity.kt:MainActivity$480</ID>
-    <ID>MagicNumber:MainActivity.kt:MainActivity$60</ID>
     <ID>MagicNumber:MainFragment.kt:MainFragment.&lt;no name provided&gt;$10000</ID>
     <ID>MagicNumber:Message.kt:Message$4</ID>
     <ID>MagicNumber:Message.kt:Message$8</ID>
@@ -483,7 +463,6 @@
     <ID>MaxLineLength:FieldTestActivity.kt:FieldTestActivity.Companion$// private static final String SID_2 = "7ec.622243.24"; // Final effective torque request to the electric motor (EM) ==&gt; Same but only braking, becomes -2048 when not braking/coasting</ID>
     <ID>MaxLineLength:FieldTestActivity.kt:FieldTestActivity.Companion$private const val SID_2 = "7ec.622247.24" // Minimum effective torque that can be requested to the electrical motor (EM) ==&gt; this is the blue bar, negative value</ID>
     <ID>MaxLineLength:Fields.kt:Fields$/* private void addVirtualFieldFrictionPower() { final String SID_DriverBrakeWheel_Torque_Request = "130.44"; //UBP braking wheel torque the driver wants final String SID_ElecBrakeWheelsTorqueApplied = "1f8.28"; //10ms final String SID_ElecEngineRPM = "1f8.40"; //10ms addVirtualFieldCommon("6102", "kW", SID_DriverBrakeWheel_Torque_Request + ";" + SID_ElecBrakeWheelsTorqueApplied + ";" + SID_ElecEngineRPM, new VirtualFieldAction() { @Override public double updateValue(HashMap&lt;String, Field&gt; dependantFields) { Field privateField; if ((privateField = dependantFields.get(SID_DriverBrakeWheel_Torque_Request)) == null) return Double.NaN; double torque = privateField.getValue(); if ((privateField = dependantFields.get(SID_ElecBrakeWheelsTorqueApplied)) == null) return Double.NaN; torque -= privateField.getValue(); if ((privateField = dependantFields.get(SID_ElecEngineRPM)) == null) return Double.NaN; return (torque * privateField.getValue() / CarInfo.REDUCTION); //return (dependantFields.get(SID_DriverBrakeWheel_Torque_Request).getValue() - dependantFields.get(SID_ElecBrakeWheelsTorqueApplied).getValue()) * dependantFields.get(SID_ElecEngineRPM).getValue() / CarInfo.REDUCTION; } }); } */</ID>
-    <ID>MaxLineLength:MainActivity.kt:MainActivity$// finish(); // unclear why I put this here. I see no need to finish the app after a conversion, and finishing in a thread is a pretty bad idea anyway.</ID>
     <ID>MaxLineLength:VirtualField.kt:VirtualField$// We're creating a new Field, frame 800, bit position 24-31, resolution 1, decimals 0, offset 0, given unit, empty requestId, given responseId, generic car</ID>
     <ID>MemberNameEqualsClassName:ColorRanges.kt:ColorRanges$private var colorRanges = ArrayList&lt;ColorRange&gt;()</ID>
     <ID>MemberNameEqualsClassName:DataLogger.kt:DataLogger.Companion$/* **************************** * Singleton stuff * ****************************/ private var dataLogger: DataLogger? = null</ID>
@@ -548,8 +527,6 @@
     <ID>ObjectLiteralToLambda:HeatmapBatcompActivity.kt:HeatmapBatcompActivity$object : Runnable { override fun run() { for (i in 1..lastCell) { val tv = findViewById&lt;TextView?&gt;(resources.getIdentifier("text_comp_" + i + "_temp", "id", packageName)) if (tv != null) { // tv.setText("" + lastVal[i]); tv.text = String.format(Locale.getDefault(), "%.0f", lastVal[i]) val delta = (50 * (lastVal[i] - mean)).toInt() // color is temp minus mean tv.setBackgroundColor(makeColor(delta)) } } } }</ID>
     <ID>ObjectLiteralToLambda:HeatmapCellvoltageActivity.kt:HeatmapCellvoltageActivity$object : Runnable { override fun run() { for (i in 1..lastCell) { val tv = findViewById&lt;TextView?&gt;(resources.getIdentifier("text_cell_" + i + "_voltage", "id", packageName)) if (tv != null) { // tv.setText(String.format("%.3f", lastVoltage[i])); if (balancingBits[i]) { tv.paintFlags = tv.paintFlags or Paint.UNDERLINE_TEXT_FLAG } else { tv.paintFlags = tv.paintFlags and (Paint.UNDERLINE_TEXT_FLAG.inv()) } tv.text = String.format(Locale.getDefault(), "%.3f", lastVoltage[i]) val delta = (5000 * (lastVoltage[i] - mean)).toInt() // color is temp minus mean. 1mV difference is 5 color ticks tv.setBackgroundColor(makeColor(delta)) } } // Only update the high-low if we have realistic data if (highest &gt;= lowest) { var tv = findViewById&lt;TextView?&gt;(R.id.text_CellVoltageTop) if (tv != null) { tv.text = String.format("%.3f", highest) } tv = findViewById&lt;TextView?&gt;(R.id.text_CellVoltageBottom) if (tv != null) { tv.text = String.format("%.3f", lowest) } tv = findViewById&lt;TextView?&gt;(R.id.text_CellVoltageDelta) if (tv != null) { tv.text = String.format("%d", Math.round(1000 * (highest - lowest))) } } } }</ID>
     <ID>ObjectLiteralToLambda:LoggingActivity.kt:LoggingActivity$object : View.OnClickListener { override fun onClick(view: View?) { val loggingLogger = LoggingLogger.instance var intervalString = interval.selectedItem.toString() intervalString = intervalString.replace(" s", "") val interval = intervalString.toInt() // add to logger val selectedField = field.selectedItem as? Field if (selectedField != null) loggingLogger.add(selectedField, interval) updateList() } }</ID>
-    <ID>ObjectLiteralToLambda:MainActivity.kt:MainActivity.&lt;no name provided&gt;$object : Runnable { override fun run() { connectionManager.connect() } }</ID>
-    <ID>ObjectLiteralToLambda:MainActivity.kt:MainActivity.Companion$object : Runnable { override fun run() { try { val c: Context? = instance!!.applicationContext if (c != null) { ToastCompat.makeText(c, message, Toast.LENGTH_SHORT).show() } } catch (e: NullPointerException) { // do nothing. getApplicationContext sometimes trips on a null pointer // exception and when that happens, it's accepable to simply give up // on a transient toast message. An alternative approach might be to use // https://www.dev2qa.com/android-get-application-context-from-anywhere-example/ // but it seems that overwriting Application is frowned upon a bit. } } }</ID>
     <ID>ObjectLiteralToLambda:MainFragment.kt:MainFragment$object : Runnable { override fun run() { try { val url = URL("https://raw.githubusercontent.com/fesch/CanZE/Development/NEWS.json") val urlConnection = url.openConnection() as HttpURLConnection? if (urlConnection == null) return try { urlConnection.connectTimeout = 10000 val ips = urlConnection.getInputStream() val `in` = BufferedInputStream(ips) val reader = BufferedReader(InputStreamReader(`in`)) val stringBuilder = StringBuilder(200) while ((reader.readLine().also { msg = it }) != null) { // MainActivity.debug("ELM327Http: httpGet append " + st); stringBuilder.append(msg) } val jsonElement = JsonParser.parseString(stringBuilder.toString()) msg = "" val version = jsonElement.getAsJsonObject().get("version").asInt msg = jsonElement.getAsJsonObject().get("news").asString isHtml = msg?.contains("&lt;") == true if (version &gt; BuildConfig.VERSION_CODE) { if (isHtml) { msg = "&lt;p&gt;Please upgrade CanZE&lt;/p&gt;" + msg } else { msg = "Please upgrade CanZE\n\n" + msg } } } catch (e: Exception) { // ignore offline situation } finally { urlConnection.disconnect() } } catch (e: Exception) { // ignore offline situation } displayNews(view) } }</ID>
     <ID>ObjectLiteralToLambda:MainFragment.kt:MainFragment$object : Runnable { override fun run() { val tv = view.findViewById&lt;TextView&gt;(R.id.textNews) tv.visibility = View.VISIBLE if (isHtml) { tv.text = Html.fromHtml(msg) tv.movementMethod = LinkMovementMethod.getInstance() } else { tv.setText(msg) } } }</ID>
     <ID>ObjectLiteralToLambda:MainFragment.kt:MainFragment$object : View.OnClickListener { override fun onClick(v: View?) { if (!MainActivity.isSafe) return if (MainActivity.device == null) { MainActivity.toast(MainActivity.TOAST_NONE.toInt(), R.string.toast_AdjustSettings) return } MainActivity.getInstance().leaveBluetoothOn = true val intent = ScreenIntents.forActivity(MainActivity.getInstance(), activityClass) this@MainFragment.startActivityForResult(intent, MainActivity.LEAVE_BLUETOOTH_ON) } }</ID>
@@ -608,11 +585,9 @@
     <ID>PrintStackTrace:Fields.kt:Fields$e</ID>
     <ID>PrintStackTrace:FirmwareActivity.kt:FirmwareActivity$e</ID>
     <ID>PrintStackTrace:Http.kt:Http$e</ID>
-    <ID>PrintStackTrace:MainActivity.kt:MainActivity$e</ID>
     <ID>PrintStackTrace:TwingoTestActivity.kt:TwingoTestActivity$e</ID>
     <ID>PrintStackTrace:TwizyTestActivity.kt:TwizyTestActivity$e</ID>
     <ID>PrintStackTrace:WidgetView.kt:WidgetView$e</ID>
-    <ID>ProtectedMemberInFinalClass:MainActivity.kt:MainActivity$protected var mOptionsMenu: Menu? = null // needed to find BT symbol</ID>
     <ID>ProtectedMemberInFinalClass:Timeplot.kt:Timeplot$protected var values: HashMap&lt;String?, ArrayList&lt;TimePoint?&gt;?&gt; = HashMap&lt;String?, ArrayList&lt;TimePoint?&gt;?&gt;()</ID>
     <ID>ProtectedMemberInFinalClass:WidgetView.kt:WidgetView$protected var landscape: Boolean = true</ID>
     <ID>ReturnCount:AaDemoManager.kt:AaDemoManager$private fun randomValueForSid: Double</ID>
@@ -660,10 +635,6 @@
     <ID>ReturnCount:HeatmapCellvoltageActivity.kt:HeatmapCellvoltageActivity$@ColorInt private fun makeColor: Int</ID>
     <ID>ReturnCount:Http.kt:Http$private fun responseToMessage: Message</ID>
     <ID>ReturnCount:Http.kt:Http$private fun sendAndWaitForAnswer: String</ID>
-    <ID>ReturnCount:MainActivity.kt:MainActivity$fun handleDarkMode</ID>
-    <ID>ReturnCount:MainActivity.kt:MainActivity$private fun readScreenOrientation: Int</ID>
-    <ID>ReturnCount:MainActivity.kt:MainActivity.Companion$fun getStringList: Array&lt;String?&gt;?</ID>
-    <ID>ReturnCount:MainActivity.kt:MainActivity.Companion$fun getStringSingle: String</ID>
     <ID>ReturnCount:ResearchActivity.kt:ResearchActivity$override fun onCreate</ID>
     <ID>ReturnCount:SettingsActivity.kt:SettingsActivity$override fun onOptionsItemSelected: Boolean</ID>
     <ID>ReturnCount:SettingsActivity.kt:SettingsActivity.SettingsFragment$@Suppress("deprecation") @SuppressLint("MissingPermission") // checked right below private fun startBleScan</ID>
@@ -702,10 +673,6 @@
     <ID>SwallowedException:Fields.kt:Fields$e: IndexOutOfBoundsException</ID>
     <ID>SwallowedException:Fields.kt:Fields$e: SecurityException</ID>
     <ID>SwallowedException:Http.kt:Http$e: Exception</ID>
-    <ID>SwallowedException:MainActivity.kt:MainActivity$e: ClassCastException</ID>
-    <ID>SwallowedException:MainActivity.kt:MainActivity$e: Exception</ID>
-    <ID>SwallowedException:MainActivity.kt:MainActivity.Companion$e: NotFoundException</ID>
-    <ID>SwallowedException:MainActivity.kt:MainActivity.Companion.&lt;no name provided&gt;$e: NullPointerException</ID>
     <ID>SwallowedException:MainFragment.kt:MainFragment$e: Exception</ID>
     <ID>SwallowedException:MainFragment.kt:MainFragment.&lt;no name provided&gt;$e: Exception</ID>
     <ID>SwallowedException:Message.kt:Message$e: Exception</ID>
@@ -741,8 +708,6 @@
     <ID>TooGenericExceptionCaught:Fields.kt:Fields$e: IndexOutOfBoundsException</ID>
     <ID>TooGenericExceptionCaught:FirmwareActivity.kt:FirmwareActivity$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Http.kt:Http$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:MainActivity.kt:MainActivity$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:MainActivity.kt:MainActivity.Companion.&lt;no name provided&gt;$e: NullPointerException</ID>
     <ID>TooGenericExceptionCaught:MainFragment.kt:MainFragment$e: Exception</ID>
     <ID>TooGenericExceptionCaught:MainFragment.kt:MainFragment.&lt;no name provided&gt;$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Message.kt:Message$e: Exception</ID>
@@ -758,7 +723,6 @@
     <ID>TooGenericExceptionCaught:UsbTransport.kt:UsbTransport$e: RuntimeException</ID>
     <ID>TooGenericExceptionCaught:Utils.kt:Utils.Companion$e: Exception</ID>
     <ID>TooGenericExceptionCaught:WidgetSpec.kt:WidgetFactory$e: Exception</ID>
-    <ID>TooGenericExceptionThrown:MainActivity.kt:MainActivity$throw RuntimeException("Test crash")</ID>
     <ID>TooManyFunctions:ActivityRegistry.kt:ActivityRegistry</ID>
     <ID>TooManyFunctions:AllDataActivity.kt:AllDataActivity : CanzeActivity</ID>
     <ID>TooManyFunctions:Battery.kt:Battery</ID>
@@ -774,7 +738,6 @@
     <ID>TooManyFunctions:Field.kt:Field</ID>
     <ID>TooManyFunctions:Fields.kt:Fields</ID>
     <ID>TooManyFunctions:FirmwareActivity.kt:FirmwareActivity : CanzeActivityFieldListenerDebugListener</ID>
-    <ID>TooManyFunctions:MainActivity.kt:MainActivity : AppCompatActivityFieldListenerActiveThemeApplicationFieldsRegistrarBluetoothIconHandlerDarkModeHandlerDebugConsoleExternalStorageSettingsReloader</ID>
     <ID>TooManyFunctions:SettingsActivity.kt:SettingsActivity$SettingsFragment : PreferenceFragmentCompat</ID>
     <ID>TooManyFunctions:TiresActivity.kt:TiresActivity : CanzeActivityFieldListenerDebugListener</ID>
     <ID>TooManyFunctions:TwingoTestActivity.kt:TwingoTestActivity : CanzeActivityFieldListenerDebugListener</ID>
@@ -829,9 +792,6 @@
     <ID>UnsafeCallOnNullableType:Intervals.kt:Intervals$intervals.get(sid)!!</ID>
     <ID>UnsafeCallOnNullableType:LoggingLogger.kt:LoggingLogger$intervalArray[i]!!</ID>
     <ID>UnsafeCallOnNullableType:LoggingLogger.kt:LoggingLogger.Companion$loggingLogger!!</ID>
-    <ID>UnsafeCallOnNullableType:MainActivity.kt:MainActivity$dataLogger!!</ID>
-    <ID>UnsafeCallOnNullableType:MainActivity.kt:MainActivity.Companion$instance!!</ID>
-    <ID>UnsafeCallOnNullableType:MainActivity.kt:MainActivity.Companion.&lt;no name provided&gt;$instance!!</ID>
     <ID>UnsafeCallOnNullableType:Message.kt:Message$data!!</ID>
     <ID>UnsafeCallOnNullableType:SettingsActivity.kt:SettingsActivity$settingsFragment!!</ID>
     <ID>UnsafeCallOnNullableType:SettingsActivity.kt:SettingsActivity.SettingsFragment$(MainActivity::class.java.getField("MENU_" + menu).get(null) as Int?)!!</ID>
@@ -854,7 +814,6 @@
     <ID>UnusedPrivateFunction:DtcActivity.kt:DtcActivity$private fun createDump</ID>
     <ID>UnusedPrivateFunction:Ecus.kt:Ecus$private fun getByRenaultId: Ecu?</ID>
     <ID>UnusedPrivateFunction:Ecus.kt:Ecus$private fun getByToId: Ecu?</ID>
-    <ID>UnusedPrivateFunction:MainActivity.kt:MainActivity.Companion$private fun toast</ID>
     <ID>UnusedPrivateFunction:SettingsActivity.kt:SettingsActivity.SettingsFragment$private fun loadLoggingSettings</ID>
     <ID>UnusedPrivateProperty:Battery.kt:Battery$private val batteryType = 22 //</ID>
     <ID>UnusedPrivateProperty:ClimaTechActivity.kt:ClimaTechActivity$private val ptc_Relay: Array&lt;String?&gt;? = MainActivity.getStringList(R.array.list_PtcRelay)</ID>
@@ -866,9 +825,6 @@
     <ID>UnusedPrivateProperty:DrawThread.kt:DrawThread$/** Message handler used by thread to interact with TextView */ private val mHandler: Handler?</ID>
     <ID>UnusedPrivateProperty:FieldLogger.kt:FieldLogger$private val isCreated: Boolean get() = (logFile != null)</ID>
     <ID>UnusedPrivateProperty:Fields.kt:Fields.Companion$private const val FIELD_REQUEST_ID = 8 // to be stated in HEX, no leading 0x</ID>
-    <ID>UnusedPrivateProperty:MainActivity.kt:MainActivity$private val btConnectGranted = false</ID>
-    <ID>UnusedPrivateProperty:MainActivity.kt:MainActivity$private val btLocationGranted = false</ID>
-    <ID>UnusedPrivateProperty:MainActivity.kt:MainActivity.Companion$private const val MY_PERMISSIONS_REQUEST = 123</ID>
     <ID>UnusedVariable:DashActivity.kt:DashActivity.&lt;no name provided&gt;$var consumption: Double</ID>
     <ID>UnusedVariable:Field.kt:Field$val clone = this.fieldClone()</ID>
     <ID>UnusedVariable:FieldLogger.kt:FieldLogger$val fileWriter = FileWriter(logFile, true)</ID>
@@ -886,8 +842,6 @@
     <ID>UseOrEmpty:ClimaTechActivity.kt:ClimaTechActivity$field.listValue ?: ""</ID>
     <ID>UseOrEmpty:Fields.kt:Fields$field.responseId ?: ""</ID>
     <ID>UseOrEmpty:Fields.kt:Fields$virtualField.responseId ?: ""</ID>
-    <ID>UseOrEmpty:MainActivity.kt:MainActivity$currentVersion ?: ""</ID>
-    <ID>UseOrEmpty:MainActivity.kt:MainActivity.Companion$res?.getString(resId) ?: ""</ID>
     <ID>UseOrEmpty:SettingsActivity.kt:SettingsActivity.SettingsFragment$settings.getString(SETTING_DEVICE_ADDRESS, "") ?: ""</ID>
     <ID>UseOrEmpty:SettingsActivity.kt:SettingsActivity.SettingsFragment$settings.getString(SETTING_DEVICE_ADDRESS, null) ?: ""</ID>
     <ID>UseOrEmpty:SettingsActivity.kt:SettingsActivity.SettingsFragment$settings.getString(SETTING_DEVICE_NAME, "") ?: ""</ID>
@@ -936,7 +890,6 @@
     <ID>VariableNaming:Fields.kt:Fields$val DriverBrakeWheel_Torque_Request = privateField!!.getValue()</ID>
     <ID>VariableNaming:Fields.kt:Fields$val SID_VirtualUsage = "800.6100.24"</ID>
     <ID>VariableNaming:FirmwareActivity.kt:FirmwareActivity$val file_path: String = MainActivity.getInstance().externalFolder</ID>
-    <ID>VariableNaming:MainActivity.kt:MainActivity$val BT_STATE = BluetoothManager.instance.hardwareState</ID>
     <ID>VariableNaming:PredictionActivity.kt:PredictionActivity$private var car_bat_temp = 10.0</ID>
     <ID>VariableNaming:PredictionActivity.kt:PredictionActivity$private var car_charger_ac_power = 22.0</ID>
     <ID>VariableNaming:PredictionActivity.kt:PredictionActivity$private var car_range_est = 1.0</ID>

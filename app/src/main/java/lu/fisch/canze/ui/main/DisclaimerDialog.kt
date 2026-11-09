@@ -9,7 +9,7 @@ import lu.fisch.canze.R
 import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.domain.settings.SettingsRepository
 
-/** The disclaimer of the first start (was inline in `MainActivity.onResume`): declining kills the app. */
+/** The disclaimer of the first start (was inline in the old onResume): declining kills the app. */
 @Suppress("DEPRECATION")
 object DisclaimerDialog {
     private const val SMALL_SCREEN_DP = 480

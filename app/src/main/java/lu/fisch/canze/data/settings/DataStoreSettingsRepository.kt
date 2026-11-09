@@ -23,7 +23,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.driving.TripStart
 import lu.fisch.canze.domain.logging.Logger
@@ -118,7 +117,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
         get() = get(SettingKeys.disclaimerSeen) ?: false
         set(value) = edit { this[SettingKeys.disclaimerSeen] = value }
 
-    /** As the dark mode handling of `MainActivity`: an old boolean means dark (true) or follow the system. */
+    /** As the dark mode handling of the former main activity: an old boolean means dark (true) or follow the system. */
     override val displayTheme: Int
         get() = when (val stored = raw(SettingKeys.displayTheme)) {
             is Int -> stored

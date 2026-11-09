@@ -25,7 +25,7 @@ import lu.fisch.canze.domain.settings.DongleFinder
 import lu.fisch.canze.domain.settings.SettingChoice
 
 /** [DongleFinder] on the phone's Bluetooth adapter and USB host (as `SettingsActivity` did it). */
-@SuppressLint("MissingPermission") // MainActivity asks for the Bluetooth permissions before it opens the settings; scans check [canScan]
+@SuppressLint("MissingPermission") // ComposeMainActivity asks for the Bluetooth permissions before it opens the settings; scans check [canScan]
 class AndroidDongleFinder(context: Context, private val logger: Logger) : DongleFinder {
     private val context = context.applicationContext
 

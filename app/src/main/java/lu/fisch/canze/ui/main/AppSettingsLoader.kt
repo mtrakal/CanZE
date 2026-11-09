@@ -15,7 +15,7 @@ import lu.fisch.canze.domain.logging.AppLog
 
 /**
  * Reads the stored settings and applies them: modes, new device, car model, ecus, frames, fields
- * (was `MainActivity.loadSettings`). [dataLogger] is the logger of the running activity.
+ * (was `loadSettings` of the old main activity). [dataLogger] is the logger of the running activity.
  */
 class AppSettingsLoader(private val context: Context, private val dataLogger: () -> DataLogger?) {
     @Suppress("LongMethod", "TooGenericExceptionCaught", "PrintStackTrace")

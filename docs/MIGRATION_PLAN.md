@@ -427,7 +427,7 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
 
 ## Fáze 5 – úklid
 
-- [ ] **5.1** Smazat staré Activity, layouty, `ActivityRegistry`, manifest položky.
+- [x] **5.1** Smazat staré Activity, layouty, `ActivityRegistry`, manifest položky.
     - Hotovo (5.1a): smazáno 33 View aktivit (vše kromě `MainActivity` a `SystemUiCompat`, i
       `CanzeActivity`), jejich `<activity>` položky v manifestu, staré fragmenty
       (`MainFragment`, `TechnicalFragment`, `ExperimentalFragment`, `CustomFragment`) s
@@ -475,8 +475,9 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
     - [x] **5.1h** Action bar (menu, BT ikona s animací) a `HomeContent` jako Compose top bar; `ComposeMainActivity` = LAUNCHER s `Screen.Home`, USB filtr, `singleTask`.
           Akceptace: v manifestu jen `ComposeMainActivity` s LAUNCHER a USB filtrem; screenshot Home beze změny. Odhad ~8 souborů.
           Hotovo: `ui/home/HomeAppBar` (ikona tabu, název, BT ikona s animací `BluetoothStateIcon`, přeplňové menu Main/Technical/Experimental/Custom/Settings, v debugu Demo AA a Force crash) + `HomeContent`/`HomeRoute`; manifest: jen `ComposeMainActivity` (MAIN/LAUNCHER, USB filtr, `singleTask`, `exported`, `AppTheme.NoActionBar`), záznam `MainActivity` smazán. Screenshot Home se shoduje s `xml/MainActivity_main` (liší se bez status/nav baru a snímek BT ikony animace). Ověřit na telefonu: menu, BT ikona, Settings z menu, zpětné tlačítko na Home = opuštění aplikace.
-    - [ ] **5.1i** Smazat `MainActivity`, `layout/animated_menu_item`, `menu_main`, `SystemUiCompat` (pokud nepoužitý) a její manifest položku (ostatní aktivity a `WidgetView` smazala 5.1a). Pak odškrtnout 5.1.
+    - [x] **5.1i** Smazat `MainActivity`, `layout/animated_menu_item`, `menu_main`, `SystemUiCompat` (pokud nepoužitý) a její manifest položku (ostatní aktivity a `WidgetView` smazala 5.1a). Pak odškrtnout 5.1.
           Akceptace: compile, testy, ktlint, detekt zelené; v Kotlinu zbývá jen `ComposeMainActivity`. Odhad ~20 souborů.
+          Hotovo: `activities/MainActivity.kt` smazán (třída jen delegovala na `AppContainer`, `AppState`, `CarInfo`, `FieldOptions`, `AppConstants`, `AppStrings`, `AppToast`); smazány `layout/animated_menu_item.xml` a `menu/menu_main.xml` (používal je jen MainActivity), `SystemUiCompat` zůstává (používá ho `ComposeMainActivity`). Kód i testy (vč. Java `SpringAssetsTest`, `FieldDecodingTest`) čtou cílové objekty; `postToMainActivity` přejmenováno na `postToUi`. Ponechány jen řetězce logu `"MainActivity: …"` (beze změny výstupu) a historie v `changelog.txt`. Testy 549 zelených (1 skipped), ktlint, detekt, assemble obou flavorů OK.
 - [x] **5.2** Zbývající Java → Kotlin (hotovo s fází 1; `MainActivity` zmizí s 5.1).
 - [ ] **5.3** Lint, R8 (skill `r8-analyzer`), edge-to-edge kontrola (skill `edge-to-edge`).
 

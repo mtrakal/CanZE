@@ -53,7 +53,7 @@ import lu.fisch.canze.domain.logging.AppLog
  *
  * The fields are registered with the device as application fields (so they are polled whatever
  * screen the phone shows) and read once a second on the main thread. Reading instead of listening
- * survives MainActivity replacing the device and the field objects (every loadSettings).
+ * survives the device and the field objects being replaced (every loadSettings).
  */
 class CanZeCarScreen(carContext: CarContext) :
     Screen(carContext),

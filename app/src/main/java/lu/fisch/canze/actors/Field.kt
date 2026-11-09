@@ -28,7 +28,6 @@ import java.util.Calendar
 import java.util.Locale
 import kotlin.math.pow
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.settings.FieldOptions
 import lu.fisch.canze.interfaces.FieldListener
 
@@ -71,7 +70,7 @@ open class Field(
 
     @JvmField
     var responseId: String?
-    private var options: Short // see the options definitions in MainActivity
+    private var options: Short // see the options definitions in FieldOptions
 
     @JvmField
     val name: String?

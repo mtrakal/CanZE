@@ -18,12 +18,13 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.data.settings.DataStoreSettingsRepository
 import lu.fisch.canze.data.settings.inMemorySettings
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.NoOpLogger
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.messages.UserMessages
+import lu.fisch.canze.domain.settings.AppConstants
 import lu.fisch.canze.domain.settings.BleDongle
 import lu.fisch.canze.domain.settings.BleScanFailedException
 import lu.fisch.canze.domain.settings.BluetoothState
@@ -56,8 +57,8 @@ class SettingsViewModelTest :
                 SettingChoice("-- Technical --", "m1"),
                 SettingChoice("CHARGING TECH", "7"),
             )
-            every { menuOf(0) } returns MainActivity.MENU_MAIN
-            every { menuOf(7) } returns MainActivity.MENU_TECHNICAL
+            every { menuOf(0) } returns AppConstants.MENU_MAIN
+            every { menuOf(7) } returns AppConstants.MENU_TECHNICAL
             every { menuOf(99) } returns null
         }
 
@@ -134,9 +135,9 @@ class SettingsViewModelTest :
             should("read the other settings with the screen's defaults") {
                 val state = Setup().state
 
-                state.carModel shouldBe MainActivity.CAR_ZOE_Q210.toInt()
+                state.carModel shouldBe CarInfo.CAR_ZOE_Q210.toInt()
                 state.safeDrivingMode shouldBe true
-                state.toastLevel shouldBe MainActivity.TOAST_NONE.toInt()
+                state.toastLevel shouldBe AppConstants.TOAST_NONE.toInt()
                 state.startup shouldBe "m0"
                 state.versionInfo shouldBe "Version:1.68"
             }
@@ -338,7 +339,7 @@ class SettingsViewModelTest :
                 runTest {
                     val setup = Setup(mapOf("displayStartupActivity" to 7, "btDeviceChoice" to "x"))
 
-                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.CAR_MODEL, MainActivity.CAR_X10PH2.toString()))
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.CAR_MODEL, CarInfo.CAR_X10PH2.toString()))
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.THEME, "2"))
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.TOAST_LEVEL, "1"))
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "m1"))
@@ -347,7 +348,7 @@ class SettingsViewModelTest :
                     setup.viewModel.onIntent(SettingsIntent.Done)
 
                     setup.viewModel.effects.first() shouldBe SettingsEffect.Close(saved = true)
-                    setup.settings[SettingKeys.carModel] shouldBe MainActivity.CAR_X10PH2.toInt()
+                    setup.settings[SettingKeys.carModel] shouldBe CarInfo.CAR_X10PH2.toInt()
                     setup.settings[SettingKeys.displayTheme] shouldBe 2
                     setup.settings[SettingKeys.toastLevel] shouldBe 1
                     setup.settings[SettingKeys.startupMenu] shouldBe 1
@@ -362,7 +363,7 @@ class SettingsViewModelTest :
                 setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "7"))
                 setup.viewModel.onIntent(SettingsIntent.Done)
                 setup.settings.startupActivity shouldBe 7
-                setup.settings.startupMenu shouldBe MainActivity.MENU_TECHNICAL
+                setup.settings.startupMenu shouldBe AppConstants.MENU_TECHNICAL
 
                 setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "99"))
                 setup.viewModel.onIntent(SettingsIntent.Done)
@@ -374,7 +375,7 @@ class SettingsViewModelTest :
                 runTest {
                     val setup = Setup()
 
-                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.CAR_MODEL, MainActivity.CAR_X10PH2.toString()))
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.CAR_MODEL, CarInfo.CAR_X10PH2.toString()))
                     setup.viewModel.onIntent(SettingsIntent.Cancel)
 
                     setup.viewModel.effects.first() shouldBe SettingsEffect.Close(saved = false)

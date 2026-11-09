@@ -1,13 +1,12 @@
 package lu.fisch.canze
 
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.settings.AppConstants
 
 /**
- * The global settings state that used to live in the [MainActivity] companion. It is loaded by
- * the settings load and read everywhere through this holder (the `MainActivity` companion properties
- * delegate here too). Owned by the [AppContainer]; the defaults are the values before the settings load.
+ * The global settings state (car, modes, toast level, device). It is loaded by the settings load and
+ * read everywhere through this holder. Owned by the [AppContainer]; the defaults are the values before
+ * the settings load.
  */
 class AppState {
     /** The car code (`CarInfo.CAR_*`). */

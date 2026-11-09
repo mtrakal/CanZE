@@ -2,13 +2,12 @@ package lu.fisch.canze.data.logging
 
 import android.util.Log
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.DebugLogger
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.settings.AppConstants
 
 /**
- * Logger implementation with the behaviour of the former `MainActivity` debug function: logcat with the
+ * Logger implementation with the behaviour of the former debug function: logcat with the
  * CanZE tag and, while the debug log is switched on in the settings, the debug log file
  * (`DebugLogger`). The level only selects the logcat priority; the file gets the plain message
  * as before, followed by the exception if there is one.
