@@ -761,6 +761,9 @@
     <string name="label_ThemeDark">Tmavý</string>
     <string name="label_ThemeLight">Světlý</string>
     <string name="label_ThemeDynamic">Material You (barvy z tapety)</string>
+    <string name="label_UiStyle">Styl rozhraní</string>
+    <string name="label_UiStyleClassic">Klasický</string>
+    <string name="label_UiStyleModern">Moderní</string>
     <string name="label_ToastLevelNone">Nic</string>
     <string name="label_ToastLevelElm">Zařízení</string>
     <string name="label_ToastLevelElmCar">Vše</string>

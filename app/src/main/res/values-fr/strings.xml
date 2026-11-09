@@ -700,6 +700,9 @@
     <string name="label_ThemeDark">Sombre</string>
     <string name="label_ThemeLight">Claire</string>
     <string name="label_ThemeDynamic">Material You (couleurs du fond d\'écran)</string>
+    <string name="label_UiStyle">Style de l\'interface</string>
+    <string name="label_UiStyleClassic">Classique</string>
+    <string name="label_UiStyleModern">Moderne</string>
     <string name="label_ToastLevelNone">Aucun</string>
     <string name="label_ToastLevelElm">Périphérique</string>
     <string name="label_ToastLevelElmCar">Tous</string>

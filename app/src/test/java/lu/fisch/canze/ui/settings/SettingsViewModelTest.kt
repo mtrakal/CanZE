@@ -33,6 +33,7 @@ import lu.fisch.canze.domain.settings.DongleFinder
 import lu.fisch.canze.domain.settings.SettingChoice
 import lu.fisch.canze.domain.settings.SettingKeys
 import lu.fisch.canze.domain.settings.StartupScreens
+import lu.fisch.canze.domain.settings.UiStyle
 
 /** `SettingsActivity.SettingsFragment` as a ViewModel: what it shows, stores at once and on save. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -355,6 +356,23 @@ class SettingsViewModelTest :
                     setup.settings[SettingKeys.startupTab] shouldBe "technical"
                     setup.settings[SettingKeys.startupScreen] shouldBe null
                     setup.settings[SettingKeys.deviceChoice] shouldBe null
+                }
+            }
+
+            should("store the picked UI style on Done, an unknown one changes nothing") {
+                runTest {
+                    val setup = Setup()
+
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.UI_STYLE, "nonsense"))
+                    setup.state.uiStyle shouldBe UiStyle.MODERN
+
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.UI_STYLE, "classic"))
+                    setup.settings[SettingKeys.uiStyle] shouldBe null
+
+                    setup.viewModel.onIntent(SettingsIntent.Done)
+
+                    setup.viewModel.effects.first() shouldBe SettingsEffect.Close(saved = true)
+                    setup.settings[SettingKeys.uiStyle] shouldBe "classic"
                 }
             }
 

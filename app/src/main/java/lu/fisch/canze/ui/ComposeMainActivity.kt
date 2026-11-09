@@ -47,6 +47,7 @@ import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.settings.ThemeMode
+import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.interfaces.ActiveTheme
 import lu.fisch.canze.interfaces.ApplicationFieldsRegistrar
 import lu.fisch.canze.interfaces.BluetoothIconHandler
@@ -139,6 +140,9 @@ class ComposeMainActivity :
 
     /** The theme setting; Compose reads it, [handleDarkMode] updates it. */
     private var themeMode by mutableStateOf(ThemeMode.DEFAULT)
+
+    /** The screen style setting; [handleDarkMode] refreshes it with the theme (the settings save calls it). */
+    private var uiStyle by mutableStateOf(UiStyle.DEFAULT)
 
     override var localTheme: Theme? = null
         get() = field ?: theme // we can't do better than this
@@ -458,6 +462,7 @@ class ComposeMainActivity :
     override fun handleDarkMode() {
         val mode = container.settingsRepository.themeMode
         themeMode = mode
+        uiStyle = container.settingsRepository.uiStyle
         val darkModeSetting = mode.nightMode
         if (AppCompatDelegate.getDefaultNightMode() != darkModeSetting) {
             AppCompatDelegate.setDefaultNightMode(darkModeSetting)

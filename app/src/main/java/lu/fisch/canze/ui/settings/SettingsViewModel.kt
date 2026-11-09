@@ -32,6 +32,7 @@ import lu.fisch.canze.domain.settings.SettingsEditor
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.domain.settings.StartupScreens
 import lu.fisch.canze.domain.settings.ThemeMode
+import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** The lists of the settings screen (a `ListPreference` each). */
@@ -39,6 +40,7 @@ enum class ChoiceSetting {
     DEVICE,
     CAR_MODEL,
     THEME,
+    UI_STYLE,
     TOAST_LEVEL,
     STARTUP,
 }
@@ -98,6 +100,7 @@ data class SettingsState(
     val miles: Boolean = false,
     val safeDrivingMode: Boolean = true,
     val theme: ThemeMode = ThemeMode.DEFAULT,
+    val uiStyle: UiStyle = UiStyle.DEFAULT,
     val toastLevel: MessageLevel = MessageLevel.DEFAULT,
     val startupChoices: List<SettingChoice> = emptyList(),
     val startup: String? = null,
@@ -248,6 +251,7 @@ class SettingsViewModel(
                 miles = settings[SettingKeys.useMiles] ?: false,
                 safeDrivingMode = settings[SettingKeys.safeDrivingMode] ?: true,
                 theme = settings.themeMode,
+                uiStyle = settings.uiStyle,
                 toastLevel = MessageLevel.fromValue(settings[SettingKeys.toastLevel]) ?: MessageLevel.DEFAULT,
                 startupChoices = startupChoices,
                 startup = startup,
@@ -322,6 +326,7 @@ class SettingsViewModel(
             ChoiceSetting.DEVICE -> pickDevice(value)
             ChoiceSetting.CAR_MODEL -> value.toIntOrNull()?.let { car -> mutableState.update { it.copy(carModel = car) } }
             ChoiceSetting.THEME -> ThemeMode.fromKey(value)?.let { theme -> mutableState.update { it.copy(theme = theme) } }
+            ChoiceSetting.UI_STYLE -> UiStyle.fromKey(value)?.let { style -> mutableState.update { it.copy(uiStyle = style) } }
             ChoiceSetting.TOAST_LEVEL -> MessageLevel.fromValue(value.toIntOrNull())?.let { level -> mutableState.update { it.copy(toastLevel = level) } }
             ChoiceSetting.STARTUP -> mutableState.update { it.copy(startup = value) }
         }
@@ -505,6 +510,7 @@ class SettingsViewModel(
             }
             this[SettingKeys.carModel] = state.carModel
             this[SettingKeys.themeMode] = state.theme.key
+            this[SettingKeys.uiStyle] = state.uiStyle.key
             this[SettingKeys.toastLevel] = state.toastLevel.value
             if (startup != null) saveStartup(startup)
             remove(SettingKeys.deviceChoice)

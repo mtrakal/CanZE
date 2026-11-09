@@ -762,6 +762,9 @@
     <string name="label_ThemeDark">Sötét</string>
     <string name="label_ThemeLight">Világos</string>
     <string name="label_ThemeDynamic">Material You (a háttérkép színei)</string>
+    <string name="label_UiStyle">Felület stílusa</string>
+    <string name="label_UiStyleClassic">Klasszikus</string>
+    <string name="label_UiStyleModern">Modern</string>
     <string name="label_ToastLevelNone">Nincs</string>
     <string name="label_ToastLevelElm">Eszköz</string>
     <string name="label_ToastLevelElmCar">Minden</string>

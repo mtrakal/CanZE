@@ -32,6 +32,9 @@ interface SettingsRepository {
     /** The colour theme; [ThemeMode.DEFAULT] when none (or an unknown one) is stored. */
     val themeMode: ThemeMode
 
+    /** The screen style; [UiStyle.DEFAULT] when none (or an unknown one) is stored. */
+    val uiStyle: UiStyle
+
     /** The main menu tab to open at start; null for none. */
     val startupTab: HomeTab?
 

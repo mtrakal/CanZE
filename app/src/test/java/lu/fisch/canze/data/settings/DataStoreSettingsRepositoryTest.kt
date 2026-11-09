@@ -26,6 +26,7 @@ import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.settings.AppSettings
 import lu.fisch.canze.domain.settings.SettingKeys
 import lu.fisch.canze.domain.settings.ThemeMode
+import lu.fisch.canze.domain.settings.UiStyle
 
 /** [DataStoreSettingsRepository]: the values and defaults of the old SharedPreferences readers, the snapshot and the writes. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -109,6 +110,14 @@ class DataStoreSettingsRepositoryTest :
             inMemorySettings(mapOf("displayThemeMode" to "dynamic")).themeMode shouldBe ThemeMode.DYNAMIC
             inMemorySettings(mapOf("displayThemeMode" to "bogus")).themeMode shouldBe ThemeMode.SYSTEM
             inMemorySettings(mapOf("displayThemeMode" to 2)).themeMode shouldBe ThemeMode.SYSTEM
+        }
+
+        should("read the UI style by its key, the modern one for none, an unknown key or a number") {
+            inMemorySettings().uiStyle shouldBe UiStyle.MODERN
+            inMemorySettings(mapOf("displayUiStyle" to "classic")).uiStyle shouldBe UiStyle.CLASSIC
+            inMemorySettings(mapOf("displayUiStyle" to "modern")).uiStyle shouldBe UiStyle.MODERN
+            inMemorySettings(mapOf("displayUiStyle" to "bogus")).uiStyle shouldBe UiStyle.MODERN
+            inMemorySettings(mapOf("displayUiStyle" to 0)).uiStyle shouldBe UiStyle.MODERN
         }
 
         should("read no startup screen as null and no tab as null, also a screen stored as a number") {

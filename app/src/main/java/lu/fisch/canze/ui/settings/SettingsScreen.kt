@@ -37,6 +37,7 @@ import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.settings.SettingChoice
 import lu.fisch.canze.domain.settings.ThemeMode
+import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.ui.components.SettingCategory
 import lu.fisch.canze.ui.components.SettingRow
 import lu.fisch.canze.ui.components.SettingSwitchRow
@@ -181,6 +182,7 @@ private fun LazyListScope.carAndDisplaySettings(state: SettingsState, summary: (
 
     item { SettingCategory(stringResource(R.string.label_Display)) }
     item { SettingRow(stringResource(R.string.label_Theme), summary(ChoiceSetting.THEME), onClick = { open(onIntent, ChoiceSetting.THEME) }) }
+    item { SettingRow(stringResource(R.string.label_UiStyle), summary(ChoiceSetting.UI_STYLE), onClick = { open(onIntent, ChoiceSetting.UI_STYLE) }) }
     item {
         // a fixed summary, not the chosen level
         SettingRow(
@@ -232,11 +234,16 @@ private fun ThemeMode.labelRes(): Int = when (this) {
 @ReadOnlyComposable
 private fun settingsChoices(state: SettingsState): Map<ChoiceSetting, List<SettingChoice>> {
     val themes = ThemeMode.available(Build.VERSION.SDK_INT).map { SettingChoice(stringResource(it.labelRes()), it.key) }
+    val uiStyles = listOf(
+        SettingChoice(stringResource(R.string.label_UiStyleClassic), UiStyle.CLASSIC.key),
+        SettingChoice(stringResource(R.string.label_UiStyleModern), UiStyle.MODERN.key),
+    )
     val toastLevels = stringArrayResource(R.array.displayToastLevel_entries)
     return mapOf(
         ChoiceSetting.DEVICE to state.devices,
         ChoiceSetting.CAR_MODEL to SettingsViewModel.CAR_MODELS,
         ChoiceSetting.THEME to themes,
+        ChoiceSetting.UI_STYLE to uiStyles,
         ChoiceSetting.TOAST_LEVEL to toastLevels.zip(SettingsViewModel.TOAST_LEVELS) { label, level -> SettingChoice(label, level.value.toString()) },
         ChoiceSetting.STARTUP to state.startupChoices,
     )
@@ -246,6 +253,7 @@ internal fun SettingsState.valueOf(setting: ChoiceSetting): String? = when (sett
     ChoiceSetting.DEVICE -> device
     ChoiceSetting.CAR_MODEL -> carModel.toString()
     ChoiceSetting.THEME -> theme.key
+    ChoiceSetting.UI_STYLE -> uiStyle.key
     ChoiceSetting.TOAST_LEVEL -> toastLevel.value.toString()
     ChoiceSetting.STARTUP -> startup
 }

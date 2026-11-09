@@ -60,6 +60,9 @@ object SettingKeys {
 
     /** The colour theme: its `ThemeMode.key`. (The former number `displayTheme` is moved by `ThemeModeMigration`.) */
     val themeMode = SettingKey.Text("displayThemeMode")
+
+    /** The screen style: its `UiStyle.key`. */
+    val uiStyle = SettingKey.Text("displayUiStyle")
     val toastLevel = SettingKey.Number("displayToastLevel")
 
     /** The screen to open at start: its `ScreenCatalog` key. */

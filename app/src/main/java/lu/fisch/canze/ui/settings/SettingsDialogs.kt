@@ -106,6 +106,7 @@ private fun choiceTitle(setting: ChoiceSetting): Int = when (setting) {
     ChoiceSetting.DEVICE -> R.string.label_RemoteDevice
     ChoiceSetting.CAR_MODEL -> R.string.label_CarModel
     ChoiceSetting.THEME -> R.string.label_Theme
+    ChoiceSetting.UI_STYLE -> R.string.label_UiStyle
     ChoiceSetting.TOAST_LEVEL -> R.string.label_LogLevel
     ChoiceSetting.STARTUP -> R.string.label_StartupActivity
 }

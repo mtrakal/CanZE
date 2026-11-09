@@ -34,6 +34,7 @@ import lu.fisch.canze.domain.settings.SettingKeys
 import lu.fisch.canze.domain.settings.SettingsEditor
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.domain.settings.ThemeMode
+import lu.fisch.canze.domain.settings.UiStyle
 
 /**
  * [SettingsRepository] over a Preferences [DataStore]; [create] makes the app's one, migrated from
@@ -121,6 +122,9 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
 
     override val themeMode: ThemeMode
         get() = ThemeMode.fromKey(get(SettingKeys.themeMode)) ?: ThemeMode.DEFAULT
+
+    override val uiStyle: UiStyle
+        get() = UiStyle.fromKey(get(SettingKeys.uiStyle)) ?: UiStyle.DEFAULT
 
     override val startupTab: HomeTab?
         get() = HomeTab.fromKey(get(SettingKeys.startupTab))

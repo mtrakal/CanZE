@@ -763,6 +763,9 @@
     <string name="label_ThemeDark">Dunkel</string>
     <string name="label_ThemeLight">Hell</string>
     <string name="label_ThemeDynamic">Material You (Farben des Hintergrundbilds)</string>
+    <string name="label_UiStyle">Oberflächenstil</string>
+    <string name="label_UiStyleClassic">Klassisch</string>
+    <string name="label_UiStyleModern">Modern</string>
     <string name="label_ToastLevelNone">Keine</string>
     <string name="label_ToastLevelElm">Gerät</string>
     <string name="label_ToastLevelElmCar">Alle</string>

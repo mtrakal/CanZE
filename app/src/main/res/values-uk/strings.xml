@@ -693,6 +693,9 @@
     <string name="label_ThemeFollowSystem">Як в системі</string>
     <string name="label_ThemeLight">Світла</string>
     <string name="label_ThemeDynamic">Material You (кольори шпалер)</string>
+    <string name="label_UiStyle">Стиль інтерфейсу</string>
+    <string name="label_UiStyleClassic">Класичний</string>
+    <string name="label_UiStyleModern">Сучасний</string>
     <string name="label_ThermalComfortPower">Споживання потужності клімат-контролю (Вт)</string>
     <string name="label_ToastLevelElm">Пристрій</string>
     <string name="label_ToastLevelElmCar">Всі</string>
