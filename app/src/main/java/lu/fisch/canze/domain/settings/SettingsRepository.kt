@@ -2,6 +2,7 @@ package lu.fisch.canze.domain.settings
 
 import kotlinx.coroutines.flow.Flow
 import lu.fisch.canze.domain.driving.TripStart
+import lu.fisch.canze.domain.driving.eco.EcoThresholds
 import lu.fisch.canze.domain.home.HomeTab
 
 /**
@@ -46,6 +47,9 @@ interface SettingsRepository {
 
     /** Driving screen: where the trip consumption starts. */
     var tripStart: TripStart
+
+    /** The eco limits of the driving screen, read through [EcoThresholds.coerced]; the defaults for none. */
+    val ecoThresholds: EcoThresholds
 }
 
 /** The changes of one [SettingsRepository.edit]. */

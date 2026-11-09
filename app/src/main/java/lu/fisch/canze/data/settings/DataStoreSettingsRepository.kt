@@ -25,6 +25,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.driving.TripStart
+import lu.fisch.canze.domain.driving.eco.EcoThresholds
 import lu.fisch.canze.domain.home.HomeTab
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.MessageLevel
@@ -156,6 +157,15 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
             this[SettingKeys.savedTripStart] = value.savedTripStart
             this[SettingKeys.startDistance] = value.startDistance
             this[SettingKeys.startEnergy] = value.startEnergy
+        }
+
+    override val ecoThresholds: EcoThresholds
+        get() {
+            val defaults = EcoThresholds.DEFAULT
+            return EcoThresholds(
+                ecoLimitKw = get(SettingKeys.ecoLimitKw) ?: defaults.ecoLimitKw,
+                highLimitKw = get(SettingKeys.highLimitKw) ?: defaults.highLimitKw,
+            ).coerced()
         }
 
     /** `getFloat(key, 0f)`: 0 when not stored, null (the old ClassCastException) for another type. */

@@ -89,6 +89,10 @@ object SettingKeys {
     val startDistance = SettingKey.Decimal("startBdistance")
     val startEnergy = SettingKey.Decimal("startBenergy")
 
+    /** Driving: the eco limit and the high consumption limit of the power colours, in kW (`EcoThresholds`). */
+    val ecoLimitKw = SettingKey.Number("drivingEcoLimitKw")
+    val highLimitKw = SettingKey.Number("drivingHighLimitKw")
+
     /** Range: the loss in percent. */
     val rangeLoss = SettingKey.Number("loss")
 

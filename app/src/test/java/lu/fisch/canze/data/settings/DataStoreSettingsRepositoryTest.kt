@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.driving.TripStart
+import lu.fisch.canze.domain.driving.eco.EcoThresholds
 import lu.fisch.canze.domain.home.HomeTab
 import lu.fisch.canze.domain.logging.NoOpLogger
 import lu.fisch.canze.domain.messages.MessageLevel
@@ -110,6 +111,13 @@ class DataStoreSettingsRepositoryTest :
             inMemorySettings(mapOf("displayThemeMode" to "dynamic")).themeMode shouldBe ThemeMode.DYNAMIC
             inMemorySettings(mapOf("displayThemeMode" to "bogus")).themeMode shouldBe ThemeMode.SYSTEM
             inMemorySettings(mapOf("displayThemeMode" to 2)).themeMode shouldBe ThemeMode.SYSTEM
+        }
+
+        should("read the eco limits through coerced, the defaults for none or a value of another type") {
+            inMemorySettings().ecoThresholds shouldBe EcoThresholds.DEFAULT
+            inMemorySettings(mapOf("drivingEcoLimitKw" to 25, "drivingHighLimitKw" to 60)).ecoThresholds shouldBe EcoThresholds(25, 60)
+            inMemorySettings(mapOf("drivingEcoLimitKw" to 30, "drivingHighLimitKw" to 20)).ecoThresholds shouldBe EcoThresholds(30, 35)
+            inMemorySettings(mapOf("drivingEcoLimitKw" to "x", "drivingHighLimitKw" to 2.0f)).ecoThresholds shouldBe EcoThresholds.DEFAULT
         }
 
         should("read the UI style by its key, the modern one for none, an unknown key or a number") {
