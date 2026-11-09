@@ -16,8 +16,10 @@ import androidx.core.content.ContextCompat
 object AppPermissions {
     const val REQUEST_BLUETOOTH = 100
     const val REQUEST_STORAGE = 102
+    const val REQUEST_LOCAL_NETWORK = 103
 
     private const val FIRST_BLUETOOTH_RUNTIME_SDK = 31
+    private const val LOCAL_NETWORK_RUNTIME_SDK = 37
 
     /** What the permission result asks for. */
     enum class ResultAction { CONFIGURE_BLUETOOTH, STORAGE_GRANTED, STORAGE_DENIED, NONE }
@@ -34,6 +36,18 @@ object AppPermissions {
         if (sdk < FIRST_BLUETOOTH_RUNTIME_SDK) return emptyList()
         val both = listOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN)
         return if (both.all(isGranted)) emptyList() else both
+    }
+
+    /**
+     * Android 17+ (targetSdk 37): talking to a device on the local network (the WiFi dongle) needs
+     * ACCESS_LOCAL_NETWORK, a runtime permission of the NEARBY_DEVICES group. Only asked when the
+     * WiFi dongle is the configured device.
+     */
+    @SuppressLint("InlinedApi") // only used when [sdk] >= 37
+    fun localNetworkToRequest(sdk: Int, usesWifi: Boolean, isGranted: (String) -> Boolean): List<String> {
+        if (sdk < LOCAL_NETWORK_RUNTIME_SDK || !usesWifi) return emptyList()
+        val permission = Manifest.permission.ACCESS_LOCAL_NETWORK
+        return if (isGranted(permission)) emptyList() else listOf(permission)
     }
 
     /** Android 11+: files go to Download/CanZE, which needs no permission. */
@@ -67,7 +81,7 @@ object AppPermissions {
 }
 
 /** Asks for the permissions of [AppPermissions] on an activity and remembers the storage state. */
-class PermissionController(private val activity: Activity, private val onBluetoothGranted: () -> Unit) {
+class PermissionController(private val activity: Activity, private val usesWifi: () -> Boolean, private val onBluetoothGranted: () -> Unit) {
     /** Whether the CanZE folder may be written (Android 11+: always). */
     var storageGranted = false
         private set
@@ -83,6 +97,10 @@ class PermissionController(private val activity: Activity, private val onBluetoo
         val bluetooth = AppPermissions.bluetoothToRequest(sdk, ::isGranted)
         if (bluetooth.isNotEmpty()) {
             ActivityCompat.requestPermissions(activity, bluetooth.toTypedArray(), AppPermissions.REQUEST_BLUETOOTH)
+        }
+        val localNetwork = AppPermissions.localNetworkToRequest(sdk, usesWifi(), ::isGranted)
+        if (localNetwork.isNotEmpty()) {
+            ActivityCompat.requestPermissions(activity, localNetwork.toTypedArray(), AppPermissions.REQUEST_LOCAL_NETWORK)
         }
         when (AppPermissions.storageCheck(sdk, ::isGranted)) {
             AppPermissions.StorageCheck.NOT_NEEDED -> storageGranted = true

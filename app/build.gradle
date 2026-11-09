@@ -52,7 +52,7 @@ android {
     }
     defaultConfig {
 
-        targetSdk 36
+        targetSdk 37
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
         buildConfigField "String", "BRANCH", "\"" + "debug" + "\""
         signingConfig signingConfigs.release

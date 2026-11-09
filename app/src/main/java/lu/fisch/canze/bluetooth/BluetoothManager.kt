@@ -354,13 +354,23 @@ class BluetoothManager private constructor() {
         }
     }
 
+    /**
+     * Android 17 (targetSdk 37): an RFCOMM stream returns -1 at the end instead of throwing; the
+     * callers of [read] expect the IOException they always got when the dongle went away.
+     */
+    @Throws(IOException::class)
+    private fun endOfStreamIsAnError(count: Int): Int {
+        if (count < 0) throw IOException("Bluetooth socket closed")
+        return count
+    }
+
     @Throws(IOException::class)
     fun read(buffer: ByteArray?): Int {
         if (this.isDummyMode || bluetoothSocket == null) return 0
 
         val stream = inputStream
         if (bluetoothSocket?.isConnected == true && stream != null) {
-            return stream.read(buffer)
+            return endOfStreamIsAnError(stream.read(buffer))
         } else {
             return 0
         }
@@ -372,7 +382,7 @@ class BluetoothManager private constructor() {
 
         val stream = inputStream
         if (bluetoothSocket?.isConnected == true && stream != null) {
-            return stream.read()
+            return endOfStreamIsAnError(stream.read())
         } else {
             return -1
         }

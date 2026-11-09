@@ -25,6 +25,13 @@ class AppPermissionsTest :
             AppPermissions.bluetoothToRequest(30, none).shouldBeEmpty()
         }
 
+        should("ask for ACCESS_LOCAL_NETWORK only on Android 17+ with the WiFi dongle") {
+            AppPermissions.localNetworkToRequest(37, true, none).shouldContainExactly(Manifest.permission.ACCESS_LOCAL_NETWORK)
+            AppPermissions.localNetworkToRequest(37, true, all).shouldBeEmpty()
+            AppPermissions.localNetworkToRequest(37, false, none).shouldBeEmpty()
+            AppPermissions.localNetworkToRequest(36, true, none).shouldBeEmpty()
+        }
+
         should("need no storage permission from Android 11") {
             AppPermissions.storageCheck(30, none) shouldBe AppPermissions.StorageCheck.NOT_NEEDED
             AppPermissions.storageCheck(34, none) shouldBe AppPermissions.StorageCheck.NOT_NEEDED
