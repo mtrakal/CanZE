@@ -2,7 +2,9 @@ package lu.fisch.canze.domain.driving.eco
 
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.shouldBe
+import kotlin.math.PI
 import kotlin.math.exp
+import kotlin.math.sin
 
 /** Sample interval of the held plateaus: the poller is irregular, the tests are not. */
 private const val STEP_MS = 100L
@@ -87,15 +89,74 @@ class EcoTrackerTest :
             tracker.hold(1.5, 180_000L + STEP_MS, 240_000L).state shouldBe EcoState.ECO
         }
 
-        should("treat null, NaN and infinities as missing and re-seed from the next valid sample") {
+        should("start NEUTRAL and stay NEUTRAL while no valid sample has come") {
             val tracker = EcoTracker()
-            tracker.update(12.0, 0)
 
+            tracker.tick(0L) shouldBe EcoSample(EcoState.NEUTRAL, null)
             tracker.update(null, 100) shouldBe EcoSample(EcoState.NEUTRAL, null)
             tracker.update(Double.NaN, 200) shouldBe EcoSample(EcoState.NEUTRAL, null)
             tracker.update(Double.POSITIVE_INFINITY, 300) shouldBe EcoSample(EcoState.NEUTRAL, null)
-            tracker.update(Double.NEGATIVE_INFINITY, 400) shouldBe EcoSample(EcoState.NEUTRAL, null)
-            tracker.update(50.0, 500) shouldBe EcoSample(EcoState.HIGH, 50.0)
+        }
+
+        should("ignore a single invalid sample in steady driving: the state and the mean stay") {
+            val tracker = EcoTracker()
+            tracker.hold(30.0, 0L, 10_000L)
+            val before = tracker.tick(10_000L)
+
+            tracker.update(Double.NaN, 10_100L) shouldBe before
+            tracker.update(30.0, 10_200L).state shouldBe EcoState.NORMAL
+        }
+
+        should("keep NORMAL while every second sample is invalid") {
+            val tracker = EcoTracker()
+            tracker.update(30.0, 0L)
+
+            val states = (100L..20_000L step STEP_MS).map { now ->
+                tracker.update(if (now % 1_000L == 0L) Double.NaN else 30.0, now).state
+            }
+
+            states.all { it == EcoState.NORMAL } shouldBe true
+            tracker.update(Double.NEGATIVE_INFINITY, 20_100L).state shouldBe EcoState.NORMAL
+        }
+
+        should("go NEUTRAL once no valid sample has come for more than 5 s, then re-seed from the next valid one") {
+            val tracker = EcoTracker()
+            tracker.update(30.0, 0L)
+
+            val samples = (100L..6_000L step STEP_MS).associateWith { tracker.update(Double.NaN, it) }
+
+            samples.getValue(5_000L) shouldBe EcoSample(EcoState.NORMAL, 30.0)
+            samples.getValue(5_100L) shouldBe EcoSample(EcoState.NEUTRAL, null)
+            samples.getValue(6_000L) shouldBe EcoSample(EcoState.NEUTRAL, null)
+            tracker.update(50.0, 6_100L) shouldBe EcoSample(EcoState.HIGH, 50.0)
+        }
+
+        should("not flicker on a slow swing of 8 kW around the eco limit: no two changes within 3 s") {
+            val tracker = EcoTracker()
+            val changes = mutableListOf<Long>()
+            var last: EcoState? = null
+            var lowest = Double.MAX_VALUE
+            var highest = -Double.MAX_VALUE
+            for (now in 0L..60_000L step STEP_MS) {
+                val sample = tracker.update(15.0 + 8.0 * sin(2 * PI * now / 6_000.0), now)
+                sample.smoothedKw?.let {
+                    lowest = minOf(lowest, it)
+                    highest = maxOf(highest, it)
+                }
+                if (last != null && sample.state != last) changes += now
+                last = sample.state
+            }
+
+            changes.zipWithNext { earlier, later -> later - earlier }.all { it >= 3_000L } shouldBe true
+            (highest - lowest > 1.0) shouldBe true // the mean does move, so the test is not vacuous
+        }
+
+        should("store the thresholds coerced") {
+            val tracker = EcoTracker()
+
+            tracker.thresholds = EcoThresholds(2, 100)
+
+            tracker.thresholds shouldBe EcoThresholds(5, 80)
         }
 
         should("go NEUTRAL after more than 5 s without a sample, and not before") {

@@ -10,24 +10,26 @@ data class EcoSample(val state: EcoState, val smoothedKw: Double?)
  *
  * The mean is exponential over the real sample times (time constant [timeConstantMs]); the band
  * changes with hysteresis (see [EcoThresholds.HYSTERESIS_KW] and the REGEN limits), so the colour
- * does not flicker. A missing sample (null, NaN, infinite) resets the tracker, and so does a gap
- * longer than [staleAfterMs] (found by [tick] or the next [update]): the next valid sample seeds the
- * mean with itself. Times are passed in, so the tracker is a pure function of its inputs. Not thread-safe.
+ * does not flicker. A missing sample (null, NaN, infinite) is ignored: the state and the mean stay,
+ * and the time of the last valid sample does not move. Only when no valid sample has come for more
+ * than [staleAfterMs] (checked by [update] and [tick]) the tracker goes NEUTRAL, and the next valid
+ * sample seeds the mean with itself. Times are passed in, so the tracker is a pure function of its
+ * inputs. Not thread-safe.
  */
 class EcoTracker(thresholds: EcoThresholds = EcoThresholds.DEFAULT, val timeConstantMs: Long = 4_000L, val staleAfterMs: Long = 5_000L) {
-    /** The limits the bands are sorted by; a change applies from the next sample on, the mean is kept. */
-    var thresholds: EcoThresholds = thresholds
+    /** The limits the bands are sorted by, stored coerced; a change applies from the next sample on, the mean is kept. */
+    var thresholds: EcoThresholds = thresholds.coerced()
+        set(value) {
+            field = value.coerced()
+        }
 
     private var smoothedKw: Double? = null
     private var lastSampleMs = 0L
     private var state = EcoState.NEUTRAL
 
-    /** Adds the power [powerKw] (null when the car has no data) measured at [nowMs]. */
+    /** Adds the power [powerKw] (null when the car has no data) measured at [nowMs]; a missing value is ignored. */
     fun update(powerKw: Double?, nowMs: Long): EcoSample {
-        if (powerKw == null || !powerKw.isFinite()) {
-            reset()
-            return sample()
-        }
+        if (powerKw == null || !powerKw.isFinite()) return tick(nowMs)
         val previous = smoothedKw
         if (previous == null || isStale(nowMs)) {
             smoothedKw = powerKw
