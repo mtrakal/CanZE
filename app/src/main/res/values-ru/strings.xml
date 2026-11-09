@@ -36,7 +36,6 @@
         <item>Недокачана</item>
         <item>-</item>
     </string-array>
-    <string name="button_alldata">Все данные</string>
     <string name="button_AuxBatt">Совет по замене</string>
         <string-array name="list_AuxStatus">
         <item>Нет</item>
@@ -79,14 +78,6 @@
     <string name="toast_NoBluetooth">У этого устройства нет ни одного адаптора bluetooth. Извинте…</string>
     <string name="prompt_Sorry">Прошу прощения…</string>
     <string name="prompt_Distance">ОСТАТОК ПРОБЕГА</string>
-    <string name="label_PtcRelay1">Реле PTC-термистора 1</string>
-    <string name="label_PtcRelay2">Реле PTC-термистора 2</string>
-    <string name="label_PtcRelay3">Реле PTC-термистора 3</string>
-    <string-array name="list_PtcRelay">
-        <item>Вкл.</item>
-        <item>Выкл.</item>
-    </string-array>
-    <string name="label_Phases">Фазы</string>
     <string name="label_Range">Дост. пробег</string>
     <string name="label_Fields">Поля</string>
     <string name="label_Car">Элетромобиль</string>
@@ -108,7 +99,6 @@
     <string name="label_LeakCurrentHf">Ток утечки ВЧ, 10 кГц (мА)</string>
     <string name="label_LeakCurrentLf">Ток утечки НЧ, 50 Гц (мА)</string>
     <string name="label_LogLevel">Уровень журналирования</string>
-    <string name="label_LogToSdcard1">Журналирование на SD-карту 1</string>
     <string name="label_MainsCurrentType">Тип сети</string>
     <string-array name="list_MainsCurrentType">
         <item>Ошибка</item>
@@ -118,24 +108,12 @@
         <item>AC двухфазная</item>
     </string-array>
     <string name="label_MainsActivePowerConsumed">Активная мощность, потребляемая с сети (Вт)</string>
-    <string name="label_Options">Опции</string>
     <string name="label_Plug">Состояние подключения</string>
-    <string-array name="list_ChargingStatus">
-        <item>Не заряжается</item>
-        <item>Ожидание (запланованное)</item>
-        <item>Завершено</item>
-        <item>В процессе</item>
-        <item>Ошибка</item>
-        <item>Ожидание</item>
-        <item>Лючок открыт</item>
-        <item>Недоступно</item>
-    </string-array>
     <string-array name="list_PlugStatus">
         <item>Не подключено</item>
         <item>Подключено</item>
     </string-array>
     <string name="label_StateOfCharge">Уровень заряда (SOC) (%)</string>
-    <string name="label_TTF">Время полной зарядки (мин)</string>
     <string name="label_Temperatures">Температуры (°C)</string>
     <string name="label_TotKwh">Суммарное использование батаери (кВтч)</string>
     <string name="label_TotKwhRegen">Суммарная энергия рекуперативного торможения (кВтч)</string>
@@ -145,17 +123,11 @@
     <string name="label_TypeOfCharge">Тип</string>
     <string name="label_TireFL">Передняя слева</string>
     <string name="label_TireFR">Передняя справа</string>
-    <string name="label_TireIDFL">ID передней слева</string>
-    <string name="label_TireIDFR">ID передней справа</string>
-    <string name="label_TireIDRL">ID задней слева</string>
-    <string name="label_TireIDRR">ID задней справа</string>
     <string name="label_TireRL">Задняя слева</string>
     <string name="label_TireRR">Задняя справа</string>
     <string name="label_UserSOC">Доступный уровень заряда (%)</string>
     <string name="label_Volt">Напряжение ВВ батареи (В)</string>
     <string name="label_WheelTorque">Момент на колёсах</string>
-    <string name="label_auxbat">Напряжение, Состояние ЭМ, Состояние зарядки</string>
-    <string name="label_auxbatvolt">Напряжение</string>
     <string name="label_debug">"Debug "</string>
     <string name="label_diff_friction_torque">Приложенный момент фрикционного тормоза (потери)</string>
     <string name="label_distance">Одометр</string>
@@ -191,16 +163,6 @@
         <item>13</item>
         <item>14</item>
         <item>15</item>
-    </string-array>
-    <string-array name="list_ChargingStatus2">
-        <item>Не заряджается (0:красный)</item>
-        <item>Ожидание (запланованное, 1:зелёный)</item>
-        <item>Завершено (2:синий)</item>
-        <item>В процессе (3:жёлтый)</item>
-        <item>Ошибка (4:голубой)</item>
-        <item>Ожидание (5:фиолетовый)</item>
-        <item>Лючок открыт (6:чёрный)</item>
-        <item>Недоступно (7:серый)</item>
     </string-array>
     <string name="label_phaseCurrent">Фазовые токи (сред.кв.) 1/2/3 (А)</string>
     <string name="label_max_pilot">Пилотный сигнал тока (А)</string>
@@ -264,7 +226,6 @@
     <string name="label_RemoteDevice">Удаленное устройство</string>
     <string name="label_SOH">Остаточная емкость (SOH) (%)</string>
     <string name="label_SafeDrivingMode">Блокировать во время езды</string>
-    <string name="label_SdCardLogging">Журналирование на SD-карту</string>
     <string name="label_Soc">SOC (%)</string>
     <string name="label_StateAtThisMoment">Состояние на сейчас</string>
     <string name="label_SupervisorState">Состояние супервизора</string>
@@ -309,7 +270,6 @@
     <string name="title_activity_settings">Настройки</string>
     <string name="toast_BluetoothLost">Потеряно соединение Bluetooth!</string>
     <string name="toast_CacheCleared">Кеш очищен…</string>
-    <string name="toast_InitWidgets">Инициализация виджетов</string>
     <string name="toast_AdjustSettings">Пожалуйста, сначала установите настройки</string>
     <string name="title_activity_widget">WidgetActivity</string>
     <string name="title_activity_tires">Информация о шинах</string>
@@ -350,7 +310,6 @@
     <string name="label_EstimatedDrivingStyleLoss">Прогноз потерь от стиля вождения:</string>
     <string name="label_ClearCachedData">Очистить кешированные данные</string>
     <string name="label_ClimaLoopMode">Цикл работы климатизации</string>
-    <string name="label_ClimateBatteryInteraction">Взаимодействие батареи и климатизации</string>
     <string-array name="list_CoolingStatus">
         <item>Нет</item>
         <item>Только охлаждение</item> <!--TODO-->
@@ -522,7 +481,6 @@
     <string name="message_DumpDone">Готово. Файл журнала создан</string>
     <string name="message_ELM13Ready">ELM готов, версия 1.3, должен работать</string>
     <string name="message_ELM14Ready">ELM готов, версия 1.4, должен работать</string>
-    <string name="message_ELM20Ready">ELM готов, версия 2.x, скорее всего не будет работать, сообщите нам, если работает</string>
     <string name="message_ELM8015Ready">ELM готов, версия неизвестна, должен работать</string>
     <string name="message_ELMReady">ELM готов к работе</string>
     <string name="message_ELMUnknown">ELM готов, версия неизвестна, должен работать</string>
@@ -558,7 +516,6 @@
     <string name="prompt_BluetoothOn">Работа Bluetooth в фоновом режиме может мешать работе других приложений, использующих Bluetooth. Также, это может привести к разряду вашей батареи, если вы забудете выйти из CanZE или отключить эту опцию.<br /><br /><b>С этой опцией соединение будет поддерживаться, даже если вы перезагрузите ваше Android-устройство.</b><br /><br />Вы действительно хотите включить фоновый режим Bluetooth?</string>
     <string name="default_NotOk">Не ОК</string>
     <string name="label_AltFields">Использовать поля ISOTP</string>
-    <string name="label_Darkmode">Принудительный Тёмный Режим</string>
     <string name="message_gotfirst">Получено первое значение…</string>
     <string name="message_gotsecond">Получено второе значение…</string>
     <string name="message_waitsecond">Ожидание второго значения…</string>
@@ -568,7 +525,6 @@
     <string name="label_TapToStart">Нажмите в любом месте для начала или сброса</string>
     <string name="label_averageSpeed">Средняя скорость</string>
     <string name="button_Research">Исследование</string>
-    <string name="hello_blank_fragment">Привет, пустой фрагмент</string>
     <string name="menu_Custom">Персонализированный экран</string>
     <string name="button_speedcontrol">Ср. скорость</string>
     <string name="title_activity_settingscustom">Настройка персонализированного экрана</string>
@@ -680,7 +636,6 @@
         <item>Необходима повторная установка связи</item> <!-- TODO -->
     </string-array>
     <string name="header_EVSEParameters">Параметры CCS</string>
-    <string name="label_CanSeeSettings">Настройки CanSee</string>
     <string name="label_CarModel">Модель</string>
     <string name="label_ConfigureCustomFragment">Настройка персонализированного экрана</string>
     <string name="label_Display">Экран</string>
@@ -688,7 +643,6 @@
     <string name="label_Info">Информация</string>
     <string name="label_Kilometers">Километры</string>
     <string name="label_Logging">Журналирование</string>
-    <string name="label_LoggingSettings">Настройки журналирования</string>
     <string name="label_LogLevelSummary">Уровень отображения сообщений режима отладки</string>
     <string name="label_Security">Безопасность</string>
     <string name="label_Settings_Device">Устройство</string>
@@ -701,7 +655,4 @@
     <string name="label_ToastLevelElm">Устройство</string>
     <string name="label_ToastLevelElmCar">Все</string>
     <string name="label_ToastLevelNone">Никаких</string>
-    <string name="title_activity_ZE50Test">Тест ZE50</string>
-    <string name="toast_PleaseUseTop">Пожалуйста, воспользуйтесь кнопками наверху, чтобый выйти из настроек …</string>
-    <string name="toast_WaitingSettings">Остановка Bluetooth. Настройки загружаются. Подождите, пожалуйста …</string>
 </resources>

@@ -10,7 +10,6 @@
 
     <string name="default_Zero" translatable="false">0</string>
     <string name="default_Dash" translatable="false">-</string>
-    <string name="default_Slash" translatable="false">/</string>
     <string name="default_DoubleSpace" translatable="false">\u0020\u0020</string>
     <string name="default_Yes">Ano</string>
     <string name="default_No">Ne</string>
@@ -46,7 +45,6 @@
 
     <!-- Mainactivity -->
 
-    <string name="toast_InitWidgets">Inicializace widgetů</string>
     <string name="toast_BluetoothLost">Spojení Bluetooth ztraceno!</string>
     <string name="prompt_Disclaimer" translatable="false">Formální Prohlášení</string>
     <string name="prompt_Accept">Ano, rozumím!</string>
@@ -90,14 +88,11 @@
     <!-- All data -->
 
     <string name="title_activity_alldata">Všechna data</string>
-    <string name="button_alldata">Všechna data</string>
 
     <!-- Auxiliary battery -->
 
     <string name="title_activity_auxbatt">Baterie 12 voltů</string>
     <string name="button_AuxBatt">Baterie 12V</string>
-    <string name="label_auxbat">Napětí, Stav vozidla, Stav nabíjení</string>
-    <string name="label_auxbatvolt">Napětí</string>
     <string name="label_AuxStatus">Doporučení výměny</string>
     <string name="graph_VoltageState">Napětí, Stav vozidla</string>
     <string name="label_vehiclestate">Stav vozidla</string>
@@ -131,16 +126,6 @@
     </string-array>
     <string name="label_VoltageLoad">Napětí pod zátěží</string>
     <string name="label_CurrentLoad">Proud pod zátěží</string>
-    <string-array name="list_ChargingStatus2">
-        <item>Bez nabíjení (0:červená)</item>
-        <item>Čekání (plánované, 1:zelená)</item>
-        <item>Ukončeno (2:modrá)</item>
-        <item>Probíhá (3:žlutá)</item>
-        <item>Selhání (4:azurová)</item>
-        <item>Čekání (5:fialová)</item>
-        <item>Přístupová linka otevřena (6:černá)</item>
-        <item>Nedostupné (7:šedá)</item>
-    </string-array>
     <string-array name="list_AuxStatus">
         <item>Nic</item>
         <item>1</item>
@@ -359,12 +344,10 @@
     <string name="header_CompTemp">Teploty modulů baterie a vyvažování</string>
     <string name="label_max_charge">Max nabíjení/regenerace kW</string>
     <string name="label_max_pilot">Proud pilotního nabíjení A</string>
-    <string name="label_Phases">Fáze</string>
     <string name="label_UserSOC">Použitelný stav nabití (%)</string>
     <string name="label_RealSOC">Skutečný stav nabití (%)</string>
     <string name="label_HvTemp">Střední teplota baterie (°C)</string>
     <string name="label_SOH">Stav zdraví (%)</string>
-    <string name="label_TTF">Čas do plného nabití (min)</string>
     <string name="label_ETF">Energie do plného nabití (kWh)</string>
     <string name="label_DISTA">Dostupný dosah</string>
     <string name="label_Volt">Napětí HV baterie (V)</string>
@@ -378,16 +361,6 @@
     <string name="label_HKM">Tachometr baterie</string>
     <string name="label_ChaStatus">Stav nabíjení</string>
     <string name="label_Plug">Stav zásuvky</string>
-    <string-array name="list_ChargingStatus">
-        <item>Bez nabíjení</item>
-        <item>Čekání (plánované)</item>
-        <item>Ukončeno</item>
-        <item>Probíhá</item>
-        <item>Selhání</item>
-        <item>Čekání</item>
-        <item>Přístupová linka otevřena</item>
-        <item>Nedostupné</item>
-    </string-array>
     <string-array name="list_PlugStatus">
         <item>Nepřipojeno</item>
         <item>Připojeno</item>
@@ -557,7 +530,6 @@
     <string name="label_ACPressure">Tlak (bar)</string>
     <string name="label_HVCoolingState">Stav chladicího systému HV</string>
     <string name="label_EngineFanSpeed">Otáčky ventilátoru motoru (%)</string>
-    <string name="label_ClimateBatteryInteraction">Interakce klima-baterie</string>
     <string-array name="list_CoolingStatus">
         <item>Ne</item>
         <item>Chlazení samotné</item>
@@ -599,13 +571,6 @@
     </string-array>
     <string name="label_IH_ClimCompPWRStatus">Otáčky kompresoru, ECO</string>
     <string name="graph_Climatech">Vnější (°C), Vnitřní (°C), Nastavení (°C), Baterie (°C)</string>
-    <string name="label_PtcRelay1">PTC relé 1</string>
-    <string name="label_PtcRelay2">PTC relé 2</string>
-    <string name="label_PtcRelay3">PTC relé 3</string>
-    <string-array name="list_PtcRelay">
-        <item>Zapnuto</item>
-        <item>Vypnuto</item>
-    </string-array>
 
     <!-- Consumption -->
 
@@ -692,7 +657,6 @@
     <string name="message_ELM14Ready">ELM připraven, verze 1.4, měl by fungovat</string>
     <string name="message_ELM8015Ready">ELM připraven, verze innocar, měl by fungovat</string>
     <string name="message_ELMReady">ELM je nyní připraven</string>
-    <string name="message_ELM20Ready">ELM připraven, verze 2.x, pravděpodobně nebude fungovat, prosím ohlaste, pokud funguje</string>
     <string name="message_ELMUnknown">ELM připraven, neznámá verze, pravděpodobně nebude fungovat, prosím ohlaste, pokud funguje</string>
 
     <!-- Field test -->
@@ -720,18 +684,6 @@
 
     <string name="title_activity_heatmap_cellvoltage">Tepelná mapa napětí</string>
     <string name="button_HeatmapVoltage">Tepelná mapa napětí</string>
-    <string name="_1" translatable="false">1</string>
-    <string name="_9" translatable="false">9</string>
-    <string name="_17" translatable="false">17</string>
-    <string name="_25" translatable="false">25</string>
-    <string name="_33" translatable="false">33</string>
-    <string name="_41" translatable="false">41</string>
-    <string name="_49" translatable="false">49</string>
-    <string name="_57" translatable="false">57</string>
-    <string name="_65" translatable="false">65</string>
-    <string name="_73" translatable="false">73</string>
-    <string name="_81" translatable="false">81</string>
-    <string name="_89" translatable="false">89</string>
     <string name="label_CellVoltageTop">Nejvyšší napětí článku (V)</string>
     <string name="label_CellVoltageBottom">Nejnižší napětí článku (V)</string>
     <string name="label_CellVoltageDelta">Rozdíl napětí článku (mV)</string>
@@ -783,17 +735,13 @@
     <string name="label_DeviceType">Typ zařízení</string>
     <string name="label_Car">Auto</string>
     <string name="label_LogLevel">Úroveň protokolu</string>
-    <string name="label_Options">Možnosti</string>
     <string name="label_SafeDrivingMode">Bezpečný režim jízdy</string>
     <string name="label_BluetoothBackgroundMode">Režim Bluetooth na pozadí</string>
     <string name="label_Miles">Míle</string>
-    <string name="label_Darkmode">Tmavý režim</string>
     <string name="label_AltFields">Použít pole ISOTP</string>
-    <string name="label_SdCardLogging">Protokolování SD karty</string>
     <string name="label_Debug">Ladění</string>
     <string name="label_Fields">Pole</string>
     <string name="help_Fields">Protokoluje všechna pole požadovaná aktuální obrazovkou.</string>
-    <string name="label_LogToSdcard1">Protokolovat na sdcard1</string>
     <string name="label_Actions">Akce</string>
     <string name="label_ClearCachedData">Vymazat mezipaměť</string>
     <string name="prompt_YesIKnow">Ano</string>
@@ -814,9 +762,7 @@
     <string name="label_Kilometers">Kilometry</string>
     <string name="label_Security">Bezpečnost</string>
     <string name="label_Display">Displej</string>
-    <string name="label_CanSeeSettings">Nastavení CanSee</string>
     <string name="label_LogLevelSummary">Definuje úroveň zpráv ladění zobrazeného toastu</string>
-    <string name="label_LoggingSettings">Nastavení protokolování</string>
     <string name="label_Logging">Protokolování</string>
     <string name="label_ConfigureCustomFragment">Konfigurovat vlastní fragment</string>
     <string name="label_StartupActivity">Aktivita spuštění</string>
@@ -853,10 +799,6 @@
     <string name="label_TireFR">Přední pravá</string>
     <string name="label_TireRL">Zadní levá</string>
     <string name="label_TireRR">Zadní pravá</string>
-    <string name="label_TireIDFL">ID přední levá</string>
-    <string name="label_TireIDFR">ID přední pravá</string>
-    <string name="label_TireIDRL">ID zadní levá</string>
-    <string name="label_TireIDRR">ID zadní pravá</string>
     <string name="button_Tires_write">napsat</string>
     <string name="button_Tires_read">čtení</string>
     <string name="button_TiresSaveToA">ULOŽIT DO A</string>
@@ -881,14 +823,10 @@
     <string name="title_activity_widget">WidgetAktivita</string>
 
     <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Ahoj prázdný fragment</string>
     <string name="menu_Custom">Vlastní</string>
 
     <!-- ZE50 test -->
-    <string name="title_activity_ZE50Test">Test ZE50</string>
 
-    <string name="title_activity_usb_list">USB Zařízení</string>
-    <string name="devices_found">Nalezeno %d USB zařízení</string>
 
     <!-- Dacia Spring – klimatizace -->
     <string name="label_ClimBlowerSpeed">Otáčky ventilátoru kabiny (%)</string>

@@ -16,7 +16,6 @@
     <string name="format_NoView" formatted="false">Il n’y a pas de vue avec l’id \'%s%s\'</string>
     <string name="label_debug">Debug\u0020</string>
     <string name="default_debug">#Debug</string>
-    <string name="toast_InitWidgets">Initialisation des widgets</string>
     <string name="toast_BluetoothLost">Perte de la connexion Bluetooth !</string>
     <string name="prompt_Accept">Oui, j’ai compris !</string>
     <string name="prompt_Decline">Non, je n’y comprends rien…</string>
@@ -30,11 +29,8 @@
     <string name="menu_Experimental">Expérimental</string>
     <string name="help_Experimental">Ces boutons sont à des fins de test uniquement</string>
     <string name="title_activity_alldata">Toutes les données</string>
-    <string name="button_alldata">Toutes les données</string>
     <string name="title_activity_auxbatt">Batterie 12 V</string>
     <string name="button_AuxBatt">Batterie 12 V</string>
-    <string name="label_auxbat">Tension, État du véhicule, État de la charge</string>
-    <string name="label_auxbatvolt">Tension</string>
     <string name="label_AuxStatus">Conseil de remplacement</string>
     <string name="label_vehiclestate">État du véhicule</string>
     <string-array name="list_VehicleState">
@@ -46,16 +42,6 @@
         <item>5</item>
         <item>6</item>
         <item>7</item>
-    </string-array>
-    <string-array name="list_ChargingStatus2">
-        <item>Pas en charge (0 : rouge)</item>
-        <item>En attente (planifié, 1 : vert)</item>
-        <item>Terminé (2 : bleu)</item>
-        <item>En cours (3 : jaune)</item>
-        <item>Défaut (4 : cyan)</item>
-        <item>En attente (5 : violet)</item>
-        <item>Trappe ouverte (6 : noir)</item>
-        <item>Indisponible (7 : gris)</item>
     </string-array>
     <string-array name="list_AuxStatus">
         <item>Pas nécessaire</item>
@@ -239,12 +225,10 @@
     <string name="header_CompTemp">Température et équilibrage des modules</string>
     <string name="label_max_charge">Puissance de charge/régénération max. (kW)</string>
     <string name="label_max_pilot">Courant pilote (A)</string>
-    <string name="label_Phases">Phases</string>
     <string name="label_UserSOC">Charge utilisable (%)</string>
     <string name="label_RealSOC">Charge réelle (%)</string>
     <string name="label_HvTemp">Température moyenne batterie (°C)</string>
     <string name="label_SOH">État de santé (%)</string>
-    <string name="label_TTF">Temps de charge jusqu’à 100 % (min)</string>
     <string name="label_ETF">Énergie jusqu’à 100 % (kWh)</string>
     <string name="label_DISTA">Autonomie disponible (km)</string>
     <string name="label_Volt">Tension batterie de traction (V)</string>
@@ -258,16 +242,6 @@
     <string name="label_HKM">Kilométrage de la batterie de traction</string>
     <string name="label_ChaStatus">État de la charge</string>
     <string name="label_Plug">État de la prise</string>
-    <string-array name="list_ChargingStatus">
-        <item>Pas en charge</item>
-        <item>En attente (planifiée)</item>
-        <item>Terminée</item>
-        <item>En cours</item>
-        <item>Erreur</item>
-        <item>En attente</item>
-        <item>Trappe ouverte</item>
-        <item>Indisponible</item>
-    </string-array>
     <string-array name="list_PlugStatus">
         <item>Déconnectée</item>
         <item>Connectée</item>
@@ -320,7 +294,6 @@
     <string name="label_ACPressure">Pression</string>
     <string name="label_HVCoolingState">État du conditionnement batterie</string>
     <string name="label_EngineFanSpeed">Vitesse de rotation du ventilateur (%)</string>
-    <string name="label_ClimateBatteryInteraction">Interaction climatisation/batterie</string>
     <string-array name="list_CoolingStatus">
         <item>Aucun</item>
         <item>Refroidissement uniquement</item>
@@ -345,13 +318,6 @@
     </string-array>
     <string name="label_IH_ClimCompPWRStatus">Compresseur RPM, ECO</string>
     <string name="graph_Climatech">Extérieure (°C), Habitacle (°C), Consigne (°C), Batterie (°C)</string>
-    <string name="label_PtcRelay1">Relais CTP 1</string>
-    <string name="label_PtcRelay2">Relais CTP 2</string>
-    <string name="label_PtcRelay3">Relais CTP 3</string>
-    <string-array name="list_PtcRelay">
-        <item>Marche</item>
-        <item>Arrêt</item>
-    </string-array>
     <string name="title_activity_consumption">Consommation</string>
     <string name="button_Consumption">Consommation</string>
     <string name="label_WheelTorque">Couple (à la roue)</string>
@@ -412,7 +378,6 @@
     <string name="message_ELM14Ready">ELM prêt, version 1.4, devrait fonctionner</string>
     <string name="message_ELM8015Ready">ELM prêt, version innocar, devrait fonctionner</string>
     <string name="message_ELMReady">ELM est maintenant prêt</string>
-    <string name="message_ELM20Ready">ELM prêt, version 2.x, ne fonctionnera probablement pas, veuillez nous informer si cela fonctionne</string>
     <string name="message_ELMUnknown">ELM prêt, version inconnue, ne fonctionnera probablement pas, veuillez nous informer si cela fonctionne</string>
     <string name="title_activity_firmware">Firmware</string>
     <string name="button_Firmware">Firmware</string>
@@ -457,17 +422,13 @@
     <string name="label_DeviceType">Type de périphérique</string>
     <string name="label_Car">Véhicule</string>
     <string name="label_LogLevel">Niveau de log</string>
-    <string name="label_Options">Options</string>
     <string name="label_SafeDrivingMode">Bloquer pendant la conduite</string>
     <string name="label_BluetoothBackgroundMode">Mode Bluetooth en arrière plan</string>
     <string name="label_Miles">Miles</string>
-    <string name="label_Darkmode">Mode Sombre</string>
     <string name="label_AltFields">Utiliser champs ISOTP</string>
-    <string name="label_SdCardLogging">Enregistrer les traces sur la carte SD</string>
     <string name="label_Debug">Debug</string>
     <string name="label_Fields">Champs</string>
     <string name="help_Fields">Trace tous les champs interrogés par l’écran courant</string>
-    <string name="label_LogToSdcard1">Enregistrer la trace sur sdcard1</string>
     <string name="label_Actions">Actions</string>
     <string name="label_ClearCachedData">Effacer les données en cache</string>
     <string name="prompt_YesIKnow">Oui</string>
@@ -489,10 +450,6 @@
     <string name="label_TireFR">Avant droit</string>
     <string name="label_TireRL">Arrière gauche</string>
     <string name="label_TireRR">Arrière droit</string>
-    <string name="label_TireIDFL">ID avant gauche</string>
-    <string name="label_TireIDFR">ID avant droit</string>
-    <string name="label_TireIDRL">ID arrière gauche</string>
-    <string name="label_TireIDRR">ID arrière droit</string>
     <string name="button_Tires_write">write</string>
     <string name="button_Tires_read">read</string>
     <string-array name="list_TireStatus">
@@ -521,7 +478,6 @@
     <string name="label_TapToStart">Tap anywhere to start or reset</string>
     <string name="label_averageSpeed">Average speed</string>
     <string name="button_Research">Research</string>
-    <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="menu_Custom">Custom</string>
     <string name="button_speedcontrol">Avg speed</string>
     <string name="title_activity_settingscustom">Custom button settings</string>
@@ -546,9 +502,7 @@
     <string name="label_Kilometers">Kilomètres</string>
     <string name="label_Security">Sécurité</string>
     <string name="label_Display">Affichage</string>
-    <string name="label_CanSeeSettings">Paramètres CanSee</string>
     <string name="label_LogLevelSummary">Détermine la quantité de messages toasts affichée</string>
-    <string name="label_LoggingSettings">Paramètres de journalisation</string>
     <string name="label_Logging">Journalisation</string>
     <string name="label_ConfigureCustomFragment">Configuration du menu personnalisé</string>
     <string name="label_StartupActivity">Page de démarrage</string>

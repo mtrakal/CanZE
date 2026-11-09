@@ -62,7 +62,6 @@ class ResearchViewModel(private val research: ResearchUseCase, private val clean
             started.join()
             research.finish()
         }
-        super.onCleared()
     }
 
     companion object {

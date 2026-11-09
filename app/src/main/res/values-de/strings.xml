@@ -44,7 +44,6 @@
 
     <!-- Mainactivity -->
 
-    <string name="toast_InitWidgets">Initialisierungsbereich</string>
     <string name="toast_BluetoothLost">Bluetooth-Verbindung getrennt!</string>
     
     <string name="prompt_Accept">Ja! Ich habe das verstanden</string>
@@ -87,14 +86,11 @@
     <!-- All data -->
 
     <string name="title_activity_alldata">Alle Daten</string>
-    <string name="button_alldata">Alle Daten</string>
     
     <!-- Auxiliary battery -->
 
     <string name="title_activity_auxbatt">12V Zusatzakku</string>
     <string name="button_AuxBatt">12V Akku</string>
-    <string name="label_auxbat">Spannung, Fahrzeugstatus, Ladezustand</string>
-    <string name="label_auxbatvolt">Spannung</string>
     <string name="label_AuxStatus">Austausch-Meldung</string>
     <string name="label_vehiclestate">Fahrzeugstatus</string>
     <string-array name="list_VehicleState">
@@ -124,16 +120,6 @@
         <item>13</item>
         <item>14</item>
         <item>15</item>
-    </string-array>
-    <string-array name="list_ChargingStatus2">
-        <item>kein Laden (0:rot)</item>
-        <item>warten geplant (1:grün)</item>
-        <item>beendet (2:blau)</item>
-        <item>aktiv (3:gelb)</item>
-        <item>Fehler (4:zyan)</item>
-        <item>warten (5:lila)</item>
-        <item>Ladeklappe offen (6:schwarz)</item>
-        <item>nicht verfügbar (7:grau)</item>
     </string-array>
     <string-array name="list_AuxStatus">
         <item>kein</item>
@@ -353,12 +339,10 @@
     <string name="header_CompTemp">Temperaturen und Balancing der Akkuzellen</string>
     <string name="label_max_charge">max Akkumulator-Aufladung/Rekuperation (kW)</string>
     <string name="label_max_pilot">Ladestrom (A)</string>
-    <string name="label_Phases">Phasen</string>
     <string name="label_UserSOC">Nutzbarer Ladezustand (%)</string>
     <string name="label_RealSOC">Realer Ladezustand (%)</string>
     <string name="label_HvTemp">mittlere Akkutemperatur (°C)</string>
     <string name="label_SOH">Akku-Vitalität SOH (%)</string>  <!--Lebendauer-->
-    <string name="label_TTF">Zeit bis voll (min)</string>
     <string name="label_ETF">Energie bis voll geladen (kWh)</string>
     <string name="label_DISTA">Reichweite</string>
     <string name="label_Volt">Spannung Akku (V)</string>
@@ -372,16 +356,6 @@
     <string name="label_HKM">gefahrene Akkureichweite (km)</string>
     <string name="label_ChaStatus">Ladestatus</string>
     <string name="label_Plug">Anschlußstatus</string>
-    <string-array name="list_ChargingStatus">
-        <item>kein Laden</item>
-        <item>warten geplant</item>
-        <item>beendet</item>
-        <item>aktiv</item>
-        <item>Fehler</item>
-        <item>warten</item>
-        <item>Ladeklappe offen</item>
-        <item>nicht verfügbar</item>
-    </string-array>
     <string-array name="list_PlugStatus">
         <item>Nicht verbunden</item>
         <item>Verbunden</item>
@@ -463,7 +437,6 @@
     <string name="label_ACPressure">Klimatisierungsanlage Betriebsdruck (bar)</string>
     <string name="label_HVCoolingState">Kühlungsstatus des Akkus</string>
     <string name="label_EngineFanSpeed">Lüfter-Geschwindigkeit der Antriebseinheit (%)</string>
-    <string name="label_ClimateBatteryInteraction">Wechselwirkung Klimaanlage-Akku</string>
     <string-array name="list_CoolingStatus">
         <item>Nein</item>
         <item>Nur kühlen</item>
@@ -505,13 +478,6 @@
     </string-array>
     <string name="label_IH_ClimCompPWRStatus">Kompressor UpM, ECO</string>
     <string name="graph_Climatech">Außen (°C), Innen (°C), Vorgabe (°C), Akku (°C)</string>
-    <string name="label_PtcRelay1">PTC Relais 1</string>
-    <string name="label_PtcRelay2">PTC Relais 2</string>
-    <string name="label_PtcRelay3">PTC Relais 3</string>
-    <string-array name="list_PtcRelay">
-        <item>Ein</item>
-        <item>Aus</item>
-    </string-array>
 
     <!-- Consumption -->
 
@@ -593,7 +559,6 @@
     <string name="message_ELM14Ready">ELM ready, version 1.4, should work</string>
     <string name="message_ELM8015Ready">ELM ready, version innocar, should work</string>
     <string name="message_ELMReady">ELM ist bereit </string>
-    <string name="message_ELM20Ready">ELM ready, version 2.x, will probably not work, please report if it does</string>
     <string name="message_ELMUnknown">ELM ready, unknown version, will probably not work, please report if it does</string>
 
     <!-- Firmware -->
@@ -666,15 +631,12 @@
     <string name="label_DeviceType">Gerätetyp</string>
     <string name="label_Car">Fahrzeug Typ</string>
     <string name="label_LogLevel">Log Level</string>
-    <string name="label_Options">Optionen</string>
     <string name="label_SafeDrivingMode">Modus Sicheres-Fahren</string>
     <string name="label_BluetoothBackgroundMode">Bluetooth Hintergrund Modus</string>
     <string name="label_Miles">Meilen</string>
-    <string name="label_SdCardLogging">Speichere auf SD Karte</string>
     <string name="label_Debug">Debug</string>
     <string name="label_Fields">Felder</string>
     <string name="help_Fields">Diese Felder werden gespeichert</string>
-    <string name="label_LogToSdcard1">Auf SDCard speichern</string>
     <string name="label_Actions">Funktionen</string>
     <string name="label_ClearCachedData">Zwischenspeicher löschen</string>
     <string name="prompt_YesIKnow">Ja</string>
@@ -698,10 +660,6 @@
     <string name="label_TireFR">Vorne rechts</string>
     <string name="label_TireRL">Hinten links</string>
     <string name="label_TireRR">Hinten rechts</string>
-    <string name="label_TireIDFL">ID vorne links</string>
-    <string name="label_TireIDFR">ID vorne rechts</string>
-    <string name="label_TireIDRL">ID hinten links</string>
-    <string name="label_TireIDRR">ID hinten rechts</string>
     <string name="button_Tires_write">ID schreiben</string>
     <string name="button_Tires_read">ID lesen</string>
 
@@ -711,7 +669,6 @@
     <string name="default_NotOk">Nicht OK</string>
     <string name="default_ZeroNm">0 Nm</string>
     <string name="label_AltFields">Use ISOTP fields</string>
-    <string name="label_Darkmode">Modus dunkel</string>
     <string name="message_gotfirst">Got first value…</string>
     <string name="message_gotsecond">Got second value…</string>
     <string name="message_waitsecond">Waiting for second value…</string>
@@ -726,7 +683,6 @@
     <string name="label_TapToStart">Zum Starten oder Zurücksetzen tippen</string>
     <string name="label_averageSpeed">Durchschnittsgeschw.</string>
     <string name="button_Research">Forschung</string>
-    <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="menu_Custom">Benutzerdefiniert</string>
     <string name="button_speedcontrol">Durchschn. Geschw.</string>
     <string name="title_activity_settingscustom">Benutzerdefinierte button Einstellungen</string>

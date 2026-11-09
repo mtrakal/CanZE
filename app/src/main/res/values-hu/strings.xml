@@ -37,7 +37,6 @@
 
     <!-- Mainactivity -->
 
-    <string name="toast_InitWidgets">Widgetek inicializálása</string>
     <string name="toast_BluetoothLost">A Bluetooth kapcsolat megszakadt!</string>
     <string name="prompt_Accept">Igen, megértettem!</string>
     <string name="prompt_Decline">Nem, egy szót sem értek...</string>
@@ -80,14 +79,11 @@
     <!-- All data -->
 
     <string name="title_activity_alldata">Minden adat</string>
-    <string name="button_alldata">Minden adat</string>
 
     <!-- Auxiliary battery -->
 
     <string name="title_activity_auxbatt">12 voltos akkumulátor</string>
     <string name="button_AuxBatt">12 volt akku</string>
-    <string name="label_auxbat">Feszültség, Jármű állapota, Töltés állapota</string>
-    <string name="label_auxbatvolt">Feszültség</string>
     <string name="label_AuxStatus">Javaslat cserére</string>
     <string name="label_vehiclestate">Jármű állapota</string>
     <string-array name="list_VehicleState">
@@ -117,16 +113,6 @@
         <item>13</item>
         <item>14</item>
         <item>15</item>
-    </string-array>
-    <string-array name="list_ChargingStatus2">
-        <item>Nincs töltés (0:piros)</item>
-        <item>Várakozás (tervezett, 1:zöld)</item>
-        <item>Befejezve (2:kék)</item>
-        <item>Folyamatban (3:sárga)</item>
-        <item>Hiba (4:cián)</item>
-        <item>Várakozás (5:lila)</item>
-        <item>Fedél nyitva (6:fekete)</item>
-        <item>Nem elérhető (7:szürke)</item>
     </string-array>
     <string-array name="list_AuxStatus">
         <item>Nincs</item>
@@ -346,12 +332,10 @@
     <string name="header_CompTemp">Akku modulok hőmérséklete és töltéskiegyenlítés</string>
     <string name="label_max_charge">Max akku töltés/rekuperáció (kW)</string>
     <string name="label_max_pilot">Charge pilot (A)</string>
-    <string name="label_Phases">Fázisok</string>
     <string name="label_UserSOC">Kijelzett töltöttség [SoC] (%)</string>
     <string name="label_RealSOC">Valós töltöttség [SoC] (%)</string>
     <string name="label_HvTemp">Átlagolt akkuhőmérséklet (°C)</string>
     <string name="label_SOH">Egészségi Állapot [SoH] (%)</string>
-    <string name="label_TTF">Idő a teljes töltöttségig (perc)</string>
     <string name="label_ETF">Energia a teljes töltöttségig (kWh)</string>
     <string name="label_DISTA">Elérhető hatótáv</string>
     <string name="label_Volt">HV Akku Feszültsége (V)</string>
@@ -365,16 +349,6 @@
     <string name="label_HKM">Akku odometer</string>
     <string name="label_ChaStatus">Töltés Állapota</string>
     <string name="label_Plug">Csatlakozó Állapota</string>
-    <string-array name="list_ChargingStatus">
-        <item>Nem tölt</item>
-        <item>Várakozás (tervezett)</item>
-        <item>Befejezve</item>
-        <item>Folyamatban</item>
-        <item>Hiba</item>
-        <item>Várakozás</item>
-        <item>Fedél nyitva</item>
-        <item>Ismeretlen</item>
-    </string-array>
     <string-array name="list_PlugStatus">
         <item>Szabad</item>
         <item>Csatlakoztatva</item>
@@ -544,7 +518,6 @@
     <string name="label_ACPressure">Nyomás (bar)</string>
     <string name="label_HVCoolingState">Nagyfesz akku hűtés állapota</string>
     <string name="label_EngineFanSpeed">Motor ventillátor sebesség (%)</string>
-    <string name="label_ClimateBatteryInteraction">Klíma-Akku interakció</string>
     <string-array name="list_CoolingStatus">
         <item>Nincs</item>
         <item>Csak hűtés</item>
@@ -586,13 +559,6 @@
     </string-array>
     <string name="label_IH_ClimCompPWRStatus">Compressor RPM, ECO</string>
     <string name="graph_Climatech">Külső (°C), Belső (°C), Kívánt (°C), Akku (°C)</string>
-    <string name="label_PtcRelay1">PTC Relé 1</string>
-    <string name="label_PtcRelay2">PTC Relé 2</string>
-    <string name="label_PtcRelay3">PTC Relé 3</string>
-    <string-array name="list_PtcRelay">
-        <item>Be</item>
-        <item>Ki</item>
-    </string-array>
 
     <!-- Consumption -->
 
@@ -675,7 +641,6 @@
     <string name="message_ELM14Ready">ELM kész, 1.4-es verzió, működnie kellene</string>
     <string name="message_ELM8015Ready">ELM kész, innocar verzió, működnie kellene</string>
     <string name="message_ELMReady">ELM használatra kész</string>
-    <string name="message_ELM20Ready">ELM kész, 2.x verzió, valószínűleg nem fog működni, kérjük, jelezze, ha mégis</string>
     <string name="message_ELMUnknown">ELM kész, ismeretlen verzió, valószínűleg nem fog működni, kérjük, jelezze, ha mégis</string>
 
     <!-- Field test -->
@@ -751,17 +716,13 @@
     <string name="label_DeviceType">Eszköz Típusa</string>
     <string name="label_Car">Jármű</string>
     <string name="label_LogLevel">Naplózási szint</string>
-    <string name="label_Options">Opciók</string>
     <string name="label_SafeDrivingMode">Biztonságos Vezetési Mód</string>
     <string name="label_BluetoothBackgroundMode">Bluetooth kapcsolat a háttérben</string>
     <string name="label_Miles">Mérföld</string>
-    <string name="label_Darkmode">Sötét mód</string>
     <string name="label_AltFields">Használja az ISOTP mezőket</string>
-    <string name="label_SdCardLogging">naplózás SD kártyára</string>
     <string name="label_Debug">Debug</string>
     <string name="label_Fields">Mezők</string>
     <string name="help_Fields">Naplózza az aktuális képernyő által kért összes mezőt.</string>
-    <string name="label_LogToSdcard1">Naplózás ide: sdcard1</string>
     <string name="label_Actions">Tevékenységek</string>
     <string name="label_ClearCachedData">Gyorsítótárazott adatok törlése</string>
     <string name="prompt_YesIKnow">Igen</string>
@@ -782,9 +743,7 @@
     <string name="label_Kilometers">Kilométer</string>
     <string name="label_Security">Biztonság</string>
     <string name="label_Display">Kijelző</string>
-    <string name="label_CanSeeSettings">CanSee beállítások</string>
     <string name="label_LogLevelSummary">Meghatározza a megjelenített debug üzenetek szintjét</string>
-    <string name="label_LoggingSettings">Naplózási beállítások</string>
     <string name="label_Logging">Naplózás</string>
     <string name="label_ConfigureCustomFragment">Egyéni képernyő testreszabása</string>
     <string name="label_StartupActivity">Kezdőoldal</string>
@@ -821,10 +780,6 @@
     <string name="label_TireFR">Jobb első</string>
     <string name="label_TireRL">Bal hátsó</string>
     <string name="label_TireRR">Jobb hátsó</string>
-    <string name="label_TireIDFL">ID Bal első</string>
-    <string name="label_TireIDFR">ID Jobb első</string>
-    <string name="label_TireIDRL">ID Bal hátsó</string>
-    <string name="label_TireIDRR">ID Jobb hátsó</string>
     <string name="button_Tires_write">Írás</string>
     <string name="button_Tires_read">Olvasás</string>
     <string-array name="list_TireStatus">
@@ -844,10 +799,8 @@
     <string name="title_activity_widget">WidgetActivity</string>
 
     <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="menu_Custom">Egyéni</string>
 
     <!-- ZE50 test -->
-    <string name="title_activity_ZE50Test">ZE50 test</string>
 
 </resources>

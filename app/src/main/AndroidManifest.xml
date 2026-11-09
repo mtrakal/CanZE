@@ -53,7 +53,6 @@
         <activity
             android:name=".ui.ComposeMainActivity"
             android:exported="true"
-            android:label="@string/app_name"
             android:launchMode="singleTask"
             android:theme="@style/AppTheme.NoActionBar">
             <!-- singleTask: plugging in a dongle reuses the running instance (the app holds

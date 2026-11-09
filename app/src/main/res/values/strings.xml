@@ -13,7 +13,6 @@
 
     <string name="default_Zero" translatable="false">0</string>
     <string name="default_Dash" translatable="false">-</string>
-    <string name="default_Slash" translatable="false">/</string>
     <string name="default_DoubleSpace" translatable="false">\u0020\u0020</string>
     <string name="default_Yes">Yes</string>
     <string name="default_No">No</string>
@@ -49,7 +48,6 @@
 
     <!-- Mainactivity -->
 
-    <string name="toast_InitWidgets">Initialising widgets</string>
     <string name="toast_BluetoothLost">Bluetooth connection lost!</string>
     <string name="prompt_Disclaimer" translatable="false">Formal Disclaimer</string>
     <string name="prompt_Accept">Yes, I got it!</string>
@@ -93,14 +91,11 @@
     <!-- All data -->
 
     <string name="title_activity_alldata">All data</string>
-    <string name="button_alldata">All data</string>
 
     <!-- Auxiliary battery -->
 
     <string name="title_activity_auxbatt">12 volt battery</string>
     <string name="button_AuxBatt">12 volt batt</string>
-    <string name="label_auxbat">Voltage, Vehicle state, Charging state</string>
-    <string name="label_auxbatvolt">Voltage</string>
     <string name="label_AuxStatus">Replacement advice</string>
     <string name="graph_VoltageState">Voltage, Vehicle state</string>
     <string name="label_vehiclestate">Vehicle state</string>
@@ -134,16 +129,6 @@
     </string-array>
     <string name="label_VoltageLoad">Voltage under load</string>
     <string name="label_CurrentLoad">Current under load</string>
-    <string-array name="list_ChargingStatus2">
-        <item>No charge (0:red)</item>
-        <item>Waiting (planned, 1:green)</item>
-        <item>Ended (2:blue)</item>
-        <item>In progress (3:yellow)</item>
-        <item>Failure (4:cyan)</item>
-        <item>Waiting (5:purple)</item>
-        <item>Flap open (6:black)</item>
-        <item>Unavailable (7:grey)</item>
-    </string-array>
     <string-array name="list_AuxStatus">
         <item>None</item>
         <item>1</item>
@@ -362,12 +347,10 @@
     <string name="header_CompTemp">Battery modules temperatures and balancing</string>
     <string name="label_max_charge">Max battery charge/regen kW</string>
     <string name="label_max_pilot">Charge pilot Amp</string>
-    <string name="label_Phases">Phases</string>
     <string name="label_UserSOC">Usable state of charge (%)</string>
     <string name="label_RealSOC">Real state of charge (%)</string>
     <string name="label_HvTemp">Mean battery temperature (°C)</string>
     <string name="label_SOH">State of health (%)</string>
-    <string name="label_TTF">Time to full (min)</string>
     <string name="label_ETF">Energy to full (kWh)</string>
     <string name="label_DISTA">Available range</string>
     <string name="label_Volt">HV Battery voltage (V)</string>
@@ -381,16 +364,6 @@
     <string name="label_HKM">Battery odometer</string>
     <string name="label_ChaStatus">Charging Status</string>
     <string name="label_Plug">Plug Status</string>
-    <string-array name="list_ChargingStatus">
-        <item>No charge</item>
-        <item>Waiting (planned)</item>
-        <item>Ended</item>
-        <item>In progress</item>
-        <item>Failure</item>
-        <item>Waiting</item>
-        <item>Flap open</item>
-        <item>Unavailable</item>
-    </string-array>
     <string-array name="list_PlugStatus">
         <item>Not connected</item>
         <item>Connected</item>
@@ -560,7 +533,6 @@
     <string name="label_ACPressure">Pressure (bar)</string>
     <string name="label_HVCoolingState">HV cooling state</string>
     <string name="label_EngineFanSpeed">Engine fan speed (%)</string>
-    <string name="label_ClimateBatteryInteraction">Climate-Battery interaction</string>
     <string-array name="list_CoolingStatus">
         <item>No</item>
         <item>Cooling alone</item>
@@ -602,13 +574,6 @@
     </string-array>
     <string name="label_IH_ClimCompPWRStatus">Compressor RPM, ECO</string>
     <string name="graph_Climatech">External (°C), Internal (°C), Setpoint (°C), Battery (°C)</string>
-    <string name="label_PtcRelay1">PTC Relay 1</string>
-    <string name="label_PtcRelay2">PTC Relay 2</string>
-    <string name="label_PtcRelay3">PTC Relay 3</string>
-    <string-array name="list_PtcRelay">
-        <item>On</item>
-        <item>Off</item>
-    </string-array>
 
     <!-- Consumption -->
 
@@ -695,7 +660,6 @@
     <string name="message_ELM14Ready">ELM ready, version 1.4, should work</string>
     <string name="message_ELM8015Ready">ELM ready, version innocar, should work</string>
     <string name="message_ELMReady">ELM is now ready</string>
-    <string name="message_ELM20Ready">ELM ready, version 2.x, will probably not work, please report if it does</string>
     <string name="message_ELMUnknown">ELM ready, unknown version, will probably not work, please report if it does</string>
 
     <!-- Field test -->
@@ -723,18 +687,6 @@
 
     <string name="title_activity_heatmap_cellvoltage">Voltage heatmap</string>
     <string name="button_HeatmapVoltage">Voltage heatmap</string>
-    <string name="_1" translatable="false">1</string>
-    <string name="_9" translatable="false">9</string>
-    <string name="_17" translatable="false">17</string>
-    <string name="_25" translatable="false">25</string>
-    <string name="_33" translatable="false">33</string>
-    <string name="_41" translatable="false">41</string>
-    <string name="_49" translatable="false">49</string>
-    <string name="_57" translatable="false">57</string>
-    <string name="_65" translatable="false">65</string>
-    <string name="_73" translatable="false">73</string>
-    <string name="_81" translatable="false">81</string>
-    <string name="_89" translatable="false">89</string>
     <string name="label_CellVoltageTop">Highest cell voltage (V)</string>
     <string name="label_CellVoltageBottom">Lowest cell voltage (V)</string>
     <string name="label_CellVoltageDelta">Cell voltage difference (mV)</string>
@@ -786,17 +738,13 @@
     <string name="label_DeviceType">Device Type</string>
     <string name="label_Car">Car</string>
     <string name="label_LogLevel">Log level</string>
-    <string name="label_Options">Options</string>
     <string name="label_SafeDrivingMode">Safe Driving Mode</string>
     <string name="label_BluetoothBackgroundMode">Bluetooth Background Mode</string>
     <string name="label_Miles">Miles</string>
-    <string name="label_Darkmode">Dark Mode</string>
     <string name="label_AltFields">Use ISOTP fields</string>
-    <string name="label_SdCardLogging">SD card logging</string>
     <string name="label_Debug">Debug</string>
     <string name="label_Fields">Fields</string>
     <string name="help_Fields">This logs all fields requested by the actual screen.</string>
-    <string name="label_LogToSdcard1">Log to sdcard1</string>
     <string name="label_Actions">Actions</string>
     <string name="label_ClearCachedData">Clear cached data</string>
     <string name="prompt_YesIKnow">Yes</string>
@@ -817,9 +765,7 @@
     <string name="label_Kilometers">Kilometers</string>
     <string name="label_Security">Security</string>
     <string name="label_Display">Display</string>
-    <string name="label_CanSeeSettings">CanSee settings</string>
     <string name="label_LogLevelSummary">Defines the level of debug toast messages shown</string>
-    <string name="label_LoggingSettings">Logging settings</string>
     <string name="label_Logging">Logging</string>
     <string name="label_ConfigureCustomFragment">Configure custom fragment</string>
     <string name="label_StartupActivity">Startup activity</string>
@@ -856,10 +802,6 @@
     <string name="label_TireFR">Front right</string>
     <string name="label_TireRL">Rear left</string>
     <string name="label_TireRR">Rear right</string>
-    <string name="label_TireIDFL">ID front left</string>
-    <string name="label_TireIDFR">ID front right</string>
-    <string name="label_TireIDRL">ID rear left</string>
-    <string name="label_TireIDRR">ID rear right</string>
     <string name="button_Tires_write">write</string>
     <string name="button_Tires_read">read</string>
     <string name="button_TiresSaveToA">SAVE TO A</string>
@@ -884,14 +826,10 @@
     <string name="title_activity_widget">WidgetActivity</string>
 
     <!-- TODO: Remove or change this placeholder text -->
-    <string name="hello_blank_fragment">Hello blank fragment</string>
     <string name="menu_Custom">Custom</string>
 
     <!-- ZE50 test -->
-    <string name="title_activity_ZE50Test">ZE50 test</string>
 
-    <string name="title_activity_usb_list">USB Devices</string>
-    <string name="devices_found">%d USB device(s) found</string>
 
     <!-- Dacia Spring climate screen -->
     <string name="label_ClimBlowerSpeed">Cabin blower speed (%)</string>

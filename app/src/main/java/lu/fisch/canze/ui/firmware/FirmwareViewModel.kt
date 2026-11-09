@@ -120,7 +120,6 @@ class FirmwareViewModel(
             running?.join()
             firmware.finish(kind)
         }
-        super.onCleared()
     }
 
     companion object {
