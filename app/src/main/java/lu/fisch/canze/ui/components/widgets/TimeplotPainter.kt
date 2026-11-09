@@ -25,7 +25,10 @@ internal fun DrawScope.drawTimeplot(plot: Timeplot, env: WidgetDrawEnv, nowMilli
     strokeRect(plot.foreground, plot.x, plot.y, plot.width, plot.height)
 
     val timeText = SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(nowMillis)
-    val layout = TimeplotGeometry.layout(plot.width, plot.height, plot.min, plot.max, plot.minAlt, plot.maxAlt, timeText, env.text)
+    val labelSize = if (plot.isShowLabels) SCALE_LABEL_SIZE.toPx() else SCALE_SIZE
+    val layout = TimeplotGeometry.layout(
+        plot.width, plot.height, plot.min, plot.max, plot.minAlt, plot.maxAlt, timeText, env.text, plot.majorTicks, labelSize,
+    )
     val scale = TimeplotGeometry.scale(plot.minorTicks, plot.majorTicks, plot.min, plot.max, plot.minAlt, plot.maxAlt, layout.graphHeight)
     val labelsDrawn = drawTimeplotScale(plot, layout, scale, env)
     // the time axis keeps the text size of the scale labels

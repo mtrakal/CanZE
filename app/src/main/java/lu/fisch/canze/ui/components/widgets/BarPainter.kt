@@ -25,7 +25,7 @@ internal fun DrawScope.drawBar(bar: Bar, env: WidgetDrawEnv) {
     val width = bar.width
     val height = bar.height
     strokeRect(Color.Black, x, y, width, height)
-    val barWidth = BarGeometry.barWidth(width, bar.min, bar.max, bar.title, env.text)
+    val barWidth = BarGeometry.barWidth(width, bar.min, bar.max, bar.title, env.text, bar.majorTicks)
     val fill = BarGeometry.fill(bar.value, bar.min, bar.max, y, height, bar.isInverted)
     strokeRect(Color.Black, x + width - barWidth, y, barWidth, height)
 

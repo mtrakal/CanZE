@@ -17,7 +17,7 @@ internal fun DrawScope.drawBarGraph(graph: BarGraph, env: WidgetDrawEnv) {
     val y = graph.y
     val width = graph.width
     strokeRect(Color.Black, x, y, width, graph.height)
-    val graphWidth = PlotterGeometry.graphWidth(width, graph.min, graph.max, env.text)
+    val graphWidth = PlotterGeometry.graphWidth(width, graph.min, graph.max, env.text, graph.majorTicks)
     val left = x + width - graphWidth
     val ticks = drawGraphTicks(graph, graphWidth, env)
     // the frame keeps the colour of the ticks

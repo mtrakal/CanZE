@@ -40,6 +40,17 @@ class TimeplotGeometryTest :
                 TimeplotGeometry.layout(600, 300, 0, 120, 0, 100, "12:34:56", metrics).altSpace shouldBe 18 + 20
             }
 
+            should("measure the labels at the size they are drawn at, both axes inside the widget") {
+                // 24 px labels: "120" is 36 px, "-100" on the second axis 48 px
+                val layout = TimeplotGeometry.layout(300, 300, 0, 120, -100, 100, "12:34:56", metrics, majorTicks = 10, labelSize = 24f)
+                layout.altSpace shouldBe 48 + 20
+                layout.graphWidth shouldBe 300 - 36 - 20 - layout.altSpace
+                // left labels end 16 px left of the scale and start inside; right ones start 16 px right of the axis
+                val scaleX = 300 - layout.graphWidth - layout.altSpace
+                (scaleX - 16 - 36 >= 0) shouldBe true
+                (300 - layout.altSpace + 16 + 48 <= 300) shouldBe true
+            }
+
             should("label the second axis in whole steps per major tick and stretch it to them") {
                 // 0..100 over 0..120: 8.33 per 10 rounds to 8, 24 minor intervals of 4 → 0..96
                 val scale = TimeplotGeometry.scale(minorTicks = 5, majorTicks = 10, min = 0, max = 120, minAlt = 0, maxAlt = 100, graphHeight = 240)

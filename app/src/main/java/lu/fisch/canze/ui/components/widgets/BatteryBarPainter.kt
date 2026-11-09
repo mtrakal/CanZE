@@ -19,7 +19,7 @@ internal fun DrawScope.drawBatteryBar(bar: BatteryBar, env: WidgetDrawEnv) {
     val height = bar.height
     strokeRect(Color.Black, x, y, width, height)
     val fillHeight = BatteryBarGeometry.fillHeight(bar.value, bar.min, bar.max, height)
-    val barWidth = BarGeometry.barWidth(width, bar.min, bar.max, bar.title, env.text)
+    val barWidth = BarGeometry.barWidth(width, bar.min, bar.max, bar.title, env.text, bar.majorTicks)
     strokeRect(Color.Black, x + width - barWidth, y, barWidth, height)
     val top = if (bar.isInverted) y + 1 else y + height - fillHeight
     fillRect(BatteryBarGeometry.color(bar.value, env.palette), x + 1 + width - barWidth, top, barWidth - 1, fillHeight)

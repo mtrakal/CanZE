@@ -13,6 +13,29 @@ class PlotterGeometryTest :
             PlotterGeometry.graphWidth(width = 300, min = 0, max = 100, metrics = metrics) shouldBe 300 - 18 - 20
         }
 
+        should("keep every scale label inside the widget, also with 3 digits, minus signs and narrow widgets") {
+            for ((min, max, major) in listOf(Triple(0, 120, 10), Triple(-100, 100, 50), Triple(80, 100, 10), Triple(-5, 5, 1))) {
+                for (width in listOf(60, 120, 300)) {
+                    val graph = PlotterGeometry.graphWidth(width, min, max, metrics, major)
+                    val scaleX = width - graph
+                    for (tick in 0..(max - min) / major) {
+                        val text = (min + tick * major).toString()
+                        val tw = metrics.width(text, SCALE_SIZE)
+                        val origin = WidgetScale.labelOrigin(tw, metrics.height(text, SCALE_SIZE), scaleX, 0, 0.0, 100)
+                        (origin.x >= 0) shouldBe true
+                        (origin.x + tw <= width) shouldBe true
+                    }
+                }
+            }
+        }
+
+        should("reserve space for the widest labelled value, at the size the labels are drawn at") {
+            // "-100" (4 chars) is wider than "0" and "50" at 24 px: 0.5 * 24 * 4
+            PlotterGeometry.labelWidth(min = -100, max = 0, majorTicks = 50, metrics = metrics, size = 24f) shouldBe 48
+            // 2 digits at 12 px
+            PlotterGeometry.labelWidth(min = 0, max = 95, majorTicks = 50, metrics = metrics) shouldBe 12
+        }
+
         should("keep the space of the second axis unless both of its ends are -1") {
             PlotterGeometry.altSpace(minAlt = -1, maxAlt = -1, metrics = metrics) shouldBe 0
             // the default axis 0..0 still takes the space of "0"

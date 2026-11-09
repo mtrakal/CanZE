@@ -7,9 +7,25 @@ internal object PlotterGeometry {
     /** The plotted points (whole pixels inside the graph) and the lowest and highest value. */
     data class Plot(val points: List<Point>, val min: Double, val max: Double)
 
-    /** The graph right of the scale labels and their ticks. */
-    fun graphWidth(width: Int, min: Int, max: Int, metrics: TextMetrics): Int =
-        width - max(metrics.width(min.toString(), SCALE_SIZE), metrics.width(max.toString(), SCALE_SIZE)) - SCALE_SPACE
+    /**
+     * The width of the widest scale label of a vertical scale: the lowest, the highest and (with
+     * [majorTicks]) every labelled value, measured at text [size] (the size the labels are drawn at).
+     */
+    fun labelWidth(min: Int, max: Int, majorTicks: Int, metrics: TextMetrics, size: Float = SCALE_SIZE): Int {
+        var widest = max(metrics.width(min.toString(), size), metrics.width(max.toString(), size))
+        if (majorTicks > 0) {
+            var value = min
+            while (value <= max && value - min <= MAX_LABELLED_RANGE) {
+                widest = max(widest, metrics.width(value.toString(), size))
+                value += majorTicks
+            }
+        }
+        return widest
+    }
+
+    /** The graph right of the scale labels and their ticks (the labels drawn at text [size]). */
+    fun graphWidth(width: Int, min: Int, max: Int, metrics: TextMetrics, majorTicks: Int = 0, size: Float = SCALE_SIZE): Int =
+        width - labelWidth(min, max, majorTicks, metrics, size) - SCALE_SPACE
 
     /** The space of the second axis on the right: none when both of its ends are -1. */
     fun altSpace(minAlt: Int, maxAlt: Int, metrics: TextMetrics): Int = if (minAlt == -1 && maxAlt == -1) {
@@ -36,6 +52,8 @@ internal object PlotterGeometry {
         }
         return Plot(points, lowest, highest)
     }
+
+    private const val MAX_LABELLED_RANGE = 100_000
 
     const val TEXT_SIZE = 20f
 

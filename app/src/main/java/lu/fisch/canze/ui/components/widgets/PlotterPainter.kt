@@ -22,7 +22,7 @@ internal fun DrawScope.drawPlotter(plotter: Plotter, env: WidgetDrawEnv) {
     strokeRect(plotter.foreground, x, y, width, height)
 
     val altSpace = PlotterGeometry.altSpace(plotter.minAlt, plotter.maxAlt, env.text)
-    val graphWidth = PlotterGeometry.graphWidth(width, plotter.min, plotter.max, env.text) - altSpace
+    val graphWidth = PlotterGeometry.graphWidth(width, plotter.min, plotter.max, env.text, plotter.majorTicks) - altSpace
     val left = x + width - graphWidth
     val ticks = drawGraphTicks(plotter, graphWidth, env)
     // the frame keeps the colour of the ticks

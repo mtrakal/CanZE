@@ -1,6 +1,5 @@
 package lu.fisch.canze.ui.components.widgets
 
-import kotlin.math.max
 import kotlin.math.min
 import lu.fisch.canze.widgets.Bar
 
@@ -10,8 +9,8 @@ internal object BarGeometry {
     data class Fill(val top: Int, val height: Int)
 
     /** The bar right of the scale labels, their ticks and the turned title (scale text size). */
-    fun barWidth(width: Int, min: Int, max: Int, title: String, metrics: TextMetrics): Int =
-        width - max(metrics.width(min.toString(), SCALE_SIZE), metrics.width(max.toString(), SCALE_SIZE)) - SCALE_SPACE -
+    fun barWidth(width: Int, min: Int, max: Int, title: String, metrics: TextMetrics, majorTicks: Int = 0): Int =
+        width - PlotterGeometry.labelWidth(min, max, majorTicks, metrics) - SCALE_SPACE -
             metrics.height(title, SCALE_SIZE) - TITLE_SPACE
 
     /**
