@@ -21,7 +21,7 @@ class AppToastTest :
             val container = AppContainer({ error("no settings in this test") })
             container.appState.toastLevel = AppConstants.TOAST_ELMCAR.toInt()
 
-            container.mainActivityBound shouldBe false
+            container.activityBound shouldBe false
             AppToast.show(container, AppConstants.TOAST_NONE.toInt(), "text")
             AppToast.show(container, AppConstants.TOAST_ELM.toInt(), "text")
         }

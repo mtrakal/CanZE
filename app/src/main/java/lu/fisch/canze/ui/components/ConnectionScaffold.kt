@@ -117,7 +117,7 @@ private fun CanzeAppBar(
 
 /** `animated_menu_item`: 24dp icon with 16dp padding, animated while connecting. */
 @Composable
-private fun BluetoothStateIcon(connection: ConnectionState, onClick: () -> Unit) {
+internal fun BluetoothStateIcon(connection: ConnectionState, onClick: () -> Unit) {
     val frame = when (connection) {
         ConnectionState.DISCONNECTED -> R.drawable.bluetooth_none
 

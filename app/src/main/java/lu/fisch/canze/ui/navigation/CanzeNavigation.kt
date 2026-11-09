@@ -2,6 +2,10 @@ package lu.fisch.canze.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
@@ -50,7 +54,9 @@ import lu.fisch.canze.widgets.SelectedWidget
  * rotation and process death; each entry has its own saved state and ViewModels.
  *
  * [canNavigate] blocks back navigation while driving in safe mode (as the old screens do);
- * [onExit] runs when back is pressed on the first screen.
+ * [onExit] runs when back is pressed on the first screen. [home] is the content of [Screen.Home],
+ * the first screen, which can always be left. [navigator] opens screens from outside of the
+ * composition and reports which screen is open above the main menu.
  */
 @Composable
 fun CanzeNavigation(
@@ -59,11 +65,23 @@ fun CanzeNavigation(
     onExit: () -> Unit,
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
+    navigator: ScreenNavigator = remember { ScreenNavigator() },
+    home: @Composable () -> Unit = {},
 ) {
     val backStack = rememberNavBackStack(start)
+    DisposableEffect(backStack) {
+        navigator.attach(backStack)
+        onDispose { navigator.detach() }
+    }
+    // back presses and screens opened inside the composition
+    LaunchedEffect(backStack) {
+        snapshotFlow { backStack.getOrNull(1) }.collect { navigator.sync() }
+    }
     val back: () -> Unit = {
-        if (canNavigate()) {
-            if (backStack.size > 1) backStack.removeLastOrNull() else onExit()
+        if (backStack.size > 1) {
+            if (canNavigate()) backStack.removeLastOrNull()
+        } else if (start == Screen.Home || canNavigate()) {
+            onExit()
         }
     }
     // a tapped widget opens full screen on top of its screen (Screen.Widget shows the selected drawable)
@@ -82,7 +100,13 @@ fun CanzeNavigation(
             ),
             entryProvider = { key ->
                 NavEntry(key) {
-                    ScreenContent(key as Screen, onBack = back, onOpen = { screen -> backStack.add(screen) }, onBluetoothClick = onBluetoothClick)
+                    ScreenContent(
+                        key as Screen,
+                        onBack = back,
+                        onOpen = { screen -> backStack.add(screen) },
+                        onBluetoothClick = onBluetoothClick,
+                        home = home,
+                    )
                 }
             },
         )
@@ -91,8 +115,15 @@ fun CanzeNavigation(
 
 /** The composable of each [Screen]; [onOpen] puts another screen on top. */
 @Composable
-private fun ScreenContent(screen: Screen, onBack: () -> Unit, onOpen: (Screen) -> Unit, onBluetoothClick: () -> Unit) {
+private fun ScreenContent(
+    screen: Screen,
+    onBack: () -> Unit,
+    onOpen: (Screen) -> Unit,
+    onBluetoothClick: () -> Unit,
+    home: @Composable () -> Unit,
+) {
     when (screen) {
+        Screen.Home -> home()
         Screen.Battery -> BatteryRoute(onBack, onBluetoothClick)
         Screen.Settings -> SettingsRoute(onClose = onBack, onOpen = onOpen)
         Screen.SettingsCustom -> CustomButtonsRoute(onClose = onBack)

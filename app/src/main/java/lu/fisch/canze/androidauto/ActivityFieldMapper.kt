@@ -345,7 +345,7 @@ internal object ActivityFieldMapper {
         get() {
             val ids: MutableList<Int?> = ArrayList<Int?>()
             try {
-                if (!CanZeApplication.container.mainActivityBound) {
+                if (!CanZeApplication.container.activityBound) {
                     return ids
                 }
 

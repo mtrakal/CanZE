@@ -7,15 +7,15 @@ import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.data.settings.inMemorySettings
+import lu.fisch.canze.ui.ComposeMainActivity
 
-class MainActivityBindingTest :
+class ActivityBindingTest :
     ShouldSpec({
-        should("do nothing and report no storage while no MainActivity is bound") {
+        should("do nothing and report no storage while no activity is bound") {
             val container = AppContainer({ inMemorySettings() })
 
-            container.mainActivityBound shouldBe false
+            container.activityBound shouldBe false
             container.debugConsole.shouldBeNull()
             container.applicationFields.shouldBeNull()
             container.settingsReloader.shouldBeNull()
@@ -24,19 +24,19 @@ class MainActivityBindingTest :
             container.darkModeHandler.shouldBeNull()
             container.bluetoothIconHandler.shouldBeNull()
             container.isExternalStorageWritable() shouldBe false
-            // the call sites use `?.`: without a MainActivity they are no-ops
+            // the call sites use `?.`: without an activity they are no-ops
             container.debugConsole?.dropDebugMessage("text")
             container.settingsReloader?.reloadSettings()
         }
 
-        should("route the calls to the bound MainActivity") {
+        should("route the calls to the bound activity") {
             val container = AppContainer({ inMemorySettings() })
-            val main = mockk<MainActivity>(relaxed = true)
+            val main = mockk<ComposeMainActivity>(relaxed = true)
             every { main.isExternalStorageWritable } returns true
 
-            container.bindMainActivity(main)
+            container.bindActivity(main)
 
-            container.mainActivityBound shouldBe true
+            container.activityBound shouldBe true
             container.debugConsole.shouldNotBeNull()
             container.isExternalStorageWritable() shouldBe true
             container.debugConsole?.appendDebugMessage("ok")
@@ -47,29 +47,29 @@ class MainActivityBindingTest :
             verify { main.registerApplicationFields() }
         }
 
-        should("forget the MainActivity when it is unbound") {
+        should("forget the activity when it is unbound") {
             val container = AppContainer({ inMemorySettings() })
-            val main = mockk<MainActivity>(relaxed = true)
+            val main = mockk<ComposeMainActivity>(relaxed = true)
             every { main.isExternalStorageWritable } returns true
-            container.bindMainActivity(main)
+            container.bindActivity(main)
 
-            container.unbindMainActivity(main)
+            container.unbindActivity(main)
 
-            container.mainActivityBound shouldBe false
+            container.activityBound shouldBe false
             container.debugConsole.shouldBeNull()
             container.isExternalStorageWritable() shouldBe false
         }
 
-        should("ignore an unbind from a MainActivity that is no longer bound") {
+        should("ignore an unbind from an activity that is no longer bound") {
             val container = AppContainer({ inMemorySettings() })
-            val old = mockk<MainActivity>(relaxed = true)
-            val current = mockk<MainActivity>(relaxed = true)
-            container.bindMainActivity(old)
-            container.bindMainActivity(current)
+            val old = mockk<ComposeMainActivity>(relaxed = true)
+            val current = mockk<ComposeMainActivity>(relaxed = true)
+            container.bindActivity(old)
+            container.bindActivity(current)
 
-            container.unbindMainActivity(old)
+            container.unbindActivity(old)
 
-            container.mainActivityBound shouldBe true
+            container.activityBound shouldBe true
             container.debugConsole shouldBe current
         }
     })

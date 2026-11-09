@@ -52,15 +52,13 @@
 
         <activity
             android:name=".ui.ComposeMainActivity"
-            android:exported="false"
-            android:theme="@style/AppTheme.NoActionBar" />
-        <activity
-            android:name=".activities.MainActivity"
             android:exported="true"
             android:label="@string/app_name"
-            android:launchMode="singleTask">
-            <!-- singleTask: plugging in a dongle reuses the running instance (MainActivity holds
-                 static state) instead of starting a second one; screens above it are closed -->
+            android:launchMode="singleTask"
+            android:theme="@style/AppTheme.NoActionBar">
+            <!-- singleTask: plugging in a dongle reuses the running instance (the app holds
+                 static state) instead of starting a second one; the screens above the main menu
+                 are closed in onNewIntent -->
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

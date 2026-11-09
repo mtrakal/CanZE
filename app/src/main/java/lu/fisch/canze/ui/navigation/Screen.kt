@@ -18,6 +18,13 @@ sealed interface Screen : NavKey {
     /** Measurement screens connect the dongle when they open; settings screens must not. */
     val needsConnection: Boolean get() = true
 
+    /** The main menu (four tabs); the root of the back stack. It connects nothing by itself. */
+    @Serializable
+    data object Home : Screen {
+        override val title: Int get() = R.string.app_name
+        override val needsConnection: Boolean get() = false
+    }
+
     @Serializable
     data object Battery : Screen {
         override val title: Int get() = R.string.title_activity_battery
@@ -196,6 +203,7 @@ sealed interface Screen : NavKey {
 object Screens {
     /** Every screen, to find one by [id] (intent extras carry the id). */
     val all: List<Screen> = listOf(
+        Screen.Home,
         Screen.Battery,
         Screen.Settings,
         Screen.SettingsCustom,

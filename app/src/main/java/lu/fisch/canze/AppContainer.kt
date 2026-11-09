@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.data.alldata.DeviceAllDataSource
@@ -80,6 +79,7 @@ import lu.fisch.canze.interfaces.DarkModeHandler
 import lu.fisch.canze.interfaces.DebugConsole
 import lu.fisch.canze.interfaces.ExternalStorage
 import lu.fisch.canze.interfaces.SettingsReloader
+import lu.fisch.canze.ui.ComposeMainActivity
 
 /**
  * The app-wide objects in one place (composition root), created by [CanZeApplication].
@@ -102,11 +102,11 @@ class AppContainer(
     /** The global settings state (car, modes, toast level) that `MainActivity` used to hold. */
     val appState: AppState = AppState()
 
-    /** The MainActivity while it exists (bound in its onCreate, unbound in its onDestroy). */
-    private var mainActivity: MainActivity? = null
+    /** The ComposeMainActivity while it exists (bound in its onCreate, unbound in its onDestroy). */
+    private var mainActivity: ComposeMainActivity? = null
 
-    /** Whether a MainActivity is bound. Without one, the services below are null and the calls do nothing. */
-    val mainActivityBound: Boolean
+    /** Whether the activity is bound. Without one, the services below are null and the calls do nothing. */
+    val activityBound: Boolean
         get() = mainActivity != null
 
     /** The services MainActivity provides while it is bound. */
@@ -133,12 +133,12 @@ class AppContainer(
     }
 
     /** Called by MainActivity in onCreate. */
-    fun bindMainActivity(main: MainActivity) {
+    fun bindActivity(main: ComposeMainActivity) {
         mainActivity = main
     }
 
     /** Called by MainActivity in onDestroy; ignored when another MainActivity was bound in the meantime. */
-    fun unbindMainActivity(main: MainActivity) {
+    fun unbindActivity(main: ComposeMainActivity) {
         if (mainActivity === main) mainActivity = null
     }
 
@@ -201,7 +201,7 @@ class AppContainer(
             device = { device },
             devices = pollingTarget,
             logger = logger,
-            // MainActivity's own application field (speed for the safe driving mode) may have been among them
+            // the activity's own application field (speed for the safe driving mode) may have been among them
             afterBackgroundFieldsRemoved = { applicationFields?.registerApplicationFields() },
         )
     }

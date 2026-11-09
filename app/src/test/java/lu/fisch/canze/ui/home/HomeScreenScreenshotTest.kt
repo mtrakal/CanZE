@@ -1,8 +1,11 @@
 package lu.fisch.canze.ui.home
 
 import android.app.Application
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.ui.test.junit4.createComposeRule
+import lu.fisch.canze.R
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.domain.news.News
 import lu.fisch.canze.ui.screenshot
 import org.junit.Rule
@@ -13,8 +16,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The tabs of the main menu under the (still View) action bar: compare with
- * `xml/MainActivity_main|technical|experimental*.png` shifted by 279 px (status bar + action bar).
+ * The tabs of the main menu with their Compose app bar: compare with
+ * `xml/MainActivity_main|technical|experimental*.png`.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -24,7 +27,19 @@ class HomeScreenScreenshotTest {
     val compose = createComposeRule()
 
     private fun capture(name: String, page: HomePage, dark: Boolean = false) = compose.screenshot(name, dark) {
-        HomePageContent(page, News("Now ZE50 enabled!", isHtml = false), busy = false, onOpen = {}, onLink = {})
+        val pagerState = rememberPagerState { 1 }
+        HomeContent(
+            icon = R.mipmap.ic_launcher,
+            connection = ConnectionState.CONNECTING,
+            menuItems = emptyList(),
+            pages = listOf(page),
+            pagerState = pagerState,
+            news = News("Now ZE50 enabled!", isHtml = false),
+            busyPage = null,
+            onBluetoothClick = {},
+            onOpen = {},
+            onLink = {},
+        )
     }
 
     @Test

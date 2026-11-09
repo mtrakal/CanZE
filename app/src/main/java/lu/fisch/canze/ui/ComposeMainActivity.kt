@@ -1,109 +1,466 @@
 package lu.fisch.canze.ui
 
+import android.app.AlertDialog
+import android.bluetooth.BluetoothDevice
 import android.content.Context
+import android.content.DialogInterface
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.res.Resources.Theme
+import android.hardware.usb.UsbManager
+import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.view.ViewGroup
 import android.view.WindowManager
+import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
+import lu.fisch.canze.BuildConfig
 import lu.fisch.canze.CanZeApplication
+import lu.fisch.canze.R
 import lu.fisch.canze.activities.SystemUiCompat
+import lu.fisch.canze.androidauto.AaDemoManager
 import lu.fisch.canze.androidauto.CanZeCarScreen
+import lu.fisch.canze.bluetooth.BluetoothManager
+import lu.fisch.canze.classes.AppToast
+import lu.fisch.canze.classes.DataLogger
 import lu.fisch.canze.classes.SafeDriving
+import lu.fisch.canze.data.connection.ConnectionManager
+import lu.fisch.canze.database.CanzeDataSource
+import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.messages.AppMessages
+import lu.fisch.canze.domain.messages.UserMessage
+import lu.fisch.canze.domain.settings.AppConstants
+import lu.fisch.canze.interfaces.ActiveTheme
+import lu.fisch.canze.interfaces.ApplicationFieldsRegistrar
+import lu.fisch.canze.interfaces.BluetoothIconHandler
+import lu.fisch.canze.interfaces.DarkModeHandler
+import lu.fisch.canze.interfaces.DebugConsole
+import lu.fisch.canze.interfaces.ExternalStorage
+import lu.fisch.canze.interfaces.SettingsReloader
+import lu.fisch.canze.ui.components.OverflowItem
 import lu.fisch.canze.ui.components.PollerHaltedHost
+import lu.fisch.canze.ui.home.HomeButton
+import lu.fisch.canze.ui.home.HomePages
+import lu.fisch.canze.ui.home.HomeRoute
+import lu.fisch.canze.ui.main.AppFieldRegistrar
+import lu.fisch.canze.ui.main.AppSettingsLoader
+import lu.fisch.canze.ui.main.BluetoothIconActions
+import lu.fisch.canze.ui.main.BluetoothLossReceiver
+import lu.fisch.canze.ui.main.BluetoothSetup
+import lu.fisch.canze.ui.main.DebugConsoleHolder
+import lu.fisch.canze.ui.main.DisclaimerDialog
+import lu.fisch.canze.ui.main.MainViewModel
+import lu.fisch.canze.ui.main.PermissionController
+import lu.fisch.canze.ui.main.enableBluetoothIntent
 import lu.fisch.canze.ui.navigation.CanzeNavigation
 import lu.fisch.canze.ui.navigation.Screen
+import lu.fisch.canze.ui.navigation.ScreenCatalog
+import lu.fisch.canze.ui.navigation.ScreenNavigator
 import lu.fisch.canze.ui.navigation.Screens
 import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.widgets.WidgetHost
 
 /**
- * The single activity of the Compose screens. Until the main menu is converted (4.5) it is
- * started from the old menu for one screen ([intent]) and finishes when back leaves that screen.
+ * The single activity of CanZE and its launcher: the main menu ([Screen.Home], with its Compose
+ * app bar) and every other screen live on one Navigation 3 back stack. It owns the app lifecycle
+ * that `MainActivity` had: permissions, the Bluetooth receiver, settings loading, dark mode,
+ * starting and stopping the device.
  *
- * Connection handling as `CanzeActivity`: connect when a screen opens, disconnect when the app
- * goes to the background (unless Bluetooth background mode or Android Auto keep it), reconnect
- * when it comes back. The fields a screen needs are polled while its flows are collected.
+ * Connection handling as `CanzeActivity` had: a screen connects the dongle when it opens,
+ * disconnects when the app goes to the background (unless Bluetooth background mode or Android Auto
+ * keep it) and reconnects when it comes back. The main menu stops the Bluetooth connection when
+ * the app goes to the background. Opening the settings stops it too and loads the settings again
+ * when they close.
  */
+@Suppress("TooManyFunctions")
 class ComposeMainActivity :
     AppCompatActivity(),
     WidgetHost,
-    PollerHaltedHost {
-    private val connection get() = CanZeApplication.container.connectionManager
+    PollerHaltedHost,
+    ActiveTheme,
+    DarkModeHandler,
+    BluetoothIconHandler,
+    SettingsReloader,
+    ExternalStorage,
+    DebugConsole by DebugConsoleHolder(),
+    ApplicationFieldsRegistrar by AppFieldRegistrar() {
+    private val container get() = CanZeApplication.container
+    private val connection: ConnectionManager get() = container.connectionManager
 
-    /** Back left the activity (not the home button or another app). */
-    private var back = false
+    private lateinit var viewModel: MainViewModel
+    private var dataLogger: DataLogger? = null
+    private val settingsLoader = AppSettingsLoader(this) { dataLogger }
+    private val iconActions = BluetoothIconActions { settingsLoader.load() }
+    private val enableBluetooth = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
+    private val bluetoothSetup = BluetoothSetup({ isHomeVisible }, { enableBluetooth.launch(enableBluetoothIntent()) })
+    private val permissions = PermissionController(this) { bluetoothSetup.configureBluetoothManager() }
+    private val lossReceiver = BluetoothLossReceiver { isFinishing }
+    private val navigator = ScreenNavigator(onOpened = ::entryOpened, onClosed = ::entryClosed)
 
-    /** The activity disconnected itself in onPause and reconnects in onResume. */
+    /** Between resume and pause. */
+    private var resumed = false
+
+    /** The main menu is shown (not paused, no screen on top): after a connect the device resets its fields. */
+    private val isHomeVisible get() = resumed && navigator.entry == null
+
+    /** A screen was opened from the main menu: the menu pausing must not stop the connection. */
+    private var leaveBluetoothOn = false
+
+    /** The screen disconnected itself in onPause and reconnects in onResume. */
     private var leftOnItsOwn = false
 
     /** A widget was opened full screen: keep the connection (as `CanzeActivity`). */
     override var widgetClicked: Boolean = false
 
-    /** Settings screens leave the connection alone (Settings stopped it). */
-    private var handlesConnection = true
-
     /** A screen halted the poller (firmware): keep the connection as it is on pause. */
     override var pollerHalted: Boolean = false
 
+    override var localTheme: Theme? = null
+        get() = field ?: theme // we can't do better than this
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        // always create an instance
+        container.bindActivity(this)
+        handleDarkMode()
+        dataLogger = DataLogger()
+        AppLog.d("MainActivity: onCreate")
         super.onCreate(savedInstanceState)
-        val start = Screens.byId(intent.getStringExtra(EXTRA_SCREEN))
-        if (start == null) {
-            finish()
-            return
+        viewModel = ViewModelProvider(this)[MainViewModel::class.java]
+
+        // Messages from the device layer are toasts on whatever screen is open: collect for the whole lifetime
+        lifecycleScope.launch {
+            AppMessages.messages.collect { showUserMessage(it) }
         }
-        SystemUiCompat.applySafeSystemBars(this)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        // the old widgets resolve theme colours with the theme of the screen on top
-        CanZeApplication.container.activeTheme?.localTheme = theme
-        handlesConnection = start.needsConnection
-        if (handlesConnection) connection.ensureConnected()
 
         setContent {
             CanzeTheme {
                 CanzeNavigation(
-                    start = start,
+                    start = Screen.Home,
                     canNavigate = { SafeDriving.isSafe }, // no navigation while driving in safe mode
-                    onExit = {
-                        back = true
-                        finish()
+                    onExit = { finish() },
+                    onBluetoothClick = { iconActions.onBluetoothIconClick() },
+                    navigator = navigator,
+                    home = {
+                        HomeRoute(
+                            viewModel,
+                            menuItems = homeMenuItems(),
+                            onBluetoothClick = { iconActions.onBluetoothIconClick() },
+                            onOpen = ::openHomeButton,
+                            onLink = { url -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
+                        )
                     },
-                    onBluetoothClick = { CanZeApplication.container.bluetoothIconHandler?.onBluetoothIconClick() },
                 )
             }
         }
+        SystemUiCompat.applySafeSystemBars(this)
+        if (savedInstanceState == null) openRequestedScreen(intent)
+
+        // open the database
+        CanzeDataSource.getInstance(baseContext).open()
+        // cleanup
+        CanzeDataSource.instance?.cleanUp()
+
+        // setup cleaning (once every hour)
+        Handler(Looper.getMainLooper()).postDelayed({ CanzeDataSource.instance?.cleanUp() }, CLEANUP_DELAY_MS)
+
+        // register for bluetooth changes
+        registerReceiver(lossReceiver, IntentFilter(BluetoothDevice.ACTION_ACL_DISCONNECTED))
+
+        // load fields from static code
+        AppLog.d("Loaded fields: " + container.fields.size())
+        Thread {
+            AppLog.d("Loading fields last field values from database")
+            val fields = container.fields
+            for (i in 0..<fields.size()) {
+                val field = fields.get(i)
+                field?.setCalculatedValue(CanzeDataSource.instance?.getLast(field.sID) ?: Double.NaN)
+            }
+            AppLog.d("Loading fields last field values from database (done)")
+        }.start()
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        // singleTask: a plugged-in USB dongle reuses this instance; the screens above the menu are closed (as the old task did)
+        if (!openRequestedScreen(intent) && intent.action == UsbManager.ACTION_USB_DEVICE_ATTACHED) navigator.popToHome()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        bluetoothSetup.configureDirectConnectionListener()
+        permissions.check()
+        if (permissions.hasBluetoothAccess()) bluetoothSetup.configureBluetoothManager()
     }
 
     override fun onResume() {
         super.onResume()
-        CanZeApplication.container.activeTheme?.localTheme = theme
-        if (handlesConnection && leftOnItsOwn && !widgetClicked) {
+        resumed = true
+        container.activeTheme?.localTheme = theme
+        val entry = navigator.entry
+        if (entry == null) homeResume() else screenResume(entry)
+    }
+
+    override fun onPause() {
+        resumed = false
+        val entry = navigator.entry
+        if (entry == null) homePause() else screenPause(entry)
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        AppLog.d("MainActivity: onDestroy")
+        dataLogger?.destroy() // clean up
+
+        container.device?.let { device ->
+            // stop the device nicely
+            device.stopAndJoin()
+            device.clearFields()
+            // USB / WiFi are not disconnected by stopAndJoin
+            if (!device.usesBluetoothManager()) device.disconnect()
+        }
+        // disconnect the bluetooth
+        BluetoothManager.instance.disconnect()
+
+        // un-register for bluetooth changes
+        unregisterReceiver(lossReceiver)
+        container.unbindActivity(this)
+        super.onDestroy()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        this.permissions.onResult(requestCode, grantResults)
+    }
+
+    // ----- the main menu: what MainActivity did in onResume / onPause -----
+
+    private fun homeResume() {
+        // remove progress spinners, show the current custom buttons
+        viewModel.busy = false
+        viewModel.rebuildMenu()
+
+        if (!leaveBluetoothOn) {
+            connection.reportDisconnected()
+            Thread { reloadBluetooth() }.start()
+        }
+
+        val settings = container.settingsRepository
+        if (!viewModel.disclaimerShown && !settings.disclaimerSeen) {
+            viewModel.disclaimerShown = true
+            DisclaimerDialog.show(this, settings)
+        }
+
+        // do we need to start another default screen (but leave the menu in the stack)? Once per start.
+        if (!viewModel.startupHandled) {
+            viewModel.startupHandled = true
+            val startMenu = settings.startupMenu
+            if (startMenu >= 0) {
+                // switch to the proper tab
+                viewModel.showPage(startMenu)
+                // if also another screen is to be started
+                ScreenCatalog.find(settings.startupActivity)?.let { openScreen(it.screen) }
+            }
+        }
+    }
+
+    private fun reloadBluetooth() {
+        // re-load the settings. It will do a device.initConnection (start poller if there is a connection)
+        settingsLoader.load()
+        connection.connect(initConnection = false)
+    }
+
+    private fun homePause() {
+        // stop here if BT should stay on! (also while Android Auto shows CanZE: the phone is usually locked then)
+        if (container.appState.bluetoothBackgroundMode || CanZeCarScreen.isActive) return
+        if (!leaveBluetoothOn) {
+            container.device?.clearFields()
+            AppLog.d("MainActivity.onPause: stopping BT")
+            connection.disconnect(reset = true)
+        }
+    }
+
+    // ----- the screens: what the old ComposeMainActivity did -----
+
+    private fun screenResume(entry: Screen) {
+        if (entry.needsConnection && leftOnItsOwn && !widgetClicked) {
             Thread { connection.connect() }.start()
             leftOnItsOwn = false
         }
         widgetClicked = false
     }
 
-    override fun onPause() {
-        super.onPause()
+    private fun screenPause(entry: Screen) {
         // stop here if the screen has halted the poller (`CanzeActivity.doReStartQueueOnResume`)
         if (pollerHalted) return
         // stop here if the connection should stay up (also while Android Auto shows CanZE)
-        if (!handlesConnection || CanZeApplication.container.appState.bluetoothBackgroundMode || CanZeCarScreen.isActive) return
-        if (!back && !isFinishing && !widgetClicked) connection.disconnect(reset = false)
+        if (!entry.needsConnection || container.appState.bluetoothBackgroundMode || CanZeCarScreen.isActive) return
+        if (!isFinishing && !widgetClicked) connection.disconnect(reset = false)
         if (!widgetClicked) leftOnItsOwn = true
     }
 
-    override fun onDestroy() {
-        // leaving the screens: the main menu polls only the application fields again
-        if (handlesConnection && isFinishing) CanZeApplication.container.device?.clearFields()
-        super.onDestroy()
+    /** A screen came on top of the menu (the menu "paused", the screen "created"). */
+    private fun entryOpened(screen: Screen) {
+        homePause()
+        leftOnItsOwn = false
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        // the old widgets resolve theme colours with the theme of the screen on top
+        container.activeTheme?.localTheme = theme
+        if (screen.needsConnection) connection.ensureConnected()
     }
+
+    /** The screen above the menu was left (the menu "resumes", the screen is "destroyed"). */
+    private fun entryClosed(screen: Screen) {
+        window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        leaveBluetoothOn = false
+        leftOnItsOwn = false
+        widgetClicked = false
+        if (screen == Screen.Settings) {
+            // the settings changed: load them, connect again
+            settingsLoader.load()
+            if (resumed) homeResume()
+        } else if (screen.needsConnection) {
+            // leaving the screens: the main menu polls only the application fields again
+            container.device?.clearFields()
+        }
+    }
+
+    private fun openScreen(screen: Screen) {
+        leaveBluetoothOn = true
+        navigator.open(screen)
+    }
+
+    private fun openRequestedScreen(intent: Intent?): Boolean {
+        val screen = Screens.byId(intent?.getStringExtra(EXTRA_SCREEN))?.takeIf { it != Screen.Home } ?: return false
+        openScreen(screen)
+        return true
+    }
+
+    /** A menu button was tapped (as the fragments' activateButton). */
+    private fun openHomeButton(button: HomeButton) {
+        if (!SafeDriving.isSafe) return
+        if (container.device == null) {
+            AppToast.toast(AppConstants.TOAST_NONE.toInt(), R.string.toast_AdjustSettings)
+            return
+        }
+        button.screen?.let { openScreen(it) }
+    }
+
+    private fun openSettings() {
+        if (!SafeDriving.isSafe) return
+        // display the spinner
+        viewModel.busy = true
+        Thread {
+            container.device?.let { device ->
+                // stop the BT device
+                device.stopAndJoin()
+                device.clearFields()
+                // USB / WiFi are not disconnected by stopAndJoin
+                if (!device.usesBluetoothManager()) device.disconnect()
+                BluetoothManager.instance.disconnect()
+            }
+            // load the screen
+            permissions.check()
+            if (!permissions.hasBluetoothAccess()) {
+                AppToast.toast(
+                    AppConstants.TOAST_NONE.toInt(),
+                    "Can't open settings without having the permission to use bluetooth. Sorry!",
+                )
+            } else {
+                runOnUiThread { navigator.open(Screen.Settings) }
+            }
+        }.start()
+    }
+
+    private fun homeMenuItems(): List<OverflowItem> = buildList {
+        add(OverflowItem(getString(R.string.menu_Main)) { viewModel.showPage(HomePages.MAIN) })
+        add(OverflowItem(getString(R.string.menu_Technical)) { viewModel.showPage(HomePages.TECHNICAL) })
+        add(OverflowItem(getString(R.string.menu_Experimental)) { viewModel.showPage(HomePages.EXPERIMENTAL) })
+        add(OverflowItem(getString(R.string.menu_Custom)) { viewModel.showPage(HomePages.CUSTOM) })
+        add(OverflowItem(getString(R.string.action_settings)) { openSettings() })
+        // Demo for Android auto, when we don't have real data from vehicle; force crash: debug builds only
+        if (BuildConfig.DEBUG) {
+            val demoTitle = if (viewModel.aaDemoActive) R.string.menu_aa_demo_stop else R.string.menu_aa_demo
+            add(OverflowItem(getString(demoTitle)) { toggleAaDemo() })
+            add(OverflowItem("Force crash") { showForceCrash() })
+        }
+    }
+
+    private fun toggleAaDemo() {
+        // Demo is only available when no real device address is configured.
+        val addr: String? = container.appState.dongleAddress()
+        val isConfigured = container.device != null && !addr.isNullOrEmpty()
+        if (isConfigured) {
+            Toast.makeText(this, R.string.aa_demo_unavailable, Toast.LENGTH_SHORT).show()
+        } else {
+            val nowActive = AaDemoManager.instance.toggleDemo()
+            Toast.makeText(this, if (nowActive) R.string.aa_demo_started else R.string.aa_demo_stopped, Toast.LENGTH_SHORT).show()
+            viewModel.aaDemoActive = nowActive
+        }
+    }
+
+    private fun showForceCrash() {
+        val alertDialog = AlertDialog.Builder(this).create()
+        alertDialog.setButton(
+            AlertDialog.BUTTON_POSITIVE,
+            "Force Crash",
+            DialogInterface.OnClickListener { _, _ -> throw IllegalStateException("Test crash") },
+        )
+        alertDialog.show()
+        val button = alertDialog.getButton(AlertDialog.BUTTON_POSITIVE)
+        val layoutParams = button.layoutParams as LinearLayout.LayoutParams
+        layoutParams.width = ViewGroup.LayoutParams.MATCH_PARENT
+        button.layoutParams = layoutParams
+    }
+
+    // same display and level filter ("toast level" setting) as the former MainActivity.toast calls
+    private fun showUserMessage(message: UserMessage) {
+        when (message) {
+            is UserMessage.Text -> AppToast.toast(message.level.value, message.text)
+            is UserMessage.Resource -> AppToast.toast(message.level.value, message.resId)
+        }
+    }
+
+    // ----- the services bound to the AppContainer -----
+
+    override fun onBluetoothIconClick() = iconActions.onBluetoothIconClick()
+
+    override fun reloadSettings() {
+        runOnUiThread { settingsLoader.load() }
+    }
+
+    override fun handleDarkMode() {
+        // the repository handles the old boolean preference
+        val darkModeSetting = container.settingsRepository.displayTheme
+        if (AppCompatDelegate.getDefaultNightMode() != darkModeSetting) {
+            AppCompatDelegate.setDefaultNightMode(darkModeSetting)
+            if (Build.VERSION.SDK_INT < DARK_MODE_NO_RECREATE_SDK) {
+                finish()
+                startActivity(Intent(this, ComposeMainActivity::class.java))
+            }
+        }
+    }
+
+    override val isExternalStorageWritable: Boolean
+        get() = permissions.storageGranted && Environment.MEDIA_MOUNTED == Environment.getExternalStorageState()
 
     companion object {
         private const val EXTRA_SCREEN = "screen"
+        private const val CLEANUP_DELAY_MS = 60_000L
+        private const val DARK_MODE_NO_RECREATE_SDK = 28
 
+        /** Opens [screen] on top of the main menu (the activity is `singleTask`: a running one gets it in `onNewIntent`). */
         fun intent(context: Context, screen: Screen): Intent =
             Intent(context, ComposeMainActivity::class.java).putExtra(EXTRA_SCREEN, Screens.id(screen))
     }

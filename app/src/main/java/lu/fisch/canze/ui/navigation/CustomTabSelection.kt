@@ -22,7 +22,7 @@ object CustomTabSelection {
     fun loadSelection() {
         selected.clear()
         // avoid crash on context problem
-        if (!CanZeApplication.container.mainActivityBound) return
+        if (!CanZeApplication.container.activityBound) return
 
         val settings = CanZeApplication.container.settingsRepository
         for (i in 0..<ScreenCatalog.CUSTOM_BUTTONS) {
