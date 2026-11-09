@@ -25,6 +25,11 @@
     <string name="button_Range">Пробіг</string>
     <string name="button_Tires">Шини</string>
     <string name="button_Tires_read">зчитати</string>
+    <string name="button_TiresSaveToA">ЗБЕРЕГТИ В A</string>
+    <string name="button_TiresLoadFromA">ЗАВАНТАЖИТИ З A</string>
+    <string name="button_TiresSaveToB">ЗБЕРЕГТИ В B</string>
+    <string name="button_TiresLoadFromB">ЗАВАНТАЖИТИ З B</string>
+    <string name="button_TiresSwapFrontRear">ПОМІНЯТИ МІСЦЯМИ ПЕРЕДНІ ТА ЗАДНІ</string>
     <string name="button_Tires_write">записати</string>
     <string-array name="list_TireStatus">
         <item>OK</item>
@@ -78,6 +83,9 @@
     <string name="graph_RealIndicatedSoc">Справжній та відображений рівень заряду (%)</string>
     <string name="graph_SOH">Залишкова ємність (SOH) (%)</string>
     <string name="graph_SpeedConsumption">Швидкість (км/г), Споживання (кВтг/100км)</string>
+    <string name="graph_PowerDelta">Потужність (кВт·год), відхилення від реальності (км)</string>
+    <string name="graph_RangeDelta">Запас ходу (км), відхилення від реальності (км)</string>
+    <string name="graph_DeltaRange">Відхилення від реальності (км), запас ходу (км)</string>
     <string name="header_Battery">Параметри батареї</string>
     <string name="header_Charging">Параметри зарядного пристрою</string>
     <string name="header_ChargingHistory">Останні 10 сесій</string>
@@ -153,6 +161,8 @@
         <item>14</item>
         <item>15</item>
     </string-array>
+    <string name="label_VoltageLoad">Напруга під навантаженням</string>
+    <string name="label_CurrentLoad">Струм під навантаженням</string>
     <string name="label_phaseCurrent">Фазові струми (серед.кв.) 1/2/3 (А)</string>
     <string name="label_max_pilot">Пілотний сигнал струму (А)</string>
     <string name="label_max_charge">Максимум зарядки/реген. (кВт)</string>
@@ -171,6 +181,7 @@
     <string name="label_Actions">Дії</string>
     <string name="label_Amps">Струм ВВ батареї (А)</string>
     <string name="label_AuxStatus">Порада щодо заміни</string>
+    <string name="graph_VoltageState">Напруга, стан автомобіля</string>
     <string-array name="list_AuxStatus">
         <item>Немає</item>
         <item>1</item>
@@ -268,6 +279,7 @@
     <string name="label_TireSpdPresMisadaption">Помилка адаптації швидкості-тиску</string>
     <string name="title_activity_settings">Налаштунки</string>
     <string name="toast_BluetoothLost">Втрачено з\'єднання Bluetooth!</string>
+    <string name="prompt_Disclaimer">Офіційна відмова від відповідальності</string>
     <string name="toast_CacheCleared">Кеш очищено…</string>
     <string name="toast_AdjustSettings">Будь ласка, спочатку встановіть налаштування</string>
     <string name="title_activity_widget">WidgetActivity</string>
@@ -484,6 +496,8 @@
     <string name="message_ELM8015Ready">ELM готовий, версія невідома, повинен працювати</string>
     <string name="message_ELMReady">ELM готовий до роботи</string>
     <string name="message_ELMUnknown">ELM готовий, версія невідома, повинен працювати</string>
+    <string name="title_activity_fieldtest">Польовий тест</string>
+    <string name="button_FieldTest">Польовий тест</string>
     <string name="message_ClearSuccessful">Очистка, схоже, успішна. Будь ласка, запитайте помилки (DTC)</string>
     <string name="message_NoGetDtcsField">Поле запиту помилки  (DTC) не існує\n</string>
     <string name="message_NoTestSessionField">Поле початку сесії не існує\n</string>
@@ -491,6 +505,7 @@
     <string name="message_ExpectedResult">Отримано неочікуванний результат\n==========\n</string>
     <string name="help_Main">Проведіть пальцем для переключення між Головним, Технічним та Експериментальним екранами.</string>
     <string name="prompt_Decline">Ні, нічого не зрозуміло…</string>
+    <string name="prompt_DisclaimerText"><![CDATA[<html>CanZE («ПЗ») надається «як є». Ви використовуєте ПЗ на власний ризик. Автори не надають жодних гарантій щодо продуктивності чи придатності для певної мети, а також будь-яких інших гарантій, явних або неявних. Жодні усні чи письмові повідомлення або інформація, надані авторами, не створюють гарантій. За жодних обставин автори не несуть відповідальності за прямі, непрямі, спеціальні, випадкові чи наслідкові збитки, що виникли внаслідок використання, неправильного використання або неможливості використання ПЗ, навіть якщо авторів було повідомлено про можливість таких збитків. Ці виключення та обмеження можуть не діяти в усіх юрисдикціях. Ви можете мати додаткові права, і деякі з цих обмежень можуть на вас не поширюватися. Це ПЗ призначене лише для наукового використання.<br><br><b>Використовуючи це ПЗ, ви втручаєтеся в роботу свого автомобіля за допомогою апаратного та програмного забезпечення, що перебуває поза вашим контролем і створене невеликою командою зацікавлених аматорів у цій галузі. Будь-який автомобіль є потенційно смертельно небезпечним механізмом, і ви можете поранити або вбити себе чи інших, користуючись ним або навіть дивлячись на дисплеї замість дороги.</b></html>]]></string>
     <string name="prompt_NoSd">Зовнішня SD-карта не доступна, захищена від запису або має недостатній залишок ємності для запису даних журналу.<br /><br /><b>Неможливо увімкнути експорт даних!</b></string>
     <string name="prompt_WarningDriving">Не приділяти повну увагу дорожній обстановці під час руху вкрай небезпечно та піддає загрозі ваше життя та життя оточуючих. Вимкнення цього режима абсолютно не рекомендовано!\n\nЧи ви впевнені, що дійсно хочете вимкнути режим блокування під час руху?</string>
     <string name="message_NoClearDtcField">"Поле скидання помилки  (DTC) не існує "</string>
@@ -512,6 +527,7 @@
     <string name="message_StartTestSession">\nВідправляю послідовність початку сесії тестування\n</string>
     <string name="message_PrepFree">\nОпрацьовую підготований кадр PARK BRAKE\n</string>
     <string name="message_PollerStopping">\nБудь ласка, почекайте, поки зупиниться поток, що опитує…\n</string>
+    <string name="message_Connecting">\nПідключення до пристрою…</string>
     <string name="message_PrepIsoTp">\nОпрацьовую підготовану команду ISO-TP CLUSTER SW\n</string>
     <string name="prompt_BluetoothOn">Робота Bluetooth у фоновому режимі може заважати іншим додаткам, що використовують Bluetooth. Також це може розрядити вашу батарею, якщо ви забудете вийти з CanZE або відключити цю опцію.<br /><br /><b>З цією опцією з\'єднання буде підтримуватись навіть якщо ви перезавантажите ваш Android-пристрій.</b><br /><br />Ви впевнені, що хочете увімкнути фоновий режим Bluetooth?</string>
     <string name="default_NotOk">Не ОК</string>
@@ -526,6 +542,31 @@
     <string name="label_averageSpeed">Середня швидкість</string>
     <string name="button_Research">Дослідження</string>
     <string name="menu_Custom">Персоналізований екран</string>
+    <string name="label_ClimBlowerSpeed">Швидкість вентилятора салону (%)</string>
+    <string name="label_ClimACConsumption">Потужність компресора кондиціонера (Вт)</string>
+    <string name="label_ClimACCompressorState">Стан компресора кондиціонера</string>
+    <string name="label_ClimACCompressorAuth">Дозвіл компресора кондиціонера</string>
+    <string name="label_ClimACCompressorRPM">Оберти компресора кондиціонера (об/хв)</string>
+    <string name="label_ClimACCompressorVoltage">Напруга компресора кондиціонера (В)</string>
+    <string name="label_ClimACCompressorTemp">Температура модуля компресора кондиціонера (°C)</string>
+    <string name="label_ClimACCompressorError">Помилка компресора кондиціонера</string>
+    <string name="label_ClimACCompressorInterlock">Блокування компресора кондиціонера</string>
+    <string name="label_FreonPressure">Тиск холодоагенту (бар)</string>
+    <string name="label_BCBWaterTemp">Температура води BCB (°C)</string>
+    <string name="label_BCBInternalTemp">Внутрішня температура BCB</string>
+    <string name="label_HeatWaterTemp">Температура води обігрівача (°C)</string>
+    <string name="label_ClimSetpoint">Задана температура клімату (°C)</string>
+    <string name="label_FanCabinStatus">Стан вентилятора салону</string>
+    <string name="label_ETSState">Стан термосистеми (ETS)</string>
+    <string name="label_FanActivation">Запит на вентилятор радіатора</string>
+    <string name="label_EngineFanSpeedCounter">Лічильник роботи вентилятора радіатора на малій швидкості</string>
+    <string name="button_Summary">Підсумок</string>
+    <string name="title_activity_summary">Підсумок</string>
+    <string name="label_RealSoC">Справжній рівень заряду (%)</string>
+    <string name="label_HVSoC">Заряд HV, EVC (%)</string>
+    <string name="label_Speed">Швидкість</string>
+    <string name="label_Odometer">Одометр</string>
+    <string name="label_OutsideTemp">Температура зовні (°C)</string>
     <string name="button_speedcontrol">Сер. швидкість</string>
     <string name="title_activity_settingscustom">Налаштування персоналізованого екрану</string>
     <string name="CPLCComStatus">Стан зв\'язку високого рівня (HLC)</string>

@@ -13,4 +13,8 @@
     <string name="aa_hv_temp_title">HV-Batterietemperatur</string>
     <string name="aa_charging_power_title">Ladeleistung</string>
     <string name="aa_soh_title">Batteriezustand (SOH)</string>
+    <string name="aa_plug_connected">Verbunden</string>
+    <string name="aa_plug_disconnected">Nicht verbunden</string>
+    <string name="aa_bcb_awake">Wach</string>
+    <string name="aa_bcb_sleeping">Schlafend</string>
 </resources>

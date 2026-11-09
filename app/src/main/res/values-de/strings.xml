@@ -45,9 +45,11 @@
     <!-- Mainactivity -->
 
     <string name="toast_BluetoothLost">Bluetooth-Verbindung getrennt!</string>
+    <string name="prompt_Disclaimer">Formeller Haftungsausschluss</string>
     
     <string name="prompt_Accept">Ja! Ich habe das verstanden</string>
     <string name="prompt_Decline">Nein! Ich habe kein Wort verstanden</string>
+    <string name="prompt_DisclaimerText"><![CDATA[<html>CanZE („die Software“) wird im vorliegenden Zustand bereitgestellt. Die Nutzung der Software erfolgt auf eigenes Risiko. Die Autoren übernehmen keine Gewähr für Leistung oder Eignung für einen bestimmten Zweck und keine sonstigen Gewährleistungen, ob ausdrücklich oder stillschweigend. Mündliche oder schriftliche Mitteilungen oder Informationen der Autoren begründen keine Gewährleistung. Die Autoren haften unter keinen Umständen für direkte, indirekte, besondere, zufällige oder Folgeschäden, die aus der Nutzung, dem Missbrauch oder der Unmöglichkeit der Nutzung der Software entstehen, auch wenn die Autoren auf die Möglichkeit solcher Schäden hingewiesen wurden. Diese Ausschlüsse und Beschränkungen gelten unter Umständen nicht in allen Rechtsordnungen. Sie haben möglicherweise zusätzliche Rechte, und einige dieser Einschränkungen gelten für Sie nicht. Diese Software ist nur für wissenschaftliche Zwecke bestimmt.<br><br><b>Mit der Nutzung dieser Software greifen Sie in Ihr Fahrzeug ein, und zwar mit Hard- und Software außerhalb Ihrer Kontrolle, die von einem losen Team interessierter Amateure in diesem Bereich entwickelt wurde. Jedes Auto ist ein potenziell tödliches Gerät, und Sie könnten sich selbst oder andere verletzen oder töten, wenn Sie es benutzen oder wenn Sie auf die Anzeigen statt auf die Straße achten.</b></html>]]></string>
     
     
     
@@ -92,6 +94,7 @@
     <string name="title_activity_auxbatt">12V Zusatzakku</string>
     <string name="button_AuxBatt">12V Akku</string>
     <string name="label_AuxStatus">Austausch-Meldung</string>
+    <string name="graph_VoltageState">Spannung, Fahrzeugzustand</string>
     <string name="label_vehiclestate">Fahrzeugstatus</string>
     <string-array name="list_VehicleState">
         <item>Schlafmodus (0:rot)</item>
@@ -121,6 +124,8 @@
         <item>14</item>
         <item>15</item>
     </string-array>
+    <string name="label_VoltageLoad">Spannung unter Last</string>
+    <string name="label_CurrentLoad">Strom unter Last</string>
     <string-array name="list_AuxStatus">
         <item>kein</item>
         <item>1</item>
@@ -362,11 +367,99 @@
     </string-array>
     <string name="header_EVSEParameters">CCS Parameter</string>
     <string name="EVSEStatus">Status Ladestation</string>
+    <string-array name="list_EVSEStatus">
+        <item>OK</item>
+        <item>EVSE nicht bereit</item>
+        <item>EVSE abgeschaltet</item>
+        <item>EVSE Netzunterbrechung</item>
+        <item>EVSE Isolationsüberwachung aktiv</item>
+        <item>EVSE Notabschaltung</item>
+        <item>EVSE Fehlfunktion</item>
+        <item>Reserviert 8-C</item>
+        <item>Neuverhandlung</item>
+    </string-array>
     <string name="EVSEFailureStatus">Fehlerstatus Ladestation</string>
+    <string-array name="list_EVSEFailureStatus">
+        <item>OK</item>
+        <item>OK, Zertifikat läuft bald ab</item>
+        <item>FEHLER: Zertifikat abgelaufen</item>
+        <item>FEHLER: Vertrag gekündigt</item>
+        <item>FEHLER: Zertifikat widerrufen</item>
+        <item>FEHLER: Zertifikat an dieser EVSE nicht zulässig</item>
+        <item>FEHLER: Kein Zertifikat verfügbar</item>
+        <item>FEHLER: Falscher Energieübertragungsmodus</item>
+        <item>FEHLER: Falscher Ladeparameter</item>
+        <item>FEHLER: Ladeprofil ungültig</item>
+        <item>FEHLER: Dienst-ID ungültig</item>
+        <item>FEHLER: Unbekannte Sitzung</item>
+        <item>FEHLER: Dienstauswahl ungültig</item>
+        <item>FEHLER: Tarifauswahl ungültig</item>
+        <item>FEHLER: Zahlungsauswahl ungültig</item>
+        <item>FEHLER: Zertifikatskettenfehler</item>
+        <item>FEHLER: Challenge ungültig</item>
+        <item>FEHLER: Messsignatur ungültig</item>
+        <item>FEHLER: Kein Ladedienst ausgewählt</item>
+        <item>FEHLER: Sequenzfehler</item>
+        <item>FEHLER: Signaturfehler</item>
+        <item>FEHLER: Kein Zertifikat verfügbar</item>
+        <item>FEHLER: Energielieferung nicht angewendet</item>
+        <item>FEHLER</item>
+        <item>FEHLER: Schützfehler</item>
+    </string-array>
     <string name="EVReady">Bereitschaft Fahrzeug</string>
+    <string-array name="list_EVReady">
+        <item>Das Fahrzeug ist nicht bereit zum Laden</item>
+        <item>Das Fahrzeug ist bereit zum Laden</item>
+    </string-array>
     <string name="CPLCComStatus">Status Kommunikation</string>
+    <string-array name="list_CPLCComStatus">
+        <item>Keine HLC-Kommunikation aufgebaut</item>
+        <item>HLC-Kommunikation wird initialisiert</item>
+        <item>HLC-Kommunikation bereit – gesicherter Modus</item>
+        <item>HLC-Kommunikation gestoppt</item>
+        <item>HLC-Kommunikationsfehler</item>
+        <item>HLC-Kommunikation bereit – nicht gesicherter Modus</item>
+        <item>Nicht verwendet</item>
+        <item>Nicht verfügbar (Anfangswert)</item>
+        <item>HLC-Kommunikation nicht bereit – TLS-Aufbau fehlgeschlagen</item>
+        <item>HLC-Kommunikation nicht bereit – TLS-Zeitüberschreitung</item>
+        <item>HLC-Kommunikation nicht bereit – TLS nicht unterstützt</item>
+        <item>HLC-Kommunikation nicht bereit – SDP-Zeitüberschreitung</item>
+        <item>HLC-Kommunikation nicht bereit – ISO-2-Version nicht unterstützt</item>
+        <item>HLC-Kommunikation nicht bereit – V2G-Aufbau Zeitüberschreitung</item>
+        <item>HLC-Kommunikation nicht bereit – V2G fehlgeschlagen</item>
+    </string-array>
     <string name="EVRequestState">Fahrzeug Anfragezustand</string>
+    <string-array name="list_EVRequestState">
+        <item>Keine HLC-Anforderung</item>
+        <item>Anforderung Kommunikations- und Dienstkonfiguration</item>
+        <item>Anforderung Ermittlung der Ladeparameter</item>
+        <item>Anforderung Kabelprüfung</item>
+        <item>Anforderung Vorladung</item>
+        <item>Anforderung Energielieferung</item>
+        <item>Anforderung Strombedarf</item>
+        <item>Anforderung Zählerquittung</item>
+        <item>Anforderung Schweißerkennung</item>
+        <item>Anforderung Sitzungsende</item>
+        <item>Matching-Reset</item>
+        <item>Anforderung Ladestatus</item>
+        <item>AC BPT</item>
+        <item>DC BPT</item>
+    </string-array>
     <string name="EVSEState">Zustand Ladestation</string>
+    <string-array name="list_EVSEState">
+        <item>Keine HLC-Kommunikation aufgebaut</item>
+        <item>Kommunikations- und Dienstkonfiguration hergestellt</item>
+        <item>Antwort Ermittlung der Ladeparameter</item>
+        <item>Antwort Kabelprüfung</item>
+        <item>Antwort Vorladung</item>
+        <item>Antwort Energielieferung</item>
+        <item>Antwort Strombedarf</item>
+        <item>Antwort Zählerquittung</item>
+        <item>Antwort Schweißerkennung</item>
+        <item>Antwort Sitzungsende mit EVSE (Ladestation)</item>
+        <item>Antwort Ladestatus</item>
+    </string-array>
     <string name="EVSEMaxPower">DC max Ladeleistung (W)</string>
     <string name="EVSEPowerLimitReached">DC Leistungslimit erreicht</string>
     <string name="EVSEMaxVoltage">DC max Ladespannung (V)</string>
@@ -488,6 +581,9 @@
     <string name="label_kWh100km">kWh/100km</string>
     <string name="graph_PowerSoc">Leistung (kW), Kapazität (%)</string>
     <string name="graph_SpeedConsumption">Geschwindigkeit (km/h), Verbrauch (kWh/100km)</string>
+    <string name="graph_PowerDelta">Leistung (kWh), Abweichung zur Realität (km)</string>
+    <string name="graph_RangeDelta">Reichweite (km), Abweichung zur Realität (km)</string>
+    <string name="graph_DeltaRange">Abweichung zur Realität (km), Reichweite (km)</string>
 
     <!-- Dash -->
 
@@ -522,6 +618,7 @@
     <string name="button_AllData">Alle Daten</string>
     <string name="help_DTC">Zum Entsperren von DTC Löschen\'s:\n\nKeycard einschieben\n\nauf D schalten\n\nStart Taste für ca. 5 Sekunden halten bis die Meldung \'Karte entfernen\' erscheint\n\nauf P schalten</string>
     <string name="message_PollerStopping">\n\nBitte warten bis der Hintergrundprozess beendet ist …\n</string>
+    <string name="message_Connecting">\nVerbindung zum Gerät wird hergestellt…</string>
     <string name="message_NoConnection">\nKeine Verbindung. Diese Anzeige schließen und Verbindung prüfen\n</string>
     <string name="message_NoEcuDefinition">\nKeine Definitionen gefunden für diese ECU. Nur DTC Codes Anzeige\n</string>
     <string name="message_SendingInit">\nÜbertragung initialisieren\n</string>
@@ -560,6 +657,8 @@
     <string name="message_ELM8015Ready">ELM ready, version innocar, should work</string>
     <string name="message_ELMReady">ELM ist bereit </string>
     <string name="message_ELMUnknown">ELM ready, unknown version, will probably not work, please report if it does</string>
+    <string name="title_activity_fieldtest">Feldtest</string>
+    <string name="button_FieldTest">Feldtest</string>
 
     <!-- Firmware -->
 
@@ -649,6 +748,24 @@
     <string name="prompt_Sorry">Entschuldigung …</string>
     <string name="toast_CacheCleared">Zwischenspeicher wurde gelöscht …</string>
     <string name="toast_NoBluetooth">Dieses Gerät verfügt nicht über einen Bluetooth Adapter.\n\nSorry …</string>
+    <string name="label_Settings_Device">Gerät</string>
+    <string name="label_CarModel">Modell</string>
+    <string name="label_DistanceUnit">Entfernungseinheit</string>
+    <string name="label_Kilometers">Kilometer</string>
+    <string name="label_Security">Sicherheit</string>
+    <string name="label_Display">Anzeige</string>
+    <string name="label_LogLevelSummary">Legt fest, welche Debug-Meldungen angezeigt werden</string>
+    <string name="label_Logging">Protokollierung</string>
+    <string name="label_ConfigureCustomFragment">Benutzerdefiniertes Fragment konfigurieren</string>
+    <string name="label_StartupActivity">Startaktivität</string>
+    <string name="label_Theme">Design</string>
+    <string name="label_ThemeFollowSystem">Systemeinstellung</string>
+    <string name="label_ThemeDark">Dunkel</string>
+    <string name="label_ThemeLight">Hell</string>
+    <string name="label_ToastLevelNone">Keine</string>
+    <string name="label_ToastLevelElm">Gerät</string>
+    <string name="label_ToastLevelElmCar">Alle</string>
+    <string name="label_Info">Info</string>
 
     <!-- Tires -->
 
@@ -662,6 +779,21 @@
     <string name="label_TireRR">Hinten rechts</string>
     <string name="button_Tires_write">ID schreiben</string>
     <string name="button_Tires_read">ID lesen</string>
+    <string name="button_TiresSaveToA">IN A SPEICHERN</string>
+    <string name="button_TiresLoadFromA">VON A LADEN</string>
+    <string name="button_TiresSaveToB">IN B SPEICHERN</string>
+    <string name="button_TiresLoadFromB">VON B LADEN</string>
+    <string name="button_TiresSwapFrontRear">VORNE UND HINTEN TAUSCHEN</string>
+    <string-array name="list_TireStatus">
+        <item>OK</item>
+        <item>Keine Info</item>
+        <item>Überdruck</item>
+        <item>-</item>
+        <item>Platt</item>
+        <item>Platt</item>
+        <item>Unterdruck</item>
+        <item>-</item>
+    </string-array>
 
     <!-- Widgets only -->
 
@@ -684,6 +816,31 @@
     <string name="label_averageSpeed">Durchschnittsgeschw.</string>
     <string name="button_Research">Forschung</string>
     <string name="menu_Custom">Benutzerdefiniert</string>
+    <string name="label_ClimBlowerSpeed">Gebläsedrehzahl Innenraum (%)</string>
+    <string name="label_ClimACConsumption">Leistung AC-Kompressor (W)</string>
+    <string name="label_ClimACCompressorState">Status AC-Kompressor</string>
+    <string name="label_ClimACCompressorAuth">Freigabe AC-Kompressor</string>
+    <string name="label_ClimACCompressorRPM">Drehzahl AC-Kompressor (U/min)</string>
+    <string name="label_ClimACCompressorVoltage">Spannung AC-Kompressor (V)</string>
+    <string name="label_ClimACCompressorTemp">Temperatur AC-Kompressormodul (°C)</string>
+    <string name="label_ClimACCompressorError">AC-Kompressor Fehler</string>
+    <string name="label_ClimACCompressorInterlock">AC-Kompressor Verriegelung</string>
+    <string name="label_FreonPressure">Kältemitteldruck (bar)</string>
+    <string name="label_BCBWaterTemp">Wassertemperatur BCB (°C)</string>
+    <string name="label_BCBInternalTemp">Innentemperatur BCB</string>
+    <string name="label_HeatWaterTemp">Wassertemperatur Heizung (°C)</string>
+    <string name="label_ClimSetpoint">Solltemperatur Klima (°C)</string>
+    <string name="label_FanCabinStatus">Status Innenraumgebläse</string>
+    <string name="label_ETSState">Status Thermosystem (ETS)</string>
+    <string name="label_FanActivation">Anforderung Kühlerlüfter</string>
+    <string name="label_EngineFanSpeedCounter">Zähler Kühlerlüfter niedrige Drehzahl</string>
+    <string name="button_Summary">Übersicht</string>
+    <string name="title_activity_summary">Übersicht</string>
+    <string name="label_RealSoC">Realer Ladezustand (%)</string>
+    <string name="label_HVSoC">HV-Ladezustand, EVC (%)</string>
+    <string name="label_Speed">Geschwindigkeit</string>
+    <string name="label_Odometer">Kilometerzähler</string>
+    <string name="label_OutsideTemp">Außentemperatur (°C)</string>
     <string name="button_speedcontrol">Durchschn. Geschw.</string>
     <string name="title_activity_settingscustom">Benutzerdefinierte button Einstellungen</string>
 
