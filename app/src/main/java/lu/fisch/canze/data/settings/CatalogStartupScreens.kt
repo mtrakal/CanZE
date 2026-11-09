@@ -23,10 +23,10 @@ class CatalogStartupScreens(context: Context) : StartupScreens {
 
     override fun choices(): List<SettingChoice> = menus.flatMap { menu ->
         listOf(SettingChoice("-- " + context.getString(menu.title) + " --", StartupScreens.MENU_PREFIX + menu.id)) +
-            menu.screens.mapNotNull { id -> ScreenCatalog.find(id)?.let { SettingChoice(it.label(), id.toString()) } }
+            menu.screens.mapNotNull { key -> ScreenCatalog.find(key)?.let { SettingChoice(it.label(), key) } }
     }
 
-    override fun menuOf(screenId: Int): Int? = menus.lastOrNull { screenId in it.screens }?.id
+    override fun menuOf(screenKey: String): Int? = menus.lastOrNull { screenKey in it.screens }?.id
 
-    private class Menu(val id: Int, val title: Int, val screens: List<Int>)
+    private class Menu(val id: Int, val title: Int, val screens: List<String>)
 }

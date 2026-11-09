@@ -2,6 +2,7 @@ package lu.fisch.canze.data.settings
 
 import android.app.Application
 import android.content.Context
+import java.util.Locale
 import java.util.concurrent.Executors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -11,6 +12,7 @@ import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.NoOpLogger
 import lu.fisch.canze.domain.settings.SettingKey
 import lu.fisch.canze.domain.settings.SettingKeys
+import lu.fisch.canze.ui.navigation.ScreenCatalog
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -51,6 +53,7 @@ class SharedPreferencesMigrationTest {
             .putFloat("savedTripStart", 900f)
             .putStringSet("loggingFields", setOf("5d7.0"))
             .putInt("buttonC0", 3)
+            .putInt("displayStartupActivity", 16)
             .putBoolean("appOldSettingsMigrated", true)
             .commit()
 
@@ -65,7 +68,13 @@ class SharedPreferencesMigrationTest {
         assertEquals(500f, settings.destinationOdometer)
         assertEquals(900f, settings.tripStart.savedTripStart)
         assertEquals(setOf("5d7.0"), settings[SettingKeys.loggingFields])
-        assertEquals(3, settings[SettingKeys.customButton(0)])
+        // the old position 3 in the screens sorted by (English, upper case) title, and the old id 16
+        val byTitle = ScreenKeysMigration.OLD_IDS.mapNotNull { ScreenCatalog.find(it) }
+            .sortedBy { context.getString(it.title).uppercase(Locale.getDefault()) }
+        assertEquals(byTitle[3].key, settings[SettingKeys.customScreens])
+        assertEquals("tires", settings.startupScreen)
+        assertEquals(null, settings[SettingKey.Number("buttonC0")])
+        assertEquals(null, settings[SettingKey.Number("displayStartupActivity")])
         assertTrue(old.all.isEmpty())
     }
 

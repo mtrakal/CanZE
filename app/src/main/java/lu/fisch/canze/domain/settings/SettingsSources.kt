@@ -39,13 +39,13 @@ interface DongleFinder {
     fun scanBle(): Flow<BleDongle>?
 }
 
-/** The choices of "Startup activity": the menu tabs and their screens. */
+/** The choices of "Startup activity": the menu tabs and their screens (values: "m" + tab, or the `ScreenCatalog` key). */
 interface StartupScreens {
-    /** Each tab ("m" + `AppConstants.MENU_*`, "-- Main --") followed by its screens (id, title). */
+    /** Each tab ("m" + `AppConstants.MENU_*`, "-- Main --") followed by its screens (key, title). */
     fun choices(): List<SettingChoice>
 
-    /** The tab (`AppConstants.MENU_*`) that lists the screen [screenId]; null when none does. */
-    fun menuOf(screenId: Int): Int?
+    /** The tab (`AppConstants.MENU_*`) that lists the screen [screenKey]; null when none does. */
+    fun menuOf(screenKey: String): Int?
 
     companion object {
         /** Values of the tab entries: "m" + `AppConstants.MENU_*`. */

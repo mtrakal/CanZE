@@ -47,7 +47,7 @@ class OldSettingsMigration(private val logger: Logger) : DataMigration<Preferenc
             when (name) {
                 "deviceName" -> settings.putSetting(SettingKeys.deviceName, oldValue)
                 "gatewayUrl" -> settings.putSetting(SettingKeys.httpGateway, oldValue)
-                "startActivity" -> settings.putSetting(SettingKeys.startupActivity, oldValue.toIntOrNull() ?: 0)
+                "startActivity" -> settings.putSetting(SettingKey.Number(ScreenKeysMigration.OLD_STARTUP_ACTIVITY), oldValue.toIntOrNull() ?: 0)
                 "deviceAddress" -> settings.putSetting(SettingKeys.deviceAddress, oldValue)
                 "device" -> settings.putSetting(SettingKeys.deviceType, oldValue)
                 "car" -> settings.putSetting(SettingKeys.carModel, oldCar(oldValue))

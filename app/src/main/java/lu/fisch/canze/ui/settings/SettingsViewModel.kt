@@ -236,10 +236,10 @@ class SettingsViewModel(
     private fun loadOtherSettings() {
         val startupChoices = startupScreens.choices()
         val startupMenu = settings.startupMenu
-        val startupActivity = settings.startupActivity
+        val startupScreen = settings.startupScreen
         val startup = when {
             startupMenu > NONE -> StartupScreens.MENU_PREFIX + startupMenu
-            startupActivity > NONE -> startupActivity.toString()
+            startupScreen != null -> startupScreen
             else -> startupChoices.firstOrNull()?.value
         }
         mutableState.update {
@@ -513,15 +513,15 @@ class SettingsViewModel(
 
     /** A tab ("m1") or a screen; a screen also stores its tab, so the menu opens there below it. */
     private fun SettingsEditor.saveStartup(startup: String) {
-        if (startup.startsWith(StartupScreens.MENU_PREFIX)) {
-            remove(SettingKeys.startupActivity)
-            startup.removePrefix(StartupScreens.MENU_PREFIX).toIntOrNull()?.let { this[SettingKeys.startupMenu] = it }
+        val tab = startup.removePrefix(StartupScreens.MENU_PREFIX).toIntOrNull()
+        if (startup.startsWith(StartupScreens.MENU_PREFIX) && tab != null) {
+            remove(SettingKeys.startupScreen)
+            this[SettingKeys.startupMenu] = tab
             return
         }
-        val screen = startup.toIntOrNull() ?: return
-        val menu = startupScreens.menuOf(screen)
+        val menu = startupScreens.menuOf(startup)
         if (menu != null) this[SettingKeys.startupMenu] = menu else remove(SettingKeys.startupMenu)
-        this[SettingKeys.startupActivity] = screen
+        this[SettingKeys.startupScreen] = startup
     }
 
     companion object {

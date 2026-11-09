@@ -6,8 +6,8 @@ import lu.fisch.canze.BuildConfig
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.ui.navigation.CatalogScreen
+import lu.fisch.canze.ui.navigation.CustomTabSelection
 import lu.fisch.canze.ui.navigation.Screen
-import lu.fisch.canze.ui.navigation.ScreenCatalog
 
 /** A label from a string resource or a fixed text. */
 sealed interface Label {
@@ -91,7 +91,7 @@ object HomeMenu {
     /** The buttons chosen in "Configure custom fragment": 14 places, unused ones empty. */
     fun custom(selected: List<CatalogScreen>) = HomePage(
         icon = null,
-        buttons = (0 until ScreenCatalog.CUSTOM_BUTTONS).map { i ->
+        buttons = (0 until CustomTabSelection.MAX_BUTTONS).map { i ->
             val a = selected.getOrNull(i)
             if (a == null) {
                 HomeButton(Label.Text(""), R.drawable.button_test, null, visible = false)

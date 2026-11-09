@@ -270,7 +270,7 @@ class ComposeMainActivity :
                 // switch to the proper tab
                 viewModel.showPage(startMenu)
                 // if also another screen is to be started
-                ScreenCatalog.find(settings.startupActivity)?.let { openScreen(it.screen) }
+                ScreenCatalog.find(settings.startupScreen)?.let { openScreen(it.screen) }
             }
         }
     }

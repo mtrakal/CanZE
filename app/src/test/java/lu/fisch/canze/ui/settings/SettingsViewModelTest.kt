@@ -53,13 +53,13 @@ class SettingsViewModelTest :
         val startupScreens = mockk<StartupScreens> {
             every { choices() } returns listOf(
                 SettingChoice("-- Main --", "m0"),
-                SettingChoice("CONSUMPTION", "0"),
+                SettingChoice("CONSUMPTION", "consumption"),
                 SettingChoice("-- Technical --", "m1"),
-                SettingChoice("CHARGING TECH", "7"),
+                SettingChoice("CHARGING TECH", "charging_tech"),
             )
-            every { menuOf(0) } returns AppConstants.MENU_MAIN
-            every { menuOf(7) } returns AppConstants.MENU_TECHNICAL
-            every { menuOf(99) } returns null
+            every { menuOf("consumption") } returns AppConstants.MENU_MAIN
+            every { menuOf("charging_tech") } returns AppConstants.MENU_TECHNICAL
+            every { menuOf("bogus") } returns null
         }
 
         class Setup(stored: Map<String, Any> = emptyMap(), val dongles: DongleFinder = dongles(), storage: Boolean = true) {
@@ -144,7 +144,7 @@ class SettingsViewModelTest :
 
             should("select the stored startup tab or screen") {
                 Setup(mapOf("displayStartupMenu" to 1)).state.startup shouldBe "m1"
-                Setup(mapOf("displayStartupActivity" to 7)).state.startup shouldBe "7"
+                Setup(mapOf("displayStartupScreen" to "charging_tech")).state.startup shouldBe "charging_tech"
             }
 
             should("ask to switch Bluetooth on, or tell there is none") {
@@ -337,7 +337,7 @@ class SettingsViewModelTest :
         context("leaving") {
             should("store the lists on Done and close") {
                 runTest {
-                    val setup = Setup(mapOf("displayStartupActivity" to 7, "btDeviceChoice" to "x"))
+                    val setup = Setup(mapOf("displayStartupScreen" to "charging_tech", "btDeviceChoice" to "x"))
 
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.CAR_MODEL, CarInfo.CAR_X10PH2.toString()))
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.THEME, "2"))
@@ -352,7 +352,7 @@ class SettingsViewModelTest :
                     setup.settings[SettingKeys.displayTheme] shouldBe 2
                     setup.settings[SettingKeys.toastLevel] shouldBe 1
                     setup.settings[SettingKeys.startupMenu] shouldBe 1
-                    setup.settings[SettingKeys.startupActivity] shouldBe null
+                    setup.settings[SettingKeys.startupScreen] shouldBe null
                     setup.settings[SettingKeys.deviceChoice] shouldBe null
                 }
             }
@@ -360,14 +360,14 @@ class SettingsViewModelTest :
             should("store a startup screen with its tab, or without one") {
                 val setup = Setup(mapOf("displayStartupMenu" to 2))
 
-                setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "7"))
+                setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "charging_tech"))
                 setup.viewModel.onIntent(SettingsIntent.Done)
-                setup.settings.startupActivity shouldBe 7
+                setup.settings.startupScreen shouldBe "charging_tech"
                 setup.settings.startupMenu shouldBe AppConstants.MENU_TECHNICAL
 
-                setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "99"))
+                setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "bogus"))
                 setup.viewModel.onIntent(SettingsIntent.Done)
-                setup.settings.startupActivity shouldBe 99
+                setup.settings.startupScreen shouldBe "bogus"
                 setup.settings.startupMenu shouldBe -1
             }
 

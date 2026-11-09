@@ -7,45 +7,43 @@ import lu.fisch.canze.R
 import lu.fisch.canze.classes.AppStrings
 
 /**
- * A screen that can be the startup screen or sit on the custom tab. [id] is the number stored in the
- * settings and used by Android Auto: never change it.
+ * A screen that can be the startup screen or sit on the custom tab. [key] is the text stored in the
+ * settings and used by Android Auto: an explicit literal, never change it (not the class name, which
+ * R8 or a refactoring may change).
  */
-data class CatalogScreen(val id: Int, val screen: Screen, @StringRes val title: Int, @DrawableRes val icon: Int) {
+data class CatalogScreen(val key: String, val screen: Screen, @StringRes val title: Int, @DrawableRes val icon: Int) {
     /** The title as the menus show it: upper case, in the app language. */
     fun label(): String = AppStrings.getStringSingle(title).uppercase(Locale.getDefault())
 }
 
-/** The screens of the main menu tabs and of the custom tab, with the ids stored in the settings. */
+/** The screens of the main menu tabs and of the custom tab, with the keys stored in the settings. */
 object ScreenCatalog {
-    const val CONSUMPTION: Int = 0
-    const val CHARGING: Int = 1
-    const val BATTERY: Int = 2
-    const val DRIVING: Int = 3
-    const val CLIMATE: Int = 4
-    const val BRAKING: Int = 5
-    const val AVERAGE_SPEED: Int = 6
-    const val CHARGING_TECH: Int = 7
-    const val DTC_READOUT: Int = 8
-    const val CHARGING_GRAPHS: Int = 9
-    const val FIRMWARE: Int = 10
-    const val CHARGING_PREDICTION: Int = 11
-    const val ELM_TESTING: Int = 12
-    const val CHARGING_HISTORY: Int = 13
-    const val AUX_BATT: Int = 14
-    const val LEAK_CURRENTS: Int = 15
-    const val TIRES: Int = 16
-    const val VOLTAGE_HEATMAP: Int = 17
-    const val TEMPERATURE_HEATMAP: Int = 18
-    const val RANGE: Int = 19
-    const val ALL_DATA: Int = 20
-    const val DASH: Int = 21
-    const val RESEARCH: Int = 22
-    const val FIELD_TEST: Int = 23
+    const val CONSUMPTION: String = "consumption"
+    const val CHARGING: String = "charging"
+    const val BATTERY: String = "battery"
+    const val DRIVING: String = "driving"
+    const val CLIMATE: String = "climate"
+    const val BRAKING: String = "braking"
+    const val AVERAGE_SPEED: String = "average_speed"
+    const val CHARGING_TECH: String = "charging_tech"
+    const val DTC_READOUT: String = "dtc_readout"
+    const val CHARGING_GRAPHS: String = "charging_graphs"
+    const val FIRMWARE: String = "firmware"
+    const val CHARGING_PREDICTION: String = "charging_prediction"
+    const val ELM_TESTING: String = "elm_testing"
+    const val CHARGING_HISTORY: String = "charging_history"
+    const val AUX_BATT: String = "aux_battery"
+    const val LEAK_CURRENTS: String = "leak_currents"
+    const val TIRES: String = "tires"
+    const val VOLTAGE_HEATMAP: String = "voltage_heatmap"
+    const val TEMPERATURE_HEATMAP: String = "temperature_heatmap"
+    const val RANGE: String = "range"
+    const val ALL_DATA: String = "all_data"
+    const val DASH: String = "dash"
+    const val RESEARCH: String = "research"
+    const val FIELD_TEST: String = "field_test"
 
-    /** Places on the custom tab. */
-    const val CUSTOM_BUTTONS: Int = 14
-
-    /** Every screen, ordered by id. */
+    /** Every screen, in the order of the former ids. */
     val all: List<CatalogScreen> = listOf(
         CatalogScreen(CONSUMPTION, Screen.Consumption, R.string.button_Consumption, R.drawable.button_consumption),
         CatalogScreen(CHARGING, Screen.Charging, R.string.button_Charging, R.drawable.button_charge),
@@ -73,11 +71,11 @@ object ScreenCatalog {
         CatalogScreen(FIELD_TEST, Screen.FieldTest, R.string.button_FieldTest, R.drawable.button_test),
     )
 
-    /** The ids of the main tab, in the startup menu order. */
-    val mainMenu: List<Int> = listOf(CONSUMPTION, CHARGING, BATTERY, DRIVING, CLIMATE, BRAKING, AVERAGE_SPEED)
+    /** The keys of the main tab, in the startup menu order. */
+    val mainMenu: List<String> = listOf(CONSUMPTION, CHARGING, BATTERY, DRIVING, CLIMATE, BRAKING, AVERAGE_SPEED)
 
-    /** The ids of the technical tab, in the startup menu order. */
-    val technicalMenu: List<Int> = listOf(
+    /** The keys of the technical tab, in the startup menu order. */
+    val technicalMenu: List<String> = listOf(
         CHARGING_TECH,
         DTC_READOUT,
         CHARGING_GRAPHS,
@@ -94,9 +92,9 @@ object ScreenCatalog {
         ALL_DATA,
     )
 
-    /** The ids of the experimental tab, in the startup menu order. */
-    val experimentalMenu: List<Int> = listOf(DASH, RESEARCH, FIELD_TEST)
+    /** The keys of the experimental tab, in the startup menu order. */
+    val experimentalMenu: List<String> = listOf(DASH, RESEARCH, FIELD_TEST)
 
-    /** The screen with [id]; null for an unknown id such as -1 (none). */
-    fun find(id: Int): CatalogScreen? = all.firstOrNull { it.id == id }
+    /** The screen with [key]; null for an unknown key (or null). */
+    fun find(key: String?): CatalogScreen? = if (key == null) null else all.firstOrNull { it.key == key }
 }
