@@ -495,7 +495,7 @@
     <string name="label_EndSoc">SOC</string>
     <string name="label_EndBatteryTemp">Temp</string>
     <string name="label_HistDuration">Duration</string>
-    <string-array name="list_ChargingHistEnd">
+    <string-array name="list_ChargingHistEnd" tools:ignore="Typos">
         <item>Full</item>
         <item>Unpl c</item>
         <item>Cut ch</item>

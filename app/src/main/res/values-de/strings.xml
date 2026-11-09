@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     
     
     <!-- Menus -->
@@ -492,7 +492,7 @@
     <string name="label_EndSoc">SOC</string>
     <string name="label_EndBatteryTemp">Temp</string>
     <string name="label_HistDuration">Dauer</string>
-    <string-array name="list_ChargingHistEnd">
+    <string-array name="list_ChargingHistEnd" tools:ignore="Typos">
         <item>Voll</item>
         <item>Unpl c</item>
         <item>Cut ch</item>

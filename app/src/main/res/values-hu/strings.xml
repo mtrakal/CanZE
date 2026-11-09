@@ -484,7 +484,7 @@
     <string name="label_EndSoc">SOC</string>
     <string name="label_EndBatteryTemp">Hőmérs.</string>
     <string name="label_HistDuration">Időtartam</string>
-    <string-array name="list_ChargingHistEnd">
+    <string-array name="list_ChargingHistEnd" tools:ignore="Typos">
         <item>Teljes</item>
         <item>Kihúzv</item>
         <item>Levágv</item>
