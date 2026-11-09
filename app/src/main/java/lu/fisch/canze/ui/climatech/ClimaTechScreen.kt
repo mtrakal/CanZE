@@ -11,7 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,7 +38,7 @@ fun ClimaTechRoute(
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ClimaTechViewModel = LocalContext.current.resources.let { resources ->
+    viewModel: ClimaTechViewModel = LocalResources.current.let { resources ->
         viewModel {
             val container = CanZeApplication.container
             val car = container.currentCar()

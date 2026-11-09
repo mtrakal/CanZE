@@ -15,13 +15,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import java.util.Locale
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.car.Car
@@ -180,7 +180,7 @@ private fun instantConsumptionText(text: InstantConsumptionText): String = when 
     is InstantConsumptionText.PerDistance -> "${text.value} ${text.unit}"
 
     is InstantConsumptionText.DistancePerEnergy ->
-        String.format(Locale.getDefault(), "%.2f %s", text.value, stringResource(R.string.unit_ConsumptionMiAlt))
+        String.format(LocalConfiguration.current.locales[0], "%.2f %s", text.value, stringResource(R.string.unit_ConsumptionMiAlt))
 }
 
 /** `android:max` of the instant consumption bars (kWh/100 km; 100 mi in the miles layout). */

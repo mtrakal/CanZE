@@ -75,40 +75,6 @@ class ColorRanges {
     /** The colours of the ranges of [sid], in their order (the stops of a gradient). */
     fun getColors(sid: String?): List<Color> = colorRanges.filter { it.sid == sid }.map { WidgetColor.decode(it.color.orEmpty()) }
 
-    /*
-    public float[] getSpacings(String sid, int min, int max, boolean positive)
-    {
-        ArrayList<Integer> values = new ArrayList<>();
-        if((positive && min>0) || (!positive && min<0))
-            values.add(min);
-        for(int i=1; i<colorRanges.size()-1; i++)
-        {
-            ColorRange colorRange = colorRanges.get(i);
-            if (colorRange.sid.equals(sid) &&
-                    (
-                            (positive && (colorRange.to>0 || colorRange.from>0))
-                                    ||
-                                    (!positive && (colorRange.to<0 || colorRange.from<0))
-                    )) {
-                if(colorRange.from>0 && colorRange.to>0)
-                    values.add(colorRange.from);
-                else
-                    values.add(colorRange.to);
-            }
-        }
-        if((positive && max>0) || (!positive && max<0))
-            values.add(max);
-
-        final float[] result = new float[values.size()];
-        //String spacings = "Spacings: ";
-        for (int i = 0; i < values.size(); i++) {
-            result[i] = (float) (values.get(i)-min)/(max-min);
-            //spacings+=", "+result[i];
-        }
-        //AppLog.d(spacings);
-        return result;
-    }
-     */
     fun getSpacings(sid: String?, min: Int, max: Int): FloatArray {
         val values = ArrayList<Float?>()
         // values.add(min+0f);

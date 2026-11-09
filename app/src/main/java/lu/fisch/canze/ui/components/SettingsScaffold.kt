@@ -76,7 +76,7 @@ private fun UpButton(onBack: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         Icon(
-            painterResource(androidx.appcompat.R.drawable.abc_ic_ab_back_material),
+            painterResource(R.drawable.ic_arrow_back),
             contentDescription = stringResource(androidx.appcompat.R.string.abc_action_bar_up_description),
             tint = CanzeTheme.colors.onAppBar,
         )
@@ -95,7 +95,7 @@ private fun OverflowMenu(onCancel: () -> Unit) {
             contentAlignment = Alignment.Center,
         ) {
             Icon(
-                painterResource(androidx.appcompat.R.drawable.abc_ic_menu_overflow_material),
+                painterResource(R.drawable.ic_more_vert),
                 contentDescription = stringResource(androidx.appcompat.R.string.abc_action_menu_overflow_description),
                 tint = colors.onAppBar,
             )

@@ -26,8 +26,6 @@ package lu.fisch.canze.bluetooth
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothSocket
-import android.os.Build
-import android.os.ParcelFileDescriptor
 import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
@@ -406,24 +404,10 @@ class BluetoothManager private constructor() {
         this.bluetoothEvent = bluetoothEvent
     }
 
-    /*
-     * https://codeday.me/jp/qa/20190630/1142774.html (use google translate)
-     * https://stackoverflow.com/questions/21166222/connecting-to-bluetooth-device-fails-in-deep-sleep
-     * lint balks ar getDeclaredField. Ignore that
-     *
-     */
     @Synchronized
     private fun closeSocketAndclearFileDescriptor() {
         if (bluetoothSocket == null) return
         try {
-            if (Build.VERSION.SDK_INT < 23) {
-                val field = BluetoothSocket::class.java.getDeclaredField("mPfd")
-                field.isAccessible = true
-                val mPfd = field.get(bluetoothSocket) as ParcelFileDescriptor?
-                if (null != mPfd) {
-                    mPfd.close()
-                }
-            }
             bluetoothSocket?.close()
         } catch (e: Exception) {
             /* do nothing */
