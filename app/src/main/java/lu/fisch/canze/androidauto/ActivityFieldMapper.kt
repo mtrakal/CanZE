@@ -31,7 +31,7 @@ import lu.fisch.canze.ui.navigation.ScreenCatalog
  * SIDs are taken directly from each activity's initListeners() method.
  */
 internal object ActivityFieldMapper {
-    private val ACTIVITY_FIELDS: MutableMap<Int, Array<String>> = LinkedHashMap()
+    private val ACTIVITY_FIELDS: MutableMap<String, Array<String>> = LinkedHashMap()
 
     init {
         // ConsumptionActivity.initListeners()
@@ -312,18 +312,18 @@ internal object ActivityFieldMapper {
     }
 
     /**
-     * Returns aggregated list of unique SIDs for selected Custom page activities.
+     * Returns aggregated list of unique SIDs for the screens (`ScreenCatalog` keys) on the Custom page.
      * Returns null if no activities selected (use default fields).
      */
-    fun getAggregatedSids(selectedActivityIds: List<Int?>?): Array<String>? {
-        if (selectedActivityIds == null || selectedActivityIds.isEmpty()) {
+    fun getAggregatedSids(selectedScreenKeys: List<String>?): Array<String>? {
+        if (selectedScreenKeys.isNullOrEmpty()) {
             return null
         }
 
         // LinkedHashMap preserves insertion order and ensures uniqueness
         val uniqueSids: MutableMap<String, Boolean> = LinkedHashMap()
-        for (activityId in selectedActivityIds) {
-            val sids = ACTIVITY_FIELDS.get(activityId)
+        for (screenKey in selectedScreenKeys) {
+            val sids = ACTIVITY_FIELDS[screenKey]
             if (sids != null) {
                 for (sid in sids) {
                     uniqueSids.put(sid, true)
@@ -338,28 +338,21 @@ internal object ActivityFieldMapper {
         return uniqueSids.keys.toTypedArray()
     }
 
-    val selectedActivityIds: MutableList<Int?>
+    val selectedScreenKeys: List<String>
         /**
-         * Returns list of activity IDs selected on Custom page.
+         * Returns the keys of the screens selected on Custom page, in tab order.
          */
         get() {
-            val ids: MutableList<Int?> = ArrayList<Int?>()
             try {
                 if (!CanZeApplication.container.activityBound) {
-                    return ids
+                    return emptyList()
                 }
 
                 CustomTabSelection.loadSelection()
-
-                for (screen in CustomTabSelection.selectedScreens()) {
-                    val activityId = CustomTabSelection.positionOf(screen)
-                    if (activityId >= 0 && activityId <= ScreenCatalog.FIELD_TEST) {
-                        ids.add(activityId)
-                    }
-                }
+                return CustomTabSelection.selectedKeys()
             } catch (e: Exception) {
                 AppLog.d("ActivityFieldMapper: " + e.message)
             }
-            return ids
+            return emptyList()
         }
 }

@@ -59,7 +59,9 @@ object SettingKeys {
     // display
     val displayTheme = SettingKey.Number("displayTheme")
     val toastLevel = SettingKey.Number("displayToastLevel")
-    val startupActivity = SettingKey.Number("displayStartupActivity")
+
+    /** The screen to open at start: its `ScreenCatalog` key. */
+    val startupScreen = SettingKey.Text("displayStartupScreen")
     val startupMenu = SettingKey.Number("displayStartupMenu")
 
     // logging
@@ -87,8 +89,8 @@ object SettingKeys {
     val loggingFields = SettingKey.TextSet("loggingFields")
     val loggingIntervals = SettingKey.TextSet("loggingIntervals")
 
-    /** The custom tab: position of button [index]'s screen in the screens sorted by title (`CustomTabSelection.byTitle`), -1 for none. */
-    fun customButton(index: Int) = SettingKey.Number("buttonC$index")
+    /** The custom tab: the `ScreenCatalog` keys of its screens, comma separated, in tab order. */
+    val customScreens = SettingKey.Text("customTabScreens")
 }
 
 /** The stored device types (`btDeviceType`). */

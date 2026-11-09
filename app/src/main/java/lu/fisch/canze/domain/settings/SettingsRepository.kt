@@ -34,8 +34,8 @@ interface SettingsRepository {
     /** The main menu tab to open at start (`AppConstants.MENU_*`); -1 for none. */
     val startupMenu: Int
 
-    /** The screen to open at start (`ScreenCatalog` id); -1 for none. */
-    val startupActivity: Int
+    /** The screen to open at start (`ScreenCatalog` key); null for none. */
+    val startupScreen: String?
 
     /** Driving screen: the odometer at the destination; 0 when none was set. */
     var destinationOdometer: Float

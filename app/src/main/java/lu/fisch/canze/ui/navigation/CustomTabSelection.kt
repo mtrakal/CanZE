@@ -7,7 +7,8 @@ import lu.fisch.canze.domain.settings.SettingKeys
  * The screens chosen for the custom tab, in tab order. Loaded from the settings (`buttonC0…13`) and
  * edited in memory until the custom buttons screen saves them; the custom tab reads it from here.
  *
- * A stored button is its screen's position in [byTitle] (the titles sorted), not the [ScreenCatalog] id.
+ * The settings keep the screens as their [CatalogScreen.key]s, comma separated, in tab order
+ * (`SettingKeys.customScreens`); unknown keys are ignored.
  */
 object CustomTabSelection {
     private val selected = ArrayList<CatalogScreen>()
@@ -24,14 +25,20 @@ object CustomTabSelection {
         // avoid crash on context problem
         if (!CanZeApplication.container.activityBound) return
 
-        val settings = CanZeApplication.container.settingsRepository
-        for (i in 0..<ScreenCatalog.CUSTOM_BUTTONS) {
-            val position = settings[SettingKeys.customButton(i)] ?: -1
-            if (position != -1) {
-                selected.add(byTitle[position])
-            }
-        }
+        selected.addAll(decode(CanZeApplication.container.settingsRepository[SettingKeys.customScreens]))
     }
+
+    /** The places on the custom tab. */
+    const val MAX_BUTTONS: Int = 14
+
+    /** The screens of the stored [text] (keys separated by commas), in order; unknown keys are skipped, at most [MAX_BUTTONS]. */
+    fun decode(text: String?): List<CatalogScreen> =
+        text.orEmpty().split(SEPARATOR).mapNotNull { ScreenCatalog.find(it.trim()) }.take(MAX_BUTTONS)
+
+    /** The text to store for [screens]: their keys, separated by commas. */
+    fun encode(screens: List<CatalogScreen>): String = screens.take(MAX_BUTTONS).joinToString(SEPARATOR) { it.key }
+
+    private const val SEPARATOR = ","
 
     /** The titles of all screens, in [byTitle] order. */
     fun titles(): List<String> = byTitle.map { it.label() }
@@ -42,10 +49,10 @@ object CustomTabSelection {
     /** The chosen screens, in tab order. */
     fun selectedScreens(): List<CatalogScreen> = selected.toList()
 
-    /** The position of [entry] in [byTitle], which is what the settings store. */
-    fun positionOf(entry: CatalogScreen): Int = byTitle.indexOf(entry)
+    /** The keys of the chosen screens, in tab order. */
+    fun selectedKeys(): List<String> = selected.map { it.key }
 
-    /** Appends the screen at [position] of [byTitle]. */
+    /** Appends the screen at [position] of [byTitle] (the picker list, not stored). */
     fun add(position: Int) {
         if (position >= 0 && position < byTitle.size) selected.add(byTitle[position])
     }

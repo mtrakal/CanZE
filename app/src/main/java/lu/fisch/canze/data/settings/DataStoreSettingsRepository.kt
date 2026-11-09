@@ -12,6 +12,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.preferencesDataStoreFile
 import java.io.IOException
+import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -128,9 +129,8 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
     override val startupMenu: Int
         get() = get(SettingKeys.startupMenu) ?: NONE
 
-    /** A test version stored it as text: that reads as none, as before. */
-    override val startupActivity: Int
-        get() = get(SettingKeys.startupActivity) ?: NONE
+    override val startupScreen: String?
+        get() = get(SettingKeys.startupScreen)?.takeIf { it.isNotEmpty() }
 
     /** As `DrivingActivity.getDestOdo`: old versions stored an integer. */
     override var destinationOdometer: Float
@@ -218,7 +218,11 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
             val appContext = context.applicationContext
             val dataStore = PreferenceDataStoreFactory.create(
                 corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
-                migrations = listOf(SharedPreferencesMigration(appContext, FILE), OldSettingsMigration(logger)),
+                migrations = listOf(
+                    SharedPreferencesMigration(appContext, FILE),
+                    OldSettingsMigration(logger),
+                    ScreenKeysMigration { appContext.getString(it).uppercase(Locale.getDefault()) },
+                ),
                 scope = scope,
                 produceFile = { appContext.preferencesDataStoreFile(FILE) },
             )

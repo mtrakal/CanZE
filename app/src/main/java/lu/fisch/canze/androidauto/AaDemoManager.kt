@@ -96,8 +96,8 @@ class AaDemoManager private constructor() {
 
     private fun loadActiveSids() {
         try {
-            val selectedIds = ActivityFieldMapper.selectedActivityIds
-            activeSids = ActivityFieldMapper.getAggregatedSids(selectedIds)
+            val selectedKeys = ActivityFieldMapper.selectedScreenKeys
+            activeSids = ActivityFieldMapper.getAggregatedSids(selectedKeys)
         } catch (e: Exception) {
             AppLog.d("AaDemoManager: " + e.message)
             activeSids = null

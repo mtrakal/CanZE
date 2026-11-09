@@ -8,7 +8,6 @@ import lu.fisch.canze.domain.settings.SettingKeys
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.ui.mvi.MviViewModel
 import lu.fisch.canze.ui.navigation.CustomTabSelection
-import lu.fisch.canze.ui.navigation.ScreenCatalog
 
 /** The buttons of the custom tab: all screens and the chosen ones, edited in place (as before). */
 interface CustomButtonsStore {
@@ -27,11 +26,11 @@ interface CustomButtonsStore {
 
     fun moveDown(selectedIndex: Int): Boolean
 
-    /** Stores the choice (settings `buttonC0` … `buttonC13`). */
+    /** Stores the choice (setting `customTabScreens`: the screen keys). */
     fun save()
 }
 
-/** [CustomButtonsStore] over the settings `buttonC0…13`; the chosen screens are kept in [CustomTabSelection]. */
+/** [CustomButtonsStore] over the setting `customTabScreens`; the chosen screens are kept in [CustomTabSelection]. */
 class SettingsCustomButtonsStore(private val settings: SettingsRepository) : CustomButtonsStore {
     override val allTitles: List<String> get() = CustomTabSelection.titles()
 
@@ -46,11 +45,9 @@ class SettingsCustomButtonsStore(private val settings: SettingsRepository) : Cus
     override fun moveDown(selectedIndex: Int) = CustomTabSelection.moveDown(selectedIndex)
 
     override fun save() {
-        val chosen = CustomTabSelection.selectedScreens()
+        val chosen = CustomTabSelection.encode(CustomTabSelection.selectedScreens())
         settings.edit {
-            for (i in 0 until ScreenCatalog.CUSTOM_BUTTONS) {
-                this[SettingKeys.customButton(i)] = chosen.getOrNull(i)?.let { CustomTabSelection.positionOf(it) } ?: -1
-            }
+            if (chosen.isEmpty()) remove(SettingKeys.customScreens) else this[SettingKeys.customScreens] = chosen
         }
     }
 }

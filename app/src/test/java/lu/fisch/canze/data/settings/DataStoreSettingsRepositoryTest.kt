@@ -109,13 +109,13 @@ class DataStoreSettingsRepositoryTest :
             inMemorySettings(mapOf("displayTheme" to false)).displayTheme shouldBe AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
         }
 
-        should("read no startup screen or tab as -1, also a screen stored as text") {
-            val settings = inMemorySettings(mapOf("displayStartupActivity" to "3"))
+        should("read no startup screen as null and no tab as -1, also a screen stored as a number") {
+            val settings = inMemorySettings(mapOf("displayStartupScreen" to 3))
 
-            settings.startupActivity shouldBe -1
+            settings.startupScreen shouldBe null
             settings.startupMenu shouldBe -1
-            inMemorySettings(mapOf("displayStartupActivity" to 3, "displayStartupMenu" to 0)).let {
-                it.startupActivity shouldBe 3
+            inMemorySettings(mapOf("displayStartupScreen" to "tires", "displayStartupMenu" to 0)).let {
+                it.startupScreen shouldBe "tires"
                 it.startupMenu shouldBe 0
             }
         }

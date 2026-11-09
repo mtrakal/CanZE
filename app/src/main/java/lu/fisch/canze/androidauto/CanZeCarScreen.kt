@@ -75,8 +75,8 @@ class CanZeCarScreen(carContext: CarContext) :
      */
     private fun loadActiveSids() {
         try {
-            val selectedIds = ActivityFieldMapper.selectedActivityIds
-            activeSids = ActivityFieldMapper.getAggregatedSids(selectedIds)
+            val selectedKeys = ActivityFieldMapper.selectedScreenKeys
+            activeSids = ActivityFieldMapper.getAggregatedSids(selectedKeys)
         } catch (e: Exception) {
             AppLog.w("CanZeCarScreen: Error loading custom SIDs: " + e.message)
             activeSids = null
