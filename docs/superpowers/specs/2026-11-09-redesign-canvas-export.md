@@ -127,33 +127,38 @@ Dark unless noted. Every value keeps the label and unit of the current app strin
 
 ### 3.1 Driving HUD (landscape, 832x378 usable)
 
-E = colour of the current SMOOTHED eco state (section 1.2). Mockup state: ECO (smoothed 9.6 kW), instantaneous 12.4 kW, 90 km/h. The kW readout shows the instantaneous value; the eco chip shows the smoothed state.
+A glance view: gauge as hero (about 300 dp), speed, eco state, three secondary values per side. Everything else is on Driving portrait. E = colour of the SMOOTHED eco state (section 1.2). Mockup state: ECO (smoothed 9.6 kW), instantaneous 12.4 kW, 90 km/h. The kW readout is instantaneous; the eco chip is the smoothed state.
 
 | Element | Position / size (dp) | Content |
 |---|---|---|
 | Back + title | left 8, top 8, 48 high | back arrow, "Driving" |
 | Mirror toggle, Bluetooth, overflow | right 8, top 8, 48x48 each | toggle labelled "Windshield mirror" (flip icon), connection icon (primary), more |
-| Left column | left 20, top 84, width 190, gap 20 | Pedal position (%, 36 sp, bar 10 high, primary); Wheel torque (Nm, bipolar bar around a centre tick); Usable state of charge (%, bar) |
-| Right column | right 20, top 84, width 190, right aligned | Instant consumption (kWh/100km, 36 sp); Trip consumption (kWh/100km, 36 sp); Trip distance (km, 24 sp) and Trip energy (kWh, 24 sp) side by side |
-| Power ring (layer 1) | centre (416,176), radius 150, stroke 22, 260 deg sweep open at the bottom, round caps | INSTANTANEOUS power (not smoothed), range -60 to 80 kW; neutral track (outlineVariant); segment from the 0 kW tick to the current power at 50% opacity, clockwise for consumption in primary, counter-clockwise for regen in REGEN blue; solid dot (radius 10, 3 dp surface outline) at the current value; end labels "-60 kW" and "80 kW" in onSurfaceVariant. The ring never takes the eco colour |
-| Inner disc (layer 2) | centre (416,176), radius 135 (inside the ring), under the speed | SMOOTHED eco state colour E (EMA about 3 to 5 s, hysteresis) as a muted tint, 24% opacity |
-| Speed | centre, top 84, Roboto Flex 132 sp, weight 300, onSurface (neutral, not tinted) | speed, unit "km/h" 18 sp below |
-| Power line | centre, top 268 | eco chip (30 high, border and text E) + power in kW (36 sp); in REGEN also three chevrons and a horizontal battery icon in E |
-| Destination row | centre, bottom 14, gap 36 | To destination (km, 26 sp); Available at destination (km, 26 sp) |
+| Left column | left 20, top 80, width 200, gap 26 | Pedal position (bar); Wheel torque (Nm, braking bar left with thin aim bar, accelerating bar right); Usable state of charge (%, bar). Label 12 sp, value 30 sp tabular, unit 14 sp |
+| Right column | right 20, top 80, width 200, right aligned, gap 26 | Consumption (kWh/100km); Trip consumption (kWh/100km); Distance to destination (km). Same type sizes |
+| Power ring (layer 1) | centre (416,165), radius 135, stroke 20, 260 deg sweep open at the bottom, round caps | INSTANTANEOUS power, range -60 to 80 kW; neutral track (outlineVariant); segment from the 0 kW tick to the current power at 50% opacity, clockwise for consumption in primary, counter-clockwise for regen in REGEN blue; solid dot (radius 9, 3 dp surface outline) at the current value. The ring never takes the eco colour. No scale labels |
+| Inner disc (layer 2) | same centre, radius 121, following the ring sweep, bottom cut by a straight chord at y = 165 + 121 x 0.643 = 243 | SMOOTHED eco state colour E (EMA about 3 to 5 s, hysteresis) as a muted tint, 24% opacity |
+| Speed | centre, top 97, Roboto Flex 120 sp, weight 300, onSurface (neutral) | speed (up to 3 digits, about 200 dp wide), "km/h" 18 sp below, inside the disc |
+| Power line | centre, top 276, height 40, below the ring and the disc | eco chip (30 high, border and text E) + instantaneous power (36 sp, e.g. -100.0 kW fits in about 150 dp); in REGEN also three chevrons and a horizontal battery icon in E |
 
-**Mirror mode** (artboard Driving HUD mirrored): the toggle (56 dp circle, primaryContainer when on, top left, not mirrored) flips the whole HUD content horizontally (scaleX(-1)) for reflection in the windshield; background pure black, content white and #E3E8EA, ring track #2A2F32, ring fill 90% (primary or REGEN blue), inner disc E at 34%, ring stroke 24, speed 150 sp weight 400. Only speed, power ring, eco chip with kW, Usable SOC (56 sp, 28 from the edge) and Range (56 sp) are shown. Keeps the screen on at maximum brightness while active.
+**Mirror mode** (artboard Driving HUD mirrored): the toggle (56 dp circle, primaryContainer when on, top left, not mirrored) flips the whole HUD content horizontally (scaleX(-1)) for reflection in the windshield; background pure black, content white and #E3E8EA, ring track #2A2F32, ring fill 90% (primary or REGEN blue), inner disc E at 34% with the chord cut, ring stroke 24, speed 120 sp weight 400. Only speed, power ring, eco chip with kW, Usable SOC (52 sp, 28 from the edge) and Range (52 sp) are shown. Keeps the screen on at maximum brightness while active.
 
 
 Other states (artboard "Driving HUD states"): REGEN smoothed -28.0 kW (instantaneous -35.0), 74 km/h; NORMAL smoothed 28.4 (31.0), 110 km/h; HIGH smoothed 52.0 (63.0, long ring), 128 km/h; ECO short ring. Landscape is locked while this view is open.
 
 ### 3.2 Driving, portrait (378x832)
 
+Today the screen shows these values (DrivingScreen.kt): pedal position bar; wheel torque as braking bar, braking aim bar and accelerating bar; speed; consumption; distance to destination (tap sets it, in the overflow menu too); dist. available at dest.; trip consumption (tap resets); trip distance; trip energy; usable state of charge; plus the debug line. That is 10 values (12 with the torque bars shown separately). Today the screen scrolls (verticalScroll). The redesign groups the values in sections so that it fits without scrolling; keep the scroll container as a fallback for large font sizes. Nothing is smaller than 12 sp, card values are 24 sp, bar values 20 sp.
+
 | Order | Element | Size (dp) | Content |
 |---|---|---|---|
-| 1 | App bar | 56 | "Driving info", Bluetooth, overflow |
-| 2 | Card (radius 20, padding 14) | 346 wide | Pedal position (%, bar 12 high); Wheel torque (Nm, bipolar bar) |
-| 3 | Hero | 346x290 | power ring (radius 128, stroke 18, same two layers as the HUD: instantaneous ring, smoothed eco disc, round caps and end dot, no pill), speed 104 sp neutral with "km/h", eco chip + kW (30 sp) at y 222, Instant consumption kWh/100km at y 262, end labels -60 kW / 80 kW |
-| 4 | Value grid 2x3 | cells about 169x76, gap 8 | Distance to destination (km); Dist. available at dest. (km); Trip consumption (kWh/100km); Trip distance (km); Trip energy (kWh); Usable state of charge (%) |
+| 1 | App bar | 56 | "Driving info", Bluetooth, overflow (Distance to destination, Trip consumption reset) |
+| 2 | Gauge header | 346x212 | ring (radius 86, stroke 16, two layers as the HUD: instantaneous ring, smoothed eco disc cut by a chord at y 148), speed 64 sp neutral inside the disc, "km/h" 14 sp; below the ring at y 174: eco chip + instantaneous kW (28 sp) |
+| 3 | Section NOW AND DESTINATION | 2x2 cards, each 169x62, gap 8 | Consumption (kWh/100km); Usable state of charge (%); Distance to destination (km); Dist. available at dest. (km). Card: label 12 sp, value 24 sp tabular, unit 14 sp |
+| 4 | Section PEDAL AND TORQUE | two full-width cards, 346 wide, gap 8 | Pedal position (bar 12 high, value % 20 sp); Wheel torque (braking | accelerating): braking bar left (weight 1536) with thin aim bar below, accelerating bar right (weight 2048), value in Nm 20 sp |
+| 5 | Section TRIP | one full-width card + 2 cards, gap 8 | Trip consumption (kWh/100km, tap resets); Trip distance (km); Trip energy (kWh) |
+| 6 | Debug line | 12 sp, bottom 10 | Debug text |
+
+Width checks: a 169 dp card has 145 dp of content; "15.8 kWh/100km" needs about 126 dp, "1234 km" about 76 dp, labels at 12 sp up to about 125 dp ("Distance to destination").
 
 ### 3.3 Battery (378x832)
 
@@ -193,7 +198,7 @@ CanZE is a CHARGING category app, so only templates are allowed (Pane, List, Gri
 
 | Screen | Template | Rows (title / text) | Image (300x300 bitmap) | Actions |
 |---|---|---|---|---|
-| Driving | PaneTemplate | 1. ECO with a coloured CarIcon dot (E) / Smooth driving, smoothed power 9.6 kW; 2. 11.2 kWh/100km / Instant consumption; 3. 72 % . 214 km / Usable state of charge . Available range; 4. 42.6 km . 6.8 kWh / Trip distance . Trip energy . 15.9 kWh/100km; 5. 38 km . 171 km / Distance to destination . Available at destination | gauge: instantaneous ring (primary) with end dot, inner disc tinted E (smoothed), 90 km/h neutral, 9.6 kW, pedal bar 38 %, torque bar 210 Nm | Battery, Charging |
+| Driving | PaneTemplate | 1. ECO with a coloured CarIcon dot (E) / Smooth driving, smoothed power 9.6 kW; 2. 11.2 kWh/100km / Instant consumption; 3. 72 % . 214 km / Usable state of charge . Available range; 4. 42.6 km . 6.8 kWh / Trip distance . Trip energy . 15.9 kWh/100km; 5. 38 km . 171 km / Distance to destination . Available at destination | gauge: instantaneous ring (primary, radius 86) with end dot, inner disc tinted E (smoothed) cut by a chord, 90 km/h neutral, 9.6 kW, pedal bar 38 %, torque bar 210 Nm | Battery, Charging |
 | Battery | TabTemplate (tabs Driving, Battery, Charging) with a PaneTemplate on the Battery tab | 1. 72 % . 76 % / Usable and real state of charge; 2. 91 % / State of health; 3. 3.842 to 3.861 V / Cell voltage range . difference 19 mV; 4. 25.0 °C / Battery modules, mean . 24.0 to 26.0 °C | cell voltage heatmap 12x8 (96 cells) with title, low 3.842, high 3.861, legend | Voltage (selected), Temperature (toggles the image) |
 | Charging | PaneTemplate | 1. 21.6 kW / DC power . 22.0 kW available; 2. 64 % / Usable state of charge . real 68 %; 3. 168 km / Available range; 4. 32 A . 27.5 °C / Charge pilot . mean battery temperature | charging power graph, last 40 minutes, 0 to 30 kW, green | Battery |
 
