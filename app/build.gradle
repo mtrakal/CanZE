@@ -52,7 +52,7 @@ android {
     }
     defaultConfig {
 
-        targetSdk 36
+        targetSdk 37
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
         buildConfigField "String", "BRANCH", "\"" + "debug" + "\""
         signingConfig signingConfigs.release
@@ -87,23 +87,21 @@ kotlin {
     jvmToolchain(21)
 }
 
-// Code quality: ktlint (formatting, .editorconfig) and detekt (config/detekt/detekt.yml), both with
-// the Compose rules. Existing findings are in the baselines; new code must be clean.
+// Code quality: ktlint (formatting, .editorconfig) and detekt (root config/detekt/detekt.yml), both with
+// the Compose rules, default locations. Existing findings are in the module baselines
+// (config/ktlint/baseline.xml, detekt-baseline-<variant>.xml); new code must be clean.
 ktlint {
     version = libs.versions.ktlint.get()
     android = true
     verbose = true
-    baseline = file("$rootDir/config/ktlint/baseline.xml")
     filter {
         exclude("**/generated/**")
     }
 }
 
 detekt {
-    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
     buildUponDefaultConfig = true
     parallel = true
-    baseline = file("$rootDir/config/detekt/baseline.xml")
 }
 
 // Coverage: ./gradlew :app:koverHtmlReportFdroidDebug
