@@ -17,8 +17,10 @@
     <string name="label_debug">Debug\u0020</string>
     <string name="default_debug">#Debug</string>
     <string name="toast_BluetoothLost">Perte de la connexion Bluetooth !</string>
+    <string name="prompt_Disclaimer">Avertissement officiel</string>
     <string name="prompt_Accept">Oui, j’ai compris !</string>
     <string name="prompt_Decline">Non, je n’y comprends rien…</string>
+    <string name="prompt_DisclaimerText"><![CDATA[<html>CanZE (« le logiciel ») est fourni tel quel. Vous utilisez le logiciel à vos propres risques. Les auteurs n’offrent aucune garantie quant aux performances ou à l’adéquation à un usage particulier, ni aucune autre garantie, expresse ou implicite. Aucune communication orale ou écrite, ni aucune information fournie par les auteurs, ne constitue une garantie. En aucun cas les auteurs ne sauraient être tenus responsables de dommages directs, indirects, spéciaux, accessoires ou consécutifs résultant de l’utilisation, de l’usage abusif ou de l’impossibilité d’utiliser le logiciel, même s’ils ont été informés de la possibilité de tels dommages. Ces exclusions et limitations peuvent ne pas s’appliquer dans toutes les juridictions. Vous pouvez disposer de droits supplémentaires et certaines de ces limitations peuvent ne pas vous être applicables. Ce logiciel est uniquement destiné à un usage scientifique.<br><br><b>En utilisant ce logiciel, vous intervenez sur votre véhicule avec du matériel et des logiciels échappant à votre contrôle, développés par une équipe informelle de passionnés du domaine. Tout véhicule est un engin potentiellement mortel : vous pourriez vous blesser, blesser autrui ou pire en l’utilisant, ou même en regardant les écrans au lieu de la route.</b></html>]]></string>
     <string name="toast_Reconnecting">Reconnexion Bluetooth…</string>
     <!-- <string name="toast_WaitingSettings">Arrêt du Bluetooth. Chargement des paramètres. Veuillez patienter…</string> -->
     <string name="toast_NotWhileDriving">Impossible durant la conduite…</string>
@@ -32,6 +34,7 @@
     <string name="title_activity_auxbatt">Batterie 12 V</string>
     <string name="button_AuxBatt">Batterie 12 V</string>
     <string name="label_AuxStatus">Conseil de remplacement</string>
+    <string name="graph_VoltageState">Tension, état du véhicule</string>
     <string name="label_vehiclestate">État du véhicule</string>
     <string-array name="list_VehicleState">
         <item>En sommeil, arrêt (0 : rouge)</item>
@@ -43,6 +46,26 @@
         <item>6</item>
         <item>7</item>
     </string-array>
+    <string-array name="list_VehicleStatePh2">
+        <item>En veille, éteint (0 : rouge)</item>
+        <item>Éveillé, éteint (1 : vert)</item>
+        <item>Mise en veille en cours (2 : bleu)</item>
+        <item>AutoACC (3 : jaune)</item>
+        <item>4</item>
+        <item>Contact mis</item>
+        <item>Démarrage en cours</item>
+        <item>Moteur actif</item>
+        <item>Démarrage automatique</item>
+        <item>Arrêt moteur</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>13</item>
+        <item>14</item>
+        <item>15</item>
+    </string-array>
+    <string name="label_VoltageLoad">Tension en charge</string>
+    <string name="label_CurrentLoad">Courant en charge</string>
     <string-array name="list_AuxStatus">
         <item>Pas nécessaire</item>
         <item>1</item>
@@ -209,6 +232,26 @@
         <item>OCPStop</item>
         <item>AttenteS2</item>
     </string-array>
+    <string-array name="list_SupervisorStatePh2">
+        <item>Init</item>
+        <item>Veille, alimentation active</item>
+        <item>Fermeture S2</item>
+        <item>Type d’init</item>
+        <item>Init fuite</item>
+        <item>Veille, configuration alimentation</item>
+        <item>Charge</item>
+        <item>Mode zéro ampère</item>
+        <item>Fin de charge</item>
+        <item>Ouverture RL</item>
+        <item>Test S OK</item>
+        <item>-</item>
+        <item>Test S en attente</item>
+        <item>Test S actif</item>
+        <item>Attente RL CHA</item>
+        <item>Attente contacteur RL tri</item>
+        <item>Ouverture capa MC</item>
+        <item>-</item>
+    </string-array>
     <string name="title_activity_braking">Informations de freinage</string>
     <string name="button_Braking">Freinage</string>
     <string name="label_driver_torque_request">Couple demandé</string>
@@ -287,6 +330,7 @@
     <string name="label_CountPartial">Nombre de charges partielles</string>
     <string name="title_activity_clima_tech">Climatisation</string>
     <string name="button_Climate">Climatisation</string>
+    <string name="label_ThermalComfortPower">Puissance de confort thermique (W)</string>
     <string name="label_ClimaLoopMode">Mode boucle de climatisation</string>
     <string name="label_HVBatConditioningMode">Conditionnement batterie</string>
     <string name="label_Temperatures">Températures</string>
@@ -306,6 +350,13 @@
         <item>Chauffage demandé</item>
         <item>Conditionnement non requis</item>
     </string-array>
+    <string-array name="list_ConditioningStatusPh2">
+        <item>Aucune demande</item>
+        <item>Refroidissement habitacle couplé à l’air</item>
+        <item>Refroidissement batterie couplé à l’air</item>
+        <item>Refroidissement batterie seul à l’air</item>
+        <item>Refroidissement habitacle couplé</item>
+    </string-array>
     <string-array name="list_ClimateStatus">
         <item>Indisponible</item>
         <item>A/C</item>
@@ -316,6 +367,16 @@
         <item>Dégivrage</item>
         <item>Ralenti</item>
     </string-array>
+    <string-array name="list_ClimateStatusPh2">
+        <item>Indisponible</item>
+        <item>Clim</item>
+        <item>Clim, dégivrage</item>
+        <item>Clim vers pompe à chaleur</item>
+        <item>Pompe à chaleur</item>
+        <item>Pompe à chaleur vers clim</item>
+        <item>-</item>
+        <item>Mode veille</item>
+    </string-array>
     <string name="label_IH_ClimCompPWRStatus">Compresseur RPM, ECO</string>
     <string name="graph_Climatech">Extérieure (°C), Habitacle (°C), Consigne (°C), Batterie (°C)</string>
     <string name="title_activity_consumption">Consommation</string>
@@ -325,6 +386,9 @@
     <string name="label_kWh100km">kWh/100km</string>
     <string name="graph_PowerSoc">Puissance (kW), État de charge (%)</string>
     <string name="graph_SpeedConsumption">Vitesse (km/h), Consommation (kWh/100km)</string>
+    <string name="graph_PowerDelta">Puissance (kWh), écart avec la réalité (km)</string>
+    <string name="graph_RangeDelta">Autonomie (km), écart avec la réalité (km)</string>
+    <string name="graph_DeltaRange">Écart avec la réalité (km), autonomie (km)</string>
     <string name="title_activity_dash">Dash</string>
     <string name="button_Dash">Dash</string>
     <string name="format_NoSid" formatted="false">%s: sid %s n’existe pas dans la classe Fields</string>
@@ -347,6 +411,7 @@
     <string name="button_AllData">Toutes les données</string>
     <string name="help_DTC">Pour permettre l’effacement des DTC:\n\nInsérez la carte dans la fente\n\nPositionnez le sélecteur de vitesse sur D\n\nMaintenez enfoncé le bouton Start pendant environ 5 secondes jusqu’à l’apparition du message “Retirez la carte” \n\nPositionnez le levier de vitesse sur P</string>
     <string name="message_PollerStopping">\n\nVeuillez patienter pendant l’arrêt de la tâche principale…\n</string>
+    <string name="message_Connecting">\nConnexion à l’appareil…</string>
     <string name="message_NoConnection">\nPas de connexion. Fermez cet écran et assurez-vous que le dispositif soit appairé et connecté\n</string>
     <string name="message_NoEcuDefinition">\nImpossible de trouver les définitions de cet ECU. Codes DTC affichés uniquement\n</string>
     <string name="message_SendingInit">\nEnvoi de la séquence d’initialisation\n</string>
@@ -379,6 +444,8 @@
     <string name="message_ELM8015Ready">ELM prêt, version innocar, devrait fonctionner</string>
     <string name="message_ELMReady">ELM est maintenant prêt</string>
     <string name="message_ELMUnknown">ELM prêt, version inconnue, ne fonctionnera probablement pas, veuillez nous informer si cela fonctionne</string>
+    <string name="title_activity_fieldtest">Test terrain</string>
+    <string name="button_FieldTest">Test terrain</string>
     <string name="title_activity_firmware">Firmware</string>
     <string name="button_Firmware">Firmware</string>
     <string name="help_Ecus"><![CDATA[Cliquez sur un ECU pour afficher les détails. Plus d’informations sur les calculateurs de la voiture <a href="http://canze.fisch.lu/computers/">ici</a>.]]></string>
@@ -452,6 +519,11 @@
     <string name="label_TireRR">Arrière droit</string>
     <string name="button_Tires_write">write</string>
     <string name="button_Tires_read">read</string>
+    <string name="button_TiresSaveToA">ENREGISTRER DANS A</string>
+    <string name="button_TiresLoadFromA">CHARGER DEPUIS A</string>
+    <string name="button_TiresSaveToB">ENREGISTRER DANS B</string>
+    <string name="button_TiresLoadFromB">CHARGER DEPUIS B</string>
+    <string name="button_TiresSwapFrontRear">ÉCHANGER AVANT ET ARRIÈRE</string>
     <string-array name="list_TireStatus">
         <item>OK</item>
         <item>Pas d’infos</item>
@@ -479,16 +551,129 @@
     <string name="label_averageSpeed">Average speed</string>
     <string name="button_Research">Research</string>
     <string name="menu_Custom">Custom</string>
+    <string name="label_ClimBlowerSpeed">Vitesse du soufflant habitacle (%)</string>
+    <string name="label_ClimACConsumption">Puissance du compresseur clim (W)</string>
+    <string name="label_ClimACCompressorState">État du compresseur clim</string>
+    <string name="label_ClimACCompressorAuth">Autorisation du compresseur clim</string>
+    <string name="label_ClimACCompressorRPM">Régime du compresseur clim (tr/min)</string>
+    <string name="label_ClimACCompressorVoltage">Tension du compresseur clim (V)</string>
+    <string name="label_ClimACCompressorTemp">Température du module du compresseur clim (°C)</string>
+    <string name="label_ClimACCompressorError">Erreur du compresseur clim</string>
+    <string name="label_ClimACCompressorInterlock">Verrouillage du compresseur clim</string>
+    <string name="label_FreonPressure">Pression du fluide frigorigène (bar)</string>
+    <string name="label_BCBWaterTemp">Température eau BCB (°C)</string>
+    <string name="label_BCBInternalTemp">Température interne BCB</string>
+    <string name="label_HeatWaterTemp">Température eau du chauffage (°C)</string>
+    <string name="label_ClimSetpoint">Consigne climatisation (°C)</string>
+    <string name="label_FanCabinStatus">État du soufflant habitacle</string>
+    <string name="label_ETSState">État du système thermique (ETS)</string>
+    <string name="label_FanActivation">Demande du ventilateur de radiateur</string>
+    <string name="label_EngineFanSpeedCounter">Compteur ventilateur radiateur petite vitesse</string>
+    <string name="button_Summary">Résumé</string>
+    <string name="title_activity_summary">Résumé</string>
+    <string name="label_RealSoC">Charge réelle (%)</string>
+    <string name="label_HVSoC">État de charge HV, EVC (%)</string>
+    <string name="label_Speed">Vitesse</string>
+    <string name="label_Odometer">Compteur kilométrique</string>
+    <string name="label_OutsideTemp">Température extérieure (°C)</string>
     <string name="button_speedcontrol">Avg speed</string>
     <string name="title_activity_settingscustom">Custom button settings</string>
     <string name="label_Settings_Device">Périphérique</string>
     <string name="header_EVSEParameters">Paramètres CCS</string>
     <string name="EVSEStatus">Statut du chargeur</string>
+    <string-array name="list_EVSEStatus">
+        <item>OK</item>
+        <item>EVSE non prêt</item>
+        <item>EVSE arrêté</item>
+        <item>EVSE interruption du réseau</item>
+        <item>EVSE surveillance d’isolement active</item>
+        <item>EVSE arrêt d’urgence</item>
+        <item>EVSE dysfonctionnement</item>
+        <item>Réservé 8-C</item>
+        <item>Renégociation</item>
+    </string-array>
     <string name="EVSEFailureStatus">État d\'erreur</string>
+    <string-array name="list_EVSEFailureStatus">
+        <item>OK</item>
+        <item>OK, certificat bientôt expiré</item>
+        <item>ÉCHEC : certificat expiré</item>
+        <item>ÉCHEC : contrat annulé</item>
+        <item>ÉCHEC : certificat révoqué</item>
+        <item>ÉCHEC : certificat non autorisé sur cette EVSE</item>
+        <item>ÉCHEC : aucun certificat disponible</item>
+        <item>ÉCHEC : mode de transfert d’énergie incorrect</item>
+        <item>ÉCHEC : paramètre de charge incorrect</item>
+        <item>ÉCHEC : profil de charge invalide</item>
+        <item>ÉCHEC : ID de service invalide</item>
+        <item>ÉCHEC : session inconnue</item>
+        <item>ÉCHEC : sélection de service invalide</item>
+        <item>ÉCHEC : sélection de tarif invalide</item>
+        <item>ÉCHEC : sélection de paiement invalide</item>
+        <item>ÉCHEC : erreur de chaîne de certificats</item>
+        <item>ÉCHEC : challenge invalide</item>
+        <item>ÉCHEC : signature de comptage non valide</item>
+        <item>ÉCHEC : aucun service de charge sélectionné</item>
+        <item>ÉCHEC : erreur de séquence</item>
+        <item>ÉCHEC : erreur de signature</item>
+        <item>ÉCHEC : aucun certificat disponible</item>
+        <item>ÉCHEC : livraison d’énergie non appliquée</item>
+        <item>ÉCHEC</item>
+        <item>ÉCHEC : erreur de contacteur</item>
+    </string-array>
     <string name="EVReady">VE prêt</string>
+    <string-array name="list_EVReady">
+        <item>Le véhicule n’est pas prêt à charger</item>
+        <item>Le véhicule est prêt à charger</item>
+    </string-array>
     <string name="CPLCComStatus">Statut de communication</string>
+    <string-array name="list_CPLCComStatus">
+        <item>Aucune communication HLC établie</item>
+        <item>Communication HLC en cours d’initialisation</item>
+        <item>Communication HLC prête – mode sécurisé</item>
+        <item>Communication HLC arrêtée</item>
+        <item>Erreur de communication HLC</item>
+        <item>Communication HLC prête – mode non sécurisé</item>
+        <item>Non utilisé</item>
+        <item>Valeur indisponible (valeur initiale)</item>
+        <item>Communication HLC non prête – échec de la configuration TLS</item>
+        <item>Communication HLC non prête – délai TLS dépassé</item>
+        <item>Communication HLC non prête – TLS non pris en charge</item>
+        <item>Communication HLC non prête – délai SDP dépassé</item>
+        <item>Communication HLC non prête – version ISO-2 non prise en charge</item>
+        <item>Communication HLC non prête – délai de configuration V2G dépassé</item>
+        <item>Communication HLC non prête – échec V2G</item>
+    </string-array>
     <string name="EVRequestState">État requête VE</string>
+    <string-array name="list_EVRequestState">
+        <item>Aucune requête HLC</item>
+        <item>Requête de configuration de la communication et des services</item>
+        <item>Requête de découverte des paramètres de charge</item>
+        <item>Requête de contrôle du câble</item>
+        <item>Requête de précharge</item>
+        <item>Requête de fourniture d’énergie</item>
+        <item>Requête de demande de courant</item>
+        <item>Requête d’accusé de comptage</item>
+        <item>Requête de détection de soudure</item>
+        <item>Requête d’arrêt de session</item>
+        <item>Réinitialisation de l’appariement</item>
+        <item>Requête d’état de charge</item>
+        <item>AC BPT</item>
+        <item>DC BPT</item>
+    </string-array>
     <string name="EVSEState">État du chargeur</string>
+    <string-array name="list_EVSEState">
+        <item>Aucune communication HLC établie</item>
+        <item>Configuration de la communication et des services établie</item>
+        <item>Réponse de découverte des paramètres de charge</item>
+        <item>Réponse de contrôle du câble</item>
+        <item>Réponse de précharge</item>
+        <item>Réponse de fourniture d’énergie</item>
+        <item>Réponse de demande de courant</item>
+        <item>Réponse d’accusé de comptage</item>
+        <item>Réponse de détection de soudure</item>
+        <item>Réponse d’arrêt de session avec EVSE (borne de charge)</item>
+        <item>Réponse d’état de charge</item>
+    </string-array>
     <string name="EVSEMaxPower">Puissance max charge DC (W)</string>
     <string name="EVSEPowerLimitReached">Puissance max charge DC atteinte</string>
     <string name="EVSEMaxVoltage">Tension max charge DC (V)</string>
@@ -497,6 +682,10 @@
     <string name="EVSEMaxCurrent">Intensité max charge DC (A)</string>
     <string name="EVSEPresentCurrent">Intensité charge DC présente (A)</string>
     <string name="EVSECurrentLimitReached">Intensité max charge DC atteinte</string>
+    <string-array name="list_EVSELimitReached">
+        <item>Non</item>
+        <item>Oui</item>
+    </string-array>
     <string name="label_CarModel">Modèle</string>
     <string name="label_DistanceUnit">Unité de distance</string>
     <string name="label_Kilometers">Kilomètres</string>

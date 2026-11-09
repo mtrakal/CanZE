@@ -49,10 +49,10 @@
     <!-- Mainactivity -->
 
     <string name="toast_BluetoothLost">Bluetooth connection lost!</string>
-    <string name="prompt_Disclaimer" translatable="false">Formal Disclaimer</string>
+    <string name="prompt_Disclaimer">Formal Disclaimer</string>
     <string name="prompt_Accept">Yes, I got it!</string>
     <string name="prompt_Decline">No, I didn\'t understand a word…</string>
-    <string name="prompt_DisclaimerText" translatable="false"><![CDATA[<html>CanZE (“the software”) is provided as is. Use the software at your own
+    <string name="prompt_DisclaimerText"><![CDATA[<html>CanZE (“the software”) is provided as is. Use the software at your own
                             risk. The authors make no warranties as to performance or fitness for a particular purpose,
                             or any other warranties whether expressed or implied. No oral or written communication
                             from or information provided by the authors shall create a warranty. Under no circumstances
@@ -371,7 +371,7 @@
     <string name="header_EVSEParameters">CCS Parameters</string>
     <string name="EVSEStatus">Charger Status</string>
     <string-array name="list_EVSEStatus">
-        <item>Ok</item>
+        <item>OK</item>
         <item>EVSEnotReady</item>
         <item>EVSEShutdown</item>
         <item>EVSE_UtilityInterruptEvent</item>
@@ -383,7 +383,7 @@
     </string-array>
     <string name="EVSEFailureStatus">Failure Status</string>
     <string-array name="list_EVSEFailureStatus">
-        <item>Ok</item>
+        <item>OK</item>
         <item>OK_CertificateExpiresSoon</item>
         <item>FAILED_CertificateExpired</item>
         <item>FAILED_ContractCanceled</item>
@@ -664,8 +664,8 @@
 
     <!-- Field test -->
 
-    <string name="title_activity_fieldtest" translatable="false">Field test</string>
-    <string name="button_FieldTest" translatable="false">Field test</string>
+    <string name="title_activity_fieldtest">Field test</string>
+    <string name="button_FieldTest">Field test</string>
 
     <!-- Firmware -->
 

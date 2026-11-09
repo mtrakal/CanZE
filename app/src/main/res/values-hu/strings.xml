@@ -38,9 +38,10 @@
     <!-- Mainactivity -->
 
     <string name="toast_BluetoothLost">A Bluetooth kapcsolat megszakadt!</string>
+    <string name="prompt_Disclaimer">Hivatalos nyilatkozat</string>
     <string name="prompt_Accept">Igen, megértettem!</string>
     <string name="prompt_Decline">Nem, egy szót sem értek...</string>
-    <string name="prompt_DisclaimerText" translatable="false"><![CDATA[<html>CanZE (“the software”) is provided as is. Use the software at your own
+    <string name="prompt_DisclaimerText"><![CDATA[<html>CanZE (“the software”) is provided as is. Use the software at your own
                             risk. The authors make no warranties as to performance or fitness for a particular purpose,
                             or any other warranties whether expressed or implied. No oral or written communication
                             from or information provided by the authors shall create a warranty. Under no circumstances
@@ -85,6 +86,7 @@
     <string name="title_activity_auxbatt">12 voltos akkumulátor</string>
     <string name="button_AuxBatt">12 volt akku</string>
     <string name="label_AuxStatus">Javaslat cserére</string>
+    <string name="graph_VoltageState">Feszültség, jármű állapota</string>
     <string name="label_vehiclestate">Jármű állapota</string>
     <string-array name="list_VehicleState">
         <item>Alszik, ki (0:piros)</item>
@@ -114,6 +116,8 @@
         <item>14</item>
         <item>15</item>
     </string-array>
+    <string name="label_VoltageLoad">Feszültség terhelés alatt</string>
+    <string name="label_CurrentLoad">Áram terhelés alatt</string>
     <string-array name="list_AuxStatus">
         <item>Nincs</item>
         <item>1</item>
@@ -569,6 +573,9 @@
     <string name="label_kWh100km">kWh/100km</string>
     <string name="graph_PowerSoc">Teljesítmény (kW), SOC (%)</string>
     <string name="graph_SpeedConsumption">Sebesség (km/h), Fogyasztás (kWh/100km)</string>
+    <string name="graph_PowerDelta">Teljesítmény (kWh), eltérés a valóságtól (km)</string>
+    <string name="graph_RangeDelta">Hatótáv (km), eltérés a valóságtól (km)</string>
+    <string name="graph_DeltaRange">Eltérés a valóságtól (km), hatótáv (km)</string>
 
     <!-- Dash -->
 
@@ -603,6 +610,7 @@
     <string name="button_AllData">Minden adat</string>
     <string name="help_DTC">DTC törlés engedélyezéséhez:\n\nKulcskártya behelyezése\n\nSebességfokozat D-be\n\nTartsa a Start gombot kb. 5 másodpercig nyomva, amíg meg nem jelenik a \"Remove card\" felirat\n\nSebességfokozat P-be </string>
     <string name="message_PollerStopping">\n\nKérem várjon, amíg a poller szál leáll…\n</string>
+    <string name="message_Connecting">\nCsatlakozás az eszközhöz…</string>
     <string name="message_NoConnection">\nNincs kapcsolat. Zárja be ezt a képernyőt és győződjön meg róla, hogy az eszköze párosítva és csatlakoztatva legyen.\n</string>
     <string name="message_NoEcuDefinition">\nNem találhatók definíciók ehhez az ECU-hoz. Csak a hibakódok jelennek meg.\n</string>
     <string name="message_SendingInit">\nSending initialisation sequence\n</string>
@@ -642,6 +650,8 @@
     <string name="message_ELM8015Ready">ELM kész, innocar verzió, működnie kellene</string>
     <string name="message_ELMReady">ELM használatra kész</string>
     <string name="message_ELMUnknown">ELM kész, ismeretlen verzió, valószínűleg nem fog működni, kérjük, jelezze, ha mégis</string>
+    <string name="title_activity_fieldtest">Terepteszt</string>
+    <string name="button_FieldTest">Terepteszt</string>
 
     <!-- Field test -->
 
@@ -782,6 +792,11 @@
     <string name="label_TireRR">Jobb hátsó</string>
     <string name="button_Tires_write">Írás</string>
     <string name="button_Tires_read">Olvasás</string>
+    <string name="button_TiresSaveToA">MENTÉS A-BA</string>
+    <string name="button_TiresLoadFromA">BETÖLTÉS A-BÓL</string>
+    <string name="button_TiresSaveToB">MENTÉS B-BE</string>
+    <string name="button_TiresLoadFromB">BETÖLTÉS B-BŐL</string>
+    <string name="button_TiresSwapFrontRear">ELSŐ ÉS HÁTSÓ CSERÉJE</string>
     <string-array name="list_TireStatus">
         <item>OK</item>
         <item>Nincs info</item>
@@ -800,6 +815,31 @@
 
     <!-- TODO: Remove or change this placeholder text -->
     <string name="menu_Custom">Egyéni</string>
+    <string name="label_ClimBlowerSpeed">Utastér ventilátor fordulatszáma (%)</string>
+    <string name="label_ClimACConsumption">Klímakompresszor teljesítménye (W)</string>
+    <string name="label_ClimACCompressorState">Klímakompresszor állapota</string>
+    <string name="label_ClimACCompressorAuth">Klímakompresszor engedélyezése</string>
+    <string name="label_ClimACCompressorRPM">Klímakompresszor fordulatszáma (ford/perc)</string>
+    <string name="label_ClimACCompressorVoltage">Klímakompresszor feszültsége (V)</string>
+    <string name="label_ClimACCompressorTemp">Klímakompresszor-modul hőmérséklete (°C)</string>
+    <string name="label_ClimACCompressorError">Klímakompresszor hiba</string>
+    <string name="label_ClimACCompressorInterlock">Klímakompresszor reteszelés</string>
+    <string name="label_FreonPressure">Hűtőközeg nyomása (bar)</string>
+    <string name="label_BCBWaterTemp">BCB víz hőmérséklete (°C)</string>
+    <string name="label_BCBInternalTemp">BCB belső hőmérséklete</string>
+    <string name="label_HeatWaterTemp">Fűtővíz hőmérséklete (°C)</string>
+    <string name="label_ClimSetpoint">Klíma alapjel (°C)</string>
+    <string name="label_FanCabinStatus">Utastér-ventilátor állapota</string>
+    <string name="label_ETSState">Hőrendszer (ETS) állapota</string>
+    <string name="label_FanActivation">Hűtőventilátor igénylése</string>
+    <string name="label_EngineFanSpeedCounter">Hűtőventilátor kis fordulatszám számláló</string>
+    <string name="button_Summary">Összegzés</string>
+    <string name="title_activity_summary">Összegzés</string>
+    <string name="label_RealSoC">Valós töltöttség (%)</string>
+    <string name="label_HVSoC">HV töltöttség, EVC (%)</string>
+    <string name="label_Speed">Sebesség</string>
+    <string name="label_Odometer">Kilométeróra</string>
+    <string name="label_OutsideTemp">Külső hőmérséklet (°C)</string>
 
     <!-- ZE50 test -->
 

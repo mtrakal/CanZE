@@ -4,13 +4,9 @@
     <!-- Menus -->
 
     <string name="action_settings">Nastavení</string>
-    <string name="menu_Bluetooth" translatable="false">Bluetooth</string>
 
     <!-- Generic -->
 
-    <string name="default_Zero" translatable="false">0</string>
-    <string name="default_Dash" translatable="false">-</string>
-    <string name="default_DoubleSpace" translatable="false">\u0020\u0020</string>
     <string name="default_Yes">Ano</string>
     <string name="default_No">Ne</string>
     <string name="default_Ok">OK</string>
@@ -21,20 +17,14 @@
     <!-- Formats -->
 
     <string name="format_NoView" formatted="false">Žádné zobrazení s id \'%s%s\'</string>
-    <string name="format_YMDHMSs" translatable="false">yyyyMMddHHmmssSSS</string> <!-- for logging and debugging -->
-    <string name="format_YMDHM" translatable="false">yyyy-MM-dd HH:mm:ss</string> <!-- for fairly readable displaying (settings, speedcontrol -->
-    <string name="format_YMDHMS" translatable="false">yyyy-MM-dd-HH-mm-ss</string> <!-- for log file filename -->
 
     <!-- Units -->
 
     <string name="unit_Nm">Nm</string>
-    <string name="unit_Km" translatable="false">\u0020km</string>
-    <string name="unit_Mi" translatable="false">\u0020mi</string>
     <string name="unit_SpeedKm">\u0020km/h</string>
     <string name="unit_SpeedMi">\u0020mi/h</string>
     <string name="unit_ConsumptionKm">\u0020kWh/100km</string>
     <string name="unit_ConsumptionMiAlt">\u0020mi/kWh</string>
-    <string name="unit_Celsius" translatable="false">°C</string>
 
     <!-- Debug (generic) -->
 
@@ -46,10 +36,10 @@
     <!-- Mainactivity -->
 
     <string name="toast_BluetoothLost">Spojení Bluetooth ztraceno!</string>
-    <string name="prompt_Disclaimer" translatable="false">Formální Prohlášení</string>
+    <string name="prompt_Disclaimer">Formální Prohlášení</string>
     <string name="prompt_Accept">Ano, rozumím!</string>
     <string name="prompt_Decline">Ne, nerozuměl jsem nic…</string>
-    <string name="prompt_DisclaimerText" translatable="false"><![CDATA[<html>CanZE ("software") je poskytnuta v současné podobě. Software používáte na vlastní
+    <string name="prompt_DisclaimerText"><![CDATA[<html>CanZE ("software") je poskytnuta v současné podobě. Software používáte na vlastní
                             riziko. Autoři neposkytují žádné záruky týkající se výkonu nebo vhodnosti pro konkrétní účel,
                             ani žádné další záruky, ať již vyjádřené nebo předpokládané. Žádná ústní ani písemná sdělení
                             nebo informace poskytnuté autory nevytvoří záruku. Za žádných okolností nebudou autoři
@@ -661,8 +651,8 @@
 
     <!-- Field test -->
 
-    <string name="title_activity_fieldtest" translatable="false">Testování pole</string>
-    <string name="button_FieldTest" translatable="false">Testování pole</string>
+    <string name="title_activity_fieldtest">Testování pole</string>
+    <string name="button_FieldTest">Testování pole</string>
 
     <!-- Firmware -->
 
