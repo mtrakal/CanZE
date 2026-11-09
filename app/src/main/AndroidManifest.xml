@@ -54,6 +54,7 @@
             android:name=".ui.ComposeMainActivity"
             android:exported="true"
             android:launchMode="singleTask"
+            android:windowSoftInputMode="adjustResize"
             android:theme="@style/AppTheme.NoActionBar">
             <!-- singleTask: plugging in a dongle reuses the running instance (the app holds
                  static state) instead of starting a second one; the screens above the main menu

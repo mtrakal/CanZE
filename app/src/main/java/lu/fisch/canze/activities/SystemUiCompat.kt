@@ -1,9 +1,7 @@
 package lu.fisch.canze.activities
 
 import android.content.res.Configuration
-import android.view.View
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.view.OnApplyWindowInsetsListener
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -24,25 +22,19 @@ internal object SystemUiCompat {
      * @param isLight True for light status bar (dark icons), false for dark status bar (light icons)
      */
     fun applySafeSystemBars(activity: AppCompatActivity, isLight: Boolean) {
-        ViewCompat.setOnApplyWindowInsetsListener(
-            activity.window.decorView,
-            object : OnApplyWindowInsetsListener {
-                override fun onApplyWindowInsets(v: View, insets: WindowInsetsCompat): WindowInsetsCompat {
-                    val bars = insets.getInsets(
-                        WindowInsetsCompat.Type.systemBars()
-                            or WindowInsetsCompat.Type.displayCutout(),
-                    )
-                    WindowCompat.getInsetsController(activity.window, activity.window.decorView).isAppearanceLightStatusBars = isLight
-                    v.setPadding(
-                        bars.left,
-                        bars.top,
-                        bars.right,
-                        bars.bottom,
-                    )
-                    return WindowInsetsCompat.CONSUMED
-                }
-            },
-        )
+        ViewCompat.setOnApplyWindowInsetsListener(activity.window.decorView) { v, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars()
+                    or WindowInsetsCompat.Type.displayCutout()
+                    // the keyboard shrinks the content, so settings text fields stay visible
+                    or WindowInsetsCompat.Type.ime(),
+            )
+            val controller = WindowCompat.getInsetsController(activity.window, activity.window.decorView)
+            controller.isAppearanceLightStatusBars = isLight
+            controller.isAppearanceLightNavigationBars = isLight
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
         // Keep content below status/navigation bars for legacy screens.
         WindowCompat.setDecorFitsSystemWindows(activity.window, true)
     }
