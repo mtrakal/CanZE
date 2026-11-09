@@ -21,8 +21,8 @@ The migration is planned in `docs/MIGRATION_PLAN.md`. When asked to do task `X.Y
 - Screenshots of Compose screens (Roborazzi, no device): `./gradlew :app:recordRoborazziFdroidDebug`
   writes `docs/screenshots/compose/*.png`; compare with the View baselines in `docs/screenshots/xml`.
 - Code quality: `./gradlew :app:ktlintCheck :app:detektFdroidDebug :app:detektFdroidDebugUnitTest`
-  (Compose rules included; legacy findings in `config/ktlint/baseline.xml` and
-  `config/detekt/baseline-*.xml`, new code must be clean). `ktlintFormat` turns CRLF files into LF:
+  (Compose rules included; legacy findings in the module baselines `app/config/ktlint/baseline.xml` and
+  `app/detekt-baseline-<variant>.xml` (plugin default locations, keep them there), new code must be clean). `ktlintFormat` turns CRLF files into LF:
   restore their line endings afterwards. The ktlint baseline is per line number: regenerate it
   (`:app:ktlintGenerateBaseline`) after editing an old file.
 - Tests: Kotest `ShouldSpec` + MockK for new tests (JUnit Platform), JUnit 4 / Robolectric via the

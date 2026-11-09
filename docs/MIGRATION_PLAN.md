@@ -413,7 +413,7 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
 
 - `./gradlew :app:ktlintCheck :app:detektFdroidDebug :app:detektFdroidDebugUnitTest` musí projít
   (ktlint + detekt s Compose rules, konfigurace `.editorconfig`, `config/detekt/detekt.yml`).
-  Starý kód je v baselinech (`config/ktlint/baseline.xml`, `config/detekt/baseline-*.xml`), nový
+  Starý kód je v baselinech (`app/config/ktlint/baseline.xml`, `app/detekt-baseline-<varianta>.xml`, výchozí umístění pluginů), nový
   kód musí být čistý. ktlint baseline je podle čísel řádků: po úpravě starého souboru ji obnov
   (`./gradlew :app:ktlintGenerateBaseline`), detekt baseline (podle signatur) jen když jinak nejde.
   `ktlintFormat` mění CRLF soubory na LF – konce řádků pak vrátit (viz `CLAUDE.md`).
