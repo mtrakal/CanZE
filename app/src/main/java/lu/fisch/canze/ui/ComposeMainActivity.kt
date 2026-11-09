@@ -36,6 +36,7 @@ import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.DataLogger
 import lu.fisch.canze.classes.SafeDriving
 import lu.fisch.canze.data.connection.ConnectionManager
+import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.domain.home.HomeTab
 import lu.fisch.canze.domain.logging.AppLog
@@ -104,7 +105,13 @@ class ComposeMainActivity :
     private val iconActions = BluetoothIconActions { settingsLoader.load() }
     private val enableBluetooth = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
     private val bluetoothSetup = BluetoothSetup({ isHomeVisible }, { enableBluetooth.launch(enableBluetoothIntent()) })
-    private val permissions = PermissionController(this) { bluetoothSetup.configureBluetoothManager() }
+    private val permissions = PermissionController(this, usesWifi = ::usesWifiDongle) { bluetoothSetup.configureBluetoothManager() }
+
+    /** The configured device is the WiFi dongle (needs the local network permission on Android 17+). */
+    private fun usesWifiDongle(): Boolean {
+        val factory = container.deviceFactory
+        return container.device != null && factory.kindOf(container.settingsRepository.load()) == DeviceFactory.Kind.ELM327_WIFI
+    }
     private val lossReceiver = BluetoothLossReceiver { isFinishing }
     private val navigator = ScreenNavigator(onOpened = ::entryOpened, onClosed = ::entryClosed)
 
@@ -329,6 +336,7 @@ class ComposeMainActivity :
         if (screen == Screen.Settings) {
             // the settings changed: load them, connect again
             settingsLoader.load()
+            permissions.check() // the device may have become the WiFi dongle: local network permission
             if (resumed) homeResume()
         } else if (screen.needsConnection) {
             // leaving the screens: the main menu polls only the application fields again
