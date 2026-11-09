@@ -20,7 +20,7 @@ import lu.fisch.canze.widgets.Timeplot
  * Values over time: up to three fields (red, blue, green or their colour ranges), the value scale
  * on the left, an optional second one on the right, a time axis, the title and the latest values.
  */
-internal fun DrawScope.drawTimeplot(plot: Timeplot, env: WidgetDrawEnv, nowMillis: Long = System.currentTimeMillis()) {
+internal fun DrawScope.drawTimeplot(plot: Timeplot, env: WidgetDrawEnv, nowMillis: Long = env.nowMillis()) {
     fillRect(plot.background, plot.x, plot.y, plot.width, plot.height)
     strokeRect(plot.foreground, plot.x, plot.y, plot.width, plot.height)
 

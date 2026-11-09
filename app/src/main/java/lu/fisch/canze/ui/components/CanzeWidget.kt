@@ -111,6 +111,9 @@ fun CanzeWidget(
     )
 }
 
+/** The time of the time plots; the system clock, a screenshot test provides a fixed one. */
+internal val LocalWidgetClock = staticCompositionLocalOf<() -> Long> { System::currentTimeMillis }
+
 /**
  * Draws [drawable] as `WidgetView` does, again whenever [frame] changes: clipped to its bounds,
  * on white, sized to the canvas, told about landscape / portrait.
@@ -119,7 +122,8 @@ fun CanzeWidget(
 internal fun DrawableCanvas(drawable: Drawable, frame: () -> Int, modifier: Modifier = Modifier) {
     val palette = CanzeTheme.colors.chart
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val env = remember(palette, landscape) { WidgetDrawEnv(palette = palette, screenLandscape = landscape) }
+    val clock = LocalWidgetClock.current
+    val env = remember(palette, landscape, clock) { WidgetDrawEnv(palette = palette, screenLandscape = landscape, nowMillis = clock) }
     Canvas(
         modifier
             // a SurfaceView clips the widget to its bounds (long tacho titles)

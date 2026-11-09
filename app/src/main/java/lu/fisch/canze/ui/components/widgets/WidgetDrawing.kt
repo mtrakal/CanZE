@@ -23,9 +23,15 @@ import lu.fisch.canze.widgets.Timeplot
 
 /**
  * What a widget needs besides its state to be drawn: the text paint, the fixed colours and whether
- * the screen is in landscape (the time plots use bigger texts then).
+ * the screen is in landscape (the time plots use bigger texts then) and the clock of the time plots.
  */
-internal class WidgetDrawEnv(val text: WidgetTextPaint = WidgetTextPaint(), val palette: ChartColors = WidgetPalette, val screenLandscape: Boolean = false)
+internal class WidgetDrawEnv(
+    val text: WidgetTextPaint = WidgetTextPaint(),
+    val palette: ChartColors = WidgetPalette,
+    val screenLandscape: Boolean = false,
+    /** The time of the time plots (grid and time axis); screenshots fix it. */
+    val nowMillis: () -> Long = System::currentTimeMillis,
+)
 
 /**
  * Draws [drawable] at its position and size (set by the caller) as the former `lu.fisch.awt` drawing

@@ -70,8 +70,9 @@ Compose:
     # treatAsLambda: MyLambdaType
   CompositionLocalAllowlist:
     active: true
-    # the design tokens of CanzeTheme; LocalWidgetOpener: a tapped LegacyWidget opens Screen.Widget
-    allowedCompositionLocals: LocalCanzeColors,LocalCanzeTextStyles,LocalCanzeSpacing,LocalCanzeDimens,LocalWidgetOpener
+    # the design tokens of CanzeTheme; LocalWidgetOpener: a tapped LegacyWidget opens Screen.Widget;
+    # LocalWidgetClock: the time of the time plots, fixed in screenshot tests
+    allowedCompositionLocals: LocalCanzeColors,LocalCanzeTextStyles,LocalCanzeSpacing,LocalCanzeDimens,LocalWidgetOpener,LocalWidgetClock
   CompositionLocalNaming:
     active: true
   ContentEmitterReturningValues:

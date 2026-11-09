@@ -1,9 +1,13 @@
 package lu.fisch.canze.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.test.junit4.ComposeContentTestRule
 import androidx.compose.ui.test.onRoot
 import com.github.takahirom.roborazzi.captureRoboImage
+import java.time.LocalDateTime
+import java.time.ZoneId
+import lu.fisch.canze.ui.components.LocalWidgetClock
 import lu.fisch.canze.ui.theme.CanzeTheme
 
 /**
@@ -23,7 +27,15 @@ const val PHONE = "w411dp-h816dp-420dpi"
 /** Directory of the Compose screenshots, relative to the `app` module. */
 const val SCREENSHOTS = "../docs/screenshots/compose"
 
+/** The time of the screenshots (local time zone, so the time axis texts do not depend on it). */
+private val SCREENSHOT_TIME = LocalDateTime.of(2026, 1, 1, 12, 0, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+
 fun ComposeContentTestRule.screenshot(name: String, darkTheme: Boolean = false, content: @Composable () -> Unit) {
-    setContent { CanzeTheme(darkTheme = darkTheme) { content() } }
+    setContent {
+        // the time plots draw the time: a fixed one keeps their grid and time axis the same on every run
+        CompositionLocalProvider(LocalWidgetClock provides { SCREENSHOT_TIME }) {
+            CanzeTheme(darkTheme = darkTheme) { content() }
+        }
+    }
     onRoot().captureRoboImage("$SCREENSHOTS/$name.png")
 }
