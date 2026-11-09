@@ -28,14 +28,11 @@
     <ID>ComplexCondition:FirmwareActivity.kt:FirmwareActivity$ecu.fromId &gt; 0 &amp;&amp; ecu.fromId != 0x800 &amp;&amp; ecu.fromId != 0x801 &amp;&amp; ( BuildConfig.BRANCH != "master" || ( !ecu.aliases.contains("AIRBAG") &amp;&amp; !ecu.aliases.contains("ESC") ) )</ID>
     <ID>ComplexCondition:MainActivity.kt:MainActivity$( ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED &amp;&amp; Build.VERSION.SDK_INT &gt; 30 ) || ( ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) != PackageManager.PERMISSION_GRANTED &amp;&amp; Build.VERSION.SDK_INT &lt;= 30 )</ID>
     <ID>ComplexCondition:MainActivity.kt:MainActivity$( ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH_CONNECT) == PackageManager.PERMISSION_GRANTED &amp;&amp; Build.VERSION.SDK_INT &gt; 30 ) || ( ContextCompat.checkSelfPermission(this, Manifest.permission.BLUETOOTH) == PackageManager.PERMISSION_GRANTED &amp;&amp; Build.VERSION.SDK_INT &lt;= 30 )</ID>
-    <ID>ComplexCondition:Timeplot.kt:Timeplot$options.getOption(sid) == null || ( options.getOption(sid) != null &amp;&amp; (options.getOption(sid)!!.isEmpty() || options.getOption(sid)!!.contains("dot")) )</ID>
     <ID>ComplexCondition:TiresActivity.kt:TiresActivity$idsWrite[0] == -1 || idsWrite[1] == -1 || idsWrite[2] == -1 || idsWrite[3] == -1</ID>
     <ID>ComplexCondition:TiresActivity.kt:TiresActivity$idsWrite[0] == 0 &amp;&amp; idsWrite[1] == 0 &amp;&amp; idsWrite[2] == 0 &amp;&amp; idsWrite[3] == 0</ID>
     <ID>ComplexCondition:TiresActivity.kt:TiresActivity$state == previousState || ecu == null || ecuFromId == 0 || MainActivity.device == null</ID>
     <ID>CyclomaticComplexMethod:AaDemoManager.kt:AaDemoManager$private fun randomValueForSid: Double</ID>
     <ID>CyclomaticComplexMethod:AllDataActivity.kt:AllDataActivity$private fun dogetAllData</ID>
-    <ID>CyclomaticComplexMethod:Bar.kt:Bar$override fun draw</ID>
-    <ID>CyclomaticComplexMethod:BatteryBar.kt:BatteryBar$override fun draw</ID>
     <ID>CyclomaticComplexMethod:BleTransport.kt:BleTransport$private fun connectLocked: Boolean</ID>
     <ID>CyclomaticComplexMethod:BleUart.kt:BleUart$@JvmStatic fun pickChannel: Channel?</ID>
     <ID>CyclomaticComplexMethod:BluetoothManager.kt:BluetoothManager$private fun privateConnect</ID>
@@ -56,14 +53,10 @@
     <ID>CyclomaticComplexMethod:Fields.kt:Fields$private fun addVirtualFieldTotalNegativeTorque</ID>
     <ID>CyclomaticComplexMethod:Fields.kt:Fields$private fun addVirtualFieldUsage</ID>
     <ID>CyclomaticComplexMethod:FirmwareActivity.kt:FirmwareActivity$private fun processOneEcu</ID>
-    <ID>CyclomaticComplexMethod:Kompass.kt:Kompass$override fun draw</ID>
     <ID>CyclomaticComplexMethod:MainActivity.kt:MainActivity$override fun onOptionsItemSelected: Boolean</ID>
-    <ID>CyclomaticComplexMethod:Plotter.kt:Plotter$override fun draw</ID>
     <ID>CyclomaticComplexMethod:SettingsActivity.kt:SettingsActivity.Companion$fun convertOldSettings</ID>
     <ID>CyclomaticComplexMethod:SettingsActivity.kt:SettingsActivity.SettingsFragment$fun fillDeviceList</ID>
     <ID>CyclomaticComplexMethod:SettingsActivity.kt:SettingsActivity.SettingsFragment$fun fillStartupActivityList</ID>
-    <ID>CyclomaticComplexMethod:Tacho.kt:Tacho$override fun draw</ID>
-    <ID>CyclomaticComplexMethod:Timeplot.kt:Timeplot$override fun draw</ID>
     <ID>CyclomaticComplexMethod:TiresActivity.kt:TiresActivity$private fun buttonWrite</ID>
     <ID>CyclomaticComplexMethod:TiresActivity.kt:TiresActivity$private fun readTpms</ID>
     <ID>CyclomaticComplexMethod:TwingoTestActivity.kt:TwingoTestActivity$private fun processOneEcu</ID>
@@ -79,11 +72,7 @@
     <ID>DoubleMutabilityForCollection:Plotter.kt:Plotter$protected var values: ArrayList&lt;Double?&gt; = ArrayList&lt;Double?&gt;()</ID>
     <ID>DoubleMutabilityForCollection:ResearchActivity.kt:ResearchActivity$var fields: ArrayList&lt;Field&gt; = ArrayList()</ID>
     <ID>DoubleMutabilityForCollection:Timeplot.kt:Timeplot$protected var values: HashMap&lt;String?, ArrayList&lt;TimePoint?&gt;?&gt; = HashMap&lt;String?, ArrayList&lt;TimePoint?&gt;?&gt;()</ID>
-    <ID>DoubleMutabilityForCollection:Timeplot.kt:Timeplot$var list = this.values.get(sids.get(0))</ID>
-    <ID>DoubleMutabilityForCollection:Timeplot.kt:Timeplot$var list: ArrayList&lt;TimePoint?&gt;? // = this.values.get(sids.get(0));</ID>
-    <ID>DoubleMutabilityForCollection:Timeplot.kt:Timeplot$var tmpValues = this.values.get(sid)?.let { ArrayList&lt;TimePoint?&gt;(it) }</ID>
     <ID>EmptyCatchBlock:ELM327.kt:ELM327${ }</ID>
-    <ID>EmptyCatchBlock:Plotter.kt:Plotter${ }</ID>
     <ID>EmptyCatchBlock:SettingsActivity.kt:SettingsActivity.SettingsFragment${ }</ID>
     <ID>EmptyCatchBlock:Utils.kt:Utils.Companion${ }</ID>
     <ID>EmptyFunctionBlock:AllDataActivity.kt:AllDataActivity${ }</ID>
@@ -105,13 +94,10 @@
     <ID>FunctionParameterNaming:Device.kt:Device$_field: Field</ID>
     <ID>FunctionParameterNaming:FirmwareActivity.kt:FirmwareActivity$id_button: Int</ID>
     <ID>FunctionParameterNaming:FirmwareActivity.kt:FirmwareActivity$id_spinner: Int</ID>
-    <ID>FunctionParameterNaming:Graphics.kt:Graphics$_string: String</ID>
     <ID>FunctionParameterNaming:TwingoTestActivity.kt:TwingoTestActivity$id_button: Int</ID>
     <ID>FunctionParameterNaming:TwingoTestActivity.kt:TwingoTestActivity$id_spinner: Int</ID>
     <ID>FunctionParameterNaming:TwizyTestActivity.kt:TwizyTestActivity$id_button: Int</ID>
     <ID>FunctionParameterNaming:TwizyTestActivity.kt:TwizyTestActivity$id_spinner: Int</ID>
-    <ID>ImplicitDefaultLocale:Bar.kt:Bar$String.format("%." + f.decimals.toString() + "f", f.getValue())</ID>
-    <ID>ImplicitDefaultLocale:BatteryBar.kt:BatteryBar$String.format("%." + f.decimals.toString() + "f", f.getValue())</ID>
     <ID>ImplicitDefaultLocale:ELM327.kt:ELM327$String.format("1%03X", outgoingLength / 2)</ID>
     <ID>ImplicitDefaultLocale:ELM327.kt:ELM327$String.format("2%01X", next)</ID>
     <ID>ImplicitDefaultLocale:Frame.kt:Frame$String.format("%02x", (fromId and 0x1f000000) shr 24)</ID>
@@ -123,26 +109,16 @@
     <ID>ImplicitDefaultLocale:HeatmapCellvoltageActivity.kt:HeatmapCellvoltageActivity.&lt;no name provided&gt;$String.format("%.3f", highest)</ID>
     <ID>ImplicitDefaultLocale:HeatmapCellvoltageActivity.kt:HeatmapCellvoltageActivity.&lt;no name provided&gt;$String.format("%.3f", lowest)</ID>
     <ID>ImplicitDefaultLocale:HeatmapCellvoltageActivity.kt:HeatmapCellvoltageActivity.&lt;no name provided&gt;$String.format("%d", Math.round(1000 * (highest - lowest)))</ID>
-    <ID>ImplicitDefaultLocale:Kompass.kt:Kompass$String.format("%." + f.decimals.toString() + "f", f.getValue())</ID>
-    <ID>ImplicitDefaultLocale:Label.kt:Label$String.format("%." + f.decimals.toString() + "f", f.getValue())</ID>
     <ID>ImplicitDefaultLocale:Message.kt:Message$String.format("%02X", ("0" + binString.substring(i, i + 8)).toInt(2))</ID>
     <ID>ImplicitDefaultLocale:Message.kt:Message$String.format("%8s", Integer.toBinaryString(data.substring(i, i + 2).toInt(16) and 0xFF))</ID>
-    <ID>ImplicitDefaultLocale:Plotter.kt:Plotter$String.format("%.2f", max)</ID>
-    <ID>ImplicitDefaultLocale:Plotter.kt:Plotter$String.format("%.2f", min)</ID>
     <ID>ImplicitDefaultLocale:SettingsActivity.kt:SettingsActivity.SettingsFragment$String.format( "USB: 0x%04x/0x%04x (Port %d)", device.vendorId, device.productId, port.portNumber, )</ID>
-    <ID>ImplicitDefaultLocale:Tacho.kt:Tacho$String.format("%." + f.decimals.toString() + "f", f.getValue())</ID>
-    <ID>ImplicitDefaultLocale:Timeplot.kt:Timeplot$String.format("%." + field.decimals + "f", field.getValue())</ID>
     <ID>ImplicitDefaultLocale:TiresActivity.kt:TiresActivity$String.format("%06X", `val`)</ID>
     <ID>ImplicitDefaultLocale:TiresActivity.kt:TiresActivity$String.format("7b5e%02x%06x", i + 1, idsWrite[i])</ID>
     <ID>ImplicitDefaultLocale:Utils.kt:Utils.Companion$String.format("%8s", Integer.toBinaryString(b and 0xFF))</ID>
     <ID>LargeClass:ELM327.kt:ELM327 : Device</ID>
     <ID>LargeClass:Fields.kt:Fields</ID>
     <ID>LargeClass:MainActivity.kt:MainActivity : AppCompatActivityFieldListener</ID>
-    <ID>LargeClass:Timeplot.kt:Timeplot : Drawable</ID>
     <ID>LongMethod:AllDataActivity.kt:AllDataActivity$private fun dogetAllData</ID>
-    <ID>LongMethod:Bar.kt:Bar$override fun draw</ID>
-    <ID>LongMethod:BarGraph.kt:BarGraph$override fun draw</ID>
-    <ID>LongMethod:BatteryBar.kt:BatteryBar$override fun draw</ID>
     <ID>LongMethod:BluetoothManager.kt:BluetoothManager$private fun privateConnect</ID>
     <ID>LongMethod:CanZeCarScreen.kt:CanZeCarScreen$private fun buildRowForSid: Row</ID>
     <ID>LongMethod:ChargingTechActivity.kt:ChargingTechActivity$override fun initListeners</ID>
@@ -153,17 +129,13 @@
     <ID>LongMethod:ELM327.kt:ELM327$@Synchronized override fun requestIsoTpFrame: Message</ID>
     <ID>LongMethod:ElmTestActivity.kt:ElmTestActivity$private fun doTest</ID>
     <ID>LongMethod:Fields.kt:Fields$private fun addVirtualFieldHeaterSetpoint</ID>
-    <ID>LongMethod:Kompass.kt:Kompass$override fun draw</ID>
     <ID>LongMethod:MainActivity.kt:MainActivity$override fun onOptionsItemSelected: Boolean</ID>
     <ID>LongMethod:MainActivity.kt:MainActivity$public override fun onResume</ID>
-    <ID>LongMethod:Plotter.kt:Plotter$override fun draw</ID>
     <ID>LongMethod:ResearchActivity.kt:ResearchActivity$override fun onCreate</ID>
     <ID>LongMethod:SettingsActivity.kt:SettingsActivity.Companion$fun convertOldSettings</ID>
     <ID>LongMethod:SettingsActivity.kt:SettingsActivity.SettingsFragment$fun fillDeviceList</ID>
     <ID>LongMethod:SettingsActivity.kt:SettingsActivity.SettingsFragment$private fun applyDeviceSettings</ID>
     <ID>LongMethod:SpeedcontrolActivity.kt:SpeedcontrolActivity.&lt;no name provided&gt;$override fun run</ID>
-    <ID>LongMethod:Tacho.kt:Tacho$override fun draw</ID>
-    <ID>LongMethod:Timeplot.kt:Timeplot$override fun draw</ID>
     <ID>LongMethod:TiresActivity.kt:TiresActivity.&lt;no name provided&gt;$override fun run</ID>
     <ID>LongMethod:UsbTransport.kt:UsbTransport$@Synchronized override fun connect: Boolean</ID>
     <ID>LongParameterList:Ecu.kt:Ecu</ID>
@@ -201,18 +173,6 @@
     <ID>MagicNumber:AuxBattTechActivity.kt:AuxBattTechActivity$2000</ID>
     <ID>MagicNumber:AuxBattTechActivity.kt:AuxBattTechActivity$6000</ID>
     <ID>MagicNumber:AuxBattTechActivity.kt:AuxBattTechActivity.&lt;no name provided&gt;$7</ID>
-    <ID>MagicNumber:Bar.kt:Bar$10</ID>
-    <ID>MagicNumber:Bar.kt:Bar$16</ID>
-    <ID>MagicNumber:Bar.kt:Bar$16f</ID>
-    <ID>MagicNumber:Bar.kt:Bar$4</ID>
-    <ID>MagicNumber:Bar.kt:Bar$40</ID>
-    <ID>MagicNumber:Bar.kt:Bar$5</ID>
-    <ID>MagicNumber:Bar.kt:Bar$7</ID>
-    <ID>MagicNumber:Bar.kt:Bar$90f</ID>
-    <ID>MagicNumber:BarGraph.kt:BarGraph$10</ID>
-    <ID>MagicNumber:BarGraph.kt:BarGraph$16</ID>
-    <ID>MagicNumber:BarGraph.kt:BarGraph$20f</ID>
-    <ID>MagicNumber:BarGraph.kt:BarGraph$5</ID>
     <ID>MagicNumber:Battery.kt:Battery$0.00375</ID>
     <ID>MagicNumber:Battery.kt:Battery$0.00824</ID>
     <ID>MagicNumber:Battery.kt:Battery$0.02600</ID>
@@ -240,18 +200,6 @@
     <ID>MagicNumber:Battery.kt:Battery$43.0</ID>
     <ID>MagicNumber:Battery.kt:Battery$7200</ID>
     <ID>MagicNumber:BatteryActivity.kt:BatteryActivity$60000</ID>
-    <ID>MagicNumber:BatteryBar.kt:BatteryBar$10</ID>
-    <ID>MagicNumber:BatteryBar.kt:BatteryBar$15</ID>
-    <ID>MagicNumber:BatteryBar.kt:BatteryBar$16</ID>
-    <ID>MagicNumber:BatteryBar.kt:BatteryBar$16f</ID>
-    <ID>MagicNumber:BatteryBar.kt:BatteryBar$20</ID>
-    <ID>MagicNumber:BatteryBar.kt:BatteryBar$22</ID>
-    <ID>MagicNumber:BatteryBar.kt:BatteryBar$25</ID>
-    <ID>MagicNumber:BatteryBar.kt:BatteryBar$4</ID>
-    <ID>MagicNumber:BatteryBar.kt:BatteryBar$40</ID>
-    <ID>MagicNumber:BatteryBar.kt:BatteryBar$5</ID>
-    <ID>MagicNumber:BatteryBar.kt:BatteryBar$7</ID>
-    <ID>MagicNumber:BatteryBar.kt:BatteryBar$90f</ID>
     <ID>MagicNumber:BleTransport.kt:BleTransport$0xff</ID>
     <ID>MagicNumber:BleTransport.kt:BleTransport$300</ID>
     <ID>MagicNumber:BluetoothManager.kt:BluetoothManager$23</ID>
@@ -294,13 +242,6 @@
     <ID>MagicNumber:ClimaTechActivity.kt:ClimaTechActivity$1000</ID>
     <ID>MagicNumber:ClimaTechActivity.kt:ClimaTechActivity$10000</ID>
     <ID>MagicNumber:ClimaTechActivity.kt:ClimaTechActivity$2000</ID>
-    <ID>MagicNumber:Color.kt:Color$0xff</ID>
-    <ID>MagicNumber:Color.kt:Color.Companion$0x1000000</ID>
-    <ID>MagicNumber:Color.kt:Color.Companion$0xFFL</ID>
-    <ID>MagicNumber:Color.kt:Color.Companion$0xff</ID>
-    <ID>MagicNumber:Color.kt:Color.Companion$16</ID>
-    <ID>MagicNumber:Color.kt:Color.Companion$24</ID>
-    <ID>MagicNumber:Color.kt:Color.Companion$8</ID>
     <ID>MagicNumber:ConsumptionActivity.kt:ConsumptionActivity$480</ID>
     <ID>MagicNumber:ConsumptionActivity.kt:ConsumptionActivity$7200</ID>
     <ID>MagicNumber:ConsumptionActivity.kt:ConsumptionActivity.&lt;no name provided&gt;$10</ID>
@@ -317,7 +258,6 @@
     <ID>MagicNumber:Device.kt:Device$0.01</ID>
     <ID>MagicNumber:Device.kt:Device$0.1</ID>
     <ID>MagicNumber:Device.kt:Device$200</ID>
-    <ID>MagicNumber:Drawable.kt:Drawable$180.0</ID>
     <ID>MagicNumber:DrivingActivity.kt:DrivingActivity$100.0</ID>
     <ID>MagicNumber:DrivingActivity.kt:DrivingActivity$6000</ID>
     <ID>MagicNumber:DrivingActivity.kt:DrivingActivity$7200</ID>
@@ -423,20 +363,6 @@
     <ID>MagicNumber:HeatmapCellvoltageActivity.kt:HeatmapCellvoltageActivity.&lt;no name provided&gt;$1000</ID>
     <ID>MagicNumber:Http.kt:Http$10000</ID>
     <ID>MagicNumber:Http.kt:Http$16</ID>
-    <ID>MagicNumber:Kompass.kt:Kompass$12</ID>
-    <ID>MagicNumber:Kompass.kt:Kompass$12f</ID>
-    <ID>MagicNumber:Kompass.kt:Kompass$180</ID>
-    <ID>MagicNumber:Kompass.kt:Kompass$20f</ID>
-    <ID>MagicNumber:Kompass.kt:Kompass$24</ID>
-    <ID>MagicNumber:Kompass.kt:Kompass$360</ID>
-    <ID>MagicNumber:Kompass.kt:Kompass$40</ID>
-    <ID>MagicNumber:Kompass.kt:Kompass$5</ID>
-    <ID>MagicNumber:Kompass.kt:Kompass$6</ID>
-    <ID>MagicNumber:Kompass.kt:Kompass$7</ID>
-    <ID>MagicNumber:Kompass.kt:Kompass$90</ID>
-    <ID>MagicNumber:Label.kt:Label$0.9</ID>
-    <ID>MagicNumber:Label.kt:Label$10</ID>
-    <ID>MagicNumber:Label.kt:Label$20f</ID>
     <ID>MagicNumber:LeakCurrentsActivity.kt:LeakCurrentsActivity$1500</ID>
     <ID>MagicNumber:LoggingActivity.kt:LoggingActivity$120</ID>
     <ID>MagicNumber:LoggingActivity.kt:LoggingActivity$30</ID>
@@ -459,10 +385,6 @@
     <ID>MagicNumber:MainFragment.kt:MainFragment.&lt;no name provided&gt;$10000</ID>
     <ID>MagicNumber:Message.kt:Message$4</ID>
     <ID>MagicNumber:Message.kt:Message$8</ID>
-    <ID>MagicNumber:Plotter.kt:Plotter$10</ID>
-    <ID>MagicNumber:Plotter.kt:Plotter$16</ID>
-    <ID>MagicNumber:Plotter.kt:Plotter$20f</ID>
-    <ID>MagicNumber:Plotter.kt:Plotter$5</ID>
     <ID>MagicNumber:PredictionActivity.kt:PredictionActivity$0x04</ID>
     <ID>MagicNumber:PredictionActivity.kt:PredictionActivity$0x08</ID>
     <ID>MagicNumber:PredictionActivity.kt:PredictionActivity$0x10</ID>
@@ -504,28 +426,7 @@
     <ID>MagicNumber:SummaryActivity.kt:SummaryActivity$16f</ID>
     <ID>MagicNumber:SummaryActivity.kt:SummaryActivity$20f</ID>
     <ID>MagicNumber:SummaryActivity.kt:SummaryActivity$4</ID>
-    <ID>MagicNumber:Tacho.kt:Tacho$12</ID>
-    <ID>MagicNumber:Tacho.kt:Tacho$12f</ID>
-    <ID>MagicNumber:Tacho.kt:Tacho$14f</ID>
-    <ID>MagicNumber:Tacho.kt:Tacho$180</ID>
-    <ID>MagicNumber:Tacho.kt:Tacho$22f</ID>
-    <ID>MagicNumber:Tacho.kt:Tacho$24</ID>
-    <ID>MagicNumber:Tacho.kt:Tacho$360</ID>
-    <ID>MagicNumber:Tacho.kt:Tacho$5</ID>
-    <ID>MagicNumber:Tacho.kt:Tacho$6</ID>
-    <ID>MagicNumber:Tacho.kt:Tacho$7</ID>
-    <ID>MagicNumber:Tacho.kt:Tacho$90</ID>
-    <ID>MagicNumber:Timeplot.kt:Timeplot$10</ID>
     <ID>MagicNumber:Timeplot.kt:Timeplot$1000</ID>
-    <ID>MagicNumber:Timeplot.kt:Timeplot$10f</ID>
-    <ID>MagicNumber:Timeplot.kt:Timeplot$14f</ID>
-    <ID>MagicNumber:Timeplot.kt:Timeplot$16</ID>
-    <ID>MagicNumber:Timeplot.kt:Timeplot$18f</ID>
-    <ID>MagicNumber:Timeplot.kt:Timeplot$22f</ID>
-    <ID>MagicNumber:Timeplot.kt:Timeplot$3</ID>
-    <ID>MagicNumber:Timeplot.kt:Timeplot$4</ID>
-    <ID>MagicNumber:Timeplot.kt:Timeplot$5</ID>
-    <ID>MagicNumber:Timeplot.kt:Timeplot$8f</ID>
     <ID>MagicNumber:TiresActivity.kt:TiresActivity$0x00002020</ID>
     <ID>MagicNumber:TiresActivity.kt:TiresActivity$0x200000</ID>
     <ID>MagicNumber:TiresActivity.kt:TiresActivity$0x7fffff</ID>
@@ -588,8 +489,6 @@
     <ID>MemberNameEqualsClassName:DataLogger.kt:DataLogger.Companion$/* **************************** * Singleton stuff * ****************************/ private var dataLogger: DataLogger? = null</ID>
     <ID>MemberNameEqualsClassName:Intervals.kt:Intervals$private var intervals = HashMap&lt;String?, Int?&gt;()</ID>
     <ID>MemberNameEqualsClassName:LoggingLogger.kt:LoggingLogger.Companion$/* **************************** * Singleton stuff * ****************************/ private var loggingLogger: LoggingLogger? = null</ID>
-    <ID>NestedBlockDepth:Bar.kt:Bar$override fun draw</ID>
-    <ID>NestedBlockDepth:BatteryBar.kt:BatteryBar$override fun draw</ID>
     <ID>NestedBlockDepth:BluetoothManager.kt:BluetoothManager$private fun privateConnect</ID>
     <ID>NestedBlockDepth:CanSee.kt:CanSee$private fun sendAndWaitForAnswer: String</ID>
     <ID>NestedBlockDepth:Device.kt:Device$private fun queryNextFilter</ID>
@@ -598,9 +497,7 @@
     <ID>NestedBlockDepth:ELM327.kt:ELM327$private fun sendAndWaitForAnswer: String</ID>
     <ID>NestedBlockDepth:ELM327.kt:ELM327$private fun sendAndWaitForPrompt: String</ID>
     <ID>NestedBlockDepth:Fields.kt:Fields$fun fillOneLine</ID>
-    <ID>NestedBlockDepth:Kompass.kt:Kompass$override fun draw</ID>
     <ID>NestedBlockDepth:SettingsActivity.kt:SettingsActivity.SettingsFragment$private fun saveDisplaySettings</ID>
-    <ID>NestedBlockDepth:Timeplot.kt:Timeplot$override fun draw</ID>
     <ID>NestedBlockDepth:TiresActivity.kt:TiresActivity$private fun buttonWrite</ID>
     <ID>NoNameShadowing:Device.kt:Device$interval</ID>
     <ID>NoNameShadowing:Dtcs.kt:Dtcs$line</ID>
@@ -609,7 +506,6 @@
     <ID>NoNameShadowing:Field.kt:Field$value</ID>
     <ID>NoNameShadowing:Fields.kt:Fields$line</ID>
     <ID>NoNameShadowing:Frames.kt:Frames$line</ID>
-    <ID>NoNameShadowing:Graphics.kt:Graphics$_string</ID>
     <ID>NoNameShadowing:HeatmapBatcompActivity.kt:HeatmapBatcompActivity$delta</ID>
     <ID>NoNameShadowing:HeatmapCellvoltageActivity.kt:HeatmapCellvoltageActivity$delta</ID>
     <ID>NoNameShadowing:Message.kt:Message$binString</ID>
@@ -735,7 +631,6 @@
     <ID>ReturnCount:CanSee.kt:CanSee$private fun responseToMessage: Message</ID>
     <ID>ReturnCount:CanSeeActivity.kt:CanSeeActivity$override fun onOptionsItemSelected: Boolean</ID>
     <ID>ReturnCount:CanZeCarScreen.kt:CanZeCarScreen$private fun buildRowForSid: Row</ID>
-    <ID>ReturnCount:Color.kt:Color.Companion$@JvmStatic @Throws(NumberFormatException::class) fun decode: lu.fisch.awt.Color</ID>
     <ID>ReturnCount:DataLogger.kt:DataLogger$fun createNewLog: Boolean</ID>
     <ID>ReturnCount:DebugLogger.kt:DebugLogger$private fun createNewLog: Boolean</ID>
     <ID>ReturnCount:Device.kt:Device$open fun addActivityField</ID>
@@ -774,7 +669,6 @@
     <ID>ReturnCount:SettingsActivity.kt:SettingsActivity.SettingsFragment$@Suppress("deprecation") @SuppressLint("MissingPermission") // checked right below private fun startBleScan</ID>
     <ID>ReturnCount:SettingsActivity.kt:SettingsActivity.SettingsFragment.&lt;no name provided&gt;$override fun onPreferenceChange: Boolean</ID>
     <ID>ReturnCount:SettingsCustomActivity.kt:SettingsCustomActivity$override fun onOptionsItemSelected: Boolean</ID>
-    <ID>ReturnCount:Timeplot.kt:Timeplot$private fun getColor: Color</ID>
     <ID>ReturnCount:TiresActivity.kt:TiresActivity$private fun buttonWrite</ID>
     <ID>ReturnCount:TiresActivity.kt:TiresActivity$private fun compareTpms: Boolean</ID>
     <ID>ReturnCount:TiresActivity.kt:TiresActivity$private fun ensureFolderThere: Boolean</ID>
@@ -815,8 +709,6 @@
     <ID>SwallowedException:MainFragment.kt:MainFragment$e: Exception</ID>
     <ID>SwallowedException:MainFragment.kt:MainFragment.&lt;no name provided&gt;$e: Exception</ID>
     <ID>SwallowedException:Message.kt:Message$e: Exception</ID>
-    <ID>SwallowedException:Plotter.kt:Plotter$e: IndexOutOfBoundsException</ID>
-    <ID>SwallowedException:Plotter.kt:Plotter$e: NullPointerException</ID>
     <ID>SwallowedException:ResearchActivity.kt:ResearchActivity$e: Exception</ID>
     <ID>SwallowedException:SettingsActivity.kt:SettingsActivity.Companion$e: Exception</ID>
     <ID>SwallowedException:SettingsActivity.kt:SettingsActivity.SettingsFragment$e: Exception</ID>
@@ -826,8 +718,6 @@
     <ID>SwallowedException:SettingsActivity.kt:SettingsActivity.SettingsFragment$e: NotFoundException</ID>
     <ID>SwallowedException:SettingsActivity.kt:SettingsActivity.SettingsFragment$e: SecurityException</ID>
     <ID>SwallowedException:SettingsActivity.kt:SettingsActivity.SettingsFragment.&lt;no name provided&gt;$e: SecurityException</ID>
-    <ID>SwallowedException:Timeplot.kt:Timeplot$e: Exception</ID>
-    <ID>SwallowedException:Timeplot.kt:Timeplot$e: IndexOutOfBoundsException</ID>
     <ID>SwallowedException:TiresActivity.kt:TiresActivity$e: ArrayIndexOutOfBoundsException</ID>
     <ID>SwallowedException:TiresActivity.kt:TiresActivity$e: Exception</ID>
     <ID>SwallowedException:TiresActivity.kt:TiresActivity$e: IOException</ID>
@@ -843,7 +733,6 @@
     <ID>TooGenericExceptionCaught:CanZeCarScreen.kt:CanZeCarScreen$e: Exception</ID>
     <ID>TooGenericExceptionCaught:CanzeDataSource.kt:CanzeDataSource$e: Exception</ID>
     <ID>TooGenericExceptionCaught:CanzeOpenHelper.kt:CanzeOpenHelper$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:Color.kt:Color.Companion$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Device.kt:Device$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Device.kt:Device.&lt;no name provided&gt;$e: Exception</ID>
     <ID>TooGenericExceptionCaught:DtcActivity.kt:DtcActivity$e: Exception</ID>
@@ -858,12 +747,9 @@
     <ID>TooGenericExceptionCaught:MainFragment.kt:MainFragment.&lt;no name provided&gt;$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Message.kt:Message$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Plotter.kt:Plotter$e: IndexOutOfBoundsException</ID>
-    <ID>TooGenericExceptionCaught:Plotter.kt:Plotter$e: NullPointerException</ID>
     <ID>TooGenericExceptionCaught:ResearchActivity.kt:ResearchActivity$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SettingsActivity.kt:SettingsActivity.Companion$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SettingsActivity.kt:SettingsActivity.SettingsFragment$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:Timeplot.kt:Timeplot$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:Timeplot.kt:Timeplot$e: IndexOutOfBoundsException</ID>
     <ID>TooGenericExceptionCaught:TiresActivity.kt:TiresActivity$e: ArrayIndexOutOfBoundsException</ID>
     <ID>TooGenericExceptionCaught:TiresActivity.kt:TiresActivity$e: Exception</ID>
     <ID>TooGenericExceptionCaught:TwingoTestActivity.kt:TwingoTestActivity$e: Exception</ID>
@@ -872,7 +758,6 @@
     <ID>TooGenericExceptionCaught:UsbTransport.kt:UsbTransport$e: RuntimeException</ID>
     <ID>TooGenericExceptionCaught:Utils.kt:Utils.Companion$e: Exception</ID>
     <ID>TooGenericExceptionCaught:WidgetSpec.kt:WidgetFactory$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:WidgetView.kt:WidgetView$e: Exception</ID>
     <ID>TooGenericExceptionThrown:MainActivity.kt:MainActivity$throw RuntimeException("Test crash")</ID>
     <ID>TooManyFunctions:ActivityRegistry.kt:ActivityRegistry</ID>
     <ID>TooManyFunctions:AllDataActivity.kt:AllDataActivity : CanzeActivity</ID>
@@ -889,7 +774,6 @@
     <ID>TooManyFunctions:Field.kt:Field</ID>
     <ID>TooManyFunctions:Fields.kt:Fields</ID>
     <ID>TooManyFunctions:FirmwareActivity.kt:FirmwareActivity : CanzeActivityFieldListenerDebugListener</ID>
-    <ID>TooManyFunctions:Graphics.kt:Graphics</ID>
     <ID>TooManyFunctions:MainActivity.kt:MainActivity : AppCompatActivityFieldListener</ID>
     <ID>TooManyFunctions:SettingsActivity.kt:SettingsActivity$SettingsFragment : PreferenceFragmentCompat</ID>
     <ID>TooManyFunctions:TiresActivity.kt:TiresActivity : CanzeActivityFieldListenerDebugListener</ID>
@@ -899,8 +783,6 @@
     <ID>UnreachableCode:BluetoothManager.kt:BluetoothManager$return device.createRfcommSocketToServiceRecord(MY_UUID)</ID>
     <ID>UnsafeCallOnNullableType:ActivityRegistry.kt:ActivityRegistry$selected.get(i)!!</ID>
     <ID>UnsafeCallOnNullableType:ActivityRegistry.kt:ActivityRegistry.Companion$registry!!</ID>
-    <ID>UnsafeCallOnNullableType:Bar.kt:Bar$options.getOption(sid)!!</ID>
-    <ID>UnsafeCallOnNullableType:BarGraph.kt:BarGraph$values.get(i)!!</ID>
     <ID>UnsafeCallOnNullableType:BleUart.kt:BleUart$layout!!</ID>
     <ID>UnsafeCallOnNullableType:BleUart.kt:BleUart$shortUuid("1800")!!</ID>
     <ID>UnsafeCallOnNullableType:BleUart.kt:BleUart$shortUuid("1801")!!</ID>
@@ -911,9 +793,6 @@
     <ID>UnsafeCallOnNullableType:CanSeeActivity.kt:CanSeeActivity$supportActionBar!!</ID>
     <ID>UnsafeCallOnNullableType:CanzeDataSource.kt:CanzeDataSource$database!!</ID>
     <ID>UnsafeCallOnNullableType:ColorRanges.kt:ColorRanges$colorRange!!</ID>
-    <ID>UnsafeCallOnNullableType:ColorRanges.kt:ColorRanges$colorRange.color!!</ID>
-    <ID>UnsafeCallOnNullableType:ColorRanges.kt:ColorRanges$colors.get(i)!!</ID>
-    <ID>UnsafeCallOnNullableType:ColorRanges.kt:ColorRanges$cr.color!!</ID>
     <ID>UnsafeCallOnNullableType:ColorRanges.kt:ColorRanges$values.get(i)!!</ID>
     <ID>UnsafeCallOnNullableType:DataLogger.kt:DataLogger$logFile!!</ID>
     <ID>UnsafeCallOnNullableType:DataLogger.kt:DataLogger.Companion$dataLogger!!</ID>
@@ -954,8 +833,6 @@
     <ID>UnsafeCallOnNullableType:MainActivity.kt:MainActivity.Companion$instance!!</ID>
     <ID>UnsafeCallOnNullableType:MainActivity.kt:MainActivity.Companion.&lt;no name provided&gt;$instance!!</ID>
     <ID>UnsafeCallOnNullableType:Message.kt:Message$data!!</ID>
-    <ID>UnsafeCallOnNullableType:Plotter.kt:Plotter$values.get(0)!!</ID>
-    <ID>UnsafeCallOnNullableType:Plotter.kt:Plotter$values.get(i)!!</ID>
     <ID>UnsafeCallOnNullableType:SettingsActivity.kt:SettingsActivity$settingsFragment!!</ID>
     <ID>UnsafeCallOnNullableType:SettingsActivity.kt:SettingsActivity.SettingsFragment$(MainActivity::class.java.getField("MENU_" + menu).get(null) as Int?)!!</ID>
     <ID>UnsafeCallOnNullableType:SettingsActivity.kt:SettingsActivity.SettingsFragment$activitiesList!!</ID>
@@ -963,15 +840,6 @@
     <ID>UnsafeCallOnNullableType:SettingsActivity.kt:SettingsActivity.SettingsFragment$addresses.get(which)!!</ID>
     <ID>UnsafeCallOnNullableType:SettingsActivity.kt:SettingsActivity.SettingsFragment$labels.get(which)!!</ID>
     <ID>UnsafeCallOnNullableType:SettingsActivity.kt:SettingsActivity.SettingsFragment.&lt;no name provided&gt;.&lt;no name provided&gt;$(preference as SwitchPreference?)!!</ID>
-    <ID>UnsafeCallOnNullableType:Timeplot.kt:Timeplot$colorRanges.getColor(sid, tmpValues.get(tmpValues.size - 1)!!.value, getColor(s))!!</ID>
-    <ID>UnsafeCallOnNullableType:Timeplot.kt:Timeplot$colorRanges.getColor(sid, tp.value, getColor(s))!!</ID>
-    <ID>UnsafeCallOnNullableType:Timeplot.kt:Timeplot$lineOptions!!</ID>
-    <ID>UnsafeCallOnNullableType:Timeplot.kt:Timeplot$list!!</ID>
-    <ID>UnsafeCallOnNullableType:Timeplot.kt:Timeplot$list!!.get(0)!!</ID>
-    <ID>UnsafeCallOnNullableType:Timeplot.kt:Timeplot$list!!.get(list.size - 1)!!</ID>
-    <ID>UnsafeCallOnNullableType:Timeplot.kt:Timeplot$options.getOption(sid)!!</ID>
-    <ID>UnsafeCallOnNullableType:Timeplot.kt:Timeplot$parts[s]!!</ID>
-    <ID>UnsafeCallOnNullableType:Timeplot.kt:Timeplot$tmpValues.get(tmpValues.size - 1)!!</ID>
     <ID>UnsafeCallOnNullableType:UsbTransport.kt:UsbTransport$parts[1]!!</ID>
     <ID>UnsafeCallOnNullableType:UsbTransport.kt:UsbTransport$parts[2]!!</ID>
     <ID>UnsafeCallOnNullableType:VirtualField.kt:VirtualField$Frames.instance.getById(0x800)!!</ID>
@@ -982,7 +850,6 @@
     <ID>UnsafeCallOnNullableType:WidgetSpec.kt:WidgetFactory$spec.minorTicks!!</ID>
     <ID>UnusedParameter:Http.kt:Http$timeout: Int</ID>
     <ID>UnusedParameter:Http.kt:Http$waitMillis: Int</ID>
-    <ID>UnusedParameter:Timeplot.kt:Timeplot$er: String?</ID>
     <ID>UnusedPrivateFunction:CanZeCarScreen.kt:CanZeCarScreen$private fun row: Row</ID>
     <ID>UnusedPrivateFunction:DtcActivity.kt:DtcActivity$private fun createDump</ID>
     <ID>UnusedPrivateFunction:Ecus.kt:Ecus$private fun getByRenaultId: Ecu?</ID>
@@ -996,25 +863,17 @@
     <ID>UnusedPrivateProperty:DataLogger.kt:DataLogger$private val z: Long = 2</ID>
     <ID>UnusedPrivateProperty:DataLogger.kt:DataLogger.Companion$private const val SID_MaxCharge = "7bb.6101.336"</ID>
     <ID>UnusedPrivateProperty:DebugLogger.kt:DebugLogger$private val isCreated: Boolean get() = (logFile != null)</ID>
-    <ID>UnusedPrivateProperty:DrawThread.kt:DrawThread$/** Handle to the application context, used to e.g. fetch Drawables. */ private val mContext: Context?</ID>
     <ID>UnusedPrivateProperty:DrawThread.kt:DrawThread$/** Message handler used by thread to interact with TextView */ private val mHandler: Handler?</ID>
     <ID>UnusedPrivateProperty:FieldLogger.kt:FieldLogger$private val isCreated: Boolean get() = (logFile != null)</ID>
     <ID>UnusedPrivateProperty:Fields.kt:Fields.Companion$private const val FIELD_REQUEST_ID = 8 // to be stated in HEX, no leading 0x</ID>
     <ID>UnusedPrivateProperty:MainActivity.kt:MainActivity$private val btConnectGranted = false</ID>
     <ID>UnusedPrivateProperty:MainActivity.kt:MainActivity$private val btLocationGranted = false</ID>
     <ID>UnusedPrivateProperty:MainActivity.kt:MainActivity.Companion$private const val MY_PERMISSIONS_REQUEST = 123</ID>
-    <ID>UnusedVariable:Bar.kt:Bar$val tw = g.stringWidth(title)</ID>
-    <ID>UnusedVariable:BarGraph.kt:BarGraph$val fillHeight = ((value - min) / (max - min).toDouble() * (height - 1)).toInt()</ID>
-    <ID>UnusedVariable:BatteryBar.kt:BatteryBar$val th = g.stringHeight(text)</ID>
-    <ID>UnusedVariable:BatteryBar.kt:BatteryBar$val tw = g.stringWidth(title)</ID>
     <ID>UnusedVariable:DashActivity.kt:DashActivity.&lt;no name provided&gt;$var consumption: Double</ID>
     <ID>UnusedVariable:Field.kt:Field$val clone = this.fieldClone()</ID>
     <ID>UnusedVariable:FieldLogger.kt:FieldLogger$val fileWriter = FileWriter(logFile, true)</ID>
     <ID>UnusedVariable:HeatmapBatcompActivity.kt:HeatmapBatcompActivity$@ColorInt val color = baseColor</ID>
-    <ID>UnusedVariable:Plotter.kt:Plotter$val fillHeight = ((value - min) / (max - min).toDouble() * (height - 1)).toInt()</ID>
-    <ID>UnusedVariable:Plotter.kt:Plotter$val graphHeight = height - g.stringHeight(sdf.format(Calendar.getInstance().getTime())) - 5</ID>
     <ID>UnusedVariable:SettingsActivity.kt:SettingsActivity.SettingsFragment$val selectedIndex = -1</ID>
-    <ID>UnusedVariable:Timeplot.kt:Timeplot$val w = barWidth.toDouble() / tmpValues.size</ID>
     <ID>UnusedVariable:TiresActivity.kt:TiresActivity$retries</ID>
     <ID>UnusedVariable:VirtualField.kt:VirtualField$field</ID>
     <ID>UnusedVariable:WidgetView.kt:WidgetView$val pointerId = event.getPointerId(pointerIndex)</ID>
@@ -1023,21 +882,16 @@
     <ID>UseIsNullOrEmpty:Field.kt:Field$sid == null || sid == ""</ID>
     <ID>UseIsNullOrEmpty:MainFragment.kt:MainFragment$msg == null || "" == msg</ID>
     <ID>UseIsNullOrEmpty:WidgetSpec.kt:WidgetFactory$fieldSid == null || fieldSid == ""</ID>
-    <ID>UseOrEmpty:Bar.kt:Bar$field?.let { f -&gt; String.format("%." + f.decimals.toString() + "f", f.getValue()) } ?: ""</ID>
-    <ID>UseOrEmpty:BatteryBar.kt:BatteryBar$field?.let { f -&gt; String.format("%." + f.decimals.toString() + "f", f.getValue()) } ?: ""</ID>
     <ID>UseOrEmpty:CanZeCarScreen.kt:CanZeCarScreen$activeSids?.toList() ?: emptyList()</ID>
     <ID>UseOrEmpty:ClimaTechActivity.kt:ClimaTechActivity$field.listValue ?: ""</ID>
     <ID>UseOrEmpty:Fields.kt:Fields$field.responseId ?: ""</ID>
     <ID>UseOrEmpty:Fields.kt:Fields$virtualField.responseId ?: ""</ID>
-    <ID>UseOrEmpty:Kompass.kt:Kompass$field?.let { f -&gt; String.format("%." + f.decimals.toString() + "f", f.getValue()) } ?: ""</ID>
-    <ID>UseOrEmpty:Label.kt:Label$field?.let { f -&gt; String.format("%." + f.decimals.toString() + "f", f.getValue()) } ?: ""</ID>
     <ID>UseOrEmpty:MainActivity.kt:MainActivity$currentVersion ?: ""</ID>
     <ID>UseOrEmpty:MainActivity.kt:MainActivity.Companion$res?.getString(resId) ?: ""</ID>
     <ID>UseOrEmpty:SettingsActivity.kt:SettingsActivity.SettingsFragment$settings.getString(SETTING_DEVICE_ADDRESS, "") ?: ""</ID>
     <ID>UseOrEmpty:SettingsActivity.kt:SettingsActivity.SettingsFragment$settings.getString(SETTING_DEVICE_ADDRESS, null) ?: ""</ID>
     <ID>UseOrEmpty:SettingsActivity.kt:SettingsActivity.SettingsFragment$settings.getString(SETTING_DEVICE_NAME, "") ?: ""</ID>
     <ID>UseOrEmpty:SettingsActivity.kt:SettingsActivity.SettingsFragment$settings.getString(SETTING_DEVICE_TYPE, "") ?: ""</ID>
-    <ID>UseOrEmpty:Tacho.kt:Tacho$field?.let { f -&gt; String.format("%." + f.decimals.toString() + "f", f.getValue()) } ?: ""</ID>
     <ID>UseOrEmpty:VirtualField.kt:VirtualField$unit ?: ""</ID>
     <ID>UseOrEmpty:WidgetSpec.kt:WidgetFactory$spec.text ?: ""</ID>
     <ID>VarCouldBeVal:DashActivity.kt:DashActivity.&lt;no name provided&gt;$var consumption: Double</ID>
@@ -1082,7 +936,6 @@
     <ID>VariableNaming:Fields.kt:Fields$val DriverBrakeWheel_Torque_Request = privateField!!.getValue()</ID>
     <ID>VariableNaming:Fields.kt:Fields$val SID_VirtualUsage = "800.6100.24"</ID>
     <ID>VariableNaming:FirmwareActivity.kt:FirmwareActivity$val file_path: String = MainActivity.getInstance().externalFolder</ID>
-    <ID>VariableNaming:Graphics.kt:Graphics$var _string = _string</ID>
     <ID>VariableNaming:MainActivity.kt:MainActivity$val BT_STATE = BluetoothManager.instance.hardwareState</ID>
     <ID>VariableNaming:PredictionActivity.kt:PredictionActivity$private var car_bat_temp = 10.0</ID>
     <ID>VariableNaming:PredictionActivity.kt:PredictionActivity$private var car_charger_ac_power = 22.0</ID>

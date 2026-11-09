@@ -15,10 +15,10 @@ import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.auxbatt.ObserveAuxBattUseCase.Companion.VEHICLE_STATE
 import lu.fisch.canze.domain.auxbatt.ObserveAuxBattUseCase.Companion.VOLTAGE
+import lu.fisch.canze.ui.components.CanzeWidget
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
 import lu.fisch.canze.ui.components.LabelValueRow
-import lu.fisch.canze.ui.components.LegacyWidget
 import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.CanzeTheme
@@ -82,7 +82,7 @@ fun AuxBattScreen(state: AuxBattState, debugText: String, modifier: Modifier = M
 private fun VoltagePlot(pollFields: Boolean, modifier: Modifier = Modifier) {
     val states = listOf("#ff0000", "#00ff00", "#0000ff", "#ffff00", "#00ffff", "#ff00ff", "#000000", "#808080")
         .mapIndexed { value, color -> "{'sid':'$VEHICLE_STATE','color':'$color','from':$value,'to':$value}" }
-    LegacyWidget(
+    CanzeWidget(
         WidgetSpec(
             widget = "Timeplot", fieldSID = if (pollFields) "$VOLTAGE,$VEHICLE_STATE" else null, text = stringResource(R.string.graph_VoltageState),
             axisMinY = "9", axisMaxY = "15", majorTicks = "1", minorTicks = "1",

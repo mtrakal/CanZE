@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <baseline version="1.0">
-    <file name="src/main/java/lu/fisch/awt/Graphics.kt">
-        <error line="228" column="13" source="standard:backing-property-naming" />
-        <error line="228" column="13" source="standard:backing-property-naming" />
-    </file>
     <file name="src/main/java/lu/fisch/canze/activities/AllDataActivity.kt">
         <error line="79" column="161" source="standard:max-line-length" />
         <error line="320" column="13" source="standard:property-naming" />
@@ -282,8 +278,5 @@
     <file name="src/main/java/lu/fisch/canze/devices/Device.kt">
         <error line="363" column="161" source="standard:max-line-length" />
         <error line="672" column="161" source="standard:max-line-length" />
-    </file>
-    <file name="src/main/java/lu/fisch/canze/widgets/Timeplot.kt">
-        <error line="811" column="16" source="standard:mixed-condition-operators" />
     </file>
 </baseline>

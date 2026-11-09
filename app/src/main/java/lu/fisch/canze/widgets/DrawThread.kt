@@ -21,13 +21,18 @@
 package lu.fisch.canze.widgets
 
 import android.content.Context
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Canvas
-import android.graphics.Color
-import android.graphics.Paint
-import android.graphics.PaintFlagsDrawFilter
 import android.os.Handler
 import android.view.SurfaceHolder
-import lu.fisch.awt.Graphics
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import lu.fisch.canze.ui.components.widgets.WidgetDrawEnv
+import lu.fisch.canze.ui.components.widgets.drawWidget
 
 class DrawThread // get handles to some important objects
 (
@@ -50,16 +55,15 @@ class DrawThread // get handles to some important objects
 
     private fun draw(c: Canvas) {
         if (this.isRunning) {
-            // enable anti-aliasing
-            c.drawFilter = PaintFlagsDrawFilter(1, Paint.ANTI_ALIAS_FLAG)
-
-            // clean background
-            val paint = Paint()
-            paint.color = Color.WHITE
-            c.drawRect(0f, 0f, c.width.toFloat(), c.height.toFloat(), paint)
-
-            // do your paintings here ...
-            drawable?.draw(Graphics(c))
+            // the Compose drawing of the widget onto the surface (the same as on the Compose screens)
+            val resources = mContext?.resources ?: Resources.getSystem()
+            val env = WidgetDrawEnv(screenLandscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE)
+            val size = Size(c.width.toFloat(), c.height.toFloat())
+            CanvasDrawScope().draw(Density(resources.displayMetrics.density), LayoutDirection.Ltr, androidx.compose.ui.graphics.Canvas(c), size) {
+                // clean background
+                drawRect(Color.White)
+                drawable?.let { drawWidget(it, env) }
+            }
         }
     }
 

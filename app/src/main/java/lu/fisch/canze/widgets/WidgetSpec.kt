@@ -2,8 +2,8 @@ package lu.fisch.canze.widgets
 
 import android.content.Context
 import android.util.AttributeSet
+import androidx.compose.ui.graphics.Color
 import java.util.Locale
-import lu.fisch.awt.Color
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.ColorRanges
@@ -93,7 +93,7 @@ object WidgetFactory {
     /** The registered field SIDs of a built widget, to unregister them later. */
     class Built(val drawable: Drawable, val fieldSid: String?)
 
-    fun create(spec: WidgetSpec, surface: DrawSurfaceInterface, decodeColor: (String) -> Color = Color::decode): Built? {
+    fun create(spec: WidgetSpec, surface: DrawSurfaceInterface, decodeColor: (String) -> Color = WidgetColor::decode): Built? {
         val d: Drawable
         try {
             d = Class.forName("lu.fisch.canze.widgets." + spec.widget).getConstructor().newInstance() as Drawable

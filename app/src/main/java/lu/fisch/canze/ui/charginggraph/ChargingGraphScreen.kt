@@ -18,9 +18,9 @@ import lu.fisch.canze.domain.charging.ObserveChargingGraphUseCase.Companion.DC_C
 import lu.fisch.canze.domain.charging.ObserveChargingGraphUseCase.Companion.INTERVAL
 import lu.fisch.canze.domain.charging.ObserveChargingGraphUseCase.Companion.MAX_CHARGING_POWER
 import lu.fisch.canze.domain.charging.ObserveChargingGraphUseCase.Companion.PILOT_CURRENT
+import lu.fisch.canze.ui.components.CanzeWidget
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
-import lu.fisch.canze.ui.components.LegacyWidget
 import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.CanzeTheme
@@ -92,7 +92,7 @@ fun ChargingGraphScreen(debugText: String, modifier: Modifier = Modifier, pollFi
 @Composable
 private fun PilotPowerPlot(pollFields: Boolean, modifier: Modifier = Modifier) {
     val sids = listOf(PILOT_CURRENT, CHARGING_POWER)
-    LegacyWidget(
+    CanzeWidget(
         WidgetSpec(
             widget = "Timeplot", fieldSID = fields(sids, pollFields), text = stringResource(R.string.graph_PilotPower),
             axisMinY = "0", axisMaxY = "64", axisMinYAlt = "0", axisMaxYAlt = "40", majorTicks = "16", minorTicks = "4",
@@ -108,7 +108,7 @@ private fun PilotPowerPlot(pollFields: Boolean, modifier: Modifier = Modifier) {
 @Composable
 private fun ChargingPowerPlot(pollFields: Boolean, modifier: Modifier = Modifier) {
     val sids = listOf(MAX_CHARGING_POWER, DC_CHARGING_POWER)
-    LegacyWidget(
+    CanzeWidget(
         WidgetSpec(
             widget = "Timeplot", fieldSID = fields(sids, pollFields), text = stringResource(R.string.graph_MaxRealChPwr),
             axisMinY = "0", axisMaxY = "40,16:50,64:40,128:40", axisMinYAlt = "0", axisMaxYAlt = "40,16:50,64:40,128:40",
@@ -125,7 +125,7 @@ private fun ChargingPowerPlot(pollFields: Boolean, modifier: Modifier = Modifier
 @Composable
 private fun EnergyPlot(pollFields: Boolean, modifier: Modifier = Modifier) {
     val sids = listOf(AVAILABLE_ENERGY, BATTERY_TEMPERATURE)
-    LegacyWidget(
+    CanzeWidget(
         WidgetSpec(
             widget = "Timeplot", fieldSID = fields(sids, pollFields), text = stringResource(R.string.graph_EnergyTemperature),
             axisMinY = "0", axisMaxY = "25,16:56,64:45,128:45", axisMinYAlt = "0", axisMaxYAlt = "40",

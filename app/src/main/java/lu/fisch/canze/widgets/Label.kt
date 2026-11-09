@@ -20,7 +20,6 @@
 */
 package lu.fisch.canze.widgets
 
-import lu.fisch.awt.Graphics
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
 /**
@@ -53,63 +52,6 @@ class Label : Drawable {
 
     override fun reset() {
         textSize = -1
-    }
-
-    override fun draw(g: Graphics) {
-        // black border
-        // g.setColor(Color.BLACK);
-        // g.drawRect(x, y, width, height);
-
-        // background
-
-        g.setColor(background)
-        g.fillRect(x, y, width, height)
-
-        // black border
-        g.setColor(foreground)
-        g.drawRect(x, y, width, height)
-
-        // draw the value
-        if (isShowValue) {
-            if (field != null) {
-                // get text
-                val text = (field?.let { f -> String.format("%." + f.decimals.toString() + "f", f.getValue()) } ?: "").trim { it <= ' ' }
-
-                var th: Int
-                var tw: Int
-                // if(textSize==-1) {
-                // init
-                textSize = 10
-                // find out what the biggest text size could be
-                do {
-                    g.setTextSize(textSize.toFloat())
-                    tw = g.stringWidth(text)
-                    th = g.stringHeight(text)
-                    textSize++
-                } while (th < height * 0.9 && tw < width * 0.9)
-
-                textSize--
-                // }
-                g.setTextSize(textSize.toFloat())
-                tw = g.stringWidth(text)
-                th = g.stringHeight(text)
-
-                val tx = x + width / 2 - tw / 2
-                val ty = y + height / 2 + th / 2
-                // g.setColor(Color.GREEN_DARK);
-                g.setColor(foreground)
-                g.drawString(text, tx, ty)
-            }
-        }
-
-        // draw the title
-        if (title != null && title != "") {
-            g.setColor(titleColor)
-            g.setTextSize(20f)
-            val tx = x + 8
-            val ty = y + g.stringHeight(title) + 8
-            g.drawString(title, tx, ty)
-        }
     }
 
     /* --------------------------------

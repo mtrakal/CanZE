@@ -13,9 +13,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.leakcurrents.ObserveLeakCurrentsUseCase
+import lu.fisch.canze.ui.components.CanzeWidget
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
-import lu.fisch.canze.ui.components.LegacyWidget
 import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.CanzeTheme
@@ -85,7 +85,7 @@ fun LeakCurrentsScreen(debugText: String, modifier: Modifier = Modifier, pollFie
 
 @Composable
 private fun LeakCurrentPlot(plot: LeakPlot, pollFields: Boolean, modifier: Modifier = Modifier) {
-    LegacyWidget(
+    CanzeWidget(
         WidgetSpec(
             widget = "Timeplot", fieldSID = if (pollFields) plot.sid else null, text = stringResource(plot.title),
             axisMinY = "0", axisMaxY = plot.max, majorTicks = plot.major, minorTicks = plot.minor,

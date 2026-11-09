@@ -22,10 +22,10 @@ import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase.Companion.INTERVAL_SLOW
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase.Companion.INTERVAL_SOC
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.ui.components.CanzeWidget
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
 import lu.fisch.canze.ui.components.HtmlInfoBar
-import lu.fisch.canze.ui.components.LegacyWidget
 import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.CanzeTheme
@@ -125,7 +125,7 @@ private fun HealthAndChargeRow(pollFields: Boolean, modifier: Modifier = Modifie
     val soc = listOf(ObserveBatteryUseCase.REAL_SOC, ObserveBatteryUseCase.USER_SOC)
     val soh = listOf(ObserveBatteryUseCase.STATE_OF_HEALTH)
     Row(modifier) {
-        LegacyWidget(
+        CanzeWidget(
             WidgetSpec(
                 widget = "Label", fieldSID = fields(soh, pollFields), text = stringResource(R.string.graph_SOH),
                 axisMinY = "0", axisMaxY = "0", majorTicks = "0", minorTicks = "0",
@@ -136,7 +136,7 @@ private fun HealthAndChargeRow(pollFields: Boolean, modifier: Modifier = Modifie
                 .weight(1f)
                 .fillMaxHeight(),
         )
-        LegacyWidget(
+        CanzeWidget(
             WidgetSpec(
                 widget = "Timeplot", fieldSID = fields(soc, pollFields), text = stringResource(R.string.graph_RealIndicatedSoc),
                 axisMinY = "0", axisMaxY = "120", majorTicks = "10", minorTicks = "5",
@@ -158,7 +158,7 @@ private fun CellsAndTemperaturesRow(cells: List<String>, pollFields: Boolean, mo
     val spacing = CanzeTheme.spacing
     val temperatures = ObserveBatteryUseCase.MODULE_TEMPERATURES
     Row(modifier) {
-        LegacyWidget(
+        CanzeWidget(
             WidgetSpec(
                 widget = "Plotter", fieldSID = fields(cells, pollFields), text = stringResource(R.string.graph_CellVoltages),
                 axisMinY = "3", axisMaxY = "5", majorTicks = "1", minorTicks = "0",
@@ -170,7 +170,7 @@ private fun CellsAndTemperaturesRow(cells: List<String>, pollFields: Boolean, mo
                 .weight(1f)
                 .fillMaxHeight(),
         )
-        LegacyWidget(
+        CanzeWidget(
             WidgetSpec(
                 widget = "Plotter", fieldSID = fields(temperatures, pollFields), text = stringResource(R.string.graph_ModuleTemperatures),
                 axisMinY = "0", axisMaxY = "50", majorTicks = "10", minorTicks = "5", showValue = false,
