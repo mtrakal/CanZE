@@ -1,6 +1,7 @@
 package lu.fisch.canze.ui.main
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
@@ -28,6 +29,7 @@ object AppPermissions {
      * Android 12+: BLUETOOTH_CONNECT and BLUETOOTH_SCAN, both at once (a second request while the
      * first dialog is showing is dropped by Android), empty if both are granted or on older versions.
      */
+    @SuppressLint("InlinedApi") // only used when [sdk] >= 31
     fun bluetoothToRequest(sdk: Int, isGranted: (String) -> Boolean): List<String> {
         if (sdk < FIRST_BLUETOOTH_RUNTIME_SDK) return emptyList()
         val both = listOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN)
@@ -42,6 +44,7 @@ object AppPermissions {
     }
 
     /** Whether Bluetooth may be used: BLUETOOTH_CONNECT on Android 12+, BLUETOOTH before. */
+    @SuppressLint("InlinedApi") // only used when [sdk] >= 31
     fun hasBluetoothAccess(sdk: Int, isGranted: (String) -> Boolean): Boolean =
         if (sdk >= FIRST_BLUETOOTH_RUNTIME_SDK) {
             isGranted(Manifest.permission.BLUETOOTH_CONNECT)

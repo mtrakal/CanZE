@@ -19,8 +19,8 @@
         <error line="398" column="13" source="standard:kdoc" />
     </file>
     <file name="src/main/java/lu/fisch/canze/bluetooth/BluetoothManager.kt">
-        <error line="69" column="9" source="standard:kdoc" />
-        <error line="94" column="5" source="standard:kdoc" />
+        <error line="67" column="9" source="standard:kdoc" />
+        <error line="92" column="5" source="standard:kdoc" />
     </file>
     <file name="src/main/java/lu/fisch/canze/classes/DataLogger.kt">
         <error line="28" column="17" source="standard:property-naming" />

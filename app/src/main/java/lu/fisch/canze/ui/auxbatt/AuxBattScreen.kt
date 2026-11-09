@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -32,7 +32,7 @@ fun AuxBattTechRoute(
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: AuxBattViewModel = LocalContext.current.resources.let { resources ->
+    viewModel: AuxBattViewModel = LocalResources.current.let { resources ->
         viewModel {
             val container = CanZeApplication.container
             AuxBattViewModel(container.observeAuxBatt, AuxBattStatusLists.load(resources, container.currentCar()))

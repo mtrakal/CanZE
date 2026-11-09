@@ -8,7 +8,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.res.Resources.Theme
 import android.hardware.usb.UsbManager
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Environment
@@ -22,6 +21,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.net.toUri
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
@@ -157,7 +157,7 @@ class ComposeMainActivity :
                             menuItems = homeMenuItems(),
                             onBluetoothClick = { iconActions.onBluetoothIconClick() },
                             onOpen = ::openHomeButton,
-                            onLink = { url -> startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) },
+                            onLink = { url -> startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) },
                         )
                     },
                 )
