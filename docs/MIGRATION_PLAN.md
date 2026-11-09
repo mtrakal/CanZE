@@ -446,6 +446,25 @@ hlavně výměnu tématu, žádná obrazovka nesmí mít natvrdo barvy, písma a
       tlačítek, `RegistryStartupScreens`, `ActivityFieldMapper`), `SystemUiCompat` (používá
       `ComposeMainActivity`). Nepoužité řetězce v `strings*.xml` a `values/colors|dimens|styles`
       nechány (lint UnusedResources je jen varuje).
+    - [ ] **5.1b** (po 5.1a) Globální stav z `MainActivity` do holderu v `AppContainer` (`car`, `milesMode`, `altFieldsMode`, `safeDrivingMode`, `bluetoothBackgroundMode`, `fieldLogMode`, `toastLevel`, `deviceType`); toast a `getStringSingle/List` přes `Application`, ne přes instanci aktivity. `MainActivity` companion jen deleguje.
+          Soubory: `AppContainer.kt`, `activities/MainActivity.kt` (companion), `actors/Field|Fields|Frames|Ecus|Dtcs`, `classes/*`; testy `AppContainerTest`, `FieldDecodingTest`. Chování beze změny. Odhad ~8 souborů.
+    - [ ] **5.1c** `MainActivity.getInstance()` mimo aktivity (127×) nahradit rozhraními sestavenými v `AppContainer`: debug konzole (`setDebugListener`, `dropDebugMessage`, `appendDebugMessage`), `registerApplicationFields`, `loadSettings` (`reloadSettings`), `externalFolder`, `isExternalStorageWritable`.
+          Soubory: `AppContainer.kt`, `devices/Device.kt`, `devices/ELM327.kt`, `classes/DataLogger|FieldLogger|DebugLogger`, `data/*`, `domain/firmware/FirmwareUseCase`, `androidauto/ActivityFieldMapper`, `ui/settings/*`. Akceptace: mimo `activities/` nezbývá `getInstance()`. Odhad ~20 souborů.
+    - [ ] **5.1d** Statiky a konstanty `MainActivity.*` (`CAR_*`, `FIELD_*`, `TOAST_*`, `isZOE/isPh2/isSpring/isTwingo/isTwizy`, `assetPrefix`, `reduction`, `pokeSecureGateway`, `storageIsAvailable`) přesunout do `domain/car` a `domain/settings`; dávka 1: `actors/`, `devices/`, `classes/`, `data/`, `domain/`, `widgets/`.
+          Mechanicky, ktlint a testy po dávce; companion zůstává jako delegace. Akceptace: v těchto balíčcích 0 výskytů `MainActivity.`. Odhad ~30 souborů.
+    - [ ] **5.1e** Statiky `MainActivity.*`, dávka 2: `ui/`, `androidauto/`, zbylé `activities/`; `ComposeMainActivity` čte stav z `AppContainer`.
+          Akceptace: `MainActivity.` zbývá jen v `activities/MainActivity.kt` a v manifestu. Odhad ~30 souborů.
+    - [ ] **5.1f** `ActivityRegistry` + `classes.Activity` (+ `RegistryStartupScreens`, `RegistryCustomButtonsStore`,
+          `ActivityFieldMapper`) nahradit seznamem nad `Screen`; uložená int id (`buttonC0…13`, startovní obrazovka, AA) zůstanou.
+          Fragmenty, `Screens.byActivity`, `ScreenIntents` a `HomeButton.screen` už vyřešila 5.1a.
+          Akceptace: `ActivityRegistryScreensTest` (id 0–23) převést na nový seznam a projde; `CustomButtonsViewModelTest`,
+          `SettingsViewModelTest` a screenshot `HomeScreen` beze změny. Odhad ~10 souborů.
+    - [ ] **5.1g** Životní cyklus z `MainActivity` do `ComposeMainActivity`: BT receiver, `configureBluetoothManager`, oprávnění, `onStart/onResume/onPause/onDestroy`, `handleDarkMode`, `versionChangeCheck`, `onNewIntent` pro USB.
+          Akceptace: chování beze změny (BT a oprávnění ověřit na zařízení). Odhad ~8 souborů.
+    - [ ] **5.1h** Action bar (menu, BT ikona s animací) a `HomeContent` jako Compose top bar; `ComposeMainActivity` = LAUNCHER s `Screen.Home`, USB filtr, `singleTask`.
+          Akceptace: v manifestu jen `ComposeMainActivity` s LAUNCHER a USB filtrem; screenshot Home beze změny. Odhad ~8 souborů.
+    - [ ] **5.1i** Smazat `MainActivity`, `layout/animated_menu_item`, `menu_main`, `SystemUiCompat` (pokud nepoužitý) a její manifest položku (ostatní aktivity a `WidgetView` smazala 5.1a). Pak odškrtnout 5.1.
+          Akceptace: compile, testy, ktlint, detekt zelené; v Kotlinu zbývá jen `ComposeMainActivity`. Odhad ~20 souborů.
 - [x] **5.2** Zbývající Java → Kotlin (hotovo s fází 1; `MainActivity` zmizí s 5.1).
 - [ ] **5.3** Lint, R8 (skill `r8-analyzer`), edge-to-edge kontrola (skill `edge-to-edge`).
 
