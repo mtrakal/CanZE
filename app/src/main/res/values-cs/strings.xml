@@ -36,7 +36,7 @@
     <!-- Mainactivity -->
 
     <string name="toast_BluetoothLost">Spojení Bluetooth ztraceno!</string>
-    <string name="prompt_Disclaimer">Formální Prohlášení</string>
+    <string name="prompt_Disclaimer">Upozornění</string>
     <string name="prompt_Accept">Ano, rozumím!</string>
     <string name="prompt_Decline">Ne, nerozuměl jsem nic…</string>
     <string name="prompt_DisclaimerText"><![CDATA[<html>CanZE ("software") je poskytnuta v současné podobě. Software používáte na vlastní
@@ -651,8 +651,8 @@
 
     <!-- Field test -->
 
-    <string name="title_activity_fieldtest">Testování pole</string>
-    <string name="button_FieldTest">Testování pole</string>
+    <string name="title_activity_fieldtest">Test polí</string>
+    <string name="button_FieldTest">Test polí</string>
 
     <!-- Firmware -->
 
@@ -794,7 +794,7 @@
     <string name="button_TiresSaveToA">ULOŽIT DO A</string>
     <string name="button_TiresLoadFromA">NAČÍST Z A</string>
     <string name="button_TiresSaveToB">ULOŽIT DO B</string>
-    <string name="button_TiresLoadFromB">ULOŽIT Z B</string>
+    <string name="button_TiresLoadFromB">NAČÍST Z B</string>
     <string name="button_TiresSwapFrontRear">PROHODIT PŘEDNÍ ZADNÍ</string>
     <string-array name="list_TireStatus">
         <item>OK</item>

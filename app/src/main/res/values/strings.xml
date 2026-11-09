@@ -807,7 +807,7 @@
     <string name="button_TiresSaveToA">SAVE TO A</string>
     <string name="button_TiresLoadFromA">LOAD FROM A</string>
     <string name="button_TiresSaveToB">SAVE TO B</string>
-    <string name="button_TiresLoadFromB">SAVE FROM B</string>
+    <string name="button_TiresLoadFromB">LOAD FROM B</string>
     <string name="button_TiresSwapFrontRear">SWAP FRONT REAR</string>
     <string-array name="list_TireStatus">
         <item>OK</item>
