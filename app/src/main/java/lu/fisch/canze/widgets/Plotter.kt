@@ -22,10 +22,10 @@ package lu.fisch.canze.widgets
 
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.database.CanzeDataSource
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
 /**
@@ -76,9 +76,9 @@ open class Plotter : Drawable {
     override fun onFieldUpdateEvent(field: Field) {
         // only take data fofr valid cars
         // AppLog.d("Plotter: "+field.getSID()+" --> "+field.getValue());
-        // AppLog.d("Car = "+MainActivity.car+" / "+field.getCar()+" / "+field.isCar(MainActivity.car));
+        // AppLog.d("Car = "+CarInfo.car+" / "+field.getCar()+" / "+field.isCar(CarInfo.car));
 
-        if (field.isCar(MainActivity.car)) {
+        if (field.isCar(CarInfo.car)) {
             val sid = field.sID
 
             // AppLog.d("!! Plotter: "+sid+" --> "+field.getValue());

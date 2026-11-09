@@ -11,6 +11,7 @@ import java.util.Locale
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.domain.settings.AppConstants
 
 /**
  * Created by Chris Mattheis on 03/11/15.
@@ -28,12 +29,12 @@ class DebugLogger private constructor() {
         get() = (logFile != null)
 
     private fun createNewLog(): Boolean {
-        if (!MainActivity.storageIsAvailable) {
-            Log.d(MainActivity.TAG, "AllDataActivity.createDump: SDcard not available")
+        if (!AppConstants.STORAGE_IS_AVAILABLE) {
+            Log.d(AppConstants.TAG, "AllDataActivity.createDump: SDcard not available")
             return false
         }
         if (!CanZeApplication.container.isExternalStorageWritable()) {
-            Log.d(MainActivity.TAG, "DiagDump: SDcard not writeable")
+            Log.d(AppConstants.TAG, "DiagDump: SDcard not writeable")
             return false
         }
         val file_path = CanZeApplication.container.externalFolder()
@@ -41,7 +42,7 @@ class DebugLogger private constructor() {
         val dir = File(file_path)
         if (!dir.exists()) {
             if (!dir.mkdirs()) {
-                Log.d(MainActivity.TAG, "DiagDump: can't create directory:" + file_path)
+                Log.d(AppConstants.TAG, "DiagDump: can't create directory:" + file_path)
                 logFile = null
                 return false
             }
@@ -53,7 +54,7 @@ class DebugLogger private constructor() {
         if (!logFile!!.exists()) {
             try {
                 if (!logFile!!.createNewFile()) {
-                    Log.d(MainActivity.TAG, "DiagDump: can't create file:" + exportdataFileName)
+                    Log.d(AppConstants.TAG, "DiagDump: can't create file:" + exportdataFileName)
                     logFile = null
                     return false
                 }

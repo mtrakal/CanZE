@@ -11,6 +11,7 @@ import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.settings.AppConstants
 
 /**
  * Created by Chris Mattheis on 03/11/15.
@@ -28,7 +29,7 @@ class FieldLogger private constructor() {
         get() = (logFile != null)
 
     private fun createNewLog(): Boolean {
-        if (!MainActivity.storageIsAvailable) {
+        if (!AppConstants.STORAGE_IS_AVAILABLE) {
             AppLog.w("AllDataActivity.createDump: SDcard not available")
             return false
         }

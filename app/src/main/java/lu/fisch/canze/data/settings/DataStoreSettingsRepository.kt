@@ -24,8 +24,10 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.driving.TripStart
 import lu.fisch.canze.domain.logging.Logger
+import lu.fisch.canze.domain.settings.AppConstants
 import lu.fisch.canze.domain.settings.AppSettings
 import lu.fisch.canze.domain.settings.SettingKey
 import lu.fisch.canze.domain.settings.SettingKeys
@@ -103,8 +105,8 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
             altFieldsMode = value(SettingKeys.useIsotpFields) ?: false,
             debugLog = value(SettingKeys.debugLog) ?: false,
             fieldLog = value(SettingKeys.fieldLog) ?: false,
-            toastLevel = value(SettingKeys.toastLevel) ?: MainActivity.TOAST_ELM.toInt(),
-            car = value(SettingKeys.carModel) ?: MainActivity.CAR_NONE.toInt(),
+            toastLevel = value(SettingKeys.toastLevel) ?: AppConstants.TOAST_ELM.toInt(),
+            car = value(SettingKeys.carModel) ?: CarInfo.CAR_NONE.toInt(),
         )
     }
 

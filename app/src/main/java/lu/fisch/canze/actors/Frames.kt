@@ -25,7 +25,9 @@ import java.util.Locale
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.Crashlytics
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.settings.AppConstants
 
 /**
  * Frames
@@ -50,8 +52,8 @@ class Frames private constructor() {
                 AppLog.d("Ecu does not exist:'" + tokens[FRAME_ECU]!!.trim { it <= ' ' } + "'")
             } else {
                 val frameId = tokens[FRAME_ID]!!.trim { it <= ' ' }.toInt(16)
-                val interval = if (MainActivity.car == MainActivity.CAR_ZOE_Q210.toInt() ||
-                    MainActivity.car == MainActivity.CAR_ZOE_R240.toInt()
+                val interval = if (CarInfo.car == CarInfo.CAR_ZOE_Q210.toInt() ||
+                    CarInfo.car == CarInfo.CAR_ZOE_R240.toInt()
                 ) {
                     tokens[FRAME_INTERVAL_ZOE]!!.trim { it <= ' ' }
                         .toInt(10)
@@ -80,7 +82,7 @@ class Frames private constructor() {
         // Read text from asset
         val bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName)
         if (bufferedReader == null) {
-            MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(R.string.format_NoAsset), assetName)
+            MainActivity.toast(AppConstants.TOAST_NONE.toInt(), MainActivity.getStringSingle(R.string.format_NoAsset), assetName)
             return
         }
         try {
@@ -115,7 +117,7 @@ class Frames private constructor() {
             // add the field to the list of available fields
             add(frame)
         } else { // for the FCC, load all Free Frames
-            this.load(MainActivity.assetPrefix + "FFC_FramesPh1.csv")
+            this.load(CarInfo.assetPrefix + "FFC_FramesPh1.csv")
         }
     }
 
@@ -147,12 +149,12 @@ class Frames private constructor() {
     private val defaultAssetName: String
         get() {
             // note - we might ditch non-alt mode. I doubt if it's worth the effort for CanSee dongle only
-            if (MainActivity.isZOE) {
+            if (CarInfo.isZOE) {
                 if (MainActivity.altFieldsMode) {
-                    return MainActivity.assetPrefix + "_FramesAlt.csv"
+                    return CarInfo.assetPrefix + "_FramesAlt.csv"
                 }
             }
-            return MainActivity.assetPrefix + "_Frames.csv"
+            return CarInfo.assetPrefix + "_Frames.csv"
         }
 
     companion object {

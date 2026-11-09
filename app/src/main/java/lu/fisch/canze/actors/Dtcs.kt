@@ -24,6 +24,7 @@ import java.io.IOException
 import java.util.Locale
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.domain.settings.AppConstants
 
 /**
  * DTC id's usually are 3 bytes long. The first 2 bytes are an ID, the third byte reperesent a test
@@ -74,7 +75,7 @@ class Dtcs private constructor() {
         // Read text from asset
         var bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(dtcsAssetName)
         if (bufferedReader == null) {
-            MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(R.string.format_NoAsset), dtcsAssetName)
+            MainActivity.toast(AppConstants.TOAST_NONE.toInt(), MainActivity.getStringSingle(R.string.format_NoAsset), dtcsAssetName)
             return
         }
         try {
@@ -86,7 +87,7 @@ class Dtcs private constructor() {
         }
         bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(testsAssetName)
         if (bufferedReader == null) {
-            MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(R.string.format_NoAsset), testsAssetName)
+            MainActivity.toast(AppConstants.TOAST_NONE.toInt(), MainActivity.getStringSingle(R.string.format_NoAsset), testsAssetName)
             return
         }
         try {

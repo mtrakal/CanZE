@@ -1,8 +1,10 @@
 package lu.fisch.canze.domain.messages
 
+import lu.fisch.canze.domain.settings.AppConstants
+
 /**
  * Who a message is for. The "toast level" setting shows messages up to its value, so ALWAYS
- * messages are always shown (former MainActivity.TOAST_NONE / TOAST_ELM / TOAST_ELMCAR).
+ * messages are always shown (former AppConstants.TOAST_NONE / TOAST_ELM / TOAST_ELMCAR).
  */
 enum class MessageLevel(val value: Int) {
     ALWAYS(0),

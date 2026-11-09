@@ -4,6 +4,7 @@ import android.util.Log
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.DebugLogger
 import lu.fisch.canze.domain.logging.Logger
+import lu.fisch.canze.domain.settings.AppConstants
 
 /**
  * Logger implementation with the behaviour of the former `MainActivity.debug`: logcat with the
@@ -12,8 +13,8 @@ import lu.fisch.canze.domain.logging.Logger
  * as before, followed by the exception if there is one.
  */
 class AndroidLogger(
-    private val tag: String = MainActivity.TAG,
-    private val fileLogEnabled: () -> Boolean = { MainActivity.storageIsAvailable && MainActivity.debugLogMode },
+    private val tag: String = AppConstants.TAG,
+    private val fileLogEnabled: () -> Boolean = { AppConstants.STORAGE_IS_AVAILABLE && MainActivity.debugLogMode },
     private val fileLog: (String) -> Unit = { DebugLogger.instance.log(it) },
 ) : Logger {
 

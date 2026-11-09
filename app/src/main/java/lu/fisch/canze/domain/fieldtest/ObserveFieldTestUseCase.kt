@@ -2,6 +2,7 @@ package lu.fisch.canze.domain.fieldtest
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.obd.FieldCatalog
 import lu.fisch.canze.domain.obd.FieldInfo
 import lu.fisch.canze.domain.obd.ObdRepository
@@ -37,7 +38,7 @@ class ObserveFieldTestUseCase(private val obd: ObdRepository, private val catalo
 
         val FIELDS = listOf(PEB_TORQUE, MIN_EFFECTIVE_TORQUE, PEDAL, HYDRAULIC_BRAKE_TORQUE)
 
-        /** The motor torque fields that the bar shows as wheel torque (× `MainActivity.reduction`). */
+        /** The motor torque fields that the bar shows as wheel torque (× `CarInfo.REDUCTION`). */
         val MOTOR_TORQUES = setOf(PEB_TORQUE, MIN_EFFECTIVE_TORQUE)
     }
 }

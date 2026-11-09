@@ -31,7 +31,7 @@ interface SettingsRepository {
     /** `AppCompatDelegate` night mode; old versions stored a boolean (true: dark). */
     val displayTheme: Int
 
-    /** The main menu tab to open at start (`MainActivity.MENU_*`); -1 for none. */
+    /** The main menu tab to open at start (`AppConstants.MENU_*`); -1 for none. */
     val startupMenu: Int
 
     /** The screen to open at start (`ActivityRegistry.ACTIVITY_*`); -1 for none. */

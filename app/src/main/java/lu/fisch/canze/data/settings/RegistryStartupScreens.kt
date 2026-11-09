@@ -2,8 +2,8 @@ package lu.fisch.canze.data.settings
 
 import android.content.Context
 import lu.fisch.canze.R
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.ActivityRegistry
+import lu.fisch.canze.domain.settings.AppConstants
 import lu.fisch.canze.domain.settings.SettingChoice
 import lu.fisch.canze.domain.settings.StartupScreens
 
@@ -15,10 +15,10 @@ class RegistryStartupScreens(context: Context, private val registry: () -> Activ
     private val context = context.applicationContext
 
     private val menus = listOf(
-        Menu(MainActivity.MENU_MAIN, R.string.menu_Main, ActivityRegistry.ACTIVITIES_MAIN.toList()),
-        Menu(MainActivity.MENU_TECHNICAL, R.string.menu_Technical, ActivityRegistry.ACTIVITIES_TECHNICAL.toList()),
-        Menu(MainActivity.MENU_EXPERIMENTAL, R.string.menu_Experimental, ActivityRegistry.ACTIVITIES_EXPERIMENTAL.toList()),
-        Menu(MainActivity.MENU_CUSTOM, R.string.menu_Custom, emptyList()),
+        Menu(AppConstants.MENU_MAIN, R.string.menu_Main, ActivityRegistry.ACTIVITIES_MAIN.toList()),
+        Menu(AppConstants.MENU_TECHNICAL, R.string.menu_Technical, ActivityRegistry.ACTIVITIES_TECHNICAL.toList()),
+        Menu(AppConstants.MENU_EXPERIMENTAL, R.string.menu_Experimental, ActivityRegistry.ACTIVITIES_EXPERIMENTAL.toList()),
+        Menu(AppConstants.MENU_CUSTOM, R.string.menu_Custom, emptyList()),
     )
 
     override fun choices(): List<SettingChoice> = menus.flatMap { menu ->

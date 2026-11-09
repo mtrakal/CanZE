@@ -14,6 +14,7 @@ import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.settings.AppConstants
 import lu.fisch.canze.interfaces.FieldListener
 
 /**
@@ -243,7 +244,7 @@ class DataLogger : FieldListener {
             MainActivity.device?.addApplicationField(field, intervalMs)
             subscribedFields?.add(field)
         } else {
-            MainActivity.toast(MainActivity.TOAST_NONE.toInt(), MainActivity.getStringSingle(R.string.format_NoSid), "Datalogger", sid)
+            MainActivity.toast(AppConstants.TOAST_NONE.toInt(), MainActivity.getStringSingle(R.string.format_NoSid), "Datalogger", sid)
         }
     }
 

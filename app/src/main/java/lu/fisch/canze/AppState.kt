@@ -1,6 +1,8 @@
 package lu.fisch.canze
 
 import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.domain.car.CarInfo
+import lu.fisch.canze.domain.settings.AppConstants
 
 /**
  * The global settings state that used to live in the [MainActivity] companion. It is loaded by
@@ -8,8 +10,8 @@ import lu.fisch.canze.activities.MainActivity
  * delegate here. Owned by the [AppContainer]; the defaults are the values before the settings load.
  */
 class AppState {
-    /** The car code (`MainActivity.CAR_*`). */
-    var car: Int = MainActivity.CAR_NONE.toInt()
+    /** The car code (`CarInfo.CAR_*`). */
+    var car: Int = CarInfo.CAR_NONE.toInt()
     var milesMode: Boolean = false
     var altFieldsMode: Boolean = false
     var safeDrivingMode: Boolean = true
@@ -17,8 +19,8 @@ class AppState {
     var debugLogMode: Boolean = false
     var fieldLogMode: Boolean = false
 
-    /** The lower the level, the fewer toasts come through (`MainActivity.TOAST_*`). */
-    var toastLevel: Int = MainActivity.TOAST_NONE.toInt()
+    /** The lower the level, the fewer toasts come through (`AppConstants.TOAST_*`). */
+    var toastLevel: Int = AppConstants.TOAST_NONE.toInt()
 
     /** Type of device: ELM327, USB, Http, CanSee. */
     var deviceType: String? = null

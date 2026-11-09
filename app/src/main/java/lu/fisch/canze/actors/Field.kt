@@ -28,6 +28,7 @@ import java.util.Calendar
 import java.util.Locale
 import kotlin.math.pow
 import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.domain.settings.FieldOptions
 import lu.fisch.canze.interfaces.FieldListener
 
 /**
@@ -347,16 +348,16 @@ open class Field(
         get() = frame.interval
 
     val isSigned: Boolean
-        get() = (this.options.toInt() and MainActivity.FIELD_TYPE_MASK.toInt()) == MainActivity.FIELD_TYPE_SIGNED.toInt()
+        get() = (this.options.toInt() and FieldOptions.FIELD_TYPE_MASK.toInt()) == FieldOptions.FIELD_TYPE_SIGNED.toInt()
 
     val isString: Boolean
-        get() = (this.options.toInt() and MainActivity.FIELD_TYPE_MASK.toInt()) == MainActivity.FIELD_TYPE_STRING.toInt()
+        get() = (this.options.toInt() and FieldOptions.FIELD_TYPE_MASK.toInt()) == FieldOptions.FIELD_TYPE_STRING.toInt()
 
     val isHexString: Boolean
-        get() = (this.options.toInt() and MainActivity.FIELD_TYPE_MASK.toInt()) == MainActivity.FIELD_TYPE_HEXSTRING.toInt()
+        get() = (this.options.toInt() and FieldOptions.FIELD_TYPE_MASK.toInt()) == FieldOptions.FIELD_TYPE_HEXSTRING.toInt()
 
     val isSelfPropelled: Boolean
-        get() = ((this.options.toInt() and MainActivity.FIELD_SELFPROPELLED.toInt()) == MainActivity.FIELD_SELFPROPELLED.toInt())
+        get() = ((this.options.toInt() and FieldOptions.FIELD_SELFPROPELLED.toInt()) == FieldOptions.FIELD_SELFPROPELLED.toInt())
 
     fun isList(): Boolean = list != null && list != ""
 }

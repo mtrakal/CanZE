@@ -41,14 +41,14 @@ interface DongleFinder {
 
 /** The choices of "Startup activity": the menu tabs and their screens. */
 interface StartupScreens {
-    /** Each tab ("m" + `MainActivity.MENU_*`, "-- Main --") followed by its screens (id, title). */
+    /** Each tab ("m" + `AppConstants.MENU_*`, "-- Main --") followed by its screens (id, title). */
     fun choices(): List<SettingChoice>
 
-    /** The tab (`MainActivity.MENU_*`) that lists the screen [screenId]; null when none does. */
+    /** The tab (`AppConstants.MENU_*`) that lists the screen [screenId]; null when none does. */
     fun menuOf(screenId: Int): Int?
 
     companion object {
-        /** Values of the tab entries: "m" + `MainActivity.MENU_*`. */
+        /** Values of the tab entries: "m" + `AppConstants.MENU_*`. */
         const val MENU_PREFIX = "m"
     }
 }

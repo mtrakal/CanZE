@@ -8,6 +8,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import lu.fisch.canze.actors.Ecu
 import lu.fisch.canze.devices.Device
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.dtc.DiagnosticEcu
 import lu.fisch.canze.domain.dtc.Dtc
 import lu.fisch.canze.domain.dtc.DtcClearResult
@@ -186,7 +187,7 @@ class DeviceDtcRepository(
     private suspend fun keepSessionAlive(ecu: Ecu) {
         if (!ecu.sessionRequired && !definitions.isPh2) return
         if (now() < keepaliveDue) return
-        // (opening the secure gateway first is switched off, see MainActivity.pokeSecureGateway)
+        // (opening the secure gateway first is switched off, see CarInfo.POKE_SECURE_GATEWAY)
         val session = FrameId(ecu.fromId, ecu.startDiag)
         if (definitions.hasFrame(session)) obd.request(session, pausePoller = false)
         keepaliveDue += KEEPALIVE_MS

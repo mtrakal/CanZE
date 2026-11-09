@@ -1,11 +1,11 @@
 package lu.fisch.canze.data.firmware
 
 import lu.fisch.canze.BuildConfig
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Ecu
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.actors.Frames
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.firmware.FirmwareDefinitions
 import lu.fisch.canze.domain.firmware.FirmwareEcu
 
@@ -37,10 +37,10 @@ class AssetFirmwareDefinitions(private val definitionsReloaded: () -> Unit = {})
     }
 
     override val isPh2: Boolean
-        get() = MainActivity.isPh2
+        get() = CarInfo.isPh2
 
     override val pokeSecureGateway: Boolean
-        get() = MainActivity.pokeSecureGateway
+        get() = CarInfo.POKE_SECURE_GATEWAY
 
     private fun Ecu.toFirmwareEcu() = FirmwareEcu(mnemonic, name, fromId, sessionRequired, startDiag)
 

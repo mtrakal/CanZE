@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <baseline version="1.0">
     <file name="src/main/java/lu/fisch/canze/activities/MainActivity.kt">
-        <error line="129" column="22" source="standard:comment-wrapping" />
-        <error line="393" column="13" source="standard:property-naming" />
-        <error line="1157" column="17" source="standard:property-naming" />
-        <error line="1172" column="19" source="standard:property-naming" />
-        <error line="1220" column="19" source="standard:property-naming" />
-        <error line="1295" column="19" source="standard:property-naming" />
+        <error line="132" column="22" source="standard:comment-wrapping" />
+        <error line="396" column="13" source="standard:property-naming" />
+        <error line="1160" column="17" source="standard:property-naming" />
+        <error line="1175" column="19" source="standard:property-naming" />
+        <error line="1210" column="19" source="standard:property-naming" />
+        <error line="1285" column="19" source="standard:property-naming" />
     </file>
     <file name="src/main/java/lu/fisch/canze/actors/Field.kt">
-        <error line="214" column="5" source="standard:kdoc" />
+        <error line="215" column="5" source="standard:kdoc" />
     </file>
     <file name="src/main/java/lu/fisch/canze/actors/Fields.kt">
-        <error line="281" column="25" source="standard:property-naming" />
         <error line="283" column="25" source="standard:property-naming" />
-        <error line="347" column="13" source="standard:property-naming" />
+        <error line="285" column="25" source="standard:property-naming" />
+        <error line="349" column="13" source="standard:property-naming" />
     </file>
     <file name="src/main/java/lu/fisch/canze/androidauto/AaDemoManager.kt">
         <error line="153" column="160" source="standard:max-line-length" />
@@ -31,7 +31,6 @@
         <error line="95" column="5" source="standard:kdoc" />
     </file>
     <file name="src/main/java/lu/fisch/canze/classes/DataLogger.kt">
-        <error line="28" column="17" source="standard:property-naming" />
         <error line="29" column="17" source="standard:property-naming" />
         <error line="30" column="17" source="standard:property-naming" />
         <error line="31" column="17" source="standard:property-naming" />
@@ -40,9 +39,9 @@
         <error line="34" column="17" source="standard:property-naming" />
         <error line="35" column="17" source="standard:property-naming" />
         <error line="36" column="17" source="standard:property-naming" />
-        <error line="91" column="13" source="standard:property-naming" />
-        <error line="143" column="17" source="standard:property-naming" />
-        <error line="336" column="27" source="standard:property-naming" />
+        <error line="37" column="17" source="standard:property-naming" />
+        <error line="92" column="13" source="standard:property-naming" />
+        <error line="144" column="17" source="standard:property-naming" />
         <error line="337" column="27" source="standard:property-naming" />
         <error line="338" column="27" source="standard:property-naming" />
         <error line="339" column="27" source="standard:property-naming" />
@@ -50,16 +49,17 @@
         <error line="341" column="27" source="standard:property-naming" />
         <error line="342" column="27" source="standard:property-naming" />
         <error line="343" column="27" source="standard:property-naming" />
-        <error line="348" column="27" source="standard:property-naming" />
-        <error line="351" column="27" source="standard:property-naming" />
+        <error line="344" column="27" source="standard:property-naming" />
+        <error line="349" column="27" source="standard:property-naming" />
         <error line="352" column="27" source="standard:property-naming" />
         <error line="353" column="27" source="standard:property-naming" />
+        <error line="354" column="27" source="standard:property-naming" />
     </file>
     <file name="src/main/java/lu/fisch/canze/classes/DebugLogger.kt">
-        <error line="39" column="13" source="standard:property-naming" />
+        <error line="40" column="13" source="standard:property-naming" />
     </file>
     <file name="src/main/java/lu/fisch/canze/classes/FieldLogger.kt">
-        <error line="39" column="13" source="standard:property-naming" />
+        <error line="40" column="13" source="standard:property-naming" />
     </file>
     <file name="src/main/java/lu/fisch/canze/classes/Sid.kt">
         <error line="4" column="15" source="standard:property-naming" />

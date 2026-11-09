@@ -1,5 +1,7 @@
 package lu.fisch.canze.domain.settings
 
+import lu.fisch.canze.domain.car.CarInfo
+
 /**
  * The stored settings `MainActivity.loadSettings` works with, read in one go by [SettingsRepository].
  */
@@ -20,6 +22,6 @@ data class AppSettings(
     val fieldLog: Boolean,
     /** Same values as `MessageLevel.value`. */
     val toastLevel: Int,
-    /** One of the `MainActivity.CAR_*` values. */
+    /** One of the `CarInfo.CAR_*` values. */
     val car: Int,
 )

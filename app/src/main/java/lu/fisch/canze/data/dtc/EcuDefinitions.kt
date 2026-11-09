@@ -1,12 +1,12 @@
 package lu.fisch.canze.data.dtc
 
 import lu.fisch.canze.BuildConfig
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Dtcs
 import lu.fisch.canze.actors.Ecu
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.actors.Frames
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.dtc.Dtc
 import lu.fisch.canze.domain.obd.FrameId
 
@@ -48,11 +48,11 @@ object AssetEcuDefinitions : EcuDefinitions {
     @Suppress("TooGenericExceptionCaught", "SwallowedException")
     override fun loadEcu(ecu: Ecu, withDtcs: Boolean): Boolean = try {
         Frames.instance.load(ecu)
-        Fields.instance.load(MainActivity.assetPrefix + ecu.mnemonic + "_Fields.csv")
+        Fields.instance.load(CarInfo.assetPrefix + ecu.mnemonic + "_Fields.csv")
         if (withDtcs) {
             Dtcs.instance.load(
-                MainActivity.assetPrefix + ecu.mnemonic + "_Dtcs.csv",
-                MainActivity.assetPrefix + ecu.mnemonic + "_Tests.csv",
+                CarInfo.assetPrefix + ecu.mnemonic + "_Dtcs.csv",
+                CarInfo.assetPrefix + ecu.mnemonic + "_Tests.csv",
             )
         }
         true
@@ -87,7 +87,7 @@ object AssetEcuDefinitions : EcuDefinitions {
     )
 
     override val isPh2: Boolean
-        get() = MainActivity.isPh2
+        get() = CarInfo.isPh2
 
     /** The virtual ECU (computed fields) and the one of the free frames: no diagnostics. */
     private const val VIRTUAL_ECU = 0x800

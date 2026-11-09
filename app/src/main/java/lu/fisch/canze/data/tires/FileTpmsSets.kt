@@ -3,9 +3,9 @@ package lu.fisch.canze.data.tires
 import java.io.File
 import java.io.IOException
 import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
+import lu.fisch.canze.domain.settings.AppConstants
 import lu.fisch.canze.domain.tires.TpmsSetResult
 import lu.fisch.canze.domain.tires.TpmsSets
 import lu.fisch.canze.domain.tires.Wheel
@@ -43,7 +43,7 @@ class FileTpmsSets(private val logger: Logger = AppLog) : TpmsSets {
     /** `ensureFolderThere`: its result was not used. */
     private fun ensureFolder() {
         when {
-            !MainActivity.storageIsAvailable -> logger.d("AllDataActivity.createDump: SDcard not available")
+            !AppConstants.STORAGE_IS_AVAILABLE -> logger.d("AllDataActivity.createDump: SDcard not available")
             !CanZeApplication.container.isExternalStorageWritable() -> logger.d("DiagDump: SDcard not writeable")
             else -> File(CanZeApplication.container.externalFolder()).mkdirs()
         }

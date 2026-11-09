@@ -10,6 +10,7 @@ import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.research.ResearchDefinitions
 import lu.fisch.canze.domain.research.ResearchField
 import lu.fisch.canze.domain.research.ResearchLoad
+import lu.fisch.canze.domain.settings.AppConstants
 
 /**
  * [ResearchDefinitions] as `ResearchActivity` loaded them: `_Research.csv` in the CanZE folder into
@@ -19,7 +20,7 @@ class FileResearchDefinitions(private val definitionsReloaded: () -> Unit = {}, 
     override fun load(): ResearchLoad {
         val fileName by lazy { CanZeApplication.container.externalFolder() + RESEARCH_FILE }
         val problem = when {
-            !MainActivity.storageIsAvailable -> "SDcard not available"
+            !AppConstants.STORAGE_IS_AVAILABLE -> "SDcard not available"
             !CanZeApplication.container.isExternalStorageWritable() -> "SDcard not writeable"
             !File(fileName).exists() -> "$fileName does not exist"
             else -> null

@@ -20,8 +20,8 @@
 */
 package lu.fisch.canze.widgets
 
-import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.actors.Field
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
 /**
@@ -36,7 +36,7 @@ class BarGraph : Plotter {
 
     override fun onFieldUpdateEvent(field: Field) {
         // only take data fofr valid cars
-        if (field.car == 0 || field.car == MainActivity.car) {
+        if (field.car == 0 || field.car == CarInfo.car) {
             val sid = field.sID
 
             // AppLog.d("Plotter: "+sid+" --> "+field.getValue());

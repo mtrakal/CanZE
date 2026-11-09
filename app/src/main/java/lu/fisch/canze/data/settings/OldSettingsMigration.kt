@@ -4,8 +4,9 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.datastore.core.DataMigration
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
-import lu.fisch.canze.activities.MainActivity
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.Logger
+import lu.fisch.canze.domain.settings.AppConstants
 import lu.fisch.canze.domain.settings.SettingKey
 import lu.fisch.canze.domain.settings.SettingKeys
 
@@ -51,7 +52,7 @@ class OldSettingsMigration(private val logger: Logger) : DataMigration<Preferenc
                 "device" -> settings.putSetting(SettingKeys.deviceType, oldValue)
                 "car" -> settings.putSetting(SettingKeys.carModel, oldCar(oldValue))
                 "optDebugLog" -> settings.putSetting(SettingKeys.debugLog, oldValue.toBoolean())
-                "optToast" -> settings.putSetting(SettingKeys.toastLevel, oldValue.toIntOrNull() ?: MainActivity.TOAST_ELMCAR.toInt())
+                "optToast" -> settings.putSetting(SettingKeys.toastLevel, oldValue.toIntOrNull() ?: AppConstants.TOAST_ELMCAR.toInt())
                 "optBTBackground" -> settings.putSetting(SettingKeys.backgroundMode, oldValue.toBoolean())
                 "optSafe" -> settings.putSetting(SettingKeys.safeDrivingMode, oldValue.toBoolean())
                 "optMiles" -> settings.putSetting(SettingKeys.useMiles, oldValue.toBoolean())
@@ -67,13 +68,13 @@ class OldSettingsMigration(private val logger: Logger) : DataMigration<Preferenc
         }
 
         private fun oldCar(value: String): Int = when (value) {
-            "Zoé", "ZOE", "ZOE Q210" -> MainActivity.CAR_ZOE_Q210
-            "ZOE R240" -> MainActivity.CAR_ZOE_R240
-            "ZOE Q90" -> MainActivity.CAR_ZOE_Q90
-            "ZOE R90", "ZOE R90/110" -> MainActivity.CAR_ZOE_R90
-            "ZOE ZE50" -> MainActivity.CAR_X10PH2
-            "DACIA SPRING" -> MainActivity.CAR_SPRING
-            else -> MainActivity.CAR_NONE
+            "Zoé", "ZOE", "ZOE Q210" -> CarInfo.CAR_ZOE_Q210
+            "ZOE R240" -> CarInfo.CAR_ZOE_R240
+            "ZOE Q90" -> CarInfo.CAR_ZOE_Q90
+            "ZOE R90", "ZOE R90/110" -> CarInfo.CAR_ZOE_R90
+            "ZOE ZE50" -> CarInfo.CAR_X10PH2
+            "DACIA SPRING" -> CarInfo.CAR_SPRING
+            else -> CarInfo.CAR_NONE
         }.toInt()
 
         private fun Preferences.isTrue(key: SettingKey.Flag): Boolean = key.cast(setting(key.name)) == true

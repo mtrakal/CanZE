@@ -16,6 +16,7 @@ import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.messages.UserMessages
+import lu.fisch.canze.domain.settings.AppConstants
 
 /**
  * [FirmwareDump] as `FirmwareActivity.createDump`: `Firmwares-<date>.csv` in the CanZE folder of
@@ -41,7 +42,7 @@ class CsvFirmwareDump(private val messages: UserMessages, private val logger: Lo
     /** The CanZE folder on the external storage (created if needed); null without storage. */
     private fun folder(): String? {
         val path = when {
-            !MainActivity.storageIsAvailable -> null.also { logger.d("FirmwareActivity.createDump: SDcard not available") }
+            !AppConstants.STORAGE_IS_AVAILABLE -> null.also { logger.d("FirmwareActivity.createDump: SDcard not available") }
 
             // ensure that there is a CanZE Folder in SDcard
             !CanZeApplication.container.isExternalStorageWritable() -> null.also { logger.d("FirmwareActivity.createDump: SDcard not writeable") }

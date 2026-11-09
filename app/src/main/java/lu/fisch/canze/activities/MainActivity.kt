@@ -93,11 +93,14 @@ import lu.fisch.canze.database.CanzeDataSource.Companion.getInstance
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.devices.ELM327
 import lu.fisch.canze.devices.ELM327.Companion.setDirectConnectionListener
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.news.News
+import lu.fisch.canze.domain.settings.AppConstants
+import lu.fisch.canze.domain.settings.FieldOptions
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.interfaces.ActiveTheme
 import lu.fisch.canze.interfaces.ApplicationFieldsRegistrar
@@ -1162,14 +1165,14 @@ class MainActivity :
         get() = CanZeApplication.container.externalFolder()
 
     companion object {
-        const val TAG: String = "CanZE"
+        const val TAG: String = AppConstants.TAG
 
         // SPP UUID service
         // private static final UUID MY_UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB");
-        const val PREFERENCES_FILE: String = "lu.fisch.canze.settings"
-        const val DATA_FILE: String = "lu.fisch.canze.data"
+        const val PREFERENCES_FILE: String = AppConstants.PREFERENCES_FILE
+        const val DATA_FILE: String = AppConstants.DATA_FILE
 
-        const val pokeSecureGateway: Boolean = false
+        const val pokeSecureGateway: Boolean = CarInfo.POKE_SECURE_GATEWAY
 
         // MAC-address of Bluetooth module (you must edit this line)
         private var bluetoothDeviceAddress: String? = null
@@ -1183,41 +1186,28 @@ class MainActivity :
         const val SETTINGS_ACTIVITY: Int = 7
         const val LEAVE_BLUETOOTH_ON: Int = 11
 
-        // note that the CAR constants are stored in the option property of the field object
-        // this is a short
-        // public static final short CAR_MASK            = 0xff;
-        const val CAR_NONE: Short = 0x000
+        const val CAR_NONE: Short = CarInfo.CAR_NONE
+        const val CAR_TWINGO: Short = CarInfo.CAR_TWINGO
+        const val CAR_ZOE_Q210: Short = CarInfo.CAR_ZOE_Q210
+        const val CAR_TWIZY: Short = CarInfo.CAR_TWIZY
+        const val CAR_X10PH2: Short = CarInfo.CAR_X10PH2
+        const val CAR_ZOE_R240: Short = CarInfo.CAR_ZOE_R240
+        const val CAR_ZOE_Q90: Short = CarInfo.CAR_ZOE_Q90
+        const val CAR_ZOE_R90: Short = CarInfo.CAR_ZOE_R90
+        const val CAR_SPRING: Short = CarInfo.CAR_SPRING
 
-        // public static final int CAR_ANY               = 0x0ff;
-        const val CAR_TWINGO: Short = 0x001
-        const val CAR_ZOE_Q210: Short = 0x002
+        const val FIELD_TYPE_MASK: Short = FieldOptions.FIELD_TYPE_MASK
+        const val FIELD_TYPE_SIGNED: Short = FieldOptions.FIELD_TYPE_SIGNED
+        const val FIELD_TYPE_STRING: Short = FieldOptions.FIELD_TYPE_STRING
+        const val FIELD_TYPE_HEXSTRING: Short = FieldOptions.FIELD_TYPE_HEXSTRING
+        const val FIELD_SELFPROPELLED: Short = FieldOptions.FIELD_SELFPROPELLED
 
-        // public static final short CAR_KANGOO = 0x004;
-        const val CAR_TWIZY: Short = 0x008
-        const val CAR_X10PH2: Short = 0x010 // ZE50
-        const val CAR_ZOE_R240: Short = 0x020
-        const val CAR_ZOE_Q90: Short = 0x040
-        const val CAR_ZOE_R90: Short = 0x080
+        const val MENU_MAIN: Int = AppConstants.MENU_MAIN
+        const val MENU_TECHNICAL: Int = AppConstants.MENU_TECHNICAL
+        const val MENU_EXPERIMENTAL: Int = AppConstants.MENU_EXPERIMENTAL
+        const val MENU_CUSTOM: Int = AppConstants.MENU_CUSTOM
 
-        // Dacia Spring has its own asset folder whose fields are flagged ff/1ff/2ff/4ff, so the
-        // bit overlap with CAR_X10PH2 | CAR_ZOE_R240 does not matter. Same value as CanZE+ uses.
-        const val CAR_SPRING: Short = 0x030
-
-        const val FIELD_TYPE_MASK: Short = 0x700
-
-        // public static final short FIELD_TYPE_UNSIGNED = 0x000;
-        const val FIELD_TYPE_SIGNED: Short = 0x100
-        const val FIELD_TYPE_STRING: Short = 0x200
-        const val FIELD_TYPE_HEXSTRING: Short = 0x400
-        const val FIELD_SELFPROPELLED: Short = 0x800
-
-        // Menus
-        const val MENU_MAIN: Int = 0
-        const val MENU_TECHNICAL: Int = 1
-        const val MENU_EXPERIMENTAL: Int = 2
-        const val MENU_CUSTOM: Int = 3
-
-        const val reduction: Double = 9.32 // update suggested by Loc Dao
+        const val reduction: Double = CarInfo.REDUCTION
 
         var screenOrientation: Int = 0
 
@@ -1292,10 +1282,10 @@ class MainActivity :
                 appState.deviceType = value
             }
 
-        const val storageIsAvailable: Boolean = true
-        const val TOAST_NONE: Short = 0
-        const val TOAST_ELM: Short = 1
-        const val TOAST_ELMCAR: Short = 2
+        const val storageIsAvailable: Boolean = AppConstants.STORAGE_IS_AVAILABLE
+        const val TOAST_NONE: Short = AppConstants.TOAST_NONE
+        const val TOAST_ELM: Short = AppConstants.TOAST_ELM
+        const val TOAST_ELMCAR: Short = AppConstants.TOAST_ELMCAR
 
         // The lower toastlevel is set, the less messages come through
         var toastLevel: Int
@@ -1381,30 +1371,24 @@ class MainActivity :
             }
 
         val isZOE: Boolean
-            get() = (car == CAR_ZOE_Q90.toInt() || car == CAR_ZOE_Q210.toInt() || car == CAR_ZOE_R90.toInt() || car == CAR_ZOE_R240.toInt())
+            get() = CarInfo.isZOE
 
         val isPh2: Boolean
-            get() = (car == CAR_X10PH2.toInt())
+            get() = CarInfo.isPh2
 
         @JvmStatic
         val isSpring: Boolean
-            get() = (car == CAR_SPRING.toInt())
+            get() = CarInfo.isSpring
 
         val isTwingo: Boolean
-            get() = (car == CAR_TWINGO.toInt())
+            get() = CarInfo.isTwingo
 
         val isTwizy: Boolean
-            get() = (car == CAR_TWIZY.toInt())
+            get() = CarInfo.isTwizy
 
         @JvmStatic
         val assetPrefix: String
-            get() {
-                if (isPh2) return "ZOE_Ph2/"
-                if (isTwingo) return "Twingo_3_Ph2/"
-                if (isTwizy) return "Twizy/"
-                if (isSpring) return "Spring/"
-                return "ZOE/"
-            }
+            get() = CarInfo.assetPrefix
 
         // public static boolean isFluKan() {
         //    return (car == CAR_FLUENCE || car == CAR_KANGOO);

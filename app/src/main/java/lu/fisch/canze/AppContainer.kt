@@ -38,6 +38,7 @@ import lu.fisch.canze.domain.auxbatt.ObserveAuxBattUseCase
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.braking.ObserveBrakingUseCase
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.charging.ObserveChargingGraphUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingHistoryUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingTechUseCase
@@ -199,7 +200,7 @@ class AppContainer(
     }
 
     /** The car chosen in the settings (as last loaded by `MainActivity.loadSettings`). */
-    val currentCar: () -> Car = { carFromCode(MainActivity.car) }
+    val currentCar: () -> Car = { carFromCode(CarInfo.car) }
 
     val observeBattery: ObserveBatteryUseCase by lazy { ObserveBatteryUseCase(obdRepository, currentCar) }
 
@@ -312,7 +313,7 @@ class AppContainer(
             device = { device },
             connectionManager = connectionManager,
             reloadSettings = { settingsReloader?.reloadSettings() },
-            spring = { MainActivity.isSpring },
+            spring = { CarInfo.isSpring },
             altFields = { MainActivity.altFieldsMode },
         )
     }

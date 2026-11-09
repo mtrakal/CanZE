@@ -11,6 +11,7 @@ import lu.fisch.canze.R
 import lu.fisch.canze.activities.MainActivity
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.database.CanzeDataSource
+import lu.fisch.canze.domain.settings.AppConstants
 
 /*
  * What the settings screen needs from the platform besides the settings themselves.
@@ -42,11 +43,11 @@ fun appVersionInfo(context: Context): String {
 fun storageAvailable(): Boolean = Environment.MEDIA_MOUNTED == Environment.getExternalStorageState()
 
 /**
- * "Clear cached data" besides the settings: the old data file (`MainActivity.DATA_FILE`, a
+ * "Clear cached data" besides the settings: the old data file (`AppConstants.DATA_FILE`, a
  * SharedPreferences file the app no longer writes), the stored field values and the fields in memory.
  */
 fun clearCachedData(context: Context) {
-    context.deleteSharedPreferences(MainActivity.DATA_FILE)
+    context.deleteSharedPreferences(AppConstants.DATA_FILE)
     CanzeDataSource.instance?.clear()
     MainActivity.fields.clearAllFields()
 }

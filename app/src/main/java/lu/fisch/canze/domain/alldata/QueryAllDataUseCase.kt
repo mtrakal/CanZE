@@ -3,6 +3,7 @@ package lu.fisch.canze.domain.alldata
 import java.util.Locale
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.ensureActive
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.obd.FrameId
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.obd.ObdResponse
@@ -140,7 +141,7 @@ class QueryAllDataUseCase(private val source: AllDataSource, private val obd: Ob
     private suspend fun keepSessionAlive(ecu: QueryEcu) {
         if (!ecu.sessionRequired && !source.isPh2) return
         if (now() < keepaliveDue) return
-        // (opening the secure gateway first is switched off, see MainActivity.pokeSecureGateway)
+        // (opening the secure gateway first is switched off, see CarInfo.POKE_SECURE_GATEWAY)
         val session = FrameId(ecu.fromId, ecu.startDiag)
         if (source.hasFrame(session)) obd.request(session, pausePoller = false)
         keepaliveDue += KEEPALIVE_MS

@@ -1,5 +1,7 @@
 package lu.fisch.canze.domain.firmware
 
+import lu.fisch.canze.domain.car.CarInfo
+
 /** An ECU whose software versions can be read. */
 data class FirmwareEcu(
     val mnemonic: String,
@@ -51,7 +53,7 @@ interface FirmwareDefinitions {
     /** ZOE phase 2: the secure gateway may have to be opened. */
     val isPh2: Boolean
 
-    /** Open the secure gateway of a phase 2 before the requests (`MainActivity.pokeSecureGateway`). */
+    /** Open the secure gateway of a phase 2 before the requests (`CarInfo.POKE_SECURE_GATEWAY`). */
     val pokeSecureGateway: Boolean
 }
 

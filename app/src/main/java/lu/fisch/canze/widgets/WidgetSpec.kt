@@ -8,7 +8,9 @@ import lu.fisch.canze.classes.ColorRanges
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.classes.Intervals
 import lu.fisch.canze.classes.Options
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.settings.AppConstants
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 
 /**
@@ -106,7 +108,7 @@ object WidgetFactory {
             val field = MainActivity.fields.getBySID(sid)
             if (field == null) {
                 MainActivity.toast(
-                    MainActivity.TOAST_NONE.toInt(),
+                    AppConstants.TOAST_NONE.toInt(),
                     String.format(Locale.getDefault(), MainActivity.getStringSingle(R.string.format_NoSid), "Widget", sid),
                 )
             } else if (field.responseId != "999999") {
@@ -127,7 +129,7 @@ object WidgetFactory {
         val values = list.splitList()
         var carValue = values[0]
         for (i in 1 until values.size) {
-            if (values[i].startsWith(MainActivity.car.toString() + ":")) carValue = values[i].splitList(":")[1]
+            if (values[i].startsWith(CarInfo.car.toString() + ":")) carValue = values[i].splitList(":")[1]
         }
         return carValue.toInt()
     }

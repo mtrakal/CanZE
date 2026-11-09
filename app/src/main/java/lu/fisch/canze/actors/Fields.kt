@@ -48,7 +48,9 @@ import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.classes.FieldLogger
 import lu.fisch.canze.classes.Sid
 import lu.fisch.canze.database.CanzeDataSource
+import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.AppLog
+import lu.fisch.canze.domain.settings.AppConstants
 import lu.fisch.canze.interfaces.VirtualFieldAction
 
 /**
@@ -143,7 +145,7 @@ private constructor() {
     }
 
     private fun addVirtualFieldFrictionTorque() {
-        if ((MainActivity.altFieldsMode || MainActivity.isPh2) && !MainActivity.isSpring) {
+        if ((MainActivity.altFieldsMode || CarInfo.isPh2) && !CarInfo.isSpring) {
             addVirtualFieldCommon(
                 "6101",
                 "Nm",
@@ -154,7 +156,7 @@ private constructor() {
                     -privateField!!.getValue()
                 },
             )
-        } else if (MainActivity.isSpring) {
+        } else if (CarInfo.isSpring) {
             addVirtualFieldCommon(
                 "6101",
                 "Nm",
@@ -185,7 +187,7 @@ private constructor() {
     }
 
     private fun addVirtualFieldElecBrakeTorque() {
-        if (MainActivity.altFieldsMode || MainActivity.isPh2 || MainActivity.isSpring) {
+        if (MainActivity.altFieldsMode || CarInfo.isPh2 || CarInfo.isSpring) {
             addVirtualFieldCommon(
                 "610a",
                 "Nm",
@@ -193,7 +195,7 @@ private constructor() {
                 VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
                     val privateField: Field?
                     if ((dependantFields.get(Sid.PEBTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                    val electricTorque = privateField!!.getValue() * MainActivity.reduction
+                    val electricTorque = privateField!!.getValue() * CarInfo.REDUCTION
                     if (electricTorque <= 0) -electricTorque else 0.0
                 },
             )
@@ -207,14 +209,14 @@ private constructor() {
                     if ((dependantFields.get(Sid.ElecBrakeWheelsTorqueApplied).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
                     val electricTorque = privateField!!.getValue()
                     if ((dependantFields.get(Sid.Coasting_Torque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                    electricTorque + (privateField!!.getValue() * MainActivity.reduction)
+                    electricTorque + (privateField!!.getValue() * CarInfo.REDUCTION)
                 },
             )
         }
     }
 
     private fun addVirtualFieldTotalPositiveTorque() {
-        if (MainActivity.altFieldsMode || MainActivity.isPh2 || MainActivity.isSpring) {
+        if (MainActivity.altFieldsMode || CarInfo.isPh2 || CarInfo.isSpring) {
             addVirtualFieldCommon(
                 "610b",
                 "Nm",
@@ -223,7 +225,7 @@ private constructor() {
                     val privateField: Field?
                     if ((dependantFields.get(Sid.PEBTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
                     val pebTorque = privateField!!.getValue()
-                    if (pebTorque >= 0) pebTorque * MainActivity.reduction else 0.0
+                    if (pebTorque >= 0) pebTorque * CarInfo.REDUCTION else 0.0
                 },
             )
         } else {
@@ -234,14 +236,14 @@ private constructor() {
                 VirtualFieldAction { dependantFields: HashMap<String?, Field?> ->
                     val privateField: Field?
                     if ((dependantFields.get(Sid.MeanEffectiveTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                    privateField!!.getValue() * MainActivity.reduction
+                    privateField!!.getValue() * CarInfo.REDUCTION
                 },
             )
         }
     }
 
     private fun addVirtualFieldTotalNegativeTorque() {
-        if ((MainActivity.altFieldsMode || MainActivity.isPh2) && !MainActivity.isSpring) {
+        if ((MainActivity.altFieldsMode || CarInfo.isPh2) && !CarInfo.isSpring) {
             addVirtualFieldCommon(
                 "610c",
                 "Nm",
@@ -252,10 +254,10 @@ private constructor() {
                     val hydraulicTorqueRequest = privateField!!.getValue()
                     if ((dependantFields.get(Sid.PEBTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
                     val pebTorque = privateField!!.getValue()
-                    if (pebTorque <= 0) -hydraulicTorqueRequest - pebTorque * MainActivity.reduction else -hydraulicTorqueRequest
+                    if (pebTorque <= 0) -hydraulicTorqueRequest - pebTorque * CarInfo.REDUCTION else -hydraulicTorqueRequest
                 },
             )
-        } else if (MainActivity.isSpring) {
+        } else if (CarInfo.isSpring) {
             // Spring has no hydraulic torque request, the EVC's final torque request stands in
             addVirtualFieldCommon(
                 "610c",
@@ -267,7 +269,7 @@ private constructor() {
                     val torqueRequest = privateField!!.getValue()
                     if ((dependantFields.get(Sid.PEBTorque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
                     val pebTorque = privateField!!.getValue()
-                    if (pebTorque <= 0) -torqueRequest - pebTorque * MainActivity.reduction else -torqueRequest
+                    if (pebTorque <= 0) -torqueRequest - pebTorque * CarInfo.REDUCTION else -torqueRequest
                 },
             )
         } else {
@@ -280,7 +282,7 @@ private constructor() {
                     if ((dependantFields.get(Sid.DriverBrakeWheel_Torque_Request).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
                     val DriverBrakeWheel_Torque_Request = privateField!!.getValue()
                     if ((dependantFields.get(Sid.Coasting_Torque).also { privateField = it }) == null) return@VirtualFieldAction Double.NaN
-                    val Coasting_Torque = privateField!!.getValue() * MainActivity.reduction
+                    val Coasting_Torque = privateField!!.getValue() * CarInfo.REDUCTION
                     DriverBrakeWheel_Torque_Request + Coasting_Torque
                 },
             )
@@ -302,8 +304,8 @@ private constructor() {
                 if ((privateField = dependantFields.get(SID_ElecBrakeWheelsTorqueApplied)) == null) return Double.NaN;
                 torque -= privateField.getValue();
                 if ((privateField = dependantFields.get(SID_ElecEngineRPM)) == null) return Double.NaN;
-                return (torque * privateField.getValue() / MainActivity.reduction);
-                //return (dependantFields.get(SID_DriverBrakeWheel_Torque_Request).getValue() - dependantFields.get(SID_ElecBrakeWheelsTorqueApplied).getValue()) * dependantFields.get(SID_ElecEngineRPM).getValue() / MainActivity.reduction;
+                return (torque * privateField.getValue() / CarInfo.REDUCTION);
+                //return (dependantFields.get(SID_DriverBrakeWheel_Torque_Request).getValue() - dependantFields.get(SID_ElecBrakeWheelsTorqueApplied).getValue()) * dependantFields.get(SID_ElecEngineRPM).getValue() / CarInfo.REDUCTION;
             }
         });
     }
@@ -370,8 +372,8 @@ private constructor() {
     }
 
     private fun addVirtualFieldHeaterSetpoint() {
-        if (MainActivity.isPh2 || MainActivity.isSpring) {
-            val sid = if (MainActivity.isSpring) Sid.OHS_ClimTempDisplay else Sid.OH_ClimTempDisplay
+        if (CarInfo.isPh2 || CarInfo.isSpring) {
+            val sid = if (CarInfo.isSpring) Sid.OHS_ClimTempDisplay else Sid.OH_ClimTempDisplay
             addVirtualFieldCommon(
                 "6105",
                 1,
@@ -553,9 +555,9 @@ private constructor() {
     }
 
     private fun addVirtualFieldPilotAmp() {
-        if (MainActivity.altFieldsMode || MainActivity.isPh2 || MainActivity.isSpring) {
+        if (MainActivity.altFieldsMode || CarInfo.isPh2 || CarInfo.isSpring) {
             // Spring reads the pilot duty cycle from the DCDC, the others from the BCB
-            val sid = if (MainActivity.isSpring) Sid.ACSPilotDutyCycle else Sid.ACPilotDutyCycle
+            val sid = if (CarInfo.isSpring) Sid.ACSPilotDutyCycle else Sid.ACPilotDutyCycle
             addVirtualFieldCommon(
                 "610d",
                 "A",
@@ -620,13 +622,13 @@ private constructor() {
                 if (locationManager?.isProviderEnabled(LocationManager.GPS_PROVIDER) == true) {
                     locationListener?.let { locationManager?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 5000, 10f, it) }
                 } else {
-                    MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Can't start location. Please switch on location services")
+                    MainActivity.toast(AppConstants.TOAST_NONE.toInt(), "Can't start location. Please switch on location services")
                 }
             } else {
                 locationListener?.let { locationManager?.removeUpdates(it) }
             }
         } catch (e: SecurityException) {
-            MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Can't start location. Please give CanZE location permission")
+            MainActivity.toast(AppConstants.TOAST_NONE.toInt(), "Can't start location. Please give CanZE location permission")
         }
     }
 
@@ -649,7 +651,7 @@ private constructor() {
             } else {
                 allOk = false
                 MainActivity.toast(
-                    MainActivity.TOAST_NONE.toInt(),
+                    AppConstants.TOAST_NONE.toInt(),
                     String.format(Locale.getDefault(), MainActivity.getStringSingle(R.string.format_NoSid), "Fields", sid),
                 )
             }
@@ -657,7 +659,7 @@ private constructor() {
         if (allOk) {
             val frame = Frames.instance.getById(0x800)
             if (frame == null) {
-                MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "rame does not exist:0x800")
+                MainActivity.toast(AppConstants.TOAST_NONE.toInt(), "rame does not exist:0x800")
                 AppLog.d("frame does not exist:0x800")
                 return
             }
@@ -689,7 +691,7 @@ private constructor() {
                 if (frameId < 0x800 || frameId > 0x8ff) {
                     val options = tokens[FIELD_OPTIONS].trim { it <= ' ' }.toShort(16)
                     // ensure this field matches the selected car
-                    if ((options.toInt() and MainActivity.car) != 0 &&
+                    if ((options.toInt() and CarInfo.car) != 0 &&
                         (
                             !tokens[FIELD_RESPONSE_ID].trim { it <= ' ' }.startsWith("7") || tokens[FIELD_RESPONSE_ID].trim { it <= ' ' }
                                 .lowercase(Locale.getDefault()).startsWith("7e")
@@ -750,14 +752,14 @@ private constructor() {
             val bufferedReader = BufferedReader(FileReader(filename))
             // removed checking for non null bufferedReader, as file not found will thow an Exception
             // if (bufferedReader == null) {
-            //    MainActivity.toast(MainActivity.TOAST_NONE, "Can't access file " + filename);
+            //    MainActivity.toast(AppConstants.TOAST_NONE, "Can't access file " + filename);
             //    return;
             // }
             var line: String?
             while ((bufferedReader.readLine().also { line = it }) != null) fillOneLine(line!!)
             bufferedReader.close()
         } catch (e: IOException) {
-            MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Can't access file " + filename)
+            MainActivity.toast(AppConstants.TOAST_NONE.toInt(), "Can't access file " + filename)
         }
     }
 
@@ -765,7 +767,7 @@ private constructor() {
         // Read text from asset
         val bufferedReader = AssetLoadHelper.getBufferedReaderFromAsset(assetName)
         if (bufferedReader == null) {
-            MainActivity.toast(MainActivity.TOAST_NONE.toInt(), "Can't access asset " + assetName)
+            MainActivity.toast(AppConstants.TOAST_NONE.toInt(), "Can't access asset " + assetName)
             return
         }
         try {
@@ -835,12 +837,12 @@ private constructor() {
     private val defaultAssetName: String
         get() {
             // note - we might ditch non-alt mode. I doubt if it's worth the effort for CanSee dongle only
-            if (MainActivity.isZOE) {
+            if (CarInfo.isZOE) {
                 if (MainActivity.altFieldsMode) {
-                    return MainActivity.assetPrefix + "_FieldsAlt.csv"
+                    return CarInfo.assetPrefix + "_FieldsAlt.csv"
                 }
             }
-            return MainActivity.assetPrefix + "_Fields.csv"
+            return CarInfo.assetPrefix + "_Fields.csv"
         }
 
     companion object {
