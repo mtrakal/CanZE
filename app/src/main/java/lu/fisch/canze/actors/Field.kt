@@ -28,6 +28,7 @@ import java.util.Calendar
 import java.util.Locale
 import kotlin.math.pow
 import lu.fisch.canze.CanZeApplication
+import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.domain.settings.FieldOptions
 import lu.fisch.canze.interfaces.FieldListener
 
@@ -97,9 +98,9 @@ open class Field(
      */
     init {
         if (sid == null || sid == "") {
-            if (responseId != null && !responseId.trim { it <= ' ' }.isEmpty()) {
+            if (responseId != null && !responseId.trimControlChars().isEmpty()) {
                 this.sID =
-                    (Integer.toHexString(frame.fromId) + "." + responseId.trim { it <= ' ' } + "." + from).lowercase(Locale.getDefault())
+                    (Integer.toHexString(frame.fromId) + "." + responseId.trimControlChars() + "." + from).lowercase(Locale.getDefault())
             } else {
                 this.sID = (Integer.toHexString(frame.fromId) + "." + from).lowercase(Locale.getDefault())
             }

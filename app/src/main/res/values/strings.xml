@@ -866,4 +866,7 @@
     <string name="title_activity_twingo_test" translatable="false">T III Ph2 test</string>
     <string name="title_activity_twizy_test" translatable="false">Tw test</string>
 
+    <string name="navigate_up">Navigate up</string>
+    <string name="more_options">More options</string>
+    <string name="setting_not_set">Not set</string>
 </resources>

@@ -37,6 +37,7 @@ import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.Volatile
 import lu.fisch.canze.CanZeApplication
+import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.devices.transport.BleUart.Characteristic
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
@@ -126,7 +127,7 @@ class BleTransport @JvmOverloads constructor(address: String?, private val logge
     }
 
     init {
-        var mac = if (address == null) "" else address.trim { it <= ' ' }
+        var mac = if (address == null) "" else address.trimControlChars()
         if (mac.uppercase(Locale.getDefault()).startsWith(ADDRESS_PREFIX)) mac = mac.substring(ADDRESS_PREFIX.length)
         macAddress = mac.uppercase(Locale.getDefault())
     }

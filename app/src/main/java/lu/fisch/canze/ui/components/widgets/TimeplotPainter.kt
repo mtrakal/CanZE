@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import java.text.SimpleDateFormat
 import java.util.Locale
 import lu.fisch.canze.classes.TimePoint
+import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
 import lu.fisch.canze.ui.theme.preview.PreviewAll
@@ -146,7 +147,7 @@ private fun DrawScope.drawTimeplotTitle(plot: Timeplot, layout: TimeplotGeometry
     sids.forEachIndexed { s, sid ->
         val points = plot.pointsOrNull(sid) ?: return@forEachIndexed
         if (s < parts.size) {
-            val part = parts[s].trim { it <= ' ' }
+            val part = parts[s].trimControlChars()
             env.text.draw(this, part, tx.toFloat(), ty.toFloat(), size, latestColor(plot, s, sid, points, env))
             tx += env.text.width(part, size)
         }

@@ -30,6 +30,7 @@ import lu.fisch.canze.BuildConfig
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
+import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.data.connection.AppConnectionRestart
 import lu.fisch.canze.domain.connection.ConnectionRestart
 import lu.fisch.canze.domain.logging.AppLog
@@ -132,7 +133,7 @@ class Http @JvmOverloads constructor(
         }
 
         // split up the fields
-        val pieces: Array<String?> = text.trim { it <= ' ' }.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
+        val pieces: Array<String?> = text.trimControlChars().split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
         if (pieces.size < 2) {
             logger.d("Http.rtm.nocomma [" + text + "]")
             return Message(frame, "-E-Http.rtm.nocomma:" + text, true)
@@ -140,7 +141,7 @@ class Http @JvmOverloads constructor(
 
         val id: Int
         try {
-            id = pieces[0]!!.trim { it <= ' ' }.toInt(16)
+            id = pieces[0]!!.trimControlChars().toInt(16)
         } catch (e: NumberFormatException) {
             logger.d("Http.rtm.Nan [" + text + "]")
             return Message(frame, "-E-Http.rtm.Nan:" + text, true)
@@ -151,7 +152,7 @@ class Http @JvmOverloads constructor(
             return Message(frame, "-E-Http.rtm.diffid:" + text, true)
         }
 
-        return Message(frame, pieces[1]!!.trim { it <= ' ' }.lowercase(Locale.getDefault()), false)
+        return Message(frame, pieces[1]!!.trimControlChars().lowercase(Locale.getDefault()), false)
     }
 
     override fun initDevice(toughness: Int): Boolean = initDevice(toughness, 1)

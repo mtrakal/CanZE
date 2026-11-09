@@ -23,6 +23,7 @@ package lu.fisch.canze.actors
 import java.io.IOException
 import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.Crashlytics
+import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.MessageLevel
@@ -46,20 +47,20 @@ class Ecus private constructor() {
         if (tokens.size == 10) {
             // Create a new field object and fill his  data
             val ecu = Ecu(
-                tokens[0]!!.trim { it <= ' ' }, // name
-                tokens[1]!!.trim { it <= ' ' }.toInt(), // Renault ID
-                tokens[2]!!.trim { it <= ' ' }, // Network
-                tokens[3]!!.trim { it <= ' ' }.toInt(16), // From ID
-                tokens[4]!!.trim { it <= ' ' }.toInt(16), // To ID
-                tokens[5]!!.trim { it <= ' ' }, // Mnemonic
-                tokens[6]!!.trim { it <= ' ' }, // Aliases, semicolon separated
-                tokens[7]!!.trim { it <= ' ' }, // GetDtc responseIDs, semicolon separated
-                tokens[8]!!.trim { it <= ' ' }, // start Diagnotic sessioncommand
-                tokens[9]!!.trim { it <= ' ' }.compareTo("1") == 0, // Session required
+                tokens[0]!!.trimControlChars(), // name
+                tokens[1]!!.trimControlChars().toInt(), // Renault ID
+                tokens[2]!!.trimControlChars(), // Network
+                tokens[3]!!.trimControlChars().toInt(16), // From ID
+                tokens[4]!!.trimControlChars().toInt(16), // To ID
+                tokens[5]!!.trimControlChars(), // Mnemonic
+                tokens[6]!!.trimControlChars(), // Aliases, semicolon separated
+                tokens[7]!!.trimControlChars(), // GetDtc responseIDs, semicolon separated
+                tokens[8]!!.trimControlChars(), // start Diagnotic sessioncommand
+                tokens[9]!!.trimControlChars().compareTo("1") == 0, // Session required
             )
             // add the field to the list of available fields
             add(ecu)
-            AppLog.d("ecu:" + tokens[5]!!.trim { it <= ' ' })
+            AppLog.d("ecu:" + tokens[5]!!.trimControlChars())
         }
     }
 

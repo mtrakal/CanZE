@@ -844,4 +844,7 @@
     <string name="button_speedcontrol">Durchschn. Geschw.</string>
     <string name="title_activity_settingscustom">Benutzerdefinierte button Einstellungen</string>
 
+    <string name="navigate_up">Nach oben</string>
+    <string name="more_options">Weitere Optionen</string>
+    <string name="setting_not_set">Nicht festgelegt</string>
 </resources>

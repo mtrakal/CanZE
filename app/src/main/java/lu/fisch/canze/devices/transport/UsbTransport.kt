@@ -35,6 +35,7 @@ import com.hoho.android.usbserial.util.SerialInputOutputManager
 import java.io.IOException
 import java.util.ArrayDeque
 import lu.fisch.canze.CanZeApplication
+import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
@@ -68,8 +69,8 @@ class UsbTransport @JvmOverloads constructor(private val address: String?, priva
             var savedPortNumber = 0
             val parts: Array<String?> = address.split(":".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
             try {
-                savedDeviceId = parts[1]!!.trim { it <= ' ' }.toInt()
-                savedPortNumber = parts[2]!!.trim { it <= ' ' }.toInt()
+                savedDeviceId = parts[1]!!.trimControlChars().toInt()
+                savedPortNumber = parts[2]!!.trimControlChars().toInt()
             } catch (e: RuntimeException) {
                 logger.w("USB: Invalid USB device address format: " + address)
             }

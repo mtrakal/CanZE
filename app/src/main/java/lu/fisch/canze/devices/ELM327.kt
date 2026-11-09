@@ -33,6 +33,7 @@ import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
 import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.classes.AppStrings
+import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.data.connection.AppConnectionRestart
 import lu.fisch.canze.devices.transport.BluetoothTransport
 import lu.fisch.canze.devices.transport.ElmTransport
@@ -208,21 +209,21 @@ class ELM327 @JvmOverloads constructor(
         // ATZ takes longer than a single line timeout, so wait for the prompt in both cases.
         if (toughness == TOUGHNESS_HARD) {
             response = sendAndWaitForPrompt("atz", RESET_TIMEOUT)
-            if (response.trim { it <= ' ' }.isEmpty()) response = sendAndWaitForPrompt("atws", RESET_TIMEOUT)
+            if (response.trimControlChars().isEmpty()) response = sendAndWaitForPrompt("atws", RESET_TIMEOUT)
         } else if (toughness == TOUGHNESS_MEDIUM) {
             response = sendAndWaitForPrompt("atws", RESET_TIMEOUT)
-            if (response.trim { it <= ' ' }.isEmpty()) response = sendAndWaitForPrompt("atz", RESET_TIMEOUT)
+            if (response.trimControlChars().isEmpty()) response = sendAndWaitForPrompt("atz", RESET_TIMEOUT)
         } else { // TOUGHNESS_WEAK
             response = sendAndWaitForPrompt("atd", AT_TIMEOUT)
         }
         // some clones answer the reset with an empty line only. ATI must always give a version
         if (!response.uppercase(Locale.getDefault()).contains("ELM") && !VERSION_PATTERN.matcher(response).find()) {
             val ati = sendAndWaitForPrompt("ati", AT_TIMEOUT)
-            if (!ati.trim { it <= ' ' }.isEmpty()) response = ati
+            if (!ati.trimControlChars().isEmpty()) response = ati
         }
         logger.i("ELM327: version: [" + printable(response) + "]")
 
-        response = response.trim { it <= ' ' }
+        response = response.trimControlChars()
         if (response.isEmpty()) {
             lastInitProblem = "ELM is not responding (toughness = " + toughness + ", " + transport.name + ")"
             messages.show(UserMessage.Text(lastInitProblem, MessageLevel.DONGLE))
@@ -327,9 +328,7 @@ class ELM327 @JvmOverloads constructor(
             // does the job. Do not set lastInitProblem, as it did work
             messages.show(
                 UserMessage.Text(
-                    AppStrings.getStringSingle(R.string.message_ELMReady) + " [" + response.replace("\r", " ").trim {
-                        it <= ' '
-                    } + "]",
+                    AppStrings.getStringSingle(R.string.message_ELMReady) + " [" + response.replace("\r", " ").trimControlChars() + "]",
                     MessageLevel.DONGLE,
                 ),
             )
@@ -466,7 +465,7 @@ class ELM327 @JvmOverloads constructor(
                     if (ch == '>') {
                         // the ELM always answers something before its prompt, so a prompt
                         // without anything before it is a stale one from the previous command
-                        if (readBuffer.toString().trim { it <= ' ' }.isEmpty()) continue
+                        if (readBuffer.toString().trimControlChars().isEmpty()) continue
                         logger.d("Recv < " + printable(readBuffer.toString()))
                         return readBuffer.toString()
                     }
@@ -532,7 +531,7 @@ class ELM327 @JvmOverloads constructor(
                         if (ch == '\n') ch = '\r'
                         if (ch == EOM1 || ch == EOM2 || ch == EOM3) {
                             if (ch == EOM3) line.append(ch)
-                            val content = line.toString().replace(" ", "").trim { it <= ' ' }
+                            val content = line.toString().replace(" ", "").trimControlChars()
                             line.setLength(0)
                             if (!content.isEmpty() && !isEcho(content, command)) {
                                 readBuffer.append(content).append(EOM1)
@@ -614,17 +613,17 @@ class ELM327 @JvmOverloads constructor(
     }
 
     private fun diag(report: Consumer<String?>, command: String?, timeout: Int) {
-        report.accept(command + ": " + printable(sendAndWaitForPrompt(command, timeout).trim { it <= ' ' }) + "\n")
+        report.accept(command + ": " + printable(sendAndWaitForPrompt(command, timeout).trimControlChars()) + "\n")
     }
 
     private fun diagRequest(report: Consumer<String?>, command: String?) {
         var answer = sendAndWaitForPrompt(command, DIAG_REQUEST_TIMEOUT)
-        if (answer.trim { it <= ' ' }.isEmpty()) {
+        if (answer.trimControlChars().isEmpty()) {
             // a clone may wait for the bus forever: stop it so the next command is understood
             sendNoWait("x")
             answer = "(no answer in " + DIAG_REQUEST_TIMEOUT + " ms) " + readUntilPrompt(AT_TIMEOUT, 1000)
         }
-        report.accept(command + ": " + printable(answer.trim { it <= ' ' }) + "\n")
+        report.accept(command + ": " + printable(answer.trimControlChars()) + "\n")
     }
 
     /**
@@ -709,7 +708,7 @@ class ELM327 @JvmOverloads constructor(
         // if cra does influence ISO-TP requests, an small optimization might be to only sending an atar when switching from free
         // frames to isotp frames.
         // if (!initCommandExpectOk("atar")) someThingWrong |= true;
-        hexData = hexData.trim { it <= ' ' }
+        hexData = hexData.trimControlChars()
         if (hexData.isEmpty()) {
             return Message(frame, "-E-data empty", true)
         } else if (!isHex(hexData)) {
@@ -836,7 +835,7 @@ class ELM327 @JvmOverloads constructor(
 
         // ISOTP receiver starts here
         // clean-up if there is mess around
-        elmResponse = elmResponse.trim { it <= ' ' }
+        elmResponse = elmResponse.trimControlChars()
         if (elmResponse.startsWith(">")) elmResponse = elmResponse.substring(1)
 
         // quit on error conditions (spaces are already removed by sendAndWaitForAnswer)
@@ -885,7 +884,7 @@ class ELM327 @JvmOverloads constructor(
                 for (hexDataLine in hexDataLines) {
                     // ignore empty lines
                     var hexDataLine = hexDataLine
-                    hexDataLine = hexDataLine.trim { it <= ' ' }
+                    hexDataLine = hexDataLine.trimControlChars()
                     if (hexDataLine.length > 2) {
                         // check the proper sequence
                         if (hexDataLine.startsWith(String.format("2%01X", next))) {
@@ -922,9 +921,9 @@ class ELM327 @JvmOverloads constructor(
             if (hexData.length <=
                 len
             ) {
-                hexData.trim { it <= ' ' }.lowercase(Locale.getDefault())
+                hexData.trimControlChars().lowercase(Locale.getDefault())
             } else {
-                hexData.substring(0, len).trim { it <= ' ' }.lowercase(Locale.getDefault())
+                hexData.substring(0, len).trimControlChars().lowercase(Locale.getDefault())
             }
 
         if (hexData.isEmpty()) {

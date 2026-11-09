@@ -846,4 +846,7 @@
     <string name="label_Speed">Rychlost</string>
     <string name="label_Odometer">Stav tachometru</string>
     <string name="label_OutsideTemp">Venkovní teplota (°C)</string>
+    <string name="navigate_up">Přejít zpět</string>
+    <string name="more_options">Další možnosti</string>
+    <string name="setting_not_set">Nenastaveno</string>
 </resources>

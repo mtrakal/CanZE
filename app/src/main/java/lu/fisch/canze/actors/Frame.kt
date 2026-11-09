@@ -22,6 +22,7 @@ package lu.fisch.canze.actors
 
 import java.util.Calendar
 import java.util.Locale
+import lu.fisch.canze.classes.trimControlChars
 
 /**
  * Frame
@@ -90,8 +91,8 @@ class Frame(fromId: Int, interval: Int, sendingEcu: Ecu?, responseId: String?, c
 
     val rID: String
         get() { // RID is the from ID, plus the response ID (for ISOTP)
-            if (responseId != null && !responseId.trim { it <= ' ' }.isEmpty()) {
-                return (this.fromIdHex + "." + responseId.trim { it <= ' ' }).lowercase(Locale.getDefault())
+            if (responseId != null && !responseId.trimControlChars().isEmpty()) {
+                return (this.fromIdHex + "." + responseId.trimControlChars()).lowercase(Locale.getDefault())
             } else {
                 return (this.fromIdHex).lowercase(Locale.getDefault())
             }

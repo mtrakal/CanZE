@@ -48,6 +48,7 @@ import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.classes.FieldLogger
 import lu.fisch.canze.classes.Sid
+import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.AppLog
@@ -684,17 +685,17 @@ private constructor() {
         if (line.contains("#")) line = line.substring(0, line.indexOf('#'))
         val tokens = line.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
         if (tokens.size > FIELD_OPTIONS) {
-            val frameId = tokens[FIELD_ID].trim { it <= ' ' }.toInt(16)
+            val frameId = tokens[FIELD_ID].trimControlChars().toInt(16)
             val frame: Frame? = Frames.instance.getById(frameId)
             if (frame == null) {
-                AppLog.d("frame does not exist:" + tokens[FIELD_ID].trim { it <= ' ' })
+                AppLog.d("frame does not exist:" + tokens[FIELD_ID].trimControlChars())
             } else {
                 if (frameId < 0x800 || frameId > 0x8ff) {
-                    val options = tokens[FIELD_OPTIONS].trim { it <= ' ' }.toShort(16)
+                    val options = tokens[FIELD_OPTIONS].trimControlChars().toShort(16)
                     // ensure this field matches the selected car
                     if ((options.toInt() and CarInfo.car) != 0 &&
                         (
-                            !tokens[FIELD_RESPONSE_ID].trim { it <= ' ' }.startsWith("7") || tokens[FIELD_RESPONSE_ID].trim { it <= ' ' }
+                            !tokens[FIELD_RESPONSE_ID].trimControlChars().startsWith("7") || tokens[FIELD_RESPONSE_ID].trimControlChars()
                                 .lowercase(Locale.getDefault()).startsWith("7e")
                             )
                     ) {
@@ -702,15 +703,15 @@ private constructor() {
                         // AppLog.d(tokens[FIELD_SID] + " " + tokens[FIELD_ID] + "." + tokens[FIELD_FROM] + "." + tokens[FIELD_RESPONSE_ID]);
                         try {
                             val field = Field(
-                                tokens[FIELD_SID].trim { it <= ' ' },
+                                tokens[FIELD_SID].trimControlChars(),
                                 frame,
-                                tokens[FIELD_FROM].trim { it <= ' ' }.toShort(),
-                                tokens[FIELD_TO].trim { it <= ' ' }.toShort(),
-                                tokens[FIELD_RESOLUTION].trim { it <= ' ' }.toDouble(),
-                                tokens[FIELD_DECIMALS].trim { it <= ' ' }.toInt(),
-                                tokens[FIELD_OFFSET].trim { it <= ' ' }.toLong(),
-                                tokens[FIELD_UNIT].trim { it <= ' ' },
-                                tokens[FIELD_RESPONSE_ID].trim { it <= ' ' },
+                                tokens[FIELD_FROM].trimControlChars().toShort(),
+                                tokens[FIELD_TO].trimControlChars().toShort(),
+                                tokens[FIELD_RESOLUTION].trimControlChars().toDouble(),
+                                tokens[FIELD_DECIMALS].trimControlChars().toInt(),
+                                tokens[FIELD_OFFSET].trimControlChars().toLong(),
+                                tokens[FIELD_UNIT].trimControlChars(),
+                                tokens[FIELD_RESPONSE_ID].trimControlChars(),
                                 options,
                                 if (tokens.size > FIELD_NAME) tokens[FIELD_NAME] else "",
                                 if (tokens.size > FIELD_LIST) tokens[FIELD_LIST] else "",
@@ -742,7 +743,7 @@ private constructor() {
                         }
                     }
                 } else {
-                    addVirtualField(tokens[FIELD_RESPONSE_ID].trim { it <= ' ' })
+                    addVirtualField(tokens[FIELD_RESPONSE_ID].trimControlChars())
                 }
             }
         }

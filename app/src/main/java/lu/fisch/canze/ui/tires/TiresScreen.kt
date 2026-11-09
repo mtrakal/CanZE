@@ -189,8 +189,10 @@ private fun TpmsButtons(enabled: Boolean, onIntent: (TiresIntent) -> Unit, modif
         ButtonPair(R.string.button_Tires_read to TiresIntent.Read, R.string.button_Tires_write to TiresIntent.Write, enabled, onIntent)
         ButtonPair(R.string.button_TiresSaveToA to TiresIntent.Save("A"), R.string.button_TiresLoadFromA to TiresIntent.Load("A"), enabled, onIntent)
         Row(Modifier.fillMaxWidth()) {
-            // a TableRow aligns its buttons by their first baseline; the layout's text has a stray "S" before the resource reference, so it shows literally
-            CanzeButton(SAVE_B_TEXT, { onIntent(TiresIntent.Save("B")) }, Modifier.weight(BUTTON_WEIGHT).alignByBaseline(), enabled = enabled)
+            // a TableRow aligns its buttons by their first baseline
+            CanzeButton(stringResource(R.string.button_TiresSaveToB), {
+                onIntent(TiresIntent.Save("B"))
+            }, Modifier.weight(BUTTON_WEIGHT).alignByBaseline(), enabled = enabled)
             Spacer(Modifier.weight(1f))
             CanzeButton(stringResource(R.string.button_TiresLoadFromB), {
                 onIntent(TiresIntent.Load("B"))
@@ -242,8 +244,6 @@ private const val PRESSURE_UNAVAILABLE = 3499
 /** `android:digits` and `android:maxLength` of the sensor id fields. */
 private const val HEX_DIGITS = "0123456789ABCDEF"
 private const val ID_LENGTH = 6
-
-private const val SAVE_B_TEXT = "S@string/button_TiresSaveToB"
 
 @PreviewAll
 @Composable

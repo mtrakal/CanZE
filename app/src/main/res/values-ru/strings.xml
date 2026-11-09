@@ -696,4 +696,7 @@
     <string name="label_ToastLevelElm">Устройство</string>
     <string name="label_ToastLevelElmCar">Все</string>
     <string name="label_ToastLevelNone">Никаких</string>
+    <string name="navigate_up">Перейти вверх</string>
+    <string name="more_options">Другие параметры</string>
+    <string name="setting_not_set">Не задано</string>
 </resources>

@@ -119,7 +119,7 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
 ) {
-    val notSet = stringResource(androidx.preference.R.string.not_set)
+    val notSet = stringResource(R.string.setting_not_set)
     val choices = settingsChoices(state)
     val summary = { setting: ChoiceSetting -> choices.getValue(setting).firstOrNull { it.value == state.valueOf(setting) }?.label ?: notSet }
     LazyColumn(modifier.fillMaxSize(), state = listState) {

@@ -26,6 +26,7 @@ import java.io.OutputStream
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.util.Locale
+import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 
@@ -41,10 +42,10 @@ class WifiTransport @JvmOverloads constructor(address: String?, private val logg
     private var outputStream: OutputStream? = null
 
     init {
-        var hostPort = if (address == null) "" else address.trim { it <= ' ' }
+        var hostPort = if (address == null) "" else address.trimControlChars()
         if (hostPort.uppercase(Locale.getDefault()).startsWith(ADDRESS_PREFIX)) hostPort = hostPort.substring(ADDRESS_PREFIX.length)
         // the address field may contain a label line ("WiFi ELM327\n192.168...")
-        if (hostPort.contains("\n")) hostPort = hostPort.substring(hostPort.lastIndexOf('\n') + 1).trim { it <= ' ' }
+        if (hostPort.contains("\n")) hostPort = hostPort.substring(hostPort.lastIndexOf('\n') + 1).trimControlChars()
         var h: String = DEFAULT_HOST
         var p: Int = DEFAULT_PORT
         if (!hostPort.isEmpty()) {

@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
 import lu.fisch.canze.ui.theme.preview.PreviewAll
@@ -19,7 +20,7 @@ internal fun DrawScope.drawLabel(label: Label, env: WidgetDrawEnv) {
     fillRect(label.background, x, y, width, height)
     strokeRect(label.foreground, x, y, width, height)
 
-    val text = label.valueText()?.trim { it <= ' ' }
+    val text = label.valueText()?.trimControlChars()
     if (label.isShowValue && text != null) {
         val size = LabelGeometry.valueSize(text, width, height, env.text)
         val origin = LabelGeometry.valueOrigin(text, x, y, width, height, size, env.text)

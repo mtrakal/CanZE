@@ -27,6 +27,7 @@ import lu.fisch.canze.R
 import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.Crashlytics
+import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.MessageLevel
@@ -49,18 +50,18 @@ class Frames private constructor() {
         val tokens: Array<String?> = line.split(",".toRegex()).dropLastWhile { it.isEmpty() }.toTypedArray()
         if (tokens.size == 4) {
             // Create a new field object and fill his  data
-            val ecu: Ecu? = Ecus.instance.getByMnemonic(tokens[FRAME_ECU]!!.trim { it <= ' ' })
+            val ecu: Ecu? = Ecus.instance.getByMnemonic(tokens[FRAME_ECU]!!.trimControlChars())
             if (ecu == null) {
-                AppLog.d("Ecu does not exist:'" + tokens[FRAME_ECU]!!.trim { it <= ' ' } + "'")
+                AppLog.d("Ecu does not exist:'" + tokens[FRAME_ECU]!!.trimControlChars() + "'")
             } else {
-                val frameId = tokens[FRAME_ID]!!.trim { it <= ' ' }.toInt(16)
+                val frameId = tokens[FRAME_ID]!!.trimControlChars().toInt(16)
                 val interval = if (CarInfo.car == CarInfo.CAR_ZOE_Q210.toInt() ||
                     CarInfo.car == CarInfo.CAR_ZOE_R240.toInt()
                 ) {
-                    tokens[FRAME_INTERVAL_ZOE]!!.trim { it <= ' ' }
+                    tokens[FRAME_INTERVAL_ZOE]!!.trimControlChars()
                         .toInt(10)
                 } else {
-                    tokens[FRAME_INTERVAL_FLUKAN]!!.trim { it <= ' ' }.toInt(10)
+                    tokens[FRAME_INTERVAL_FLUKAN]!!.trimControlChars().toInt(10)
                 }
                 var frame = getById(frameId)
                 if (frame == null) {

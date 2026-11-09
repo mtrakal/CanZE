@@ -98,7 +98,7 @@ private fun CanzeAppBar(
             ) {
                 Icon(
                     painterResource(R.drawable.ic_arrow_back),
-                    contentDescription = stringResource(androidx.appcompat.R.string.abc_action_bar_up_description),
+                    contentDescription = stringResource(R.string.navigate_up),
                     tint = colors.onAppBar,
                 )
             }
@@ -179,7 +179,7 @@ fun OverflowMenu(items: List<OverflowItem>, modifier: Modifier = Modifier) {
     ) {
         Icon(
             painterResource(R.drawable.ic_more_vert),
-            contentDescription = stringResource(androidx.appcompat.R.string.abc_action_menu_overflow_description),
+            contentDescription = stringResource(R.string.more_options),
             tint = CanzeTheme.colors.onAppBar,
         )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {

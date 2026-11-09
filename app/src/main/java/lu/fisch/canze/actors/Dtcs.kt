@@ -25,6 +25,7 @@ import java.util.Locale
 import lu.fisch.canze.R
 import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.classes.AppToast
+import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.domain.messages.MessageLevel
 
 /**
@@ -48,8 +49,8 @@ class Dtcs private constructor() {
         if (tokens.size == 2) {
             // Create a new dtc object and fill his  data
             val dtc = Dtc(
-                tokens[0]!!.trim { it <= ' ' },
-                tokens[1]!!.trim { it <= ' ' },
+                tokens[0]!!.trimControlChars(),
+                tokens[1]!!.trimControlChars(),
             )
             // add the dtc to the list of available fields
             addDtc(dtc)
@@ -64,8 +65,8 @@ class Dtcs private constructor() {
         if (tokens.size == 2) {
             // Create a new Test object and fill his  data
             val test = Test(
-                tokens[0]!!.trim { it <= ' ' },
-                tokens[1]!!.trim { it <= ' ' },
+                tokens[0]!!.trimControlChars(),
+                tokens[1]!!.trimControlChars(),
             )
             // add the test to the list of available fields
             addTest(test)
