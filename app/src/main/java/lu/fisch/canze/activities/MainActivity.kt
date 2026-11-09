@@ -31,7 +31,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.content.res.Configuration
-import android.content.res.Resources
 import android.content.res.Resources.NotFoundException
 import android.content.res.Resources.Theme
 import android.graphics.Point
@@ -71,6 +70,7 @@ import java.io.File
 import java.util.Locale
 import java.util.concurrent.ExecutionException
 import kotlinx.coroutines.launch
+import lu.fisch.canze.AppState
 import lu.fisch.canze.BuildConfig
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
@@ -478,9 +478,6 @@ class MainActivity :
     override fun onCreate(savedInstanceState: Bundle?) {
         // always create an instance
         instance = this
-
-        // needed to get strings from resources in non-Activity classes
-        res = resources
 
         handleDarkMode()
 
@@ -1244,31 +1241,78 @@ class MainActivity :
 
         private var instance: MainActivity? = null
 
-        // private static Context context = null;
-        var safeDrivingMode: Boolean = true
-        var bluetoothBackgroundMode: Boolean = false
-        var debugLogMode: Boolean = false
-        var fieldLogMode: Boolean = false
+        // Global settings state lives in AppState (AppContainer.appState); these delegate to it.
+        private val appState: AppState
+            get() = CanZeApplication.container.appState
+
+        var safeDrivingMode: Boolean
+            get() = appState.safeDrivingMode
+            set(value) {
+                appState.safeDrivingMode = value
+            }
+
+        var bluetoothBackgroundMode: Boolean
+            get() = appState.bluetoothBackgroundMode
+            set(value) {
+                appState.bluetoothBackgroundMode = value
+            }
+
+        var debugLogMode: Boolean
+            get() = appState.debugLogMode
+            set(value) {
+                appState.debugLogMode = value
+            }
+
+        var fieldLogMode: Boolean
+            get() = appState.fieldLogMode
+            set(value) {
+                appState.fieldLogMode = value
+            }
 
         // use "debugLogMode" instead
         // public static boolean dataExportMode = false;
         var dataLogger: DataLogger? = null // rather use singleton in onCreate
 
-        @JvmField
-        var car: Int = CAR_NONE.toInt()
+        @JvmStatic
+        var car: Int
+            get() = appState.car
+            set(value) {
+                appState.car = value
+            }
+
         private var isDriving = false
-        var milesMode: Boolean = false
-        var altFieldsMode: Boolean = false
-        var deviceType: String? = null // Type of device: ELM327, USB, Http, CanSee
+
+        var milesMode: Boolean
+            get() = appState.milesMode
+            set(value) {
+                appState.milesMode = value
+            }
+
+        var altFieldsMode: Boolean
+            get() = appState.altFieldsMode
+            set(value) {
+                appState.altFieldsMode = value
+            }
+
+        var deviceType: String? // Type of device: ELM327, USB, Http, CanSee
+            get() = appState.deviceType
+            set(value) {
+                appState.deviceType = value
+            }
 
         const val storageIsAvailable: Boolean = true
         const val TOAST_NONE: Short = 0
         const val TOAST_ELM: Short = 1
         const val TOAST_ELMCAR: Short = 2
-        var toastLevel: Int = TOAST_NONE.toInt() // The lower toastlevel is set, the less messages come through
+
+        // The lower toastlevel is set, the less messages come through
+        var toastLevel: Int
+            get() = appState.toastLevel
+            set(value) {
+                appState.toastLevel = value
+            }
 
         // private Fragment actualFragment;
-        private var res: Resources? = null
         private const val BLUETOOTH_DISCONNECTED = 21
         private const val BLUETOOTH_SEARCH = 22
         private const val BLUETOOTH_CONNECTED = 23
@@ -1301,22 +1345,13 @@ class MainActivity :
             // the lower the level is set, the higer the prio by convension. TOAST_NONE is the highest prio possible
             if (level > toastLevel) return
             if (instance?.isFinishing == false) {
-                instance?.runOnUiThread(object : Runnable {
-                    override fun run() {
-                        try {
-                            val c: Context? = instance!!.applicationContext
-                            if (c != null) {
-                                ToastCompat.makeText(c, message, Toast.LENGTH_SHORT).show()
-                            }
-                        } catch (e: NullPointerException) {
-                            // do nothing. getApplicationContext sometimes trips on a null pointer
-                            // exception and when that happens, it's accepable to simply give up
-                            // on a transient toast message. An alternative approach might be to use
-                            // https://www.dev2qa.com/android-get-application-context-from-anywhere-example/
-                            // but it seems that overwriting Application is frowned upon a bit.
-                        }
+                instance?.runOnUiThread {
+                    // the application context comes from the container, so no null pointer can happen here
+                    val c: Context? = CanZeApplication.container.appContext
+                    if (c != null) {
+                        ToastCompat.makeText(c, message, Toast.LENGTH_SHORT).show()
                     }
-                })
+                }
             }
         }
 
@@ -1391,18 +1426,18 @@ class MainActivity :
         }
 
         fun getStringSingle(resId: Int): String {
-            if (res == null) return ""
+            val res = CanZeApplication.container.appContext?.resources ?: return ""
             try {
-                return res?.getString(resId) ?: ""
+                return res.getString(resId)
             } catch (e: NotFoundException) {
                 return ""
             }
         }
 
         fun getStringList(resId: Int): Array<String?>? {
-            if (res == null) return null
+            val res = CanZeApplication.container.appContext?.resources ?: return null
             try {
-                return res?.getStringArray(resId)
+                return res.getStringArray(resId)
             } catch (e: NotFoundException) {
                 return null
             }

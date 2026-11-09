@@ -1,5 +1,6 @@
 package lu.fisch.canze
 
+import android.content.Context
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -84,7 +85,12 @@ class AppContainer(
     val messages: UserMessages = AppMessages,
     /** Where blocking work of the screens runs (requests, files). */
     val io: CoroutineDispatcher = Dispatchers.IO,
+    /** The application context: strings and toasts for code without an Activity; null in unit tests. */
+    val appContext: Context? = null,
 ) {
+    /** The global settings state (car, modes, toast level) that `MainActivity` used to hold. */
+    val appState: AppState = AppState()
+
     val fields: Fields
         get() = Fields.instance
 

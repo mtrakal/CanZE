@@ -3,10 +3,10 @@
     <file name="src/main/java/lu/fisch/canze/activities/MainActivity.kt">
         <error line="116" column="19" source="standard:comment-wrapping" />
         <error line="376" column="13" source="standard:property-naming" />
-        <error line="1141" column="17" source="standard:property-naming" />
-        <error line="1183" column="19" source="standard:property-naming" />
-        <error line="1231" column="19" source="standard:property-naming" />
-        <error line="1264" column="19" source="standard:property-naming" />
+        <error line="1138" column="17" source="standard:property-naming" />
+        <error line="1180" column="19" source="standard:property-naming" />
+        <error line="1228" column="19" source="standard:property-naming" />
+        <error line="1303" column="19" source="standard:property-naming" />
     </file>
     <file name="src/main/java/lu/fisch/canze/actors/Field.kt">
         <error line="214" column="5" source="standard:kdoc" />

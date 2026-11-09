@@ -30,8 +30,8 @@ public class SpringAssetsTest {
 
     @BeforeClass
     public static void loadSpring() throws Exception {
-        previousCar = MainActivity.car;
-        MainActivity.car = MainActivity.CAR_SPRING;
+        previousCar = MainActivity.getCar();
+        MainActivity.setCar(MainActivity.CAR_SPRING);
         resetSingletons();
         // the constructors try to load the default assets, which fails quietly without a context
         Ecus ecus = Ecus.getInstance();
@@ -53,7 +53,7 @@ public class SpringAssetsTest {
     @AfterClass
     public static void restore() throws Exception {
         resetSingletons();
-        MainActivity.car = previousCar;
+        MainActivity.setCar(previousCar);
     }
 
     private static void resetSingletons() throws Exception {
