@@ -1,0 +1,197 @@
+# CanZE redesign canvas: export for implementation
+
+Source: Claude Design canvas "CanZE redesign" (https://claude.ai/artifact/DTGsfjNyEn7LnsQ2uWuqnk), 2026-11-09. Mockups only; all numbers on screens are sample values. Sizes in dp: phone frame 390x844 (usable 378x832, top inset 24), landscape 844x390 (usable 832x378), Android Auto 800x480.
+
+## 1. Tokens
+
+### 1.1 Material 3 colour roles
+
+Seed teal #006C7E (light and dark). "Dynamic" is a Material You sample derived from a sunset wallpaper (seed approx #9A4522); on a device these come from `dynamicLightColorScheme` / `dynamicDarkColorScheme`.
+
+| Role | Light | Dark | Dynamic dark | Dynamic light |
+|---|---|---|---|---|
+| primary | #00677A | #53D6F2 | #FFB59C | #9A4522 |
+| onPrimary | #FFFFFF | #003641 | #5B1A05 | #FFFFFF |
+| primaryContainer | #B3EBFF | #004E5E | #7A3118 | #FFDBD0 |
+| onPrimaryContainer | #001F27 | #AEEBFF | #FFDBD0 | #380D00 |
+| secondary | #4A6269 | #B1CBD3 | #E7BDB1 | #77574E |
+| secondaryContainer | #CDE7EF | #334A51 | #5D4036 | #FFDBD0 |
+| tertiary | #5B5B7E | #C4C3EB | #D9C58D | #6C5D2F |
+| tertiaryContainer | #E1E0FF | #434465 | #524619 | #F6E1A6 |
+| surface | #F5FAFC | #0E1415 | #1A1110 | #FFF8F6 |
+| surfaceContainerLow | #EFF4F6 | #161D1E | #231918 | #FFF1ED |
+| surfaceContainer | #E9EFF1 | #1A2122 | #271D1C | #F8EBE8 |
+| surfaceContainerHigh | #E3E9EB | #252B2D | #322826 | #F2E5E2 |
+| surfaceContainerHighest | #DDE3E5 | #303638 | #3D3231 | #ECDFDC |
+| onSurface | #171D1F | #DEE3E5 | #F1DFDB | #231918 |
+| onSurfaceVariant | #40484B | #BFC8CB | #D8C2BC | #53433F |
+| outline | #70787B | #899295 | #A08C87 | #85736E |
+| outlineVariant | #BFC8CB | #3F484B | #534340 | #D8C2BC |
+| error | #BA1A1A | #FFB4AB | #FFB4AB | #BA1A1A |
+
+On-colour pairs not listed above: onSecondaryContainer #051F25 (light) / #CDE7EF (dark); onTertiaryContainer #171937 (light) / #E1E0FF (dark).
+
+### 1.2 Data colours (fixed semantics in every theme)
+
+Eco driving state from battery power P (kW, positive = drawing). Values differ only between light and dark surfaces for contrast (4.5:1 or better against the theme surface); dynamic themes use the same values as light/dark.
+
+| State | Rule | Dark | Light | Notes |
+|---|---|---|---|---|
+| REGEN | P < 0 | #4DA3FF | #0A66D9 | bright blue; chevron motif pointing at a battery icon |
+| ECO | 0 <= P < 15 | #3DD68C | #11793F | green, efficient smooth driving |
+| NORMAL | 15 <= P < 40 | #8FA6BE | #4B6A89 | muted blue |
+| HIGH | P >= 40 | #FF9A3C | #A84F00 | orange |
+
+State logic: P smoothed with an EMA over about 4 s; hysteresis of +-2 kW around each threshold so the colour does not flicker; thresholds 15 and 40 kW are defaults, user-adjustable in Settings.
+
+| Other fixed colour | Hex | Use |
+|---|---|---|
+| Energy in | #1FA35B | charging power line |
+| Consumption | #3D8BFF | power/consumption lines, heatmap high cells |
+| High / warning | #E2780E | consumption line in the speed plot, heatmap low cells |
+| Error | error role | faults |
+
+Heatmap cells: low = #E2780E, mean = outline role at 45% opacity, high = #3D8BFF; opacity 55 to 100% towards the extremes.
+
+### 1.3 Typography
+
+Roboto (text) and Roboto Flex (live values) from Google Fonts. Live values use tabular numerals (`font-feature-settings: "tnum"`).
+
+| Role | Font | Size / line height (sp) | Weight | Tabular |
+|---|---|---|---|---|
+| Display, portrait speed | Roboto Flex | 104 / 104, letter spacing -2 | 300 | yes |
+| Display, HUD speed | Roboto Flex | 132 / 132, letter spacing -3 | 300 | yes |
+| Headline, hero value | Roboto Flex | 52 / 56 (SOC), 60 / 64 (charging power) | 500 | yes |
+| Value large | Roboto Flex | 36 / 40 (HUD), 30 (kW line) | 500 | yes |
+| Value chip | Roboto Flex | 24 / 28 (22 / 26 compact) | 500 | yes |
+| Title (app bar) | Roboto | 22 / 28 | 400 | no |
+| Card title | Roboto | 14 to 16 | 500 | no |
+| Body | Roboto | 16 / 24 | 400 | no |
+| Label | Roboto | 12 / 16 (11 minimum in plots) | 400 | no (plot ticks yes) |
+| Android Auto row title | Roboto Flex | 28 / 32 | 500 | yes |
+| Android Auto row text | Roboto | 16 / 20 | 400 | no |
+
+### 1.4 Shape and spacing
+
+| Radius | dp | Use |
+|---|---|---|
+| small | 8 | module cells |
+| medium | 12 | quick-access chips |
+| chip | 16 | value chips, Android Auto rows |
+| card | 20 | cards, Android Auto images |
+| tile | 24 | Home group tiles |
+| hero | 28 | status card, charging hero |
+| full | pill | speed halo, state chips, buttons |
+
+Spacing scale (dp): 4, 8, 10, 12, 16, 24. Screen side padding 16, gaps between cards 8 to 10. Touch targets 48 or more: app bar buttons 48x48, tiles 167x104, quick chips 48 high, Android Auto buttons 56 high.
+
+## 2. Home
+
+Replaces the three tabs. Portrait layout: top bar 56 (logo mark 32, title "CanZE 2", overflow 48x48), status card (radius 28, padding 16), 2-column grid of 8 tiles (167x104, gap 10), "QUICK ACCESS" label with a chip row, hint text at the bottom (today: "Now ZE50 enabled!").
+
+**Status card:** vehicle name ("ZOE Ph2 (ZE50)"); connection chip (Bluetooth icon + "Connected, BLE", primaryContainer); usable state of charge (52 sp, with % unit) and a progress bar; available range (28 sp, km); a row with State of health 91 %, 12 V 14.1 V and Plug (out/in).
+
+**Tiles in order** (40 dp primaryContainer circle with icon, title 16 medium, summary 12 onSurfaceVariant):
+
+| # | Tile | Icon | Summary value |
+|---|---|---|---|
+| 1 | Driving | steering wheel | Trip 42.6 km |
+| 2 | Battery | battery | 41.2 kWh available |
+| 3 | Charging | bolt | Not charging |
+| 4 | Range | pin | 214 km |
+| 5 | Climate | thermometer | Internal 21 °C |
+| 6 | Tires | tire | 2.4 to 2.5 bar |
+| 7 | Diagnostics | warning | Read trouble codes |
+| 8 | Expert | grid | All data, tests, logs |
+
+**Group to ScreenCatalog keys** (every one of the 24 keys in exactly one group). A tile opens a sub-list of its screens; a single-screen group opens the screen directly:
+
+| Group | Keys |
+|---|---|
+| Driving | driving, consumption, braking, average_speed |
+| Battery | battery, voltage_heatmap, temperature_heatmap, aux_battery, leak_currents |
+| Charging | charging, charging_tech, charging_graphs, charging_history, charging_prediction |
+| Range | range |
+| Climate | climate |
+| Tires | tires |
+| Diagnostics | dtc_readout, firmware, elm_testing |
+| Expert | all_data, dash, research, field_test |
+
+Count: 4 + 5 + 5 + 1 + 1 + 1 + 3 + 4 = 24. The Summary screen has no catalog key; the mockup offers it as a quick-access chip.
+
+**Quick-access chips:** user-pinned favourites (outlined chips, 48 dp high, 18 dp icon in primary plus label, horizontal scroll). The mockup shows Consumption, Braking, Average speed, Summary.
+
+## 3. Phone and in-car screens
+
+Dark unless noted. Every value keeps the label and unit of the current app strings. The "Debug ..." line stays as a 12 sp footer.
+
+### 3.1 Driving HUD (landscape, 832x378 usable)
+
+E = colour of the current eco state (section 1.2). Mockup state: ECO, P 9.6 kW, 90 km/h.
+
+| Element | Position / size (dp) | Content |
+|---|---|---|
+| Back + title | left 8, top 8, 48 high | back arrow, "Driving" |
+| Bluetooth, overflow | right 8, top 8, 48x48 each | connection icon (primary), more |
+| Left column | left 20, top 84, width 190, gap 20 | Pedal position (%, 36 sp, bar 10 high, primary); Wheel torque (Nm, bipolar bar around a centre tick); Usable state of charge (%, bar) |
+| Right column | right 20, top 84, width 190, right aligned | Instant consumption (kWh/100km, 36 sp); Trip consumption (kWh/100km, 36 sp); Trip distance (km, 24 sp) and Trip energy (kWh, 24 sp) side by side |
+| Power arc | centre column (416 wide), radius 150, stroke 20, 240 deg sweep open at the bottom | range -60 to 80 kW, filled from the zero tick to the value in E, 14 dp translucent aura, 4 dp outer band showing the four zones; end labels "-60 kW" and "80 kW" |
+| Speed halo | centre column, 300x168 pill, top 80, 2 dp border E, fill E at 18% | tint of the eco state |
+| Speed | centre, top 84, Roboto Flex 132 sp, weight 300 | speed, unit "km/h" 18 sp below |
+| Power line | centre, top 268 | eco chip (30 high, border and text E) + power in kW (36 sp); in REGEN also three chevrons and a horizontal battery icon in E |
+| Destination row | centre, bottom 14, gap 36 | To destination (km, 26 sp); Available at destination (km, 26 sp) |
+
+Other states (artboard "Driving HUD states"): REGEN P -35.0 kW, 74 km/h; NORMAL 28.4 kW, 110 km/h; HIGH 52.0 kW, 128 km/h. Landscape is locked while this view is open.
+
+### 3.2 Driving, portrait (378x832)
+
+| Order | Element | Size (dp) | Content |
+|---|---|---|---|
+| 1 | App bar | 56 | "Driving info", Bluetooth, overflow |
+| 2 | Card (radius 20, padding 14) | 346 wide | Pedal position (%, bar 12 high); Wheel torque (Nm, bipolar bar) |
+| 3 | Hero | 346x290 | power arc (radius 128, stroke 16, coloured as in the HUD), speed halo pill 220x136 in E, speed 104 sp with "km/h", eco chip + kW (30 sp) at y 222, Instant consumption kWh/100km at y 262, end labels -60 kW / 80 kW |
+| 4 | Value grid 2x3 | cells about 169x76, gap 8 | Distance to destination (km); Dist. available at dest. (km); Trip consumption (kWh/100km); Trip distance (km); Trip energy (kWh); Usable state of charge (%) |
+
+### 3.3 Battery (378x832)
+
+| Order | Element | Content |
+|---|---|---|
+| 1 | App bar | "Battery", Bluetooth |
+| 2 | Row, columns 152 dp + flexible, about 112 high | State of health ring (64 dp, 91 %) | SOC real / user (%): two bars, User 72, Real 76 |
+| 3 | Cell voltage card | "Cell voltages (V)", "96 cells"; heatmap 12 columns x 8 rows, 23 dp cells, 3 dp gaps, radius 5; Lowest 3.842 V, Difference 19 mV, Highest 3.861 V; legend low/mean/high; link "Q & A on the CanZE homepage" |
+| 4 | Module temperature card | "Battery modules temperatures (°C)", 4 cells (Module 1 to 4: 24.0, 25.5, 24.5, 26.0) |
+| 5 | Time plot card | "SOC real / user (%)", both axes 0 to 120, x -30 min to now, legend Real / User |
+
+### 3.4 Charging (378x832)
+
+| Order | Element | Content |
+|---|---|---|
+| 1 | App bar | "Charging", Bluetooth |
+| 2 | Hero card (radius 28) | chips "Charging" and "Plug connected"; DC Power (kW) 60 sp (21.6); ring 92 dp, usable SOC 64 % |
+| 3 | Tile grid 2x2 | Available charging power (kW) 22.0; Max battery charge/regen kW 38.5; Available range (km) 168; Charge pilot Amp (A) 32 |
+| 4 | Live graph card | "Charging power (kW) and pilot amps (A)": power 0 to 30 kW (energy-in green), pilot dashed 0 to 40 A on the right axis, x 0 to 40 min |
+| 5 | Value grid 2x2 | Usable state of charge (%) 64; Real state of charge (%) 68; State of health (%) 91; Mean battery temperature (°C) 27.5 |
+
+### 3.5 Consumption (light, 378x832)
+
+| Order | Element | Content |
+|---|---|---|
+| 1 | App bar | "Consumption", Bluetooth |
+| 2 | Chips 2x1 | Wheel torque (Nm); Instant Consumption (kWh/100km) |
+| 3 | Plot 1 | Power (kW) left axis -30 to 60, SOC (%) right axis 0 to 100 |
+| 4 | Plot 2 | Speed (km/h) left 0 to 160, Consumption (kWh/100km) right 0 to 40 |
+| 5 | Plot 3 | Delta with reality (km) left -12 to 12, Range (km) right 0 to 180 |
+
+Each plot card: 322x142 plot, 6 vertical grid lines, x axis -10 min, -5 min, now, legend underneath, line width 2.5.
+
+## 4. Android Auto (800x480, Car App Library only)
+
+CanZE is a CHARGING category app, so only templates are allowed (Pane, List, Grid, Tab, Message). Gauges, heatmaps and graphs are bitmaps rendered by the app and set as the pane image. Values refresh with `invalidate()` about every 1 to 2 s; the app compares the new template with the last one and publishes it only if a row text, an action or the image changed.
+
+| Screen | Template | Rows (title / text) | Image (300x300 bitmap) | Actions |
+|---|---|---|---|---|
+| Driving | PaneTemplate | 1. ECO with a coloured CarIcon dot (E) / Smooth driving, smoothed power 9.6 kW; 2. 11.2 kWh/100km / Instant consumption; 3. 72 % . 214 km / Usable state of charge . Available range; 4. 42.6 km . 6.8 kWh / Trip distance . Trip energy . 15.9 kWh/100km; 5. 38 km . 171 km / Distance to destination . Available at destination | gauge: power arc in E with zone band, speed halo in E, 90 km/h, 9.6 kW, pedal bar 38 %, torque bar 210 Nm | Battery, Charging |
+| Battery | TabTemplate (tabs Driving, Battery, Charging) with a PaneTemplate on the Battery tab | 1. 72 % . 76 % / Usable and real state of charge; 2. 91 % / State of health; 3. 3.842 to 3.861 V / Cell voltage range . difference 19 mV; 4. 25.0 °C / Battery modules, mean . 24.0 to 26.0 °C | cell voltage heatmap 12x8 (96 cells) with title, low 3.842, high 3.861, legend | Voltage (selected), Temperature (toggles the image) |
+| Charging | PaneTemplate | 1. 21.6 kW / DC power . 22.0 kW available; 2. 64 % / Usable state of charge . real 68 %; 3. 168 km / Available range; 4. 32 A . 27.5 °C / Charge pilot . mean battery temperature | charging power graph, last 40 minutes, 0 to 30 kW, green | Battery |
+
+Notes: the eco colour cannot tint rows, so it lives in the bitmap and in the CarIcon tint of the eco row. Row titles carry the numbers so they read at a glance; the host limits the number of rows while driving. Two pane actions inside a TabTemplate are an assumption; fall back to separate tabs if the host rejects them.
