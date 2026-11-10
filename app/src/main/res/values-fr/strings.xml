@@ -713,4 +713,10 @@
     <string name="navigate_up">Remonter</string>
     <string name="more_options">Plus d\'options</string>
     <string name="setting_not_set">Non défini</string>
+    <string name="eco_state_regen">Récupération</string>
+    <string name="eco_state_eco">Eco</string>
+    <string name="eco_state_normal">Normal</string>
+    <string name="eco_state_high">Élevée</string>
+    <string name="eco_state_neutral">-</string>
+    <string name="gauge_power_description">Puissance de la batterie %1$s, %2$s</string>
 </resources>

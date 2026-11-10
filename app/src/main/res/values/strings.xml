@@ -876,4 +876,10 @@
     <string name="navigate_up">Navigate up</string>
     <string name="more_options">More options</string>
     <string name="setting_not_set">Not set</string>
+    <string name="eco_state_regen">Regen</string>
+    <string name="eco_state_eco">Eco</string>
+    <string name="eco_state_normal">Normal</string>
+    <string name="eco_state_high">High</string>
+    <string name="eco_state_neutral">-</string>
+    <string name="gauge_power_description">Battery power %1$s, %2$s</string>
 </resources>

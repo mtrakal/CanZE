@@ -853,4 +853,10 @@
     <string name="navigate_up">Felfelé navigálás</string>
     <string name="more_options">További lehetőségek</string>
     <string name="setting_not_set">Nincs beállítva</string>
+    <string name="eco_state_regen">Visszatöltés</string>
+    <string name="eco_state_eco">Eco</string>
+    <string name="eco_state_normal">Normál</string>
+    <string name="eco_state_high">Magas</string>
+    <string name="eco_state_neutral">-</string>
+    <string name="gauge_power_description">Akkumulátor teljesítménye %1$s, %2$s</string>
 </resources>

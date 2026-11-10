@@ -856,4 +856,10 @@
     <string name="navigate_up">Přejít zpět</string>
     <string name="more_options">Další možnosti</string>
     <string name="setting_not_set">Nenastaveno</string>
+    <string name="eco_state_regen">Rekuperace</string>
+    <string name="eco_state_eco">Eco</string>
+    <string name="eco_state_normal">Běžná</string>
+    <string name="eco_state_high">Vysoká</string>
+    <string name="eco_state_neutral">–</string>
+    <string name="gauge_power_description">Výkon baterie %1$s, %2$s</string>
 </resources>

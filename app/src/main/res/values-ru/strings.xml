@@ -706,4 +706,10 @@
     <string name="navigate_up">Перейти вверх</string>
     <string name="more_options">Другие параметры</string>
     <string name="setting_not_set">Не задано</string>
+    <string name="eco_state_regen">Рекуперация</string>
+    <string name="eco_state_eco">Эко</string>
+    <string name="eco_state_normal">Обычный</string>
+    <string name="eco_state_high">Высокий</string>
+    <string name="eco_state_neutral">-</string>
+    <string name="gauge_power_description">Мощность батареи %1$s, %2$s</string>
 </resources>
