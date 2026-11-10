@@ -404,6 +404,18 @@
     <string name="heatmap_cell_module">Module</string>
     <string name="heatmap_cell_balancing">Équilibrage</string>
     <string name="heatmap_cell_hint">Touchez une cellule pour voir ses détails</string>
+    <plurals name="battery_cells_count">
+        <item quantity="one">%1$d cellule</item>
+        <item quantity="many">%1$d cellules</item>
+        <item quantity="other">%1$d cellules</item>
+    </plurals>
+    <string name="battery_soc_real">Réel</string>
+    <string name="battery_soc_user">Utilisable</string>
+    <string name="heat_legend_low">Bas</string>
+    <string name="heat_legend_mean">Moyenne</string>
+    <string name="heat_legend_high">Haut</string>
+    <string name="plot_now">maintenant</string>
+    <string name="plot_minutes_ago">-%1$d min</string>
     <string name="hud_mirror">Miroir de pare-brise</string>
     <string name="button_Driving">Conduite</string>
     <string name="label_pedal">Position pédale</string>

@@ -308,6 +308,19 @@
     <string name="heatmap_cell_module">Модуль</string>
     <string name="heatmap_cell_balancing">Балансировка</string>
     <string name="heatmap_cell_hint">Нажмите на ячейку, чтобы увидеть данные</string>
+    <plurals name="battery_cells_count">
+        <item quantity="one">%1$d ячейка</item>
+        <item quantity="few">%1$d ячейки</item>
+        <item quantity="many">%1$d ячеек</item>
+        <item quantity="other">%1$d ячейки</item>
+    </plurals>
+    <string name="battery_soc_real">Реальный</string>
+    <string name="battery_soc_user">Доступный</string>
+    <string name="heat_legend_low">Низкое</string>
+    <string name="heat_legend_mean">Среднее</string>
+    <string name="heat_legend_high">Высокое</string>
+    <string name="plot_now">сейчас</string>
+    <string name="plot_minutes_ago">-%1$d мин</string>
     <string name="hud_mirror">Зеркало для лобового стекла</string>
     <string name="title_activity_dash">Панель приборов</string>
     <string name="title_activity_consumption">Расход</string>

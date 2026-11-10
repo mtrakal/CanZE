@@ -307,6 +307,19 @@
     <string name="heatmap_cell_module">Модуль</string>
     <string name="heatmap_cell_balancing">Балансування</string>
     <string name="heatmap_cell_hint">Торкніться комірки, щоб побачити дані</string>
+    <plurals name="battery_cells_count">
+        <item quantity="one">%1$d комірка</item>
+        <item quantity="few">%1$d комірки</item>
+        <item quantity="many">%1$d комірок</item>
+        <item quantity="other">%1$d комірки</item>
+    </plurals>
+    <string name="battery_soc_real">Реальний</string>
+    <string name="battery_soc_user">Доступний</string>
+    <string name="heat_legend_low">Низька</string>
+    <string name="heat_legend_mean">Середня</string>
+    <string name="heat_legend_high">Висока</string>
+    <string name="plot_now">зараз</string>
+    <string name="plot_minutes_ago">-%1$d хв</string>
     <string name="hud_mirror">Дзеркало для лобового скла</string>
     <string name="title_activity_dash">Панель приладів</string>
     <string name="title_activity_consumption">Споживання</string>

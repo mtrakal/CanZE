@@ -130,4 +130,10 @@ object DataColors {
     val warning: Color = Color(0xFFE2780E)
     val heatLow: Color = Color(0xFFE2780E)
     val heatHigh: Color = Color(0xFF3D8BFF)
+
+    /** The real state of charge line and bar. */
+    val socReal: Color = Color(0xFF3D8BFF)
+
+    /** The usable (user) state of charge line and bar. */
+    val socUser: Color = Color(0xFF1FA35B)
 }

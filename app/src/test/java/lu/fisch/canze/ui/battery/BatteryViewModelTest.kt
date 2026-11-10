@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import lu.fisch.canze.domain.battery.BatterySerial
+import lu.fisch.canze.domain.battery.BatteryStatus
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.obd.FakeObdRepository
@@ -46,6 +47,47 @@ class BatteryViewModelTest :
                 }
 
                 viewModel(obd, Car.SPRING).state.first { it.status != null }.serial shouldBe "VF1SPRING"
+            }
+        }
+
+        context("the SOC history") {
+            fun status(real: Double, user: Double) = BatteryStatus(
+                stateOfHealth = Double.NaN,
+                realStateOfCharge = real,
+                userStateOfCharge = user,
+                cellVoltages = emptyList(),
+                moduleTemperatures = emptyList(),
+            )
+
+            should("add a point per second at most, keeping the time of the merged point") {
+                val one = BatteryViewModel.history(emptyList(), status(76.0, 72.0), now = 1_000)
+                val merged = BatteryViewModel.history(one, status(76.5, 72.5), now = 1_500)
+                val two = BatteryViewModel.history(merged, status(77.0, 73.0), now = 2_000)
+
+                merged shouldBe listOf(SocSample(1_000, 76.5, 72.5))
+                two shouldBe listOf(SocSample(1_000, 76.5, 72.5), SocSample(2_000, 77.0, 73.0))
+            }
+
+            should("skip statuses without a state of charge and drop points older than 30 minutes") {
+                val start = listOf(SocSample(0, 70.0, 66.0), SocSample(60_000, 71.0, 67.0))
+                val later = BatteryViewModel.HISTORY_MS + 30_000
+
+                BatteryViewModel.history(start, status(Double.NaN, Double.NaN), now = 120_000) shouldBe start
+                BatteryViewModel.history(start, status(72.0, Double.NaN), now = later) shouldBe
+                    listOf(SocSample(60_000, 71.0, 67.0), SocSample(later, 72.0, Double.NaN))
+            }
+
+            should("collect the history on the ViewModel clock") {
+                runTest {
+                    var now = 5_000L
+                    val obd = FakeObdRepository().apply { emit(mapOf(ObserveBatteryUseCase.REAL_SOC to 76.0, ObserveBatteryUseCase.USER_SOC to 72.0)) }
+                    val viewModel = BatteryViewModel(ObserveBatteryUseCase(obd) { Car.ZOE_R90 }, Car.ZOE_R90) { now }
+
+                    viewModel.state.first { it.socHistory.isNotEmpty() }.socHistory shouldBe listOf(SocSample(5_000, 76.0, 72.0))
+                    now = 7_000
+                    obd.emit(mapOf(ObserveBatteryUseCase.REAL_SOC to 77.0, ObserveBatteryUseCase.USER_SOC to 73.0))
+                    viewModel.state.first { it.socHistory.size == 2 }.socHistory.last() shouldBe SocSample(7_000, 77.0, 73.0)
+                }
             }
         }
 

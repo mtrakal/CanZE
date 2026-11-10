@@ -600,6 +600,17 @@
     <string name="heatmap_cell_module">Modul</string>
     <string name="heatmap_cell_balancing">Kiegyenlítés</string>
     <string name="heatmap_cell_hint">Koppintson egy cellára a részletekért</string>
+    <plurals name="battery_cells_count">
+        <item quantity="one">%1$d cella</item>
+        <item quantity="other">%1$d cella</item>
+    </plurals>
+    <string name="battery_soc_real">Valós</string>
+    <string name="battery_soc_user">Használható</string>
+    <string name="heat_legend_low">Alacsony</string>
+    <string name="heat_legend_mean">Átlag</string>
+    <string name="heat_legend_high">Magas</string>
+    <string name="plot_now">most</string>
+    <string name="plot_minutes_ago">-%1$d perc</string>
     <string name="hud_mirror">Szélvédő-tükör</string>
     <string name="button_Driving">Vezetés</string>
     <string name="label_pedal">Pedál pozíció</string>

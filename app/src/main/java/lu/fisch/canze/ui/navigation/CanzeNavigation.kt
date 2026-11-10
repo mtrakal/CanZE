@@ -18,6 +18,7 @@ import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.ui.alldata.AllDataRoute
 import lu.fisch.canze.ui.auxbatt.AuxBattTechRoute
 import lu.fisch.canze.ui.battery.BatteryRoute
+import lu.fisch.canze.ui.battery.ModernBatteryRoute
 import lu.fisch.canze.ui.braking.BrakingRoute
 import lu.fisch.canze.ui.cansee.CanSeeRoute
 import lu.fisch.canze.ui.charging.ChargingHistRoute
@@ -147,6 +148,16 @@ private fun DrivingHudEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -
     }
 }
 
+/** The battery screen in the chosen style; the modern one opens the heatmaps from its cards with [onOpen]. */
+@Composable
+private fun BatteryEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit, onOpen: (Screen) -> Unit) {
+    if (uiStyle == UiStyle.MODERN) {
+        ModernTheme(themeMode) { ModernBatteryRoute(onBack, onBluetoothClick, onOpen) }
+    } else {
+        BatteryRoute(onBack, onBluetoothClick)
+    }
+}
+
 /** The temperature heatmap in the chosen style; the modern one in its own theme. */
 @Composable
 private fun HeatmapBatcompEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
@@ -180,7 +191,7 @@ private fun ScreenContent(
 ) {
     when (screen) {
         Screen.Home -> home()
-        Screen.Battery -> BatteryRoute(onBack, onBluetoothClick)
+        Screen.Battery -> BatteryEntry(uiStyle, themeMode, onBack, onBluetoothClick, onOpen)
         Screen.Settings -> SettingsRoute(onClose = onBack, onOpen = onOpen)
         Screen.SettingsCustom -> CustomButtonsRoute(onClose = onBack)
         Screen.ThemeTokens -> ConnectionScaffold(screen.title, onBack, onBluetoothClick) { TokenSheet() }

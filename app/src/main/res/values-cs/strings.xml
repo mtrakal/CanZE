@@ -598,6 +598,19 @@
     <string name="heatmap_cell_module">Modul</string>
     <string name="heatmap_cell_balancing">Vyrovnávání</string>
     <string name="heatmap_cell_hint">Klepnutím na článek zobrazíte podrobnosti</string>
+    <plurals name="battery_cells_count">
+        <item quantity="one">%1$d článek</item>
+        <item quantity="few">%1$d články</item>
+        <item quantity="many">%1$d článku</item>
+        <item quantity="other">%1$d článků</item>
+    </plurals>
+    <string name="battery_soc_real">Skutečný</string>
+    <string name="battery_soc_user">Uživatelský</string>
+    <string name="heat_legend_low">Nízké</string>
+    <string name="heat_legend_mean">Průměr</string>
+    <string name="heat_legend_high">Vysoké</string>
+    <string name="plot_now">teď</string>
+    <string name="plot_minutes_ago">-%1$d min</string>
     <string name="hud_mirror">Zrcadlení pro čelní sklo</string>
     <string name="button_Driving">Jízda</string>
     <string name="label_pedal">Poloha pedálu</string>
