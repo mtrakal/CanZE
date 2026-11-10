@@ -519,6 +519,11 @@ Hlavní překážka nejsou kód, ale data (které DID/rámce) a testování (pot
       i tmavé téma) + seznam hodnot na obrazovku. Z nich navrhne kompletní redesign Claude Designer.
 - [ ] **7.2** Zapracovat návrh: hlavně výměna tokenů z 4.0 (barvy, typografie, tvary, rozestupy),
       potom komponenty a rozvržení obrazovek.
+- [ ] **7.3** Heatmapa článků baterie (nový styl): klepnutí na článek pod heatmapou rozbalí samostatnou
+      kartu s údaji o článku (číslo článku, aktuální napětí, kapacita a další, pokud je auto posílá);
+      opětovné klepnutí na stejný článek kartu skryje, klepnutí na jiný ji přepne. Vybraný článek je
+      v heatmapě zvýrazněný (obrys/rámeček, čitelný i v tmavém motivu a Material You). Stav výběru
+      drží ViewModel; test výběru/skrytí + screenshot s vybraným článkem.
 - Náměty pro zadání návrhu (nejsou závazné):
   - Inspirace: [zoeweb](https://github.com/pjpetrov/zoeweb) (webový klon CanZE nad stejnými
     `assets/*/*.csv`): celoobrazovkový „HUD“ dashboard – velký budík rychlosti, výkon jako barevná
