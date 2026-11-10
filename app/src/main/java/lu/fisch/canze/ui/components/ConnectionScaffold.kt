@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -56,10 +57,24 @@ fun ConnectionScaffold(
     modifier: Modifier = Modifier,
     connectionState: StateFlow<ConnectionState> = CanZeApplication.container.connectionManager.state,
     actions: @Composable RowScope.() -> Unit = {},
+    containerColor: Color = CanzeTheme.colors.background,
+    appBarColor: Color = CanzeTheme.colors.appBar,
+    onAppBarColor: Color = CanzeTheme.colors.onAppBar,
     content: @Composable () -> Unit,
 ) {
     val state by connectionState.collectAsStateWithLifecycle()
-    ConnectionScaffold(stringResource(title), state, onBack, onBluetoothClick, modifier, actions, content)
+    ConnectionScaffold(
+        title = stringResource(title),
+        connection = state,
+        onBack = onBack,
+        onBluetoothClick = onBluetoothClick,
+        modifier = modifier,
+        actions = actions,
+        containerColor = containerColor,
+        appBarColor = appBarColor,
+        onAppBarColor = onAppBarColor,
+        content = content,
+    )
 }
 
 /** Stateless variant (previews, screenshot tests). */
@@ -71,10 +86,13 @@ fun ConnectionScaffold(
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
+    containerColor: Color = CanzeTheme.colors.background,
+    appBarColor: Color = CanzeTheme.colors.appBar,
+    onAppBarColor: Color = CanzeTheme.colors.onAppBar,
     content: @Composable () -> Unit,
 ) {
-    Column(modifier.fillMaxSize().background(CanzeTheme.colors.background)) {
-        CanzeAppBar(title, connection, onBack, onBluetoothClick, actions)
+    Column(modifier.fillMaxSize().background(containerColor)) {
+        CanzeAppBar(title, connection, onBack, onBluetoothClick, actions, appBarColor, onAppBarColor)
         Box(Modifier.fillMaxWidth().weight(1f)) { content() }
     }
 }
@@ -87,10 +105,11 @@ private fun CanzeAppBar(
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
     actions: @Composable RowScope.() -> Unit,
+    appBarColor: Color,
+    onAppBarColor: Color,
 ) {
-    val colors = CanzeTheme.colors
     val dimens = CanzeTheme.dimens
-    Surface(color = colors.appBar, contentColor = colors.onAppBar, shadowElevation = dimens.appBarElevation) {
+    Surface(color = appBarColor, contentColor = onAppBarColor, shadowElevation = dimens.appBarElevation) {
         Row(Modifier.fillMaxWidth().height(dimens.appBarHeight), verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(dimens.appBarHeight).clickable(role = Role.Button, onClick = onBack),
@@ -99,7 +118,7 @@ private fun CanzeAppBar(
                 Icon(
                     painterResource(R.drawable.ic_arrow_back),
                     contentDescription = stringResource(R.string.navigate_up),
-                    tint = colors.onAppBar,
+                    tint = onAppBarColor,
                 )
             }
             Text(

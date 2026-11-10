@@ -57,6 +57,8 @@ data class DrivingState(
     /** Total positive torque (accelerating), of [ACCEL_MAX]. */
     val accelTorqueProgress: Int = 0,
     val speed: String = DASH,
+    /** The car's speed unrounded (the unit of the settings); null before the first value. The modern gauge shows it whole. */
+    val speedValue: Double? = null,
     val consumption: String = DASH,
     val distanceToDestination: String = DASH,
     val distanceAvailableAtDestination: String = DASH,
@@ -238,6 +240,7 @@ class DrivingViewModel(
                 } ?: DrivingState.MAX_BRAKE_DEFAULT,
                 accelTorqueProgress = values.totalPositiveTorque?.toInt() ?: 0,
                 speed = values.realSpeed?.let(::oneDecimal) ?: DrivingState.DASH,
+                speedValue = values.realSpeed,
                 consumption = values.dcPowerOut?.let { consumption(it, realSpeed, milesMode) } ?: DrivingState.DASH,
                 distanceToDestination = distances?.first?.toString() ?: DrivingState.DASH,
                 distanceAvailableAtDestination = distances?.second?.toString() ?: DrivingState.DASH,

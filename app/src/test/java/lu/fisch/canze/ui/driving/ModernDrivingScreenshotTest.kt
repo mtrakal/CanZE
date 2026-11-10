@@ -2,6 +2,7 @@ package lu.fisch.canze.ui.driving
 
 import android.app.Application
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -55,12 +56,16 @@ class ModernDrivingScreenshotTest {
         val state = DrivingViewModel.stateOf(sample, destinationOdometer = 12_060f, tripStart = TripStart(11_900f, 20f, 3f), milesMode = miles)
         ModernTheme(darkTheme = dark, dynamicScheme = dynamicScheme) {
             CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density, fontScale)) {
+                val scheme = MaterialTheme.colorScheme
                 ConnectionScaffold(
                     context.getString(R.string.title_activity_driving),
                     ConnectionState.CONNECTED,
                     onBack = {},
                     onBluetoothClick = {},
                     actions = { ModernDrivingMenu(onIntent = {}, onOpenHud = {}) },
+                    containerColor = scheme.surface,
+                    appBarColor = scheme.surface,
+                    onAppBarColor = scheme.onSurface,
                 ) {
                     ModernDrivingScreen(state, eco, onIntent = {}, debugText = "7ec.623203.24 ... fail")
                 }
@@ -114,7 +119,7 @@ class ModernDrivingScreenshotTest {
             R.string.label_TripEnergy,
         ).forEach { compose.onNodeWithText(context.getString(it)).assertIsDisplayed() }
         // the tenth value: the speed, with no label of its own
-        compose.onNodeWithText("80.0").assertIsDisplayed()
+        compose.onNodeWithText("80").assertIsDisplayed()
     }
 
     private fun maxScroll(): Float = compose.onNodeWithTag(SCROLL_TAG).fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].maxValue()

@@ -1,6 +1,5 @@
 package lu.fisch.canze.ui.driving
 
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +20,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import java.util.Locale
+import kotlin.math.roundToInt
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.connection.ConnectionState
@@ -56,12 +57,16 @@ fun ModernDrivingRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val eco by viewModel.eco.collectAsStateWithLifecycle()
+    val scheme = MaterialTheme.colorScheme
     ConnectionScaffold(
         Screen.Driving.title,
         onBack,
         onBluetoothClick,
         modifier,
         actions = { ModernDrivingMenu(viewModel::onIntent, onOpenHud) },
+        containerColor = scheme.surface,
+        appBarColor = scheme.surface,
+        onAppBarColor = scheme.onSurface,
     ) {
         ModernDrivingScreen(state, eco, viewModel::onIntent, rememberDebugText())
     }
@@ -89,7 +94,7 @@ fun ModernDrivingScreen(state: DrivingState, eco: DrivingEco, onIntent: (Driving
     Column(
         modifier
             .fillMaxSize()
-            .padding(ModernTheme.space.screenPadding),
+            .padding(horizontal = ModernTheme.space.screenPadding, vertical = SCREEN_VERTICAL),
     ) {
         Column(
             Modifier
@@ -118,11 +123,11 @@ fun ModernDrivingScreen(state: DrivingState, eco: DrivingEco, onIntent: (Driving
 private fun GaugeHeader(state: DrivingState, eco: DrivingEco) {
     val type = ModernTheme.type
     val scheme = MaterialTheme.colorScheme
-    Box(Modifier.fillMaxWidth().height(GAUGE_HEIGHT), contentAlignment = Alignment.TopCenter) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         PowerGauge(powerKw = eco.instantKw, eco = eco.state, ringRadius = RING_RADIUS, strokeWidth = RING_STROKE) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    state.speed,
+                    wholeSpeed(state),
                     style = type.displaySpeed.copy(fontSize = SPEED_SP.sp, lineHeight = SPEED_SP.sp),
                     color = scheme.onSurface,
                     maxLines = 1,
@@ -135,9 +140,14 @@ private fun GaugeHeader(state: DrivingState, eco: DrivingEco) {
                 )
             }
         }
-        PowerLine(eco.instantKw, eco.state, Modifier.align(Alignment.BottomCenter))
+        Spacer(Modifier.height(GAUGE_LINE_GAP))
+        PowerLine(eco.instantKw, eco.state)
     }
 }
+
+/** The speed as a whole number in the locale's digits; "-" without a value. */
+private fun wholeSpeed(state: DrivingState): String =
+    state.speedValue?.takeIf { it.isFinite() }?.let { String.format(Locale.getDefault(), "%d", it.roundToInt()) } ?: DrivingState.DASH
 
 /** Consumption and state of charge in a 2x2 grid with the destination; distances in the unit of the settings. */
 @Composable
@@ -237,14 +247,17 @@ private const val SCROLL_TAG = "drivingScroll"
 /** The gauge: the ring of 86 dp radius and 16 dp stroke, with its height. */
 private val RING_RADIUS = 86.dp
 private val RING_STROKE = 16.dp
-private val GAUGE_HEIGHT = 188.dp
+
+/** Clear space between the ring ends and the eco chip line. */
+private val GAUGE_LINE_GAP = 8.dp
 
 /** The speed in the disc, sp. */
 private const val SPEED_SP = 64
 
 private val CARD_GAP = 8.dp
-private val SECTION_TOP = 12.dp
-private val SECTION_BOTTOM = 6.dp
+private val SECTION_TOP = 8.dp
+private val SECTION_BOTTOM = 4.dp
+private val SCREEN_VERTICAL = 12.dp
 private const val PERCENT = 100
 
 @PreviewAll
@@ -281,6 +294,16 @@ private fun ModernDrivingScreenPreview() = CanzePreview(showWholeScreen = true) 
 @Composable
 private fun ModernDrivingMenuPreview() = CanzePreview(showWholeScreen = true) {
     ModernTheme {
-        ConnectionScaffold("Driving info", ConnectionState.CONNECTED, onBack = {}, onBluetoothClick = {}, actions = { ModernDrivingMenu({}, {}) }) {}
+        val scheme = MaterialTheme.colorScheme
+        ConnectionScaffold(
+            "Driving info",
+            ConnectionState.CONNECTED,
+            onBack = {},
+            onBluetoothClick = {},
+            actions = { ModernDrivingMenu({}, {}) },
+            containerColor = scheme.surface,
+            appBarColor = scheme.surface,
+            onAppBarColor = scheme.onSurface,
+        ) {}
     }
 }
