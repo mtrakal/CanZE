@@ -602,6 +602,12 @@
     <string name="driving_section_trip">Fahrt</string>
     <string name="title_driving_hud">Fahr-HUD</string>
     <string name="menu_driving_hud">Fahr-HUD</string>
+    <string name="heatmap_cell_title">Zelle %1$d</string>
+    <string name="heatmap_cell_voltage">Spannung (V)</string>
+    <string name="heatmap_cell_deviation">Vom Mittel (mV)</string>
+    <string name="heatmap_cell_module">Modul</string>
+    <string name="heatmap_cell_balancing">Balancing</string>
+    <string name="heatmap_cell_hint">Tippe auf eine Zelle für Details</string>
     <string name="hud_mirror">Windschutzscheiben-Spiegel</string>
     <string name="button_Driving">Fahrt-Infos</string>
     <string name="label_pedal">Pedalposition</string>

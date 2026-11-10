@@ -301,6 +301,12 @@
     <string name="driving_section_trip">Поїздка</string>
     <string name="title_driving_hud">HUD водіння</string>
     <string name="menu_driving_hud">HUD водіння</string>
+    <string name="heatmap_cell_title">Комірка %1$d</string>
+    <string name="heatmap_cell_voltage">Напруга (В)</string>
+    <string name="heatmap_cell_deviation">Від середнього (мВ)</string>
+    <string name="heatmap_cell_module">Модуль</string>
+    <string name="heatmap_cell_balancing">Балансування</string>
+    <string name="heatmap_cell_hint">Торкніться комірки, щоб побачити дані</string>
     <string name="hud_mirror">Дзеркало для лобового скла</string>
     <string name="title_activity_dash">Панель приладів</string>
     <string name="title_activity_consumption">Споживання</string>

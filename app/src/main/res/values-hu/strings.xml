@@ -594,6 +594,12 @@
     <string name="driving_section_trip">Út</string>
     <string name="title_driving_hud">Vezetési HUD</string>
     <string name="menu_driving_hud">Vezetési HUD</string>
+    <string name="heatmap_cell_title">%1$d. cella</string>
+    <string name="heatmap_cell_voltage">Feszültség (V)</string>
+    <string name="heatmap_cell_deviation">Eltérés az átlagtól (mV)</string>
+    <string name="heatmap_cell_module">Modul</string>
+    <string name="heatmap_cell_balancing">Kiegyenlítés</string>
+    <string name="heatmap_cell_hint">Koppintson egy cellára a részletekért</string>
     <string name="hud_mirror">Szélvédő-tükör</string>
     <string name="button_Driving">Vezetés</string>
     <string name="label_pedal">Pedál pozíció</string>

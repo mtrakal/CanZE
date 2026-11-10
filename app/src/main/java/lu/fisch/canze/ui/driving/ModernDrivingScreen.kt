@@ -1,6 +1,5 @@
 package lu.fisch.canze.ui.driving
 
-import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,7 +15,6 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -67,9 +65,7 @@ fun ModernDrivingRoute(
     val connection by connectionState.collectAsStateWithLifecycle()
     val scheme = MaterialTheme.colorScheme
     // turned to landscape: the HUD on the same state (the user turned the phone on purpose, so no orientation lock)
-    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    val heightDp = LocalConfiguration.current.screenHeightDp
-    if (showHud(landscape, UiStyle.MODERN, heightDp)) {
+    if (showHud(UiStyle.MODERN)) {
         DrivingHudContent(
             state = state,
             eco = eco,

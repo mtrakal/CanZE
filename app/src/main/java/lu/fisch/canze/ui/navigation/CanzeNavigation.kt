@@ -1,6 +1,5 @@
 package lu.fisch.canze.ui.navigation
 
-import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -8,7 +7,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -41,6 +39,7 @@ import lu.fisch.canze.ui.fieldtest.FieldTestRoute
 import lu.fisch.canze.ui.firmware.FirmwareRoute
 import lu.fisch.canze.ui.heatmap.HeatmapBatcompRoute
 import lu.fisch.canze.ui.heatmap.HeatmapCellvoltageRoute
+import lu.fisch.canze.ui.heatmap.ModernHeatmapCellvoltageRoute
 import lu.fisch.canze.ui.leakcurrents.LeakCurrentsRoute
 import lu.fisch.canze.ui.logging.LoggingRoute
 import lu.fisch.canze.ui.prediction.PredictionRoute
@@ -88,8 +87,7 @@ fun CanzeNavigation(
         snapshotFlow { backStack.getOrNull(1) }.collect { navigator.sync() }
     }
     // only where the driving screen below would turn into the auto HUD (modern style, phone-class landscape)
-    val configuration = LocalConfiguration.current
-    val landscape = showHud(configuration.orientation == Configuration.ORIENTATION_LANDSCAPE, uiStyle, configuration.screenHeightDp)
+    val landscape = showHud(uiStyle)
     val back: () -> Unit = {
         if (backStack.size > 1) {
             if (canNavigate()) repeat(entriesToPop(backStack, landscape)) { backStack.removeLastOrNull() }
@@ -148,6 +146,16 @@ private fun DrivingHudEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -
     }
 }
 
+/** The voltage heatmap in the chosen style; the modern one (cell card on tap) in its own theme. */
+@Composable
+private fun HeatmapCellvoltageEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
+    if (uiStyle == UiStyle.MODERN) {
+        ModernTheme(themeMode) { ModernHeatmapCellvoltageRoute(onBack, onBluetoothClick) }
+    } else {
+        HeatmapCellvoltageRoute(onBack, onBluetoothClick)
+    }
+}
+
 /** The composable of each [Screen]; [onOpen] puts another screen on top. */
 @Composable
 private fun ScreenContent(
@@ -168,7 +176,7 @@ private fun ScreenContent(
         Screen.ChargingTech -> ChargingTechRoute(onBack, onBluetoothClick)
         Screen.ChargingHist -> ChargingHistRoute(onBack, onBluetoothClick)
         Screen.HeatmapBatcomp -> HeatmapBatcompRoute(onBack, onBluetoothClick)
-        Screen.HeatmapCellvoltage -> HeatmapCellvoltageRoute(onBack, onBluetoothClick)
+        Screen.HeatmapCellvoltage -> HeatmapCellvoltageEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.Charging -> ChargingRoute(onBack, onBluetoothClick)
         Screen.Firmware -> FirmwareRoute(screen, FirmwareKind.FIRMWARE, onBack, onBluetoothClick)
         Screen.TwingoTest -> FirmwareRoute(screen, FirmwareKind.TWINGO, onBack, onBluetoothClick)

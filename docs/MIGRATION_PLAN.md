@@ -524,12 +524,14 @@ Hlavní překážka nejsou kód, ale data (které DID/rámce) a testování (pot
       stylu classic/modern (výchozí modern), eco model (EMA ~4 s, hystereze) s nastavitelnými hranicemi,
       `ModernTheme` + Roboto Flex, dvouvrstvý budík, moderní Driving, jízdní HUD se zrcadlením (jas na
       maximum, zámek na šířku, auto-přepnutí na šířku). Zbývá plán 2 (Home s dlaždicemi, ostatní
-      obrazovky vč. 7.3) a plán 3 (Android Auto). Na telefonu ještě neověřeno.
-- [ ] **7.3** Heatmapa článků baterie (nový styl): klepnutí na článek pod heatmapou rozbalí samostatnou
+      obrazovky) a plán 3 (Android Auto). Na telefonu ještě neověřeno.
+- [x] **7.3** Heatmapa článků baterie (nový styl): klepnutí na článek pod heatmapou rozbalí samostatnou
       kartu s údaji o článku (číslo článku, aktuální napětí, kapacita a další, pokud je auto posílá);
       opětovné klepnutí na stejný článek kartu skryje, klepnutí na jiný ji přepne. Vybraný článek je
       v heatmapě zvýrazněný (obrys/rámeček, čitelný i v tmavém motivu a Material You). Stav výběru
       drží ViewModel; test výběru/skrytí + screenshot s vybraným článkem.
+      Hotovo (styl modern): karta s číslem článku, napětím, odchylkou od průměru (mV), modulem a
+      vyrovnáváním; kapacitu po článcích aplikace dnes nečte (nová data jsou mimo rozsah). Na telefonu ještě neověřeno.
 - Náměty pro zadání návrhu (nejsou závazné):
   - Inspirace: [zoeweb](https://github.com/pjpetrov/zoeweb) (webový klon CanZE nad stejnými
     `assets/*/*.csv`): celoobrazovkový „HUD“ dashboard – velký budík rychlosti, výkon jako barevná

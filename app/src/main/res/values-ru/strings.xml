@@ -302,6 +302,12 @@
     <string name="driving_section_trip">Поездка</string>
     <string name="title_driving_hud">HUD вождения</string>
     <string name="menu_driving_hud">HUD вождения</string>
+    <string name="heatmap_cell_title">Ячейка %1$d</string>
+    <string name="heatmap_cell_voltage">Напряжение (В)</string>
+    <string name="heatmap_cell_deviation">От среднего (мВ)</string>
+    <string name="heatmap_cell_module">Модуль</string>
+    <string name="heatmap_cell_balancing">Балансировка</string>
+    <string name="heatmap_cell_hint">Нажмите на ячейку, чтобы увидеть данные</string>
     <string name="hud_mirror">Зеркало для лобового стекла</string>
     <string name="title_activity_dash">Панель приборов</string>
     <string name="title_activity_consumption">Расход</string>

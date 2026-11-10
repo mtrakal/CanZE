@@ -72,7 +72,8 @@ class DrivingHudRouteTest {
     fun brightnessIsRestoredWhenTheRouteLeaves() {
         val settings = FakeSettingsRepository().apply { hudMirror = true }
         var shown by mutableStateOf(true)
-        rule.setContent { ModernTheme { if (shown) Hud(settings, lockLandscape = true) } }
+        val hud = hud(settings, lockLandscape = true)
+        rule.setContent { ModernTheme { if (shown) hud() } }
         rule.waitForIdle()
         assertEquals(1f, brightness(), 0f)
 
@@ -98,7 +99,8 @@ class DrivingHudRouteTest {
     @Test
     fun explicitHudLocksLandscapeUntilItLeaves() {
         var shown by mutableStateOf(true)
-        rule.setContent { ModernTheme { if (shown) Hud(FakeSettingsRepository(), lockLandscape = true) } }
+        val hud = hud(FakeSettingsRepository(), lockLandscape = true)
+        rule.setContent { ModernTheme { if (shown) hud() } }
         rule.waitForIdle()
         assertEquals(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, rule.activity.requestedOrientation)
 
@@ -121,7 +123,8 @@ class DrivingHudRouteTest {
         rule.activity.window.attributes = rule.activity.window.attributes.apply { screenBrightness = 0.3f }
         val settings = FakeSettingsRepository().apply { hudMirror = true }
         var shown by mutableStateOf(true)
-        rule.setContent { ModernTheme { if (shown) Hud(settings, lockLandscape = true) } }
+        val hud = hud(settings, lockLandscape = true)
+        rule.setContent { ModernTheme { if (shown) hud() } }
         rule.waitForIdle()
         assertEquals(1f, brightness(), 0f)
 
@@ -135,19 +138,23 @@ class DrivingHudRouteTest {
     private fun brightness(): Float = rule.activity.window.attributes.screenBrightness
 
     private fun setHud(settings: FakeSettingsRepository, lockLandscape: Boolean) {
-        rule.setContent { ModernTheme { Hud(settings, lockLandscape) } }
+        val hud = hud(settings, lockLandscape)
+        rule.setContent { ModernTheme { hud() } }
         rule.waitForIdle()
     }
 
-    @Composable
-    private fun Hud(settings: FakeSettingsRepository, lockLandscape: Boolean) {
-        DrivingHudRoute(
-            onBack = {},
-            onBluetoothClick = {},
-            lockLandscape = lockLandscape,
-            viewModel = DrivingViewModel(ObserveDrivingUseCase(FakeObdRepository()), settings, milesMode = false),
-            connectionState = MutableStateFlow(ConnectionState.CONNECTED),
-        )
+    /** The HUD route with its ViewModel built here, outside the composition. */
+    private fun hud(settings: FakeSettingsRepository, lockLandscape: Boolean): @Composable () -> Unit {
+        val viewModel = DrivingViewModel(ObserveDrivingUseCase(FakeObdRepository()), settings, milesMode = false)
+        return {
+            DrivingHudRoute(
+                onBack = {},
+                onBluetoothClick = {},
+                lockLandscape = lockLandscape,
+                viewModel = viewModel,
+                connectionState = MutableStateFlow(ConnectionState.CONNECTED),
+            )
+        }
     }
 
     private companion object {

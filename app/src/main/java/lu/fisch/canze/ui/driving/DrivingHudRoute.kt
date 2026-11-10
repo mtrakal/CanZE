@@ -2,12 +2,16 @@ package lu.fisch.canze.ui.driving
 
 import android.app.Activity
 import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.StateFlow
@@ -22,6 +26,14 @@ import lu.fisch.canze.domain.settings.UiStyle
  */
 fun showHud(landscape: Boolean, uiStyle: UiStyle, heightDp: Int): Boolean =
     landscape && uiStyle == UiStyle.MODERN && heightDp < COMPACT_HEIGHT_DP
+
+/** [showHud] for the current window: its orientation and its height (the window, not the whole screen). */
+@Composable
+fun showHud(uiStyle: UiStyle): Boolean {
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val heightDp = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp().value.toInt() }
+    return showHud(landscape, uiStyle, heightDp)
+}
 
 /** Window heights below this are phone-class (Material compact height). */
 private const val COMPACT_HEIGHT_DP = 480

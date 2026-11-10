@@ -592,6 +592,12 @@
     <string name="driving_section_trip">Jízda</string>
     <string name="title_driving_hud">Jízdní HUD</string>
     <string name="menu_driving_hud">Jízdní HUD</string>
+    <string name="heatmap_cell_title">Článek %1$d</string>
+    <string name="heatmap_cell_voltage">Napětí (V)</string>
+    <string name="heatmap_cell_deviation">Od průměru (mV)</string>
+    <string name="heatmap_cell_module">Modul</string>
+    <string name="heatmap_cell_balancing">Vyrovnávání</string>
+    <string name="heatmap_cell_hint">Klepnutím na článek zobrazíte podrobnosti</string>
     <string name="hud_mirror">Zrcadlení pro čelní sklo</string>
     <string name="button_Driving">Jízda</string>
     <string name="label_pedal">Poloha pedálu</string>

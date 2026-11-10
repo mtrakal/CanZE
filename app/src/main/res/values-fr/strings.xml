@@ -398,6 +398,12 @@
     <string name="driving_section_trip">Trajet</string>
     <string name="title_driving_hud">HUD de conduite</string>
     <string name="menu_driving_hud">HUD de conduite</string>
+    <string name="heatmap_cell_title">Cellule %1$d</string>
+    <string name="heatmap_cell_voltage">Tension (V)</string>
+    <string name="heatmap_cell_deviation">Écart à la moyenne (mV)</string>
+    <string name="heatmap_cell_module">Module</string>
+    <string name="heatmap_cell_balancing">Équilibrage</string>
+    <string name="heatmap_cell_hint">Touchez une cellule pour voir ses détails</string>
     <string name="hud_mirror">Miroir de pare-brise</string>
     <string name="button_Driving">Conduite</string>
     <string name="label_pedal">Position pédale</string>

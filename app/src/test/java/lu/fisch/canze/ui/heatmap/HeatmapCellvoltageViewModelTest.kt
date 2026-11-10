@@ -63,6 +63,45 @@ class HeatmapCellvoltageViewModelTest :
             }
         }
 
+        context("the cell card") {
+            val voltages = listOf(4.0078125, 3.9921875) + List(70) { 4.0 }
+            val spring = HeatmapCellvoltageViewModel.next(HeatmapCellvoltageState(Car.SPRING), CellVoltages(voltages, List(72) { it == 1 }))
+
+            should("show a tapped cell, hide it on a second tap and switch to another cell") {
+                HeatmapCellvoltageViewModel.toggle(null, 3) shouldBe 3
+                HeatmapCellvoltageViewModel.toggle(3, 3) shouldBe null
+                HeatmapCellvoltageViewModel.toggle(3, 5) shouldBe 5
+            }
+
+            should("give number, voltage, signed deviation in mV, module and balancing") {
+                spring.copy(selected = 1).selectedCell shouldBe CellDetail(2, "3.992", "-8", module = 1, balancing = true)
+                spring.copy(selected = 0).selectedCell shouldBe CellDetail(1, "4.008", "+8", module = 1, balancing = false)
+                // 6 cells per module on a Spring
+                spring.copy(selected = 7).selectedCell?.module shouldBe 2
+            }
+
+            should("have no card without a selection or outside the cells, and dashes before values") {
+                spring.selectedCell shouldBe null
+                spring.copy(selected = 72).selectedCell shouldBe null
+                HeatmapCellvoltageState(Car.SPRING, selected = 0).selectedCell shouldBe CellDetail(1, "-", "-", module = 1, balancing = false)
+            }
+
+            should("keep the selection through new values and clear it on a second tap") {
+                runTest {
+                    val obd = FakeObdRepository()
+                    val viewModel = HeatmapCellvoltageViewModel(ObserveCellVoltagesUseCase(obd) { Car.ZOE_Q90 }, Car.ZOE_Q90)
+
+                    viewModel.onIntent(HeatmapCellvoltageIntent.SelectCell(4))
+                    viewModel.state.first { it.selected == 4 }
+                    obd.emit(mapOf(Sid.Preamble_CellVoltages1 + "16" to 4.0))
+                    viewModel.state.first { it.cells[0].text.isNotEmpty() }.selected shouldBe 4
+
+                    viewModel.onIntent(HeatmapCellvoltageIntent.SelectCell(4))
+                    viewModel.state.first { it.selected == null }.selectedCell shouldBe null
+                }
+            }
+        }
+
         should("have rows of 8 on a ZOE and follow the use case") {
             runTest {
                 val obd = FakeObdRepository().apply { emit(mapOf(Sid.Preamble_CellVoltages1 + "16" to 4.0)) }
