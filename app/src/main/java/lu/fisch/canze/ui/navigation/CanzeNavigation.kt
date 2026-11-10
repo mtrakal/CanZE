@@ -34,6 +34,7 @@ import lu.fisch.canze.ui.dash.DashRoute
 import lu.fisch.canze.ui.driving.DrivingHudRoute
 import lu.fisch.canze.ui.driving.DrivingRoute
 import lu.fisch.canze.ui.driving.ModernDrivingRoute
+import lu.fisch.canze.ui.driving.showHud
 import lu.fisch.canze.ui.dtc.DtcRoute
 import lu.fisch.canze.ui.elmtest.ElmTestRoute
 import lu.fisch.canze.ui.fieldtest.FieldTestRoute
@@ -86,7 +87,9 @@ fun CanzeNavigation(
     LaunchedEffect(backStack) {
         snapshotFlow { backStack.getOrNull(1) }.collect { navigator.sync() }
     }
-    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    // only where the driving screen below would turn into the auto HUD (modern style, phone-class landscape)
+    val configuration = LocalConfiguration.current
+    val landscape = showHud(configuration.orientation == Configuration.ORIENTATION_LANDSCAPE, uiStyle, configuration.screenHeightDp)
     val back: () -> Unit = {
         if (backStack.size > 1) {
             if (canNavigate()) repeat(entriesToPop(backStack, landscape)) { backStack.removeLastOrNull() }
