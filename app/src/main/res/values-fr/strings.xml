@@ -398,6 +398,7 @@
     <string name="driving_section_trip">Trajet</string>
     <string name="title_driving_hud">HUD de conduite</string>
     <string name="menu_driving_hud">HUD de conduite</string>
+    <string name="hud_mirror">Miroir de pare-brise</string>
     <string name="button_Driving">Conduite</string>
     <string name="label_pedal">Position pédale</string>
     <string name="label_wheel_torque">Couple (à la roue)</string>

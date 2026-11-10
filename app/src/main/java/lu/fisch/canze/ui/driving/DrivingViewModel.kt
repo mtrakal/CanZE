@@ -64,6 +64,10 @@ data class DrivingState(
     val distanceAvailableAtDestination: String = DASH,
     val trip: TripDisplay = TripDisplay.NotYet,
     val stateOfCharge: String = DASH,
+    /** The usable state of charge as a number, for the HUD bar; null before the first value. */
+    val stateOfChargeValue: Double? = null,
+    /** The range estimate, whole, in the unit of the distances; "-" when the car gave none. The HUD mirror shows it. */
+    val rangeEstimate: String = DASH,
     /** The "remaining distance" dialog is open. */
     val distanceDialog: Boolean = false,
 ) {
@@ -246,6 +250,8 @@ class DrivingViewModel(
                 distanceAvailableAtDestination = distances?.second?.toString() ?: DrivingState.DASH,
                 trip = trip(values, odo, tripStart, milesMode),
                 stateOfCharge = values.stateOfCharge?.let(::oneDecimal) ?: DrivingState.DASH,
+                stateOfChargeValue = values.stateOfCharge,
+                rangeEstimate = rangeText(values.rangeEstimate),
             )
         }
 
@@ -258,6 +264,9 @@ class DrivingViewModel(
 
             else -> DrivingState.DASH
         }
+
+        /** The range estimate as a whole number; "-" when the car gave none. */
+        fun rangeText(rangeEstimate: Double?): String = rangeEstimate?.takeIf { it.isFinite() }?.toInt()?.toString() ?: DrivingState.DASH
 
         /** Distance to the destination and available there; null shows "-" (no or weird values). */
         fun distancesToDestination(rangeEstimate: Double?, odo: Float, destinationOdometer: Float): Pair<Int, Int>? {

@@ -42,6 +42,10 @@ fun PowerGauge(
     strokeWidth: Dp,
     modifier: Modifier = Modifier,
     mirrored: Boolean = false,
+    /** The track colour; null for the outlineVariant role. */
+    trackColor: Color? = null,
+    /** The alpha of the power arc. */
+    ringAlpha: Float = POWER_ALPHA,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -66,7 +70,7 @@ fun PowerGauge(
                 strokeWidth = strokeWidth.toPx(),
                 center = Offset(size.width / 2f, size.height / 2f),
             )
-            drawRing(geometry, powerKw, track = scheme.outlineVariant, powerColor = powerColor, surface = scheme.surface)
+            drawRing(geometry, powerKw, track = trackColor ?: scheme.outlineVariant, powerColor = powerColor, surface = scheme.surface, ringAlpha = ringAlpha)
             if (eco != EcoState.NEUTRAL) drawDisc(geometry, color = discColor)
         }
         content()
@@ -74,7 +78,7 @@ fun PowerGauge(
 }
 
 /** Layer 1: the track, the power arc from zero power, and the dot at the current value. */
-private fun DrawScope.drawRing(geometry: GaugeGeometry, powerKw: Double?, track: Color, powerColor: Color, surface: Color) {
+private fun DrawScope.drawRing(geometry: GaugeGeometry, powerKw: Double?, track: Color, powerColor: Color, surface: Color, ringAlpha: Float) {
     val ringTopLeft = Offset(geometry.center.x - geometry.ringRadius, geometry.center.y - geometry.ringRadius)
     val ringSize = Size(geometry.ringRadius * 2f, geometry.ringRadius * 2f)
     val ringStroke = Stroke(width = geometry.strokeWidth, cap = StrokeCap.Round)
@@ -90,7 +94,7 @@ private fun DrawScope.drawRing(geometry: GaugeGeometry, powerKw: Double?, track:
     val arc = GaugeGeometry.powerArc(powerKw)
     if (arc.sweepAngle != 0f) {
         drawArc(
-            color = powerColor.copy(alpha = POWER_ALPHA),
+            color = powerColor.copy(alpha = ringAlpha),
             startAngle = arc.startAngle,
             sweepAngle = arc.sweepAngle,
             useCenter = false,

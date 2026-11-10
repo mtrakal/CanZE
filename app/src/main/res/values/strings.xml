@@ -605,6 +605,7 @@
     <string name="driving_section_trip">Trip</string>
     <string name="title_driving_hud">Driving HUD</string>
     <string name="menu_driving_hud">Driving HUD</string>
+    <string name="hud_mirror">Windshield mirror</string>
     <string name="button_Driving">Driving</string>
     <string name="label_pedal">Pedal position</string>
     <string name="label_wheel_torque">Wheel Torque</string>

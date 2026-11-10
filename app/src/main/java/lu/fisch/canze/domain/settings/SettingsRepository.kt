@@ -50,6 +50,9 @@ interface SettingsRepository {
 
     /** The eco limits of the driving screen, read through [EcoThresholds.coerced]; the defaults for none. */
     val ecoThresholds: EcoThresholds
+
+    /** The windshield mirror of the driving HUD, remembered across launches; false when none is stored. */
+    var hudMirror: Boolean
 }
 
 /** The changes of one [SettingsRepository.edit]. */

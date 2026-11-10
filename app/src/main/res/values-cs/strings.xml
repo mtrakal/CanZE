@@ -592,6 +592,7 @@
     <string name="driving_section_trip">Jízda</string>
     <string name="title_driving_hud">Jízdní HUD</string>
     <string name="menu_driving_hud">Jízdní HUD</string>
+    <string name="hud_mirror">Zrcadlení pro čelní sklo</string>
     <string name="button_Driving">Jízda</string>
     <string name="label_pedal">Poloha pedálu</string>
     <string name="label_wheel_torque">Kroutící moment kola</string>

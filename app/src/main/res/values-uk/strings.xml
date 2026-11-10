@@ -301,6 +301,7 @@
     <string name="driving_section_trip">Поїздка</string>
     <string name="title_driving_hud">HUD водіння</string>
     <string name="menu_driving_hud">HUD водіння</string>
+    <string name="hud_mirror">Дзеркало для лобового скла</string>
     <string name="title_activity_dash">Панель приладів</string>
     <string name="title_activity_consumption">Споживання</string>
     <string name="title_activity_clima_tech">Кліматизація</string>

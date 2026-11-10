@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -145,8 +146,27 @@ private fun GaugeHeader(state: DrivingState, eco: DrivingEco) {
     }
 }
 
+/** The trip consumption value and its unit (the unit only with values); shared with the driving HUD. */
+@Composable
+@ReadOnlyComposable
+internal fun tripConsumption(state: DrivingState): Pair<String, String> {
+    val trip = state.trip
+    val consumption = when (trip) {
+        TripDisplay.NotYet -> stringResource(R.string.default_Zero)
+        TripDisplay.Reset -> stringResource(R.string.default_Reset)
+        TripDisplay.Waiting -> WAITING
+        is TripDisplay.Values -> trip.consumption
+    }
+    val unit = if (trip is TripDisplay.Values) {
+        stringResource(if (state.milesMode) R.string.unit_ConsumptionMiAlt else R.string.unit_ConsumptionKm)
+    } else {
+        ""
+    }
+    return consumption to unit
+}
+
 /** The speed as a whole number in the locale's digits; "-" without a value. */
-private fun wholeSpeed(state: DrivingState): String =
+internal fun wholeSpeed(state: DrivingState): String =
     state.speedValue?.takeIf { it.isFinite() }?.let { String.format(Locale.getDefault(), "%d", it.roundToInt()) } ?: DrivingState.DASH
 
 /** Consumption and state of charge in a 2x2 grid with the destination; distances in the unit of the settings. */
@@ -197,17 +217,7 @@ private fun PedalCards(state: DrivingState) {
 @Composable
 private fun TripCards(state: DrivingState, onIntent: (DrivingIntent) -> Unit) {
     val trip = state.trip
-    val consumption = when (trip) {
-        TripDisplay.NotYet -> stringResource(R.string.default_Zero)
-        TripDisplay.Reset -> stringResource(R.string.default_Reset)
-        TripDisplay.Waiting -> WAITING
-        is TripDisplay.Values -> trip.consumption
-    }
-    val consumptionUnit = if (trip is TripDisplay.Values) {
-        stringResource(if (state.milesMode) R.string.unit_ConsumptionMiAlt else R.string.unit_ConsumptionKm)
-    } else {
-        ""
-    }
+    val (consumption, consumptionUnit) = tripConsumption(state)
     Column {
         ValueCard(
             stringResource(R.string.label_TripConsumption),

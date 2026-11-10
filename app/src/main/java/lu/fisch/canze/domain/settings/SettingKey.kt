@@ -93,6 +93,9 @@ object SettingKeys {
     val ecoLimitKw = SettingKey.Number("drivingEcoLimitKw")
     val highLimitKw = SettingKey.Number("drivingHighLimitKw")
 
+    /** Driving HUD: the windshield mirror is on (the picture is flipped). */
+    val hudMirror = SettingKey.Flag("drivingHudMirror")
+
     /** Range: the loss in percent. */
     val rangeLoss = SettingKey.Number("loss")
 

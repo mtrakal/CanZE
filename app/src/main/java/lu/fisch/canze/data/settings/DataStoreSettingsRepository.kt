@@ -168,6 +168,10 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
             ).coerced()
         }
 
+    override var hudMirror: Boolean
+        get() = get(SettingKeys.hudMirror) ?: false
+        set(value) = edit { this[SettingKeys.hudMirror] = value }
+
     /** `getFloat(key, 0f)`: 0 when not stored, null (the old ClassCastException) for another type. */
     private fun decimalOrNull(key: SettingKey.Decimal): Float? {
         val stored = raw(key) ?: return 0f
