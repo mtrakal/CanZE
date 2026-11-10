@@ -124,6 +124,25 @@ class DrivingEcoStateTest :
                 }
             }
 
+            should("apply thresholds changed in the settings within a second") {
+                runTest(dispatcher) {
+                    val obd = FakeObdRepository()
+                    val settings = FakeSettingsRepository()
+                    val viewModel = DrivingViewModel(ObserveDrivingUseCase(obd), settings, false) { testScheduler.currentTime }
+                    backgroundScope.launch { viewModel.eco.collect {} }
+                    feed(obd, 20.0, seconds = 20)
+                    viewModel.eco.value.state shouldBe EcoState.NORMAL
+
+                    settings.edit {
+                        this[SettingKeys.ecoLimitKw] = 25
+                        this[SettingKeys.highLimitKw] = 40
+                    }
+                    feed(obd, 20.0, seconds = 3)
+
+                    viewModel.eco.value.state shouldBe EcoState.ECO
+                }
+            }
+
             should("keep the default thresholds 15 and 40 kW") {
                 runTest(dispatcher) {
                     val obd = FakeObdRepository()

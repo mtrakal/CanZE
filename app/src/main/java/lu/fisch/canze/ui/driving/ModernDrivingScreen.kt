@@ -68,7 +68,8 @@ fun ModernDrivingRoute(
     val scheme = MaterialTheme.colorScheme
     // turned to landscape: the HUD on the same state (the user turned the phone on purpose, so no orientation lock)
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    if (showHud(landscape, UiStyle.MODERN)) {
+    val heightDp = LocalConfiguration.current.screenHeightDp
+    if (showHud(landscape, UiStyle.MODERN, heightDp)) {
         DrivingHudContent(
             state = state,
             eco = eco,
@@ -79,6 +80,7 @@ fun ModernDrivingRoute(
             onBluetoothClick = onBluetoothClick,
             modifier = modifier,
             connection = connection,
+            onIntent = viewModel::onIntent,
         )
     } else {
         ConnectionScaffold(

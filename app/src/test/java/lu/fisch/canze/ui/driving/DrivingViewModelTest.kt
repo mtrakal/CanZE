@@ -193,19 +193,34 @@ class DrivingViewModelTest :
             }
 
             should("keep the windshield mirror and store it in the settings") {
-                val settings = FakeSettingsRepository()
-                val viewModel = viewModel(FakeObdRepository(), settings)
+                runTest(UnconfinedTestDispatcher()) {
+                    val settings = FakeSettingsRepository()
+                    val viewModel = viewModel(FakeObdRepository(), settings)
+                    backgroundScope.launch { viewModel.hudMirror.collect { } }
 
-                viewModel.hudMirror.value shouldBe false
-                viewModel.onIntent(DrivingIntent.SetHudMirror(true))
+                    viewModel.hudMirror.value shouldBe false
+                    viewModel.onIntent(DrivingIntent.SetHudMirror(true))
 
-                viewModel.hudMirror.value shouldBe true
-                settings.hudMirror shouldBe true
-                // a new view model (the next time the HUD opens) starts mirrored
-                viewModel(FakeObdRepository(), settings).hudMirror.value shouldBe true
+                    viewModel.hudMirror.value shouldBe true
+                    settings.hudMirror shouldBe true
 
-                viewModel.onIntent(DrivingIntent.SetHudMirror(false))
-                settings.hudMirror shouldBe false
+                    viewModel.onIntent(DrivingIntent.SetHudMirror(false))
+                    settings.hudMirror shouldBe false
+                }
+            }
+
+            should("show the stored mirror when another view model changed it before collection starts") {
+                runTest(UnconfinedTestDispatcher()) {
+                    val settings = FakeSettingsRepository()
+                    val a = viewModel(FakeObdRepository(), settings)
+                    val b = viewModel(FakeObdRepository(), settings)
+                    b.hudMirror.value shouldBe false
+
+                    a.onIntent(DrivingIntent.SetHudMirror(true))
+
+                    // b starts to be collected only now (it came back to the foreground)
+                    b.hudMirror.first { it } shouldBe true
+                }
             }
         }
     })

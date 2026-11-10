@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.driving
 
+import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.delay
@@ -8,7 +9,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -105,13 +105,13 @@ sealed interface DrivingEffect
 /**
  * `DrivingActivity`: the stored destination and trip start come from [settings]. [state] (the classic
  * screen) and [eco] (the modern screen) share one subscription to the car. [clock] is the time in ms
- * for the eco smoothing; tests pass a virtual one.
+ * for the eco smoothing (monotonic); tests pass a virtual one.
  */
 class DrivingViewModel(
     observeDriving: ObserveDrivingUseCase,
     private val settings: SettingsRepository,
     milesMode: Boolean,
-    private val clock: () -> Long = System::currentTimeMillis,
+    private val clock: () -> Long = SystemClock::elapsedRealtime,
 ) : MviViewModel<DrivingState, DrivingIntent, DrivingEffect>() {
 
     private data class Local(val destinationOdometer: Float, val tripStart: TripStart, val dialog: Boolean = false)
@@ -120,8 +120,14 @@ class DrivingViewModel(
 
     private val mirror = MutableStateFlow(settings.hudMirror)
 
-    /** The windshield mirror of the HUD: starts with the stored setting, changed by [DrivingIntent.SetHudMirror]. */
-    val hudMirror: StateFlow<Boolean> = mirror.asStateFlow()
+    /**
+     * The windshield mirror of the HUD: the stored setting, re-read whenever collection starts (another
+     * view model may have changed it meanwhile), then changed by [DrivingIntent.SetHudMirror].
+     */
+    val hudMirror: StateFlow<Boolean> = flow {
+        mirror.value = settings.hudMirror
+        emitAll(mirror)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(), settings.hudMirror)
 
     @Volatile
     private var values = DrivingValues()
@@ -150,7 +156,11 @@ class DrivingViewModel(
                         tracker.update(input.kw, now)
                     }
 
-                    EcoInput.Tick -> tracker.tick(now)
+                    EcoInput.Tick -> {
+                        // a change in the settings applies within a second
+                        tracker.thresholds = settings.ecoThresholds
+                        tracker.tick(now)
+                    }
                 }
                 DrivingEco(sample.state, sample.smoothedKw, instant.takeIf { sample.state != EcoState.NEUTRAL })
             },

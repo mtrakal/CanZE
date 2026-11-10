@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.navigation
 
+import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -7,6 +8,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -84,9 +86,10 @@ fun CanzeNavigation(
     LaunchedEffect(backStack) {
         snapshotFlow { backStack.getOrNull(1) }.collect { navigator.sync() }
     }
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val back: () -> Unit = {
         if (backStack.size > 1) {
-            if (canNavigate()) backStack.removeLastOrNull()
+            if (canNavigate()) repeat(entriesToPop(backStack, landscape)) { backStack.removeLastOrNull() }
         } else if (start == Screen.Home || canNavigate()) {
             onExit()
         }

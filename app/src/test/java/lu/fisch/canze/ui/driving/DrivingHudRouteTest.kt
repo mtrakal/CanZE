@@ -41,10 +41,11 @@ class DrivingHudRouteTest {
 
     @Test
     fun theAutoSwitchOnlyForLandscapeInTheModernStyle() {
-        assertTrue(showHud(landscape = true, uiStyle = UiStyle.MODERN))
-        assertFalse(showHud(landscape = true, uiStyle = UiStyle.CLASSIC))
-        assertFalse(showHud(landscape = false, uiStyle = UiStyle.MODERN))
-        assertFalse(showHud(landscape = false, uiStyle = UiStyle.CLASSIC))
+        assertTrue(showHud(landscape = true, uiStyle = UiStyle.MODERN, heightDp = 400))
+        assertFalse(showHud(landscape = true, uiStyle = UiStyle.CLASSIC, heightDp = 400))
+        assertFalse(showHud(landscape = false, uiStyle = UiStyle.MODERN, heightDp = 400))
+        assertFalse(showHud(landscape = false, uiStyle = UiStyle.CLASSIC, heightDp = 400))
+        assertFalse(showHud(landscape = true, uiStyle = UiStyle.MODERN, heightDp = 800))
     }
 
     @Test
@@ -112,6 +113,23 @@ class DrivingHudRouteTest {
         setHud(FakeSettingsRepository(), lockLandscape = false)
 
         assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, rule.activity.requestedOrientation)
+    }
+
+    @Test
+    fun previousOrientationAndBrightnessAreRestored() {
+        rule.activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        rule.activity.window.attributes = rule.activity.window.attributes.apply { screenBrightness = 0.3f }
+        val settings = FakeSettingsRepository().apply { hudMirror = true }
+        var shown by mutableStateOf(true)
+        rule.setContent { ModernTheme { if (shown) Hud(settings, lockLandscape = true) } }
+        rule.waitForIdle()
+        assertEquals(1f, brightness(), 0f)
+
+        shown = false
+        rule.waitForIdle()
+
+        assertEquals(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, rule.activity.requestedOrientation)
+        assertEquals(0.3f, brightness(), 0f)
     }
 
     private fun brightness(): Float = rule.activity.window.attributes.screenBrightness

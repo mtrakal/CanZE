@@ -16,10 +16,15 @@ import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.domain.settings.UiStyle
 
 /**
- * Whether the modern driving screen shows the HUD instead of its portrait layout: only in landscape
- * and only in the modern style. The classic driving screen never switches.
+ * Whether the modern driving screen shows the HUD instead of its portrait layout: only in landscape,
+ * only in the modern style and only on a window of compact height (a phone; tablets keep the cards).
+ * The classic driving screen never switches.
  */
-fun showHud(landscape: Boolean, uiStyle: UiStyle): Boolean = landscape && uiStyle == UiStyle.MODERN
+fun showHud(landscape: Boolean, uiStyle: UiStyle, heightDp: Int): Boolean =
+    landscape && uiStyle == UiStyle.MODERN && heightDp < COMPACT_HEIGHT_DP
+
+/** Window heights below this are phone-class (Material compact height). */
+private const val COMPACT_HEIGHT_DP = 480
 
 /** The driving HUD opened as its own screen: collects the [viewModel] and shows [DrivingHudContent]. */
 @Composable
@@ -48,6 +53,7 @@ fun DrivingHudRoute(
         onBluetoothClick = onBluetoothClick,
         modifier = modifier,
         connection = connection,
+        onIntent = viewModel::onIntent,
     )
 }
 
@@ -69,8 +75,12 @@ fun DrivingHudContent(
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
     connection: ConnectionState = ConnectionState.CONNECTED,
+    onIntent: (DrivingIntent) -> Unit = {},
 ) {
     HudWindow(LocalActivity.current, mirrored, lockLandscape)
+    if (state.distanceDialog) {
+        DistanceDialog(onIntent = onIntent)
+    }
     DrivingHudScreen(
         state = state,
         eco = eco,
@@ -90,13 +100,15 @@ fun DrivingHudContent(
 @Composable
 private fun HudWindow(activity: Activity?, mirrored: Boolean, lockLandscape: Boolean) {
     DisposableEffect(activity, mirrored) {
-        activity?.setScreenBrightness(if (mirrored) MAX_BRIGHTNESS else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE)
-        onDispose { activity?.setScreenBrightness(WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE) }
+        val previous = activity?.window?.attributes?.screenBrightness
+        if (mirrored) activity?.setScreenBrightness(MAX_BRIGHTNESS)
+        onDispose { if (mirrored && previous != null) activity.setScreenBrightness(previous) }
     }
     DisposableEffect(activity, lockLandscape) {
+        val previous = activity?.requestedOrientation
         if (lockLandscape) activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         onDispose {
-            if (lockLandscape) activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+            if (lockLandscape && previous != null) activity.requestedOrientation = previous
         }
     }
 }
