@@ -16,6 +16,7 @@ import lu.fisch.canze.devices.transport.BleTransport
 import lu.fisch.canze.devices.transport.UsbTransport
 import lu.fisch.canze.devices.transport.WifiTransport
 import lu.fisch.canze.domain.car.CarInfo
+import lu.fisch.canze.domain.driving.eco.EcoThresholds
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.messages.UserMessage
@@ -43,6 +44,8 @@ enum class ChoiceSetting {
     UI_STYLE,
     TOAST_LEVEL,
     STARTUP,
+    ECO_LIMIT,
+    HIGH_LIMIT,
 }
 
 /** The switches of the settings screen (a `SwitchPreference` each, stored as soon as it changes). */
@@ -101,6 +104,9 @@ data class SettingsState(
     val safeDrivingMode: Boolean = true,
     val theme: ThemeMode = ThemeMode.DEFAULT,
     val uiStyle: UiStyle = UiStyle.DEFAULT,
+    /** The eco and high consumption limits of the driving screens, in kW (always [EcoThresholds.coerced]). */
+    val ecoLimitKw: Int = EcoThresholds.DEFAULT.ecoLimitKw,
+    val highLimitKw: Int = EcoThresholds.DEFAULT.highLimitKw,
     val toastLevel: MessageLevel = MessageLevel.DEFAULT,
     val startupChoices: List<SettingChoice> = emptyList(),
     val startup: String? = null,
@@ -252,6 +258,8 @@ class SettingsViewModel(
                 safeDrivingMode = settings[SettingKeys.safeDrivingMode] ?: true,
                 theme = settings.themeMode,
                 uiStyle = settings.uiStyle,
+                ecoLimitKw = settings.ecoThresholds.ecoLimitKw,
+                highLimitKw = settings.ecoThresholds.highLimitKw,
                 toastLevel = MessageLevel.fromValue(settings[SettingKeys.toastLevel]) ?: MessageLevel.DEFAULT,
                 startupChoices = startupChoices,
                 startup = startup,
@@ -329,7 +337,15 @@ class SettingsViewModel(
             ChoiceSetting.UI_STYLE -> UiStyle.fromKey(value)?.let { style -> mutableState.update { it.copy(uiStyle = style) } }
             ChoiceSetting.TOAST_LEVEL -> MessageLevel.fromValue(value.toIntOrNull())?.let { level -> mutableState.update { it.copy(toastLevel = level) } }
             ChoiceSetting.STARTUP -> mutableState.update { it.copy(startup = value) }
+            ChoiceSetting.ECO_LIMIT -> value.toIntOrNull()?.let { eco -> setEcoThresholds(eco, mutableState.value.highLimitKw) }
+            ChoiceSetting.HIGH_LIMIT -> value.toIntOrNull()?.let { high -> setEcoThresholds(mutableState.value.ecoLimitKw, high) }
         }
+    }
+
+    /** Both limits at once; [EcoThresholds.coerced] keeps the eco limit below the high one. */
+    private fun setEcoThresholds(eco: Int, high: Int) {
+        val thresholds = EcoThresholds(eco, high).coerced()
+        mutableState.update { it.copy(ecoLimitKw = thresholds.ecoLimitKw, highLimitKw = thresholds.highLimitKw) }
     }
 
     private fun pickDevice(value: String) {
@@ -511,6 +527,8 @@ class SettingsViewModel(
             this[SettingKeys.carModel] = state.carModel
             this[SettingKeys.themeMode] = state.theme.key
             this[SettingKeys.uiStyle] = state.uiStyle.key
+            this[SettingKeys.ecoLimitKw] = state.ecoLimitKw
+            this[SettingKeys.highLimitKw] = state.highLimitKw
             this[SettingKeys.toastLevel] = state.toastLevel.value
             if (startup != null) saveStartup(startup)
             remove(SettingKeys.deviceChoice)

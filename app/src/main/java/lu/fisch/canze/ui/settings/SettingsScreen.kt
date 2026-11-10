@@ -34,6 +34,7 @@ import lu.fisch.canze.data.settings.appVersionInfo
 import lu.fisch.canze.data.settings.clearCachedData
 import lu.fisch.canze.data.settings.storageAvailable
 import lu.fisch.canze.domain.car.CarInfo
+import lu.fisch.canze.domain.driving.eco.EcoThresholds
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.settings.SettingChoice
 import lu.fisch.canze.domain.settings.ThemeMode
@@ -183,6 +184,10 @@ private fun LazyListScope.carAndDisplaySettings(state: SettingsState, summary: (
     item { SettingCategory(stringResource(R.string.label_Display)) }
     item { SettingRow(stringResource(R.string.label_Theme), summary(ChoiceSetting.THEME), onClick = { open(onIntent, ChoiceSetting.THEME) }) }
     item { SettingRow(stringResource(R.string.label_UiStyle), summary(ChoiceSetting.UI_STYLE), onClick = { open(onIntent, ChoiceSetting.UI_STYLE) }) }
+    item { SettingRow(stringResource(R.string.label_EcoLimit), summary(ChoiceSetting.ECO_LIMIT), onClick = { open(onIntent, ChoiceSetting.ECO_LIMIT) }) }
+    item { SettingRow(stringResource(R.string.label_HighLimit), summary(ChoiceSetting.HIGH_LIMIT), onClick = { open(onIntent, ChoiceSetting.HIGH_LIMIT) }) }
+    // the help text of the two limits, greyed out as it is not a setting
+    item { SettingRow(stringResource(R.string.help_EcoLimits), null, onClick = null, enabled = false) }
     item {
         // a fixed summary, not the chosen level
         SettingRow(
@@ -246,8 +251,13 @@ private fun settingsChoices(state: SettingsState): Map<ChoiceSetting, List<Setti
         ChoiceSetting.UI_STYLE to uiStyles,
         ChoiceSetting.TOAST_LEVEL to toastLevels.zip(SettingsViewModel.TOAST_LEVELS) { label, level -> SettingChoice(label, level.value.toString()) },
         ChoiceSetting.STARTUP to state.startupChoices,
+        ChoiceSetting.ECO_LIMIT to kwChoices(EcoThresholds.ECO_RANGE),
+        ChoiceSetting.HIGH_LIMIT to kwChoices(EcoThresholds.HIGH_RANGE),
     )
 }
+
+/** The limits in kW in steps of 5; the value is the number as text, the label the same. */
+private val kwChoices: (IntRange) -> List<SettingChoice> = { range -> range.step(5).map { SettingChoice(it.toString(), it.toString()) } }
 
 internal fun SettingsState.valueOf(setting: ChoiceSetting): String? = when (setting) {
     ChoiceSetting.DEVICE -> device
@@ -256,6 +266,8 @@ internal fun SettingsState.valueOf(setting: ChoiceSetting): String? = when (sett
     ChoiceSetting.UI_STYLE -> uiStyle.key
     ChoiceSetting.TOAST_LEVEL -> toastLevel.value.toString()
     ChoiceSetting.STARTUP -> startup
+    ChoiceSetting.ECO_LIMIT -> ecoLimitKw.toString()
+    ChoiceSetting.HIGH_LIMIT -> highLimitKw.toString()
 }
 
 private val previewState = SettingsState(

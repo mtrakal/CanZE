@@ -109,6 +109,8 @@ private fun choiceTitle(setting: ChoiceSetting): Int = when (setting) {
     ChoiceSetting.UI_STYLE -> R.string.label_UiStyle
     ChoiceSetting.TOAST_LEVEL -> R.string.label_LogLevel
     ChoiceSetting.STARTUP -> R.string.label_StartupActivity
+    ChoiceSetting.ECO_LIMIT -> R.string.label_EcoLimit
+    ChoiceSetting.HIGH_LIMIT -> R.string.label_HighLimit
 }
 
 @Composable

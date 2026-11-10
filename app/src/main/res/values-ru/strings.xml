@@ -696,6 +696,9 @@
     <string name="label_UiStyle">Стиль интерфейса</string>
     <string name="label_UiStyleClassic">Классический</string>
     <string name="label_UiStyleModern">Современный</string>
+    <string name="label_EcoLimit">Граница eco (кВт)</string>
+    <string name="label_HighLimit">Граница высокого расхода (кВт)</string>
+    <string name="help_EcoLimits">Цвет экранов вождения меняется при этих мощностях батареи.</string>
     <string name="label_ThermalComfortPower">Потребление мощности климат-контроля (Вт)</string>
     <string name="label_ToastLevelElm">Устройство</string>
     <string name="label_ToastLevelElmCar">Все</string>

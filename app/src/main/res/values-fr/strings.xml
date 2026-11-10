@@ -703,6 +703,9 @@
     <string name="label_UiStyle">Style de l\'interface</string>
     <string name="label_UiStyleClassic">Classique</string>
     <string name="label_UiStyleModern">Moderne</string>
+    <string name="label_EcoLimit">Limite éco (kW)</string>
+    <string name="label_HighLimit">Limite forte consommation (kW)</string>
+    <string name="help_EcoLimits">La couleur des écrans de conduite change à ces puissances de batterie.</string>
     <string name="label_ToastLevelNone">Aucun</string>
     <string name="label_ToastLevelElm">Périphérique</string>
     <string name="label_ToastLevelElmCar">Tous</string>

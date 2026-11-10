@@ -777,6 +777,9 @@
     <string name="label_UiStyle">UI style</string>
     <string name="label_UiStyleClassic">Classic</string>
     <string name="label_UiStyleModern">Modern</string>
+    <string name="label_EcoLimit">Eco limit (kW)</string>
+    <string name="label_HighLimit">High consumption limit (kW)</string>
+    <string name="help_EcoLimits">The colour of the driving screens changes at these battery powers.</string>
     <string name="label_ToastLevelNone">None</string>
     <string name="label_ToastLevelElm">Device</string>
     <string name="label_ToastLevelElmCar">All</string>

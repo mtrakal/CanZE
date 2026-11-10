@@ -376,6 +376,53 @@ class SettingsViewModelTest :
                 }
             }
 
+            should("store the eco limit with the high limit coerced above it") {
+                runTest {
+                    val setup = Setup(mapOf("drivingHighLimitKw" to 20))
+
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.ECO_LIMIT, "25"))
+                    setup.state.ecoLimitKw shouldBe 25
+                    setup.state.highLimitKw shouldBe 30
+
+                    setup.viewModel.onIntent(SettingsIntent.Done)
+
+                    setup.settings[SettingKeys.ecoLimitKw] shouldBe 25
+                    setup.settings[SettingKeys.highLimitKw] shouldBe 30
+                }
+            }
+
+            should("store the high limit with the eco limit coerced below it") {
+                runTest {
+                    val setup = Setup(mapOf("drivingEcoLimitKw" to 30))
+
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.HIGH_LIMIT, "20"))
+                    setup.state.ecoLimitKw shouldBe 30
+                    setup.state.highLimitKw shouldBe 35
+
+                    setup.viewModel.onIntent(SettingsIntent.Done)
+
+                    setup.settings[SettingKeys.ecoLimitKw] shouldBe 30
+                    setup.settings[SettingKeys.highLimitKw] shouldBe 35
+                }
+            }
+
+            should("ignore a non-numeric eco or high limit") {
+                val setup = Setup()
+
+                setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.ECO_LIMIT, "nonsense"))
+                setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.HIGH_LIMIT, ""))
+
+                setup.state.ecoLimitKw shouldBe 15
+                setup.state.highLimitKw shouldBe 40
+            }
+
+            should("show the stored eco limits with the rules applied") {
+                val state = Setup(mapOf("drivingEcoLimitKw" to 40, "drivingHighLimitKw" to 10)).state
+
+                state.ecoLimitKw shouldBe 30
+                state.highLimitKw shouldBe 35
+            }
+
             should("store a startup screen with its tab, or without one") {
                 val setup = Setup(mapOf("displayStartupTab" to "experimental"))
 

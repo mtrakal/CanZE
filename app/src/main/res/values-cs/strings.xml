@@ -764,6 +764,9 @@
     <string name="label_UiStyle">Styl rozhraní</string>
     <string name="label_UiStyleClassic">Klasický</string>
     <string name="label_UiStyleModern">Moderní</string>
+    <string name="label_EcoLimit">Hranice eco (kW)</string>
+    <string name="label_HighLimit">Hranice vysoké spotřeby (kW)</string>
+    <string name="help_EcoLimits">Barva jízdních obrazovek se mění při těchto výkonech baterie.</string>
     <string name="label_ToastLevelNone">Nic</string>
     <string name="label_ToastLevelElm">Zařízení</string>
     <string name="label_ToastLevelElmCar">Vše</string>

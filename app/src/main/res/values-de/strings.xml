@@ -766,6 +766,9 @@
     <string name="label_UiStyle">Oberflächenstil</string>
     <string name="label_UiStyleClassic">Klassisch</string>
     <string name="label_UiStyleModern">Modern</string>
+    <string name="label_EcoLimit">Eco-Grenze (kW)</string>
+    <string name="label_HighLimit">Grenze hoher Verbrauch (kW)</string>
+    <string name="help_EcoLimits">Die Farbe der Fahrbildschirme wechselt bei diesen Batterieleistungen.</string>
     <string name="label_ToastLevelNone">Keine</string>
     <string name="label_ToastLevelElm">Gerät</string>
     <string name="label_ToastLevelElmCar">Alle</string>

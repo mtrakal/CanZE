@@ -765,6 +765,9 @@
     <string name="label_UiStyle">Felület stílusa</string>
     <string name="label_UiStyleClassic">Klasszikus</string>
     <string name="label_UiStyleModern">Modern</string>
+    <string name="label_EcoLimit">Eco határ (kW)</string>
+    <string name="label_HighLimit">Nagy fogyasztás határa (kW)</string>
+    <string name="help_EcoLimits">A vezetőképernyők színe ezeknél az akkumulátor-teljesítményeknél változik.</string>
     <string name="label_ToastLevelNone">Nincs</string>
     <string name="label_ToastLevelElm">Eszköz</string>
     <string name="label_ToastLevelElmCar">Minden</string>
