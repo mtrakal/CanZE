@@ -393,6 +393,11 @@
     <string name="button_Dash">Dash</string>
     <string name="format_NoSid" formatted="false">%s: sid %s n’existe pas dans la classe Fields</string>
     <string name="title_activity_driving">Informations de conduite</string>
+    <string name="driving_section_now">Maintenant et destination</string>
+    <string name="driving_section_pedal">Pédale et couple</string>
+    <string name="driving_section_trip">Trajet</string>
+    <string name="title_driving_hud">HUD de conduite</string>
+    <string name="menu_driving_hud">HUD de conduite</string>
     <string name="button_Driving">Conduite</string>
     <string name="label_pedal">Position pédale</string>
     <string name="label_wheel_torque">Couple (à la roue)</string>

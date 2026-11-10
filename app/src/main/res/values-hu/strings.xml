@@ -589,6 +589,11 @@
     <!-- Driving -->
 
     <string name="title_activity_driving">Vezetés infók</string>
+    <string name="driving_section_now">Most és cél</string>
+    <string name="driving_section_pedal">Pedál és nyomaték</string>
+    <string name="driving_section_trip">Út</string>
+    <string name="title_driving_hud">Vezetési HUD</string>
+    <string name="menu_driving_hud">Vezetési HUD</string>
     <string name="button_Driving">Vezetés</string>
     <string name="label_pedal">Pedál pozíció</string>
     <string name="label_wheel_torque">Kerék Nyomaték</string>

@@ -13,6 +13,8 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import lu.fisch.canze.domain.firmware.FirmwareKind
+import lu.fisch.canze.domain.settings.ThemeMode
+import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.ui.alldata.AllDataRoute
 import lu.fisch.canze.ui.auxbatt.AuxBattTechRoute
 import lu.fisch.canze.ui.battery.BatteryRoute
@@ -28,6 +30,7 @@ import lu.fisch.canze.ui.components.LocalWidgetOpener
 import lu.fisch.canze.ui.consumption.ConsumptionRoute
 import lu.fisch.canze.ui.dash.DashRoute
 import lu.fisch.canze.ui.driving.DrivingRoute
+import lu.fisch.canze.ui.driving.ModernDrivingRoute
 import lu.fisch.canze.ui.dtc.DtcRoute
 import lu.fisch.canze.ui.elmtest.ElmTestRoute
 import lu.fisch.canze.ui.fieldtest.FieldTestRoute
@@ -44,6 +47,7 @@ import lu.fisch.canze.ui.settings.SettingsRoute
 import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
 import lu.fisch.canze.ui.summary.SummaryRoute
 import lu.fisch.canze.ui.theme.TokenSheet
+import lu.fisch.canze.ui.theme.modern.ModernTheme
 import lu.fisch.canze.ui.tires.TiresRoute
 import lu.fisch.canze.ui.widget.WidgetRoute
 import lu.fisch.canze.widgets.Drawable
@@ -67,6 +71,8 @@ fun CanzeNavigation(
     modifier: Modifier = Modifier,
     navigator: ScreenNavigator = remember { ScreenNavigator() },
     home: @Composable () -> Unit = {},
+    uiStyle: UiStyle = UiStyle.DEFAULT,
+    themeMode: ThemeMode = ThemeMode.DEFAULT,
 ) {
     val backStack = rememberNavBackStack(start)
     DisposableEffect(backStack) {
@@ -106,10 +112,23 @@ fun CanzeNavigation(
                         onOpen = { screen -> backStack.add(screen) },
                         onBluetoothClick = onBluetoothClick,
                         home = home,
+                        uiStyle = uiStyle,
+                        themeMode = themeMode,
                     )
                 }
             },
         )
+    }
+}
+
+/** The driving screen in the chosen style; the modern one is wrapped in its own theme. */
+@Composable
+private fun DrivingEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
+    if (uiStyle == UiStyle.MODERN) {
+        // onOpenHud does nothing until the driving HUD screen is wired in (its own task)
+        ModernTheme(themeMode) { ModernDrivingRoute(onBack, onBluetoothClick, onOpenHud = {}) }
+    } else {
+        DrivingRoute(onBack, onBluetoothClick)
     }
 }
 
@@ -121,6 +140,8 @@ private fun ScreenContent(
     onOpen: (Screen) -> Unit,
     onBluetoothClick: () -> Unit,
     home: @Composable () -> Unit,
+    uiStyle: UiStyle,
+    themeMode: ThemeMode,
 ) {
     when (screen) {
         Screen.Home -> home()
@@ -139,7 +160,7 @@ private fun ScreenContent(
         Screen.Research -> ResearchRoute(onBack, onBluetoothClick)
         Screen.Tires -> TiresRoute(onBack, onBluetoothClick)
         Screen.Braking -> BrakingRoute(onBack, onBluetoothClick)
-        Screen.Driving -> DrivingRoute(onBack, onBluetoothClick)
+        Screen.Driving -> DrivingEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.Speedcontrol -> SpeedcontrolRoute(onBack, onBluetoothClick)
         Screen.Summary -> SummaryRoute(onBack, onBluetoothClick)
         Screen.Prediction -> PredictionRoute(onBack, onBluetoothClick)

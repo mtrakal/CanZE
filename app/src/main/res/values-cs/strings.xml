@@ -587,6 +587,11 @@
     <!-- Driving -->
 
     <string name="title_activity_driving">Informace o jízdě</string>
+    <string name="driving_section_now">Nyní a cíl</string>
+    <string name="driving_section_pedal">Pedál a moment</string>
+    <string name="driving_section_trip">Jízda</string>
+    <string name="title_driving_hud">Jízdní HUD</string>
+    <string name="menu_driving_hud">Jízdní HUD</string>
     <string name="button_Driving">Jízda</string>
     <string name="label_pedal">Poloha pedálu</string>
     <string name="label_wheel_torque">Kroutící moment kola</string>

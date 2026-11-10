@@ -597,6 +597,11 @@
     <!-- Driving -->
 
     <string name="title_activity_driving">Fahrtinformationen</string>
+    <string name="driving_section_now">Jetzt und Ziel</string>
+    <string name="driving_section_pedal">Pedal und Drehmoment</string>
+    <string name="driving_section_trip">Fahrt</string>
+    <string name="title_driving_hud">Fahr-HUD</string>
+    <string name="menu_driving_hud">Fahr-HUD</string>
     <string name="button_Driving">Fahrt-Infos</string>
     <string name="label_pedal">Pedalposition</string>
     <string name="label_wheel_torque">Drehmoment der Räder</string>

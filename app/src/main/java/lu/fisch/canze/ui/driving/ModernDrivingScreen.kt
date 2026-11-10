@@ -1,0 +1,286 @@
+package lu.fisch.canze.ui.driving
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import lu.fisch.canze.CanZeApplication
+import lu.fisch.canze.R
+import lu.fisch.canze.domain.connection.ConnectionState
+import lu.fisch.canze.domain.driving.DrivingValues
+import lu.fisch.canze.domain.driving.TripStart
+import lu.fisch.canze.domain.driving.eco.EcoState
+import lu.fisch.canze.ui.components.ConnectionScaffold
+import lu.fisch.canze.ui.components.DebugLine
+import lu.fisch.canze.ui.components.OverflowItem
+import lu.fisch.canze.ui.components.OverflowMenu
+import lu.fisch.canze.ui.components.rememberDebugText
+import lu.fisch.canze.ui.modern.PowerGauge
+import lu.fisch.canze.ui.modern.PowerLine
+import lu.fisch.canze.ui.navigation.Screen
+import lu.fisch.canze.ui.theme.modern.ModernTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
+
+/**
+ * The modern driving screen, portrait (spec 3.2): the eco gauge, then three sections of cards with
+ * all the values of the classic screen. Inside [ModernTheme]; the same [DrivingViewModel] as the classic one.
+ */
+@Composable
+fun ModernDrivingRoute(
+    onBack: () -> Unit,
+    onBluetoothClick: () -> Unit,
+    onOpenHud: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: DrivingViewModel = viewModel {
+        val container = CanZeApplication.container
+        DrivingViewModel(container.observeDriving, container.settingsRepository, container.milesMode())
+    },
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val eco by viewModel.eco.collectAsStateWithLifecycle()
+    ConnectionScaffold(
+        Screen.Driving.title,
+        onBack,
+        onBluetoothClick,
+        modifier,
+        actions = { ModernDrivingMenu(viewModel::onIntent, onOpenHud) },
+    ) {
+        ModernDrivingScreen(state, eco, viewModel::onIntent, rememberDebugText())
+    }
+}
+
+/** `menu_driving` plus the driving HUD: the overflow of the modern driving screen. */
+@Composable
+fun ModernDrivingMenu(onIntent: (DrivingIntent) -> Unit, onOpenHud: () -> Unit, modifier: Modifier = Modifier) {
+    OverflowMenu(
+        listOf(
+            OverflowItem(stringResource(R.string.label_DistToDest)) { onIntent(DrivingIntent.SetDistanceToDestination) },
+            OverflowItem(stringResource(R.string.label_TripConsumption)) { onIntent(DrivingIntent.ResetTripConsumption) },
+            OverflowItem(stringResource(R.string.menu_driving_hud), onOpenHud),
+        ),
+        modifier,
+    )
+}
+
+/**
+ * The content of the modern driving screen. Without a font scale of 2 or more it fits the phone
+ * height; the scroll container is the fallback for large text. The debug line stays at the bottom.
+ */
+@Composable
+fun ModernDrivingScreen(state: DrivingState, eco: DrivingEco, onIntent: (DrivingIntent) -> Unit, debugText: String, modifier: Modifier = Modifier) {
+    Column(
+        modifier
+            .fillMaxSize()
+            .padding(ModernTheme.space.screenPadding),
+    ) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .testTag(SCROLL_TAG),
+        ) {
+            GaugeHeader(state, eco)
+            SectionTitle(stringResource(R.string.driving_section_now))
+            NowCards(state, onIntent)
+            SectionTitle(stringResource(R.string.driving_section_pedal))
+            PedalCards(state)
+            SectionTitle(stringResource(R.string.driving_section_trip))
+            TripCards(state, onIntent)
+        }
+        DebugLine(debugText)
+    }
+    if (state.distanceDialog) {
+        DistanceDialog(onIntent)
+    }
+}
+
+/** The ring (instant power) with the speed in the disc (smoothed eco colour), and the eco chip with the kW below it. */
+@Composable
+private fun GaugeHeader(state: DrivingState, eco: DrivingEco) {
+    val type = ModernTheme.type
+    val scheme = MaterialTheme.colorScheme
+    Box(Modifier.fillMaxWidth().height(GAUGE_HEIGHT), contentAlignment = Alignment.TopCenter) {
+        PowerGauge(powerKw = eco.instantKw, eco = eco.state, ringRadius = RING_RADIUS, strokeWidth = RING_STROKE) {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    state.speed,
+                    style = type.displaySpeed.copy(fontSize = SPEED_SP.sp, lineHeight = SPEED_SP.sp),
+                    color = scheme.onSurface,
+                    maxLines = 1,
+                )
+                Text(
+                    stringResource(if (state.milesMode) R.string.unit_SpeedMi else R.string.unit_SpeedKm).trim(),
+                    style = type.cardTitle,
+                    color = scheme.onSurfaceVariant,
+                    maxLines = 1,
+                )
+            }
+        }
+        PowerLine(eco.instantKw, eco.state, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/** Consumption and state of charge in a 2x2 grid with the destination; distances in the unit of the settings. */
+@Composable
+private fun NowCards(state: DrivingState, onIntent: (DrivingIntent) -> Unit) {
+    val distanceUnit = stringResource(if (state.milesMode) R.string.unit_Mi else R.string.unit_Km)
+    Column {
+        CardRow {
+            ValueCard(
+                stringResource(R.string.label_InstantConsumption),
+                state.consumption,
+                stringResource(if (state.milesMode) R.string.unit_ConsumptionMiAlt else R.string.unit_ConsumptionKm),
+                Modifier.weight(1f),
+            )
+            ValueCard(stringResource(R.string.label_UserSOC), state.stateOfCharge, unit = "", modifier = Modifier.weight(1f))
+        }
+        Spacer(Modifier.height(CARD_GAP))
+        CardRow {
+            ValueCard(
+                stringResource(R.string.label_DistToDest),
+                state.distanceToDestination,
+                distanceUnit,
+                Modifier.weight(1f),
+                onClick = { onIntent(DrivingIntent.SetDistanceToDestination) },
+            )
+            ValueCard(stringResource(R.string.label_DistAvailAtDest), state.distanceAvailableAtDestination, distanceUnit, Modifier.weight(1f))
+        }
+    }
+}
+
+/** The pedal position in percent, and the wheel torque: net in Nm with the braking and accelerating bars. */
+@Composable
+private fun PedalCards(state: DrivingState) {
+    val percent = state.pedalProgress * PERCENT / DrivingState.PEDAL_MAX
+    val net = state.accelTorqueProgress - state.brakeTorqueProgress
+    Column {
+        BarCard(stringResource(R.string.label_pedal), "$percent%") {
+            PedalBar(state.pedalProgress, DrivingState.PEDAL_MAX)
+        }
+        Spacer(Modifier.height(CARD_GAP))
+        BarCard(stringResource(R.string.label_wheel_torque), "$net ${stringResource(R.string.unit_Nm)}") {
+            TorqueBars(state.brakeTorqueProgress, state.maxBrakeProgress, state.accelTorqueProgress)
+        }
+    }
+}
+
+/** Trip consumption (tap resets it), then trip distance and energy. */
+@Composable
+private fun TripCards(state: DrivingState, onIntent: (DrivingIntent) -> Unit) {
+    val trip = state.trip
+    val consumption = when (trip) {
+        TripDisplay.NotYet -> stringResource(R.string.default_Zero)
+        TripDisplay.Reset -> stringResource(R.string.default_Reset)
+        TripDisplay.Waiting -> WAITING
+        is TripDisplay.Values -> trip.consumption
+    }
+    val consumptionUnit = if (trip is TripDisplay.Values) {
+        stringResource(if (state.milesMode) R.string.unit_ConsumptionMiAlt else R.string.unit_ConsumptionKm)
+    } else {
+        ""
+    }
+    Column {
+        ValueCard(
+            stringResource(R.string.label_TripConsumption),
+            consumption,
+            consumptionUnit,
+            Modifier.fillMaxWidth(),
+            onClick = { onIntent(DrivingIntent.ResetTripConsumption) },
+        )
+        Spacer(Modifier.height(CARD_GAP))
+        CardRow {
+            ValueCard(
+                stringResource(R.string.label_TripDistance),
+                tripText(trip) { it.distance },
+                stringResource(if (state.milesMode) R.string.unit_Mi else R.string.unit_Km),
+                Modifier.weight(1f),
+            )
+            // the label carries the unit (kWh)
+            ValueCard(stringResource(R.string.label_TripEnergy), tripText(trip) { it.energy }, unit = "", modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+/** A section heading above its cards. */
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text,
+        Modifier.padding(top = SECTION_TOP, bottom = SECTION_BOTTOM),
+        style = ModernTheme.type.label,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+    )
+}
+
+private const val SCROLL_TAG = "drivingScroll"
+
+/** The gauge: the ring of 86 dp radius and 16 dp stroke, with its height. */
+private val RING_RADIUS = 86.dp
+private val RING_STROKE = 16.dp
+private val GAUGE_HEIGHT = 188.dp
+
+/** The speed in the disc, sp. */
+private const val SPEED_SP = 64
+
+private val CARD_GAP = 8.dp
+private val SECTION_TOP = 12.dp
+private val SECTION_BOTTOM = 6.dp
+private const val PERCENT = 100
+
+@PreviewAll
+@Composable
+private fun ModernDrivingScreenPreview() = CanzePreview(showWholeScreen = true) {
+    ModernTheme {
+        ModernDrivingScreen(
+            state = DrivingViewModel.stateOf(
+                DrivingValues(
+                    dcPowerOut = 12.0,
+                    pedal = 40.0,
+                    totalPositiveTorque = 700.0,
+                    totalNegativeTorque = 0.0,
+                    totalPotentialResistiveWheelsTorque = -600.0,
+                    realSpeed = 80.0,
+                    stateOfCharge = 64.5,
+                    rangeEstimate = 150.0,
+                    odometer = 12_000.0,
+                    tripMeterB = 120.0,
+                    tripEnergyB = 18.0,
+                ),
+                destinationOdometer = 12_060f,
+                tripStart = TripStart(11_900f, 20f, 3f),
+                milesMode = false,
+            ),
+            eco = DrivingEco(EcoState.ECO, smoothedKw = 11.0, instantKw = 12.0),
+            onIntent = {},
+            debugText = "#Debug",
+        )
+    }
+}
+
+@PreviewAll
+@Composable
+private fun ModernDrivingMenuPreview() = CanzePreview(showWholeScreen = true) {
+    ModernTheme {
+        ConnectionScaffold("Driving info", ConnectionState.CONNECTED, onBack = {}, onBluetoothClick = {}, actions = { ModernDrivingMenu({}, {}) }) {}
+    }
+}

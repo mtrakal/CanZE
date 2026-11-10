@@ -600,6 +600,11 @@
     <!-- Driving -->
 
     <string name="title_activity_driving">Driving info</string>
+    <string name="driving_section_now">Now and destination</string>
+    <string name="driving_section_pedal">Pedal and torque</string>
+    <string name="driving_section_trip">Trip</string>
+    <string name="title_driving_hud">Driving HUD</string>
+    <string name="menu_driving_hud">Driving HUD</string>
     <string name="button_Driving">Driving</string>
     <string name="label_pedal">Pedal position</string>
     <string name="label_wheel_torque">Wheel Torque</string>

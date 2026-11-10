@@ -169,6 +169,8 @@ class ComposeMainActivity :
                     onExit = { finish() },
                     onBluetoothClick = { iconActions.onBluetoothIconClick() },
                     navigator = navigator,
+                    uiStyle = uiStyle,
+                    themeMode = themeMode,
                     home = {
                         HomeRoute(
                             viewModel,

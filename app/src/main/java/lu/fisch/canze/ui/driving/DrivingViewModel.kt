@@ -2,18 +2,34 @@ package lu.fisch.canze.ui.driving
 
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import lu.fisch.canze.domain.driving.DrivingValues
 import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
 import lu.fisch.canze.domain.driving.TripStart
+import lu.fisch.canze.domain.driving.eco.EcoState
+import lu.fisch.canze.domain.driving.eco.EcoTracker
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.ui.mvi.MviViewModel
+
+/**
+ * The eco colour of the driving screens: [state] and [smoothedKw] from the [EcoTracker] (the disc),
+ * [instantKw] the latest valid power (the ring); null when the car gave no usable value.
+ */
+data class DrivingEco(val state: EcoState = EcoState.NEUTRAL, val smoothedKw: Double? = null, val instantKw: Double? = null)
 
 /** The trip lines of the driving screen. */
 sealed interface TripDisplay {
@@ -76,9 +92,17 @@ sealed interface DrivingIntent {
 
 sealed interface DrivingEffect
 
-/** `DrivingActivity`: the stored destination and trip start come from [settings]. */
-class DrivingViewModel(observeDriving: ObserveDrivingUseCase, private val settings: SettingsRepository, milesMode: Boolean) :
-    MviViewModel<DrivingState, DrivingIntent, DrivingEffect>() {
+/**
+ * `DrivingActivity`: the stored destination and trip start come from [settings]. [state] (the classic
+ * screen) and [eco] (the modern screen) share one subscription to the car. [clock] is the time in ms
+ * for the eco smoothing; tests pass a virtual one.
+ */
+class DrivingViewModel(
+    observeDriving: ObserveDrivingUseCase,
+    private val settings: SettingsRepository,
+    milesMode: Boolean,
+    private val clock: () -> Long = System::currentTimeMillis,
+) : MviViewModel<DrivingState, DrivingIntent, DrivingEffect>() {
 
     private data class Local(val destinationOdometer: Float, val tripStart: TripStart, val dialog: Boolean = false)
 
@@ -87,13 +111,58 @@ class DrivingViewModel(observeDriving: ObserveDrivingUseCase, private val settin
     @Volatile
     private var values = DrivingValues()
 
-    override val state: StateFlow<DrivingState> = combine(observeDriving().onEach { values = it }, local) { values, local ->
+    /** The car's values, subscribed once while either [state] or [eco] is collected. */
+    private val driving: SharedFlow<DrivingValues> = observeDriving()
+        .onEach { values = it }
+        .shareIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), replay = 1)
+
+    /**
+     * The eco colour, from its own [EcoTracker] (thresholds read when collection starts). The car's
+     * power and a ticker (every second, so a silent car decays to NEUTRAL) feed it in order.
+     */
+    val eco: StateFlow<DrivingEco> = ecoStates()
+
+    private fun ecoStates(): StateFlow<DrivingEco> = flow {
+        val tracker = EcoTracker(settings.ecoThresholds)
+        var instant: Double? = null
+        val inputs: Flow<EcoInput> = merge(driving.map { EcoInput.Power(it.dcPowerOut) }, ticks())
+        emitAll(
+            inputs.map { input ->
+                val now = clock.invoke()
+                val sample = when (input) {
+                    is EcoInput.Power -> {
+                        instant = input.kw?.takeIf { it.isFinite() }
+                        tracker.update(input.kw, now)
+                    }
+
+                    EcoInput.Tick -> tracker.tick(now)
+                }
+                DrivingEco(sample.state, sample.smoothedKw, instant.takeIf { sample.state != EcoState.NEUTRAL })
+            },
+        )
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DrivingEco())
+
+    override val state: StateFlow<DrivingState> = combine(driving, local) { values, local ->
         stateOf(values, local.destinationOdometer, local.tripStart, milesMode).copy(distanceDialog = local.dialog)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
         stateOf(DrivingValues(), local.value.destinationOdometer, local.value.tripStart, milesMode),
     )
+
+    /** A car power value, or the tick that lets the eco state decay when the values stop. */
+    private sealed interface EcoInput {
+        data class Power(val kw: Double?) : EcoInput
+
+        data object Tick : EcoInput
+    }
+
+    private fun ticks(): Flow<EcoInput> = flow {
+        while (true) {
+            delay(TICK_MS)
+            emit(EcoInput.Tick)
+        }
+    }
 
     override fun onIntent(intent: DrivingIntent) {
         when (intent) {
@@ -124,6 +193,9 @@ class DrivingViewModel(observeDriving: ObserveDrivingUseCase, private val settin
     companion object {
         /** "Double": there and back. */
         private const val DOUBLE = 2
+
+        /** How often the eco state looks at the time without a new value (ms). */
+        private const val TICK_MS = 1_000L
 
         /** `DrivingActivity`'s trip meter values before the first update. */
         private const val NO_TRIP_VALUE = -1f

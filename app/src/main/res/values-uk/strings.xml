@@ -296,6 +296,11 @@
     <string name="title_activity_elm_test">Тест адаптору ELM327</string>
     <string name="title_activity_dtc">Коди помилок (DTC)</string>
     <string name="title_activity_driving">Інформація про їзду</string>
+    <string name="driving_section_now">Зараз і пункт призначення</string>
+    <string name="driving_section_pedal">Педаль і крутний момент</string>
+    <string name="driving_section_trip">Поїздка</string>
+    <string name="title_driving_hud">HUD водіння</string>
+    <string name="menu_driving_hud">HUD водіння</string>
     <string name="title_activity_dash">Панель приладів</string>
     <string name="title_activity_consumption">Споживання</string>
     <string name="title_activity_clima_tech">Кліматизація</string>

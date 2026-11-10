@@ -188,7 +188,7 @@ private fun DestinationAndTrip(state: DrivingState, onIntent: (DrivingIntent) ->
     }
 }
 
-private const val WAITING = "..."
+internal const val WAITING = "..."
 
 /** `layout_weight` of the braking and accelerating bars. */
 private const val BRAKE_WEIGHT = 1f
@@ -199,7 +199,7 @@ private const val LABEL_WEIGHT = 0.8f
 private const val VALUE_WEIGHT = 0.2f
 
 /** Trip distance / energy: "-" before the first value, "" after a reset, "..." while waiting. */
-private fun tripText(trip: TripDisplay, value: (TripDisplay.Values) -> String): String = when (trip) {
+internal fun tripText(trip: TripDisplay, value: (TripDisplay.Values) -> String): String = when (trip) {
     TripDisplay.NotYet -> DrivingState.DASH
     TripDisplay.Reset -> ""
     TripDisplay.Waiting -> WAITING
@@ -231,7 +231,7 @@ private fun TableRow(label: String, value: String, style: TextStyle, onClick: ((
 
 /** `alert_dist_to_dest`: a number field; OK adds the distance to the odometer, Double twice the distance. */
 @Composable
-private fun DistanceDialog(onIntent: (DrivingIntent) -> Unit) {
+internal fun DistanceDialog(onIntent: (DrivingIntent) -> Unit) {
     var distance by remember { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     AlertDialog(
