@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.driving
 
+import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -15,6 +16,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -23,12 +25,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlinx.coroutines.flow.StateFlow
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.domain.driving.DrivingValues
 import lu.fisch.canze.domain.driving.TripStart
 import lu.fisch.canze.domain.driving.eco.EcoState
+import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
 import lu.fisch.canze.ui.components.OverflowItem
@@ -55,21 +59,40 @@ fun ModernDrivingRoute(
         val container = CanZeApplication.container
         DrivingViewModel(container.observeDriving, container.settingsRepository, container.milesMode())
     },
+    connectionState: StateFlow<ConnectionState> = CanZeApplication.container.connectionManager.state,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val eco by viewModel.eco.collectAsStateWithLifecycle()
+    val mirrored by viewModel.hudMirror.collectAsStateWithLifecycle()
+    val connection by connectionState.collectAsStateWithLifecycle()
     val scheme = MaterialTheme.colorScheme
-    ConnectionScaffold(
-        Screen.Driving.title,
-        onBack,
-        onBluetoothClick,
-        modifier,
-        actions = { ModernDrivingMenu(viewModel::onIntent, onOpenHud) },
-        containerColor = scheme.surface,
-        appBarColor = scheme.surface,
-        onAppBarColor = scheme.onSurface,
-    ) {
-        ModernDrivingScreen(state, eco, viewModel::onIntent, rememberDebugText())
+    // turned to landscape: the HUD on the same state (the user turned the phone on purpose, so no orientation lock)
+    val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    if (showHud(landscape, UiStyle.MODERN)) {
+        DrivingHudContent(
+            state = state,
+            eco = eco,
+            mirrored = mirrored,
+            onMirrorChange = { viewModel.onIntent(DrivingIntent.SetHudMirror(it)) },
+            lockLandscape = false,
+            onBack = onBack,
+            onBluetoothClick = onBluetoothClick,
+            modifier = modifier,
+            connection = connection,
+        )
+    } else {
+        ConnectionScaffold(
+            Screen.Driving.title,
+            onBack,
+            onBluetoothClick,
+            modifier,
+            actions = { ModernDrivingMenu(viewModel::onIntent, onOpenHud) },
+            containerColor = scheme.surface,
+            appBarColor = scheme.surface,
+            onAppBarColor = scheme.onSurface,
+        ) {
+            ModernDrivingScreen(state, eco, viewModel::onIntent, rememberDebugText())
+        }
     }
 }
 

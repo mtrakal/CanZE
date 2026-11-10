@@ -110,6 +110,12 @@ sealed interface Screen : NavKey {
         override val title: Int get() = R.string.title_activity_driving
     }
 
+    /** The landscape driving HUD (opened from the driving screen, or by its own intent). */
+    @Serializable
+    data object DrivingHud : Screen {
+        override val title: Int get() = R.string.title_driving_hud
+    }
+
     @Serializable
     data object Speedcontrol : Screen {
         override val title: Int get() = R.string.title_activity_speedcontrol
@@ -220,6 +226,7 @@ object Screens {
         Screen.Tires,
         Screen.Braking,
         Screen.Driving,
+        Screen.DrivingHud,
         Screen.Speedcontrol,
         Screen.Summary,
         Screen.Prediction,

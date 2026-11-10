@@ -191,5 +191,21 @@ class DrivingViewModelTest :
                     state.milesMode shouldBe true
                 }
             }
+
+            should("keep the windshield mirror and store it in the settings") {
+                val settings = FakeSettingsRepository()
+                val viewModel = viewModel(FakeObdRepository(), settings)
+
+                viewModel.hudMirror.value shouldBe false
+                viewModel.onIntent(DrivingIntent.SetHudMirror(true))
+
+                viewModel.hudMirror.value shouldBe true
+                settings.hudMirror shouldBe true
+                // a new view model (the next time the HUD opens) starts mirrored
+                viewModel(FakeObdRepository(), settings).hudMirror.value shouldBe true
+
+                viewModel.onIntent(DrivingIntent.SetHudMirror(false))
+                settings.hudMirror shouldBe false
+            }
         }
     })

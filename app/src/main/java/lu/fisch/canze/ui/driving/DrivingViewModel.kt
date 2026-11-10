@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -94,6 +95,9 @@ sealed interface DrivingIntent {
 
     /** "Trip consumption" tapped (label or menu): start the trip here. */
     data object ResetTripConsumption : DrivingIntent
+
+    /** The windshield mirror of the HUD switched on or off; remembered in the settings. */
+    data class SetHudMirror(val on: Boolean) : DrivingIntent
 }
 
 sealed interface DrivingEffect
@@ -113,6 +117,11 @@ class DrivingViewModel(
     private data class Local(val destinationOdometer: Float, val tripStart: TripStart, val dialog: Boolean = false)
 
     private val local = MutableStateFlow(Local(settings.destinationOdometer, settings.tripStart))
+
+    private val mirror = MutableStateFlow(settings.hudMirror)
+
+    /** The windshield mirror of the HUD: starts with the stored setting, changed by [DrivingIntent.SetHudMirror]. */
+    val hudMirror: StateFlow<Boolean> = mirror.asStateFlow()
 
     @Volatile
     private var values = DrivingValues()
@@ -192,6 +201,11 @@ class DrivingViewModel(
                 val start = newTripStart(values) ?: return
                 settings.tripStart = start
                 local.update { it.copy(tripStart = start) }
+            }
+
+            is DrivingIntent.SetHudMirror -> {
+                settings.hudMirror = intent.on
+                mirror.value = intent.on
             }
         }
     }

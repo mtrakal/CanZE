@@ -64,6 +64,12 @@ class ScreenCatalogTest :
             ScreenCatalog.experimentalMenu shouldBe listOf("dash", "research", "field_test")
         }
 
+        should("list the driving HUD among the screens, serializable as a navigation key") {
+            Screens.all.contains(Screen.DrivingHud) shouldBe true
+            Screens.byId(Screens.id(Screen.DrivingHud)) shouldBe Screen.DrivingHud
+            Screen.DrivingHud.serializer().descriptor.serialName shouldBe "lu.fisch.canze.ui.navigation.Screen.DrivingHud"
+        }
+
         should("store the custom tab as comma separated keys and skip unknown ones") {
             val screens = CustomTabSelection.decode("tires, bogus,,battery")
 

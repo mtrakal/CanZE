@@ -29,6 +29,7 @@ import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.LocalWidgetOpener
 import lu.fisch.canze.ui.consumption.ConsumptionRoute
 import lu.fisch.canze.ui.dash.DashRoute
+import lu.fisch.canze.ui.driving.DrivingHudRoute
 import lu.fisch.canze.ui.driving.DrivingRoute
 import lu.fisch.canze.ui.driving.ModernDrivingRoute
 import lu.fisch.canze.ui.dtc.DtcRoute
@@ -121,12 +122,21 @@ fun CanzeNavigation(
     }
 }
 
-/** The driving screen in the chosen style; the modern one is wrapped in its own theme. */
+/** The driving screen in the chosen style; the modern one is wrapped in its own theme and opens the HUD with [onOpenHud]. */
 @Composable
-private fun DrivingEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
+private fun DrivingEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit, onOpenHud: () -> Unit) {
     if (uiStyle == UiStyle.MODERN) {
-        // onOpenHud does nothing until the driving HUD screen is wired in (its own task)
-        ModernTheme(themeMode) { ModernDrivingRoute(onBack, onBluetoothClick, onOpenHud = {}) }
+        ModernTheme(themeMode) { ModernDrivingRoute(onBack, onBluetoothClick, onOpenHud = onOpenHud) }
+    } else {
+        DrivingRoute(onBack, onBluetoothClick)
+    }
+}
+
+/** The driving HUD in the modern style (landscape lock); with the classic style there is no HUD: the classic driving screen. */
+@Composable
+private fun DrivingHudEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
+    if (uiStyle == UiStyle.MODERN) {
+        ModernTheme(themeMode) { DrivingHudRoute(onBack, onBluetoothClick, lockLandscape = true) }
     } else {
         DrivingRoute(onBack, onBluetoothClick)
     }
@@ -160,7 +170,8 @@ private fun ScreenContent(
         Screen.Research -> ResearchRoute(onBack, onBluetoothClick)
         Screen.Tires -> TiresRoute(onBack, onBluetoothClick)
         Screen.Braking -> BrakingRoute(onBack, onBluetoothClick)
-        Screen.Driving -> DrivingEntry(uiStyle, themeMode, onBack, onBluetoothClick)
+        Screen.Driving -> DrivingEntry(uiStyle, themeMode, onBack, onBluetoothClick, onOpenHud = { onOpen(Screen.DrivingHud) })
+        Screen.DrivingHud -> DrivingHudEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.Speedcontrol -> SpeedcontrolRoute(onBack, onBluetoothClick)
         Screen.Summary -> SummaryRoute(onBack, onBluetoothClick)
         Screen.Prediction -> PredictionRoute(onBack, onBluetoothClick)
