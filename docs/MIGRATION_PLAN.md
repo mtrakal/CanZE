@@ -515,10 +515,16 @@ Hlavní překážka nejsou kód, ale data (které DID/rámce) a testování (pot
 
 ## Fáze 7 – redesign (později, až po fázi 4; nezávislá na fázi 6)
 
-- [ ] **7.1** Podklady: snímky všech Compose obrazovek (telefon na výšku a na šířku, tablet, světlé
+- [x] **7.1** Podklady: snímky všech Compose obrazovek (telefon na výšku a na šířku, tablet, světlé
       i tmavé téma) + seznam hodnot na obrazovku. Z nich navrhne kompletní redesign Claude Designer.
+      Hotovo: návrh `docs/superpowers/specs/2026-11-09-redesign-design.md` + export plátna.
 - [ ] **7.2** Zapracovat návrh: hlavně výměna tokenů z 4.0 (barvy, typografie, tvary, rozestupy),
       potom komponenty a rozvržení obrazovek.
+      Plán 1 hotový (`docs/superpowers/plans/2026-11-09-redesign-1-foundation-driving.md`): přepínač
+      stylu classic/modern (výchozí modern), eco model (EMA ~4 s, hystereze) s nastavitelnými hranicemi,
+      `ModernTheme` + Roboto Flex, dvouvrstvý budík, moderní Driving, jízdní HUD se zrcadlením (jas na
+      maximum, zámek na šířku, auto-přepnutí na šířku). Zbývá plán 2 (Home s dlaždicemi, ostatní
+      obrazovky vč. 7.3) a plán 3 (Android Auto). Na telefonu ještě neověřeno.
 - [ ] **7.3** Heatmapa článků baterie (nový styl): klepnutí na článek pod heatmapou rozbalí samostatnou
       kartu s údaji o článku (číslo článku, aktuální napětí, kapacita a další, pokud je auto posílá);
       opětovné klepnutí na stejný článek kartu skryje, klepnutí na jiný ji přepne. Vybraný článek je
