@@ -524,7 +524,8 @@ Hlavní překážka nejsou kód, ale data (které DID/rámce) a testování (pot
       stylu classic/modern (výchozí modern), eco model (EMA ~4 s, hystereze) s nastavitelnými hranicemi,
       `ModernTheme` + Roboto Flex, dvouvrstvý budík, moderní Driving, jízdní HUD se zrcadlením (jas na
       maximum, zámek na šířku, auto-přepnutí na šířku). Zbývá plán 2 (Home s dlaždicemi, ostatní
-      obrazovky) a plán 3 (Android Auto). Na telefonu ještě neověřeno.
+      obrazovky; moderní heatmapy napětí i teplot už jsou hotové) a plán 3 (Android Auto). Na telefonu
+      ještě neověřeno.
 - [x] **7.3** Heatmapa článků baterie (nový styl): klepnutí na článek pod heatmapou rozbalí samostatnou
       kartu s údaji o článku (číslo článku, aktuální napětí, kapacita a další, pokud je auto posílá);
       opětovné klepnutí na stejný článek kartu skryje, klepnutí na jiný ji přepne. Vybraný článek je
