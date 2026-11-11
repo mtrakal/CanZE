@@ -34,10 +34,13 @@ import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.consumption.ConsumptionPlotValues
+import lu.fisch.canze.ui.components.BarStyle
+import lu.fisch.canze.ui.components.CanzeProgressBar
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
 import lu.fisch.canze.ui.components.rememberDebugText
-import lu.fisch.canze.ui.driving.ValueCard
+import lu.fisch.canze.ui.driving.BarCard
+import lu.fisch.canze.ui.driving.TorqueBars
 import lu.fisch.canze.ui.modern.PlotAxis
 import lu.fisch.canze.ui.modern.PlotPoints
 import lu.fisch.canze.ui.modern.PlotSeries
@@ -76,7 +79,8 @@ fun ModernConsumptionRoute(
 }
 
 /**
- * Wheel torque and instant consumption cards, then the power / SOC, speed / consumption and (not on
+ * The wheel torque (braking, braking aim and accelerating bars) and the instant consumption
+ * (regeneration and consumption bars) as on the classic screen, then the power / SOC, speed / consumption and (not on
  * a ZOE phase 2) range delta / range plots of the last 10 minutes sharing the height, and the debug
  * line. The right axis line of each plot is dashed.
  */
@@ -90,15 +94,19 @@ fun ModernConsumptionScreen(state: ConsumptionState, debugText: String, modifier
             .padding(horizontal = ModernTheme.space.screenPadding, vertical = SCREEN_VERTICAL),
         verticalArrangement = Arrangement.spacedBy(GAP),
     ) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-            ValueCard(
-                stringResource(R.string.label_wheel_torque),
-                state.wheelTorque?.toString() ?: DASH,
-                if (state.wheelTorque != null) " ${ConsumptionViewModel.TORQUE_UNIT}" else "",
-                Modifier.weight(1f),
-            )
-            val (consumption, unit) = consumptionValue(state.instantConsumption)
-            ValueCard(stringResource(R.string.label_InstantConsumption), consumption, unit, Modifier.weight(1f))
+        BarCard(
+            stringResource(R.string.label_wheel_torque),
+            state.wheelTorque?.let { "$it ${ConsumptionViewModel.TORQUE_UNIT}" } ?: DASH,
+        ) {
+            TorqueBars(state.brakeTorque, state.maxBrakeTorque, state.accelTorque)
+        }
+        val (consumption, unit) = consumptionValue(state.instantConsumption)
+        BarCard(stringResource(R.string.label_InstantConsumption), consumption + unit) {
+            val max = if (state.milesMode) CONSUMPTION_MAX_MILES else CONSUMPTION_MAX
+            Row(Modifier.fillMaxWidth()) {
+                CanzeProgressBar(state.consumptionNegative, max, BarStyle.DECEL, Modifier.weight(1f), height = BAR_HEIGHT)
+                CanzeProgressBar(state.consumptionPositive, max, BarStyle.ACCEL, Modifier.weight(1f), height = BAR_HEIGHT)
+            }
         }
         PlotCard(
             stringResource(R.string.graph_PowerSoc),
@@ -194,6 +202,11 @@ private fun consumptionValue(text: InstantConsumptionText): Pair<String, String>
 private const val DASH = "-"
 private const val MINUTE_MS = 60_000L
 private const val VERTICAL_LINES = 5
+
+/** `android:max` of the classic instant consumption bars (kWh/100 km; 100 mi in miles mode). */
+private const val CONSUMPTION_MAX = 150
+private const val CONSUMPTION_MAX_MILES = 240
+private val BAR_HEIGHT = 12.dp
 private val GAP = 8.dp
 private val SCREEN_VERTICAL = 12.dp
 private val CARD_PADDING = 12.dp
@@ -212,7 +225,10 @@ private fun ModernConsumptionScreenPreview() = CanzePreview(showWholeScreen = tr
             state = ConsumptionState(
                 car = Car.ZOE_R90,
                 milesMode = false,
+                accelTorque = 210,
                 wheelTorque = 210,
+                maxBrakeTorque = 600,
+                consumptionPositive = 16,
                 instantConsumption = InstantConsumptionText.PerDistance(16, ConsumptionViewModel.CONSUMPTION_UNIT),
                 plots = (0..40).fold(ConsumptionPlots()) { plots, i ->
                     plots.next(ConsumptionPlotValues(power = 20.0 - (i % 8) * 5, soc = 72.0, speed = 50.0 + i, consumption = 15.0), now = i * 15_000L)

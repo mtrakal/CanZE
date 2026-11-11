@@ -38,7 +38,10 @@ class ModernConsumptionScreenshotTest {
     private val sample = ConsumptionState(
         car = Car.ZOE_R90,
         milesMode = false,
+        accelTorque = 210,
         wheelTorque = 210,
+        maxBrakeTorque = 600,
+        consumptionPositive = 16,
         instantConsumption = InstantConsumptionText.PerDistance(16, ConsumptionViewModel.CONSUMPTION_UNIT),
         plots = sampleConsumptionPlots(),
     )
@@ -65,7 +68,7 @@ class ModernConsumptionScreenshotTest {
     fun light() {
         shot("ConsumptionModern")
         compose.onNodeWithText(context.getString(R.string.graph_DeltaRange)).assertIsDisplayed()
-        compose.onNodeWithText("210").assertIsDisplayed()
+        compose.onNodeWithText("210 Nm").assertIsDisplayed()
     }
 
     @Test
