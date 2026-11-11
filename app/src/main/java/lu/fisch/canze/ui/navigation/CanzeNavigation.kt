@@ -20,6 +20,7 @@ import lu.fisch.canze.ui.auxbatt.AuxBattTechRoute
 import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.battery.ModernBatteryRoute
 import lu.fisch.canze.ui.braking.BrakingRoute
+import lu.fisch.canze.ui.braking.ModernBrakingRoute
 import lu.fisch.canze.ui.cansee.CanSeeRoute
 import lu.fisch.canze.ui.charging.ChargingHistRoute
 import lu.fisch.canze.ui.charging.ChargingRoute
@@ -170,6 +171,16 @@ private fun ConsumptionEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () 
     }
 }
 
+/** The braking screen in the chosen style. */
+@Composable
+private fun BrakingEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
+    if (uiStyle == UiStyle.MODERN) {
+        ModernTheme(themeMode) { ModernBrakingRoute(onBack, onBluetoothClick) }
+    } else {
+        BrakingRoute(onBack, onBluetoothClick)
+    }
+}
+
 /** The charging screen in the chosen style. */
 @Composable
 private fun ChargingEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
@@ -227,7 +238,7 @@ private fun ScreenContent(
         Screen.TwizyTest -> FirmwareRoute(screen, FirmwareKind.TWIZY, onBack, onBluetoothClick)
         Screen.Research -> ResearchRoute(onBack, onBluetoothClick)
         Screen.Tires -> TiresRoute(onBack, onBluetoothClick)
-        Screen.Braking -> BrakingRoute(onBack, onBluetoothClick)
+        Screen.Braking -> BrakingEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.Driving -> DrivingEntry(uiStyle, themeMode, onBack, onBluetoothClick, onOpenHud = { onOpen(Screen.DrivingHud) })
         Screen.DrivingHud -> DrivingHudEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.Speedcontrol -> SpeedcontrolRoute(onBack, onBluetoothClick)
