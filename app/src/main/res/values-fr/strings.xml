@@ -417,6 +417,12 @@
     <string name="charging_state_on">En charge</string>
     <string name="charging_state_off">Pas en charge</string>
     <string name="charging_power_plot">Puissance de charge DC (kW)</string>
+    <string name="consumption_legend_power">Puissance</string>
+    <string name="consumption_legend_soc">SOC</string>
+    <string name="consumption_legend_speed">Vitesse</string>
+    <string name="consumption_legend_consumption">Consommation</string>
+    <string name="consumption_legend_delta">Écart avec la réalité</string>
+    <string name="consumption_legend_range">Autonomie</string>
     <string name="plot_now">maintenant</string>
     <string name="plot_minutes_ago">-%1$d min</string>
     <string name="hud_mirror">Miroir de pare-brise</string>

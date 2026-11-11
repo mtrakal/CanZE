@@ -10,7 +10,9 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.consumption.ConsumptionPlotValues
 import lu.fisch.canze.domain.consumption.ConsumptionValues
+import lu.fisch.canze.domain.consumption.ObserveConsumptionPlotsUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionUseCase
 import lu.fisch.canze.domain.obd.FakeObdRepository
 
@@ -82,6 +84,59 @@ class ConsumptionViewModelTest :
                     state.instantConsumption shouldBe InstantConsumptionText.PerDistance(9, "kWh/100km")
                     state.showRangePlot shouldBe true
                 }
+            }
+
+            should("collect the plot lines on the ViewModel clock with the plot use case") {
+                runTest {
+                    var now = 5_000L
+                    val obd = FakeObdRepository().apply {
+                        emit(mapOf(ObserveConsumptionPlotsUseCase.POWER to 12.0, ObserveConsumptionPlotsUseCase.SOC to 70.0))
+                    }
+                    val viewModel = ConsumptionViewModel(
+                        ObserveConsumptionUseCase(obd),
+                        Car.ZOE_R90,
+                        milesMode = false,
+                        observePlots = ObserveConsumptionPlotsUseCase(obd),
+                    ) { now }
+
+                    val first = viewModel.state.first { it.plots.power.isNotEmpty() }.plots
+                    first.power shouldBe listOf(5_000L to 12.0)
+                    first.soc shouldBe listOf(5_000L to 70.0)
+                    first.speed shouldBe emptyList()
+                    now = 7_000
+                    obd.emit(mapOf(ObserveConsumptionPlotsUseCase.POWER to -4.0))
+                    viewModel.state.first { it.plots.power.size == 2 }.plots.nowMs shouldBe 7_000
+                }
+            }
+
+            should("keep the plots empty without the plot use case (the classic widgets poll themselves)") {
+                runTest {
+                    val obd = FakeObdRepository().apply {
+                        emit(mapOf(ObserveConsumptionUseCase.INSTANT_CONSUMPTION to 9.0, ObserveConsumptionPlotsUseCase.POWER to 12.0))
+                    }
+                    ConsumptionViewModel(ObserveConsumptionUseCase(obd), Car.SPRING, milesMode = false)
+                        .state.first { it.values != null }.plots shouldBe ConsumptionPlots()
+                }
+            }
+
+            should("drop plot points older than 10 minutes") {
+                val old = ConsumptionPlots().next(ConsumptionPlotValues(power = 1.0), now = 0)
+                val later = old.next(ConsumptionPlotValues(power = 2.0), now = ConsumptionViewModel.PLOT_WINDOW_MS + 1)
+
+                later.power shouldBe listOf(ConsumptionViewModel.PLOT_WINDOW_MS + 1 to 2.0)
+            }
+
+            should("use the axes of the classic plots") {
+                val km = ConsumptionAxes.of(Car.ZOE_Q210, milesMode = false)
+                km.power.ticks shouldBe listOf(-30.0, 0.0, 30.0, 60.0)
+                km.speed.max shouldBe 160.0
+                km.rangeDelta.ticks shouldBe listOf(-12.0, -6.0, 0.0, 6.0, 12.0)
+                km.range.max shouldBe 180.0
+                ConsumptionAxes.of(Car.ZOE_R90, milesMode = false).range.max shouldBe 320.0
+                val mi = ConsumptionAxes.of(Car.ZOE_R90, milesMode = true)
+                mi.speed.max shouldBe 100.0
+                mi.consumption.max shouldBe 64.0
+                mi.range.max shouldBe 200.0
             }
 
             should("hide the range plot on a Ph2") {

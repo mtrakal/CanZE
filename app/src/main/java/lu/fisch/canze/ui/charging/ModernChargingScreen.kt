@@ -39,6 +39,7 @@ import lu.fisch.canze.R
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
 import lu.fisch.canze.ui.components.rememberDebugText
+import lu.fisch.canze.ui.modern.PlotAxis
 import lu.fisch.canze.ui.modern.PlotSeries
 import lu.fisch.canze.ui.modern.TimePlot
 import lu.fisch.canze.ui.navigation.Screen
@@ -232,9 +233,7 @@ private fun PowerPlotCard(history: List<PowerSample>) {
             series = listOf(PlotSeries(history.map { it.timeMs to it.kw }, DataColors.energyIn)),
             nowMs = history.lastOrNull()?.timeMs ?: 0L,
             windowMs = ChargingViewModel.HISTORY_MS,
-            yMin = 0.0,
-            yMax = ticks.last(),
-            yTicks = ticks,
+            axis = PlotAxis(0.0, ticks.last(), ticks),
             xLabels = listOf(
                 stringResource(R.string.plot_minutes_ago, minutes),
                 stringResource(R.string.plot_minutes_ago, minutes / 2),

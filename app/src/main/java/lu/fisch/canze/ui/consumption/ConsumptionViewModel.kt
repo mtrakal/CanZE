@@ -1,15 +1,24 @@
 package lu.fisch.canze.ui.consumption
 
+import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
 import kotlin.math.max
 import kotlin.math.min
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.consumption.ConsumptionPlotValues
 import lu.fisch.canze.domain.consumption.ConsumptionValues
+import lu.fisch.canze.domain.consumption.ObserveConsumptionPlotsUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionUseCase
+import lu.fisch.canze.ui.modern.PlotPoints
+import lu.fisch.canze.ui.modern.appendPoint
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** The text right of "Instant Consumption". */
@@ -42,21 +51,66 @@ data class ConsumptionState(
     val consumptionPositive: Int = 0,
     val instantConsumption: InstantConsumptionText = InstantConsumptionText.Initial,
     val values: ConsumptionValues? = null,
+    /** The lines of the modern time plots (empty on the classic screen, its widgets poll themselves). */
+    val plots: ConsumptionPlots = ConsumptionPlots(),
 ) {
     /** A ZOE Ph2 has no "delta with reality": its range plot is hidden. */
     val showRangePlot: Boolean get() = car != Car.ZOE_PH2
 }
 
-/** The consumption screen (was `ConsumptionActivity`): no user actions and no effects. */
-class ConsumptionViewModel(observe: ObserveConsumptionUseCase, car: Car, milesMode: Boolean) : MviViewModel<ConsumptionState, Nothing, Nothing>() {
+/** The lines of the three modern plots of the last [ConsumptionViewModel.PLOT_WINDOW_MS], [nowMs] the newest time. */
+data class ConsumptionPlots(
+    val power: PlotPoints = emptyList(),
+    val soc: PlotPoints = emptyList(),
+    val speed: PlotPoints = emptyList(),
+    val consumption: PlotPoints = emptyList(),
+    val rangeDelta: PlotPoints = emptyList(),
+    val range: PlotPoints = emptyList(),
+    val nowMs: Long = 0L,
+) {
+    /** These lines plus [values] at [now]. */
+    fun next(values: ConsumptionPlotValues, now: Long): ConsumptionPlots {
+        val window = ConsumptionViewModel.PLOT_WINDOW_MS
+        return ConsumptionPlots(
+            power = appendPoint(power, values.power, now, window),
+            soc = appendPoint(soc, values.soc, now, window),
+            speed = appendPoint(speed, values.speed, now, window),
+            consumption = appendPoint(consumption, values.consumption, now, window),
+            rangeDelta = appendPoint(rangeDelta, values.rangeDelta, now, window),
+            range = appendPoint(range, values.range, now, window),
+            nowMs = now,
+        )
+    }
+}
 
-    override val state: StateFlow<ConsumptionState> = observe()
-        .scan(ConsumptionState(car, milesMode)) { state, values -> reduce(state, values) }
+/**
+ * The consumption screen (was `ConsumptionActivity`): no user actions and no effects. With
+ * [observePlots] (the modern screen) it also collects the plot lines on [clock].
+ */
+class ConsumptionViewModel(
+    observe: ObserveConsumptionUseCase,
+    car: Car,
+    milesMode: Boolean,
+    observePlots: ObserveConsumptionPlotsUseCase? = null,
+    clock: () -> Long = SystemClock::elapsedRealtime,
+) : MviViewModel<ConsumptionState, Nothing, Nothing>() {
+
+    private val updates: Flow<(ConsumptionState) -> ConsumptionState> = merge(
+        observe().map { values -> { state: ConsumptionState -> reduce(state, values) } },
+        observePlots?.invoke()?.map { values -> { state: ConsumptionState -> state.copy(plots = state.plots.next(values, clock())) } }
+            ?: emptyFlow(),
+    )
+
+    override val state: StateFlow<ConsumptionState> = updates
+        .scan(ConsumptionState(car, milesMode)) { state, update -> update(state) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ConsumptionState(car, milesMode))
 
     override fun onIntent(intent: Nothing) = Unit
 
     companion object {
+        /** The modern plots show the last 10 minutes. */
+        const val PLOT_WINDOW_MS = 10 * 60_000L
+
         /** Unit of the torque fields and of the instant consumption field. */
         const val TORQUE_UNIT = "Nm"
         const val CONSUMPTION_UNIT = "kWh/100km"

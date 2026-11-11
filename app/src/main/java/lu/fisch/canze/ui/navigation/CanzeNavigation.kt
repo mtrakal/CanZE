@@ -30,6 +30,7 @@ import lu.fisch.canze.ui.climatech.ClimaTechRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.LocalWidgetOpener
 import lu.fisch.canze.ui.consumption.ConsumptionRoute
+import lu.fisch.canze.ui.consumption.ModernConsumptionRoute
 import lu.fisch.canze.ui.dash.DashRoute
 import lu.fisch.canze.ui.driving.DrivingHudRoute
 import lu.fisch.canze.ui.driving.DrivingRoute
@@ -159,6 +160,16 @@ private fun BatteryEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> U
     }
 }
 
+/** The consumption screen in the chosen style. */
+@Composable
+private fun ConsumptionEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
+    if (uiStyle == UiStyle.MODERN) {
+        ModernTheme(themeMode) { ModernConsumptionRoute(onBack, onBluetoothClick) }
+    } else {
+        ConsumptionRoute(onBack, onBluetoothClick)
+    }
+}
+
 /** The charging screen in the chosen style. */
 @Composable
 private fun ChargingEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
@@ -232,7 +243,7 @@ private fun ScreenContent(
         Screen.LeakCurrents -> LeakCurrentsRoute(onBack, onBluetoothClick)
         Screen.Dash -> DashRoute(onBack, onBluetoothClick)
         Screen.Range -> RangeRoute(onBack, onBluetoothClick)
-        Screen.Consumption -> ConsumptionRoute(onBack, onBluetoothClick)
+        Screen.Consumption -> ConsumptionEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.ClimaTech -> ClimaTechRoute(onBack, onBluetoothClick)
         Screen.AuxBattTech -> AuxBattTechRoute(onBack, onBluetoothClick)
         Screen.Widget -> WidgetRoute(onBack, onBluetoothClick)

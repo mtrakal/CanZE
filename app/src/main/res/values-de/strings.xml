@@ -620,6 +620,12 @@
     <string name="charging_state_on">Lädt</string>
     <string name="charging_state_off">Lädt nicht</string>
     <string name="charging_power_plot">DC-Ladeleistung (kW)</string>
+    <string name="consumption_legend_power">Leistung</string>
+    <string name="consumption_legend_soc">SOC</string>
+    <string name="consumption_legend_speed">Geschwindigkeit</string>
+    <string name="consumption_legend_consumption">Verbrauch</string>
+    <string name="consumption_legend_delta">Abweichung zur Realität</string>
+    <string name="consumption_legend_range">Reichweite</string>
     <string name="plot_now">jetzt</string>
     <string name="plot_minutes_ago">-%1$d min</string>
     <string name="hud_mirror">Windschutzscheiben-Spiegel</string>

@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import lu.fisch.canze.domain.charging.ChargingStatus
 import lu.fisch.canze.domain.charging.ObserveChargingUseCase
+import lu.fisch.canze.ui.modern.appendPoint
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** Everything the charging screen draws; "-" until a value came. */
@@ -57,9 +58,6 @@ class ChargingViewModel(observe: ObserveChargingUseCase, clock: () -> Long = Sys
         /** The time plot shows the last 40 minutes. */
         const val HISTORY_MS = 40 * 60_000L
 
-        /** No two points closer than this (the use case emits on every field). */
-        private const val MIN_STEP_MS = 1_000L
-
         /** Above this the available charging power is not real (no charger). */
         private const val MAX_CHARGING_POWER_KW = 45.0
 
@@ -97,20 +95,9 @@ class ChargingViewModel(observe: ObserveChargingUseCase, clock: () -> Long = Sys
             )
         }
 
-        /**
-         * [previous] plus [dcPower] at [now] when it is a number; within [MIN_STEP_MS] of the last point
-         * that point takes the new value (keeping its time). Points older than [HISTORY_MS] drop out.
-         */
-        fun history(previous: List<PowerSample>, dcPower: Double?, now: Long): List<PowerSample> {
-            val recent = previous.filter { now - it.timeMs <= HISTORY_MS }
-            val kw = dcPower?.takeIf { it.isFinite() } ?: return recent
-            val last = recent.lastOrNull()
-            return if (last != null && now - last.timeMs < MIN_STEP_MS) {
-                recent.dropLast(1) + PowerSample(last.timeMs, kw)
-            } else {
-                recent + PowerSample(now, kw)
-            }
-        }
+        /** [previous] plus [dcPower] at [now] (see [appendPoint]). */
+        fun history(previous: List<PowerSample>, dcPower: Double?, now: Long): List<PowerSample> =
+            appendPoint(previous.map { it.timeMs to it.kw }, dcPower, now, HISTORY_MS).map { (time, kw) -> PowerSample(time, kw) }
 
         private fun decimal(value: Double): String = String.format(Locale.getDefault(), "%.1f", value)
 

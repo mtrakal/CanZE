@@ -322,6 +322,12 @@
     <string name="charging_state_on">Зарядка</string>
     <string name="charging_state_off">Не заряжается</string>
     <string name="charging_power_plot">Мощность заряда DC (кВт)</string>
+    <string name="consumption_legend_power">Мощность</string>
+    <string name="consumption_legend_soc">SOC</string>
+    <string name="consumption_legend_speed">Скорость</string>
+    <string name="consumption_legend_consumption">Расход</string>
+    <string name="consumption_legend_delta">Отклонение от реальности</string>
+    <string name="consumption_legend_range">Запас хода</string>
     <string name="plot_now">сейчас</string>
     <string name="plot_minutes_ago">-%1$d мин</string>
     <string name="hud_mirror">Зеркало для лобового стекла</string>

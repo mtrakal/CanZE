@@ -46,6 +46,7 @@ import lu.fisch.canze.domain.battery.BatteryStatus
 import lu.fisch.canze.ui.heatmap.HeatCell
 import lu.fisch.canze.ui.heatmap.HeatmapCellvoltageState
 import lu.fisch.canze.ui.heatmap.heatColor
+import lu.fisch.canze.ui.modern.PlotAxis
 import lu.fisch.canze.ui.modern.PlotSeries
 import lu.fisch.canze.ui.modern.TimePlot
 import lu.fisch.canze.ui.theme.modern.DataColors
@@ -272,9 +273,7 @@ internal fun SocPlotCard(history: List<SocSample>) {
             ),
             nowMs = history.lastOrNull()?.timeMs ?: 0L,
             windowMs = BatteryViewModel.HISTORY_MS,
-            yMin = 0.0,
-            yMax = SOC_AXIS_MAX,
-            yTicks = SOC_TICKS,
+            axis = PlotAxis(0.0, SOC_AXIS_MAX, SOC_TICKS),
             xLabels = listOf(
                 stringResource(R.string.plot_minutes_ago, minutes),
                 stringResource(R.string.plot_minutes_ago, minutes / 2),

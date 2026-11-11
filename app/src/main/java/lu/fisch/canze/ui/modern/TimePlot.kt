@@ -12,8 +12,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -29,20 +29,22 @@ import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /**
  * A live time plot of the modern style: the last [windowMs] up to [nowMs] from left to right, the
- * values from [yMin] to [yMax], a grid line and a label at every [yTicks] value, and the three
- * [xLabels] (left, middle, right) under it. Lines are 2.5 dp with round joins.
+ * values on [axis] (a grid line and a label at every tick), optionally a [rightAxis] for the
+ * [PlotSeries.right] series (labels only), [verticalLines] grid lines across the time, and the three
+ * [xLabels] (left, middle, right) under it. Lines are 2.5 dp with round joins. A [plotHeight] of
+ * [Dp.Unspecified] fills the height the x labels leave (give [modifier] a height then).
  */
 @Composable
 fun TimePlot(
     series: List<PlotSeries>,
     nowMs: Long,
     windowMs: Long,
-    yMin: Double,
-    yMax: Double,
-    yTicks: List<Double>,
+    axis: PlotAxis,
     xLabels: List<String>,
     modifier: Modifier = Modifier,
     plotHeight: Dp = PLOT_HEIGHT,
+    rightAxis: PlotAxis? = null,
+    verticalLines: Int = 0,
 ) {
     val scheme = MaterialTheme.colorScheme
     val labelStyle = ModernTheme.type.label.copy(color = scheme.onSurfaceVariant)
@@ -51,21 +53,30 @@ fun TimePlot(
         Canvas(
             Modifier
                 .fillMaxWidth()
-                .height(plotHeight),
+                .then(if (plotHeight == Dp.Unspecified) Modifier.weight(1f) else Modifier.height(plotHeight)),
         ) {
-            val labels = yTicks.map { measurer.measure(format(it), labelStyle) }
+            val labels = axis.ticks.map { measurer.measure(format(it), labelStyle) }
+            val rightLabels = rightAxis?.ticks.orEmpty().map { measurer.measure(format(it), labelStyle) }
             val left = (labels.maxOfOrNull { it.size.width } ?: 0) + LABEL_GAP.toPx()
-            val width = size.width - left
-            fun y(value: Double): Float = (size.height * (1 - (value - yMin) / (yMax - yMin))).toFloat()
-            yTicks.forEachIndexed { i, tick ->
-                val ty = y(tick)
-                drawLine(scheme.outlineVariant, Offset(left, ty), Offset(size.width, ty), strokeWidth = GRID.toPx())
-                val label = labels[i]
-                val top = (ty - label.size.height / 2f).coerceIn(0f, size.height - label.size.height)
-                drawText(label, topLeft = Offset(0f, top))
+            val right = size.width - (rightLabels.maxOfOrNull { it.size.width + LABEL_GAP.toPx() } ?: 0f)
+            val width = right - left
+            fun y(on: PlotAxis, value: Double): Float = (size.height * (1 - (value - on.min) / (on.max - on.min))).toFloat()
+            for (i in 1..verticalLines) {
+                val x = left + width * i / (verticalLines + 1)
+                drawLine(scheme.outlineVariant, Offset(x, 0f), Offset(x, size.height), strokeWidth = GRID.toPx())
+            }
+            axis.ticks.forEachIndexed { i, tick ->
+                val ty = y(axis, tick)
+                drawLine(scheme.outlineVariant, Offset(left, ty), Offset(right, ty), strokeWidth = GRID.toPx())
+                drawText(labels[i], topLeft = Offset(0f, labelTop(ty, labels[i].size.height.toFloat())))
+            }
+            rightAxis?.ticks?.forEachIndexed { i, tick ->
+                val label = rightLabels[i]
+                drawText(label, topLeft = Offset(size.width - label.size.width, labelTop(y(rightAxis, tick), label.size.height.toFloat())))
             }
             series.forEach { line ->
-                drawSeries(line, left, width, nowMs, windowMs, ::y)
+                val on = if (line.right && rightAxis != null) rightAxis else axis
+                drawSeries(line, left, width, nowMs, windowMs) { y(on, it) }
             }
         }
         Row(
@@ -78,6 +89,9 @@ fun TimePlot(
         }
     }
 }
+
+/** The top of a tick label centred on [y], kept inside the plot. */
+private fun DrawScope.labelTop(y: Float, height: Float): Float = (y - height / 2f).coerceIn(0f, size.height - height)
 
 private fun DrawScope.drawSeries(line: PlotSeries, left: Float, width: Float, nowMs: Long, windowMs: Long, y: (Double) -> Float) {
     val path = Path()
@@ -93,7 +107,8 @@ private fun DrawScope.drawSeries(line: PlotSeries, left: Float, width: Float, no
             drawing = true
         }
     }
-    drawPath(path, line.color, style = Stroke(LINE.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+    val dash = if (line.right) PathEffect.dashPathEffect(floatArrayOf(DASH.toPx(), DASH.toPx())) else null
+    drawPath(path, line.color, style = Stroke(LINE.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = dash))
 }
 
 /** A tick label: whole numbers without decimals. */
@@ -104,6 +119,7 @@ private val LABEL_GAP = 6.dp
 private val GRID = 1.dp
 private val LINE = 2.5.dp
 private val X_LABEL_TOP = 2.dp
+private val DASH = 6.dp
 
 @PreviewAll
 @Composable
@@ -117,10 +133,29 @@ private fun TimePlotPreview() = CanzePreview {
             ),
             nowMs = 30 * minute,
             windowMs = 30 * minute,
-            yMin = 0.0,
-            yMax = 120.0,
-            yTicks = listOf(0.0, 40.0, 80.0, 120.0),
+            axis = PlotAxis(0.0, 120.0, listOf(0.0, 40.0, 80.0, 120.0)),
             xLabels = listOf("-30 min", "-15 min", "now"),
+            modifier = Modifier.padding(16.dp),
+        )
+    }
+}
+
+@PreviewAll
+@Composable
+private fun TimePlotTwoAxesPreview() = CanzePreview {
+    ModernTheme {
+        val minute = 60_000L
+        TimePlot(
+            series = listOf(
+                PlotSeries((0..10).map { it * minute to (it % 4) * 15.0 - 10 }, DataColors.consumption),
+                PlotSeries((0..10).map { it * minute to 80.0 - it }, DataColors.energyIn, right = true),
+            ),
+            nowMs = 10 * minute,
+            windowMs = 10 * minute,
+            axis = PlotAxis(-30.0, 60.0, listOf(-30.0, 0.0, 30.0, 60.0)),
+            rightAxis = PlotAxis(0.0, 100.0, listOf(0.0, 50.0, 100.0)),
+            verticalLines = 5,
+            xLabels = listOf("-10 min", "-5 min", "now"),
             modifier = Modifier.padding(16.dp),
         )
     }

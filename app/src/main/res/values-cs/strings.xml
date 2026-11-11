@@ -612,6 +612,12 @@
     <string name="charging_state_on">Nabíjí se</string>
     <string name="charging_state_off">Nenabíjí se</string>
     <string name="charging_power_plot">Nabíjecí výkon DC (kW)</string>
+    <string name="consumption_legend_power">Výkon</string>
+    <string name="consumption_legend_soc">SOC</string>
+    <string name="consumption_legend_speed">Rychlost</string>
+    <string name="consumption_legend_consumption">Spotřeba</string>
+    <string name="consumption_legend_delta">Rozdíl proti realitě</string>
+    <string name="consumption_legend_range">Dojezd</string>
     <string name="plot_now">teď</string>
     <string name="plot_minutes_ago">-%1$d min</string>
     <string name="hud_mirror">Zrcadlení pro čelní sklo</string>

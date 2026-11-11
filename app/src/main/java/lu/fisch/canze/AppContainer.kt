@@ -43,6 +43,7 @@ import lu.fisch.canze.domain.charging.ObserveChargingHistoryUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingTechUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingUseCase
 import lu.fisch.canze.domain.clima.ObserveClimaTechUseCase
+import lu.fisch.canze.domain.consumption.ObserveConsumptionPlotsUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionUseCase
 import lu.fisch.canze.domain.dash.ObserveDashUseCase
 import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
@@ -291,6 +292,7 @@ class AppContainer(
     val observeRange: ObserveRangeUseCase by lazy { ObserveRangeUseCase(obdRepository) }
     val rangeLoss: RangeLossStore by lazy { SettingsRangeLossStore({ settingsRepository }, logger) }
     val observeConsumption: ObserveConsumptionUseCase by lazy { ObserveConsumptionUseCase(obdRepository) }
+    val observeConsumptionPlots: ObserveConsumptionPlotsUseCase by lazy { ObserveConsumptionPlotsUseCase(obdRepository) }
 
     /** Miles instead of km (as last loaded from the settings). */
     val milesMode: () -> Boolean = { appState.milesMode }
