@@ -274,7 +274,7 @@ class DrivingViewModel(
                 distanceAvailableAtDestination = distances?.second?.toString() ?: DrivingState.DASH,
                 trip = trip(values, odo, tripStart, milesMode),
                 stateOfCharge = values.stateOfCharge?.let(::oneDecimal) ?: DrivingState.DASH,
-                stateOfChargeValue = values.stateOfCharge,
+                stateOfChargeValue = values.stateOfCharge?.takeIf { it.isFinite() },
                 rangeEstimate = rangeText(values.rangeEstimate),
             )
         }

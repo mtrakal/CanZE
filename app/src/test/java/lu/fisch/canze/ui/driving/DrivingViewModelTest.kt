@@ -56,6 +56,8 @@ class DrivingViewModelTest :
                 state.distanceAvailableAtDestination shouldBe "-"
                 state.trip shouldBe TripDisplay.Values("NaN", "NaN", "NaN")
                 state.stateOfCharge shouldBe "NaN"
+                // the HUD bar rounds this one: NaN is no value
+                state.stateOfChargeValue shouldBe null
                 state.pedalProgress shouldBe 0
                 state.maxBrakeProgress shouldBe 0
             }
