@@ -339,7 +339,7 @@
     <string name="label_HvTemp">Střední teplota baterie (°C)</string>
     <string name="label_SOH">Stav zdraví (%)</string>
     <string name="label_ETF">Energie do plného nabití (kWh)</string>
-    <string name="label_DISTA">Dostupný dosah</string>
+    <string name="label_DISTA">Dostupný dojezd</string>
     <string name="label_Volt">Napětí HV baterie (V)</string>
     <string name="label_Amps">Proud HV baterie (A)</string>
     <string name="label_DcPwr">Výkon DC (kW)</string>
@@ -572,8 +572,8 @@
     <string name="graph_PowerSoc">Výkon (kW), SOC (%)</string>
     <string name="graph_SpeedConsumption">Rychlost (km/h), Spotřeba (kWh/100km)</string>
     <string name="graph_PowerDelta">Výkon (kWh), Delta s realitou (km)</string>
-    <string name="graph_RangeDelta">Dosah (km), Delta s realitou (km)</string>
-    <string name="graph_DeltaRange">Delta s realitou (km), Dosah (km)</string>
+    <string name="graph_RangeDelta">Dojezd (km), Delta s realitou (km)</string>
+    <string name="graph_DeltaRange">Delta s realitou (km), Dojezd (km)</string>
 
     <!-- Dash -->
 
@@ -734,17 +734,17 @@
     <string name="label_ChargingPrediction">Predikce nabíjení</string>
     <string name="label_Duration">Doba trvání (hh:mm)</string>
     <string name="label_Soc">SOC</string>
-    <string name="label_Range">Dostupný dosah</string>
+    <string name="label_Range">Dostupný dojezd</string>
     <string name="label_DcPower">Výkon DC nabíjení</string>
 
     <!-- Range -->
 
-    <string name="title_activity_range">Dosah</string>
-    <string name="button_Range">Dosah</string>
-    <string name="label_RangeRemaining">Dostupný dosah autom:</string>
-    <string name="label_RangeRemainingCanZE">Dostupný dosah CanZE:</string>
+    <string name="title_activity_range">Dojezd</string>
+    <string name="button_Range">Dojezd</string>
+    <string name="label_RangeRemaining">Dostupný dojezd autom:</string>
+    <string name="label_RangeRemainingCanZE">Dostupný dojezd CanZE:</string>
     <string name="label_EstimatedDrivingStyleLoss">Odhadovaná ztráta energie stylu jízdy:</string>
-    <string name="graph_DistanceEnergy">Dostupný dosah (km), Dostupná energie (kWh)</string>
+    <string name="graph_DistanceEnergy">Dostupný dojezd (km), Dostupná energie (kWh)</string>
 
     <!-- Research -->
 
