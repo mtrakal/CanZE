@@ -54,7 +54,7 @@ fun SpeedcontrolRoute(
 
 /** The units and the date format `SpeedcontrolActivity` read from the resources. */
 @Composable
-private fun rememberSpeedcontrolTexts() = SpeedcontrolTexts(
+internal fun rememberSpeedcontrolTexts() = SpeedcontrolTexts(
     km = stringResource(R.string.unit_Km),
     mi = stringResource(R.string.unit_Mi),
     kmh = stringResource(R.string.unit_SpeedKm),

@@ -52,6 +52,7 @@ import lu.fisch.canze.ui.range.RangeRoute
 import lu.fisch.canze.ui.research.ResearchRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.settings.SettingsRoute
+import lu.fisch.canze.ui.speedcontrol.ModernSpeedcontrolRoute
 import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
 import lu.fisch.canze.ui.summary.SummaryRoute
 import lu.fisch.canze.ui.theme.TokenSheet
@@ -181,6 +182,16 @@ private fun BrakingEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> U
     }
 }
 
+/** The average speed screen in the chosen style. */
+@Composable
+private fun SpeedcontrolEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
+    if (uiStyle == UiStyle.MODERN) {
+        ModernTheme(themeMode) { ModernSpeedcontrolRoute(onBack, onBluetoothClick) }
+    } else {
+        SpeedcontrolRoute(onBack, onBluetoothClick)
+    }
+}
+
 /** The charging screen in the chosen style. */
 @Composable
 private fun ChargingEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
@@ -241,7 +252,7 @@ private fun ScreenContent(
         Screen.Braking -> BrakingEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.Driving -> DrivingEntry(uiStyle, themeMode, onBack, onBluetoothClick, onOpenHud = { onOpen(Screen.DrivingHud) })
         Screen.DrivingHud -> DrivingHudEntry(uiStyle, themeMode, onBack, onBluetoothClick)
-        Screen.Speedcontrol -> SpeedcontrolRoute(onBack, onBluetoothClick)
+        Screen.Speedcontrol -> SpeedcontrolEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.Summary -> SummaryRoute(onBack, onBluetoothClick)
         Screen.Prediction -> PredictionRoute(onBack, onBluetoothClick)
         Screen.FieldTest -> FieldTestRoute(onBack, onBluetoothClick)
