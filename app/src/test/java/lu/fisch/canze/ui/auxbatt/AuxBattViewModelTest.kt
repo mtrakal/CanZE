@@ -32,6 +32,17 @@ class AuxBattViewModelTest :
         val lists = AuxBattStatusLists(vehicleState = states, auxStatus = listOf("None", "Replace"))
         fun values(vehicleState: Double, auxStatus: Double) = AuxBattValues(12.64, Double.NaN, 40.0, vehicleState, 12.1, 2.0, auxStatus)
 
+        should("collect voltage and vehicle state for the plot") {
+            val values = AuxBattValues(12.6, 3.1, 40.0, 2.0, 12.4, 3.0, 1.0)
+            val first = AuxBattViewModel.history(AuxBattState(), values, now = 1_000)
+            val later = AuxBattViewModel.history(first, values.copy(voltage = Double.NaN), now = 3_000)
+
+            first.voltageHistory shouldBe listOf(1_000L to 12.6)
+            later.voltageHistory shouldBe listOf(1_000L to 12.6)
+            later.stateHistory shouldBe listOf(1_000L to 2.0, 3_000L to 2.0)
+            later.nowMs shouldBe 3_000
+        }
+
         should("show one decimal and the status texts") {
             val state = AuxBattViewModel.reduce(AuxBattState(), values(3.0, 1.0), lists)
 

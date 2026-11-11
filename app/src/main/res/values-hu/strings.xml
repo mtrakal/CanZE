@@ -619,6 +619,7 @@
     <string name="consumption_legend_delta">Eltérés a valóságtól</string>
     <string name="consumption_legend_range">Hatótáv</string>
     <string name="range_legend_energy">Energia</string>
+    <string name="auxbatt_legend_voltage">Feszültség</string>
     <string name="plot_now">most</string>
     <string name="plot_minutes_ago">-%1$d perc</string>
     <string name="hud_mirror">Szélvédő-tükör</string>

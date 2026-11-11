@@ -16,7 +16,6 @@ import lu.fisch.canze.domain.firmware.FirmwareKind
 import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.ui.alldata.AllDataRoute
-import lu.fisch.canze.ui.auxbatt.AuxBattTechRoute
 import lu.fisch.canze.ui.cansee.CanSeeRoute
 import lu.fisch.canze.ui.charging.ChargingHistRoute
 import lu.fisch.canze.ui.charging.ChargingTechRoute
@@ -158,7 +157,7 @@ private fun ScreenContent(
         Screen.Range -> RangeEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.Consumption -> ConsumptionEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.ClimaTech -> ClimaTechRoute(onBack, onBluetoothClick)
-        Screen.AuxBattTech -> AuxBattTechRoute(onBack, onBluetoothClick)
+        Screen.AuxBattTech -> AuxBattTechEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.Widget -> WidgetRoute(onBack, onBluetoothClick)
     }
 }

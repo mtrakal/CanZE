@@ -1,6 +1,7 @@
 package lu.fisch.canze.ui.auxbatt
 
 import android.content.res.Resources
+import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.flow.SharingStarted
@@ -11,6 +12,8 @@ import lu.fisch.canze.R
 import lu.fisch.canze.domain.auxbatt.AuxBattValues
 import lu.fisch.canze.domain.auxbatt.ObserveAuxBattUseCase
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.ui.modern.PlotPoints
+import lu.fisch.canze.ui.modern.appendPoint
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** `@string/default_Dash`: a value before its first update. */
@@ -26,6 +29,10 @@ data class AuxBattState(
     val currentUnderLoad: String = NO_VALUE,
     val auxStatus: String = NO_VALUE,
     val values: AuxBattValues? = null,
+    /** Voltage and vehicle state of the last [AuxBattViewModel.HISTORY_MS] (the modern time plot). */
+    val voltageHistory: PlotPoints = emptyList(),
+    val stateHistory: PlotPoints = emptyList(),
+    val nowMs: Long = 0L,
 )
 
 /** The texts of the status values (`R.array.list_VehicleState*`, `list_AuxStatus`). */
@@ -42,15 +49,26 @@ data class AuxBattStatusLists(val vehicleState: List<String>, val auxStatus: Lis
 }
 
 /** The 12 V battery screen (was `AuxBattTechActivity`): no user actions and no effects. */
-class AuxBattViewModel(observe: ObserveAuxBattUseCase, lists: AuxBattStatusLists) : MviViewModel<AuxBattState, Nothing, Nothing>() {
+class AuxBattViewModel(observe: ObserveAuxBattUseCase, lists: AuxBattStatusLists, clock: () -> Long = SystemClock::elapsedRealtime) :
+    MviViewModel<AuxBattState, Nothing, Nothing>() {
 
     override val state: StateFlow<AuxBattState> = observe()
-        .scan(AuxBattState()) { state, values -> reduce(state, values, lists) }
+        .scan(AuxBattState()) { state, values -> history(reduce(state, values, lists), values, clock()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AuxBattState())
 
     override fun onIntent(intent: Nothing) = Unit
 
     companion object {
+        /** The modern time plot shows the last 30 minutes. */
+        const val HISTORY_MS = 30 * 60_000L
+
+        /** [state] with the voltage and vehicle state of [values] at [now] in its plot lines. */
+        fun history(state: AuxBattState, values: AuxBattValues, now: Long): AuxBattState = state.copy(
+            voltageHistory = appendPoint(state.voltageHistory, values.voltage, now, HISTORY_MS),
+            stateHistory = appendPoint(state.stateHistory, values.vehicleState, now, HISTORY_MS),
+            nowMs = now,
+        )
+
         /** The activity showed states 0..7 only. */
         private const val MAX_STATUS = 7
 

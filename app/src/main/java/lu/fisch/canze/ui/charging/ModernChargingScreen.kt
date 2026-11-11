@@ -28,7 +28,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -42,6 +41,7 @@ import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.modern.PlotAxis
 import lu.fisch.canze.ui.modern.PlotSeries
 import lu.fisch.canze.ui.modern.TimePlot
+import lu.fisch.canze.ui.modern.ValueTile
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.modern.DataColors
 import lu.fisch.canze.ui.theme.modern.ModernShapeTokens
@@ -95,18 +95,18 @@ fun ModernChargingScreen(state: ChargingState, debugText: String, modifier: Modi
         ) {
             HeroCard(state)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                Tile(stringResource(R.string.label_AvChPwr), state.availableChargingPower, Modifier.weight(1f))
-                Tile(stringResource(R.string.label_max_charge), state.maxCharge, Modifier.weight(1f), alarm = state.maxChargeAlarm)
+                ValueTile(stringResource(R.string.label_AvChPwr), state.availableChargingPower, Modifier.weight(1f))
+                ValueTile(stringResource(R.string.label_max_charge), state.maxCharge, Modifier.weight(1f), alarm = state.maxChargeAlarm)
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                Tile(stringResource(R.string.label_DISTA), state.range, Modifier.weight(1f), unit = stringResource(R.string.unit_Km))
-                Tile(stringResource(R.string.label_HvTemp), state.hvTemperature, Modifier.weight(1f))
+                ValueTile(stringResource(R.string.label_DISTA), state.range, Modifier.weight(1f), unit = stringResource(R.string.unit_Km))
+                ValueTile(stringResource(R.string.label_HvTemp), state.hvTemperature, Modifier.weight(1f))
             }
             PowerPlotCard(state.powerHistory)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                Tile(stringResource(R.string.label_UserSOC), state.userSoc, Modifier.weight(1f))
-                Tile(stringResource(R.string.label_RealSOC), state.realSoc, Modifier.weight(1f))
-                Tile(stringResource(R.string.label_SOH), state.stateOfHealth, Modifier.weight(1f))
+                ValueTile(stringResource(R.string.label_UserSOC), state.userSoc, Modifier.weight(1f))
+                ValueTile(stringResource(R.string.label_RealSOC), state.realSoc, Modifier.weight(1f))
+                ValueTile(stringResource(R.string.label_SOH), state.stateOfHealth, Modifier.weight(1f))
             }
         }
         DebugLine(debugText)
@@ -186,34 +186,6 @@ private fun SocRing(percent: Double) {
     }
 }
 
-/** A value tile: label (12 sp, two lines) over the value (24 sp); [alarm] puts it on errorContainer. */
-@Composable
-private fun Tile(label: String, value: String, modifier: Modifier = Modifier, unit: String = "", alarm: Boolean = false) {
-    val scheme = MaterialTheme.colorScheme
-    val content = if (alarm) scheme.onErrorContainer else scheme.onSurface
-    Column(
-        modifier
-            .clip(ModernShapeTokens.card)
-            .background(if (alarm) scheme.errorContainer else scheme.surfaceContainer)
-            .padding(TILE_PADDING),
-    ) {
-        Text(
-            label,
-            style = ModernTheme.type.label,
-            color = if (alarm) content else scheme.onSurfaceVariant,
-            minLines = 2,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-        )
-        Row {
-            Text(value, Modifier.alignByBaseline(), style = ModernTheme.type.valueChip, color = content, maxLines = 1)
-            if (unit.isNotEmpty() && value != DASH) {
-                Text(unit, Modifier.alignByBaseline(), style = ModernTheme.type.cardTitle, color = content, maxLines = 1)
-            }
-        }
-    }
-}
-
 /** DC power of the last 40 minutes in the energy-in green; the axis grows past 30 kW. */
 @Composable
 private fun PowerPlotCard(history: List<PowerSample>) {
@@ -225,7 +197,7 @@ private fun PowerPlotCard(history: List<PowerSample>) {
             .fillMaxWidth()
             .clip(ModernShapeTokens.card)
             .background(scheme.surfaceContainer)
-            .padding(TILE_PADDING),
+            .padding(CARD_PADDING),
     ) {
         Text(stringResource(R.string.charging_power_plot), style = ModernTheme.type.cardTitle, color = scheme.onSurface, maxLines = 1)
         Spacer(Modifier.height(TITLE_GAP))
@@ -262,7 +234,7 @@ private const val STEP_ROUND_KW = 5.0
 private val GAP = 8.dp
 private val SCREEN_VERTICAL = 12.dp
 private val HERO_PADDING = 16.dp
-private val TILE_PADDING = 12.dp
+private val CARD_PADDING = 12.dp
 private val TITLE_GAP = 6.dp
 private val CHIP_PADDING_H = 12.dp
 private val CHIP_PADDING_V = 6.dp

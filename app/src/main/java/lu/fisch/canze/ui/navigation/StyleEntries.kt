@@ -3,6 +3,8 @@ package lu.fisch.canze.ui.navigation
 import androidx.compose.runtime.Composable
 import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.domain.settings.UiStyle
+import lu.fisch.canze.ui.auxbatt.AuxBattTechRoute
+import lu.fisch.canze.ui.auxbatt.ModernAuxBattTechRoute
 import lu.fisch.canze.ui.battery.BatteryRoute
 import lu.fisch.canze.ui.battery.ModernBatteryRoute
 import lu.fisch.canze.ui.braking.BrakingRoute
@@ -123,5 +125,15 @@ internal fun HeatmapCellvoltageEntry(uiStyle: UiStyle, themeMode: ThemeMode, onB
         ModernTheme(themeMode) { ModernHeatmapCellvoltageRoute(onBack, onBluetoothClick) }
     } else {
         HeatmapCellvoltageRoute(onBack, onBluetoothClick)
+    }
+}
+
+/** The 12 V battery screen in the chosen style. */
+@Composable
+internal fun AuxBattTechEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
+    if (uiStyle == UiStyle.MODERN) {
+        ModernTheme(themeMode) { ModernAuxBattTechRoute(onBack, onBluetoothClick) }
+    } else {
+        AuxBattTechRoute(onBack, onBluetoothClick)
     }
 }
