@@ -29,6 +29,7 @@ import kotlin.Exception
 import kotlin.Long
 import kotlin.String
 import kotlin.Throws
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.classes.TimePoint
 import lu.fisch.canze.domain.logging.AppLog
@@ -59,6 +60,8 @@ class CanzeDataSource private constructor(context: Context?) : FieldListener {
     }
 
     fun insert(field: Field) {
+        // the made-up values of the demo mode stay out of the history
+        if (CanZeApplication.container.appState.demoMode) return
         if (!java.lang.Double.isNaN(field.getValue())) {
             // AppLog.d("CanzeDataSource: inserting "+field.getValue()+" for "+field.getSID());
             val values = ContentValues()

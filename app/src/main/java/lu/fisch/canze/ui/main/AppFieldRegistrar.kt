@@ -13,7 +13,9 @@ object DrivingSpeedListener : FieldListener {
 
     override fun onFieldUpdateEvent(field: Field) {
         if (field.sID == SPEED_SID) {
-            CanZeApplication.container.appState.isDriving = field.getValue() > DRIVING_ABOVE
+            val appState = CanZeApplication.container.appState
+            // the made-up speed of the demo must not lock the menus
+            appState.isDriving = !appState.demoMode && field.getValue() > DRIVING_ABOVE
         }
     }
 }

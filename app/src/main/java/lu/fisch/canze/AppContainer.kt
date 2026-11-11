@@ -31,6 +31,7 @@ import lu.fisch.canze.data.research.FileResearchDefinitions
 import lu.fisch.canze.data.settings.SettingsRangeLossStore
 import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.data.tires.FileTpmsSets
+import lu.fisch.canze.devices.DemoDevice
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.alldata.AllDataSource
 import lu.fisch.canze.domain.auxbatt.ObserveAuxBattUseCase
@@ -225,6 +226,11 @@ class AppContainer(
     val connectionManager: ConnectionManager by lazy {
         ConnectionManager(device = { device }, messages = messages, logger = logger)
     }
+
+    /** The made-up dongle of the demo mode ([AppState.demoMode]); it reports its connection like a real one. */
+    fun demoDevice(): Device = DemoDevice(logger, onConnectionChange = { connected ->
+        if (connected) connectionManager.reportConnected() else connectionManager.reportDisconnected()
+    })
 
     val observeChargingTech: ObserveChargingTechUseCase by lazy {
         ObserveChargingTechUseCase(

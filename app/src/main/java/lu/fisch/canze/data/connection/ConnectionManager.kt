@@ -132,6 +132,11 @@ class ConnectionManager(
         device()?.initConnection()
     }
 
+    /** A device without a real link (the demo) is up. */
+    fun reportConnected() {
+        mutableState.value = ConnectionState.CONNECTED
+    }
+
     /** The link went down outside of the events (e.g. Android reports the Bluetooth ACL gone). */
     fun reportDisconnected() {
         mutableState.value = ConnectionState.DISCONNECTED

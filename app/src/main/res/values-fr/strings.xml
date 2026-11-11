@@ -425,6 +425,10 @@
     <string name="consumption_legend_range">Autonomie</string>
     <string name="range_legend_energy">Énergie</string>
     <string name="auxbatt_legend_voltage">Tension</string>
+    <string name="menu_demo">Démo</string>
+    <string name="menu_demo_stop">Arrêter la démo</string>
+    <string name="demo_started">Démo lancée : valeurs inventées, rien n\'est enregistré</string>
+    <string name="demo_stopped">Démo arrêtée</string>
     <string name="plot_now">maintenant</string>
     <string name="plot_minutes_ago">-%1$d min</string>
     <string name="hud_mirror">Miroir de pare-brise</string>

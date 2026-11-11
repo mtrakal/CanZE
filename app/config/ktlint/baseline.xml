@@ -34,18 +34,18 @@
         <error line="36" column="17" source="standard:property-naming" />
         <error line="91" column="13" source="standard:property-naming" />
         <error line="143" column="17" source="standard:property-naming" />
-        <error line="336" column="27" source="standard:property-naming" />
-        <error line="337" column="27" source="standard:property-naming" />
         <error line="338" column="27" source="standard:property-naming" />
         <error line="339" column="27" source="standard:property-naming" />
         <error line="340" column="27" source="standard:property-naming" />
         <error line="341" column="27" source="standard:property-naming" />
         <error line="342" column="27" source="standard:property-naming" />
         <error line="343" column="27" source="standard:property-naming" />
-        <error line="348" column="27" source="standard:property-naming" />
-        <error line="351" column="27" source="standard:property-naming" />
-        <error line="352" column="27" source="standard:property-naming" />
+        <error line="344" column="27" source="standard:property-naming" />
+        <error line="345" column="27" source="standard:property-naming" />
+        <error line="350" column="27" source="standard:property-naming" />
         <error line="353" column="27" source="standard:property-naming" />
+        <error line="354" column="27" source="standard:property-naming" />
+        <error line="355" column="27" source="standard:property-naming" />
     </file>
     <file name="src/main/java/lu/fisch/canze/classes/DebugLogger.kt">
         <error line="35" column="13" source="standard:property-naming" />
@@ -197,24 +197,5 @@
     </file>
     <file name="src/main/java/lu/fisch/canze/devices/Device.kt">
         <error line="363" column="161" source="standard:max-line-length" />
-    </file>
-    <file name="src/main/java/lu/fisch/canze/ui/tires/TiresScreen.kt">
-        <error line="193" column="25" source="standard:argument-list-wrapping" />
-        <error line="193" column="40" source="standard:argument-list-wrapping" />
-        <error line="193" column="68" source="standard:argument-list-wrapping" />
-        <error line="193" column="71" source="standard:function-literal" />
-        <error line="193" column="71" source="standard:argument-list-wrapping" />
-        <error line="193" column="72" source="standard:wrapping" />
-        <error line="193" column="82" source="standard:argument-list-wrapping" />
-        <error line="193" column="99" source="standard:argument-list-wrapping" />
-        <error line="193" column="102" source="standard:argument-list-wrapping" />
-        <error line="193" column="103" source="standard:argument-list-wrapping" />
-        <error line="193" column="105" source="standard:function-literal" />
-        <error line="193" column="108" source="standard:argument-list-wrapping" />
-        <error line="193" column="124" source="standard:argument-list-wrapping" />
-        <error line="193" column="137" source="standard:argument-list-wrapping" />
-        <error line="193" column="158" source="standard:argument-list-wrapping" />
-        <error line="193" column="161" source="standard:max-line-length" />
-        <error line="193" column="175" source="standard:argument-list-wrapping" />
     </file>
 </baseline>

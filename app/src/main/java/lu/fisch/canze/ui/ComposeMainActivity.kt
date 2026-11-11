@@ -414,6 +414,7 @@ class ComposeMainActivity :
         if (BuildConfig.DEBUG) {
             val demoTitle = if (viewModel.aaDemoActive) R.string.menu_aa_demo_stop else R.string.menu_aa_demo
             add(OverflowItem(getString(demoTitle)) { toggleAaDemo() })
+            add(OverflowItem(getString(if (viewModel.demoActive) R.string.menu_demo_stop else R.string.menu_demo)) { toggleDemo() })
             add(OverflowItem("Force crash") { showForceCrash() })
         }
     }
@@ -429,6 +430,42 @@ class ComposeMainActivity :
             Toast.makeText(this, if (nowActive) R.string.aa_demo_started else R.string.aa_demo_stopped, Toast.LENGTH_SHORT).show()
             viewModel.aaDemoActive = nowActive
         }
+    }
+
+    /**
+     * The demo mode: the dongle is dropped and a `DemoDevice` makes up values for every field the
+     * screens poll. The values are kept out of the history database and the logs; switching it off
+     * puts the stored last values back and connects the configured dongle again.
+     */
+    private fun toggleDemo() {
+        viewModel.busy = true
+        Thread {
+            container.device?.let { device ->
+                device.stopAndJoin()
+                device.clearFields()
+                device.disconnect()
+            }
+            BluetoothManager.instance.disconnect()
+            val start = !container.appState.demoMode
+            if (start) {
+                container.appState.demoMode = true
+            } else {
+                // still in demo mode: putting the stored values back writes nothing to the history
+                val fields = container.fields
+                for (i in 0..<fields.size()) {
+                    val field = fields.get(i)
+                    field?.setCalculatedValue(CanzeDataSource.instance?.getLast(field.sID) ?: Double.NaN)
+                }
+                container.appState.demoMode = false
+            }
+            runOnUiThread {
+                Toast.makeText(this, if (start) R.string.demo_started else R.string.demo_stopped, Toast.LENGTH_SHORT).show()
+                viewModel.demoActive = start
+                viewModel.busy = false
+            }
+            // the settings create the demo device or the configured dongle, then it connects
+            reloadBluetooth()
+        }.start()
     }
 
     private fun showForceCrash() {

@@ -80,6 +80,8 @@ class FieldLogger private constructor() {
      * @param text the text line. A CR will be added automatically
      */
     fun log(text: String?) {
+        // the made-up values of the demo mode are not logged
+        if (CanZeApplication.container.appState.demoMode) return
         if (logFile == null && firstLog) createNewLog()
         firstLog = false
 

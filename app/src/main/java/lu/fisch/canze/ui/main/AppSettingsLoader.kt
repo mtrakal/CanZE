@@ -57,7 +57,8 @@ class AppSettingsLoader(private val context: Context, private val dataLogger: ()
             // as the settings may have changed, we need to reload different things
 
             // create a new device
-            container.device = container.deviceFactory.create(stored)
+            // the demo mode keeps its made-up dongle until it is switched off
+            container.device = if (appState.demoMode) container.demoDevice() else container.deviceFactory.create(stored)
             val device = container.device
             // classic Bluetooth: go insecure if ELM and in altFieldsMode
             container.connectionManager.setBluetoothTarget(

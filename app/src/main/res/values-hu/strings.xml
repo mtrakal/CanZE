@@ -620,6 +620,10 @@
     <string name="consumption_legend_range">Hatótáv</string>
     <string name="range_legend_energy">Energia</string>
     <string name="auxbatt_legend_voltage">Feszültség</string>
+    <string name="menu_demo">Demó</string>
+    <string name="menu_demo_stop">Demó leállítása</string>
+    <string name="demo_started">Demó elindítva: kitalált értékek, semmi nem kerül mentésre</string>
+    <string name="demo_stopped">Demó leállítva</string>
     <string name="plot_now">most</string>
     <string name="plot_minutes_ago">-%1$d perc</string>
     <string name="hud_mirror">Szélvédő-tükör</string>

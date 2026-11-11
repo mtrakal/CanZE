@@ -330,6 +330,10 @@
     <string name="consumption_legend_range">Запас хода</string>
     <string name="range_legend_energy">Энергия</string>
     <string name="auxbatt_legend_voltage">Напряжение</string>
+    <string name="menu_demo">Демо</string>
+    <string name="menu_demo_stop">Остановить демо</string>
+    <string name="demo_started">Демо запущено: вымышленные значения, ничего не сохраняется</string>
+    <string name="demo_stopped">Демо остановлено</string>
     <string name="plot_now">сейчас</string>
     <string name="plot_minutes_ago">-%1$d мин</string>
     <string name="hud_mirror">Зеркало для лобового стекла</string>

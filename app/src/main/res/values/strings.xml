@@ -631,6 +631,10 @@
     <string name="consumption_legend_range">Range</string>
     <string name="range_legend_energy">Energy</string>
     <string name="auxbatt_legend_voltage">Voltage</string>
+    <string name="menu_demo">Demo</string>
+    <string name="menu_demo_stop">Stop demo</string>
+    <string name="demo_started">Demo started: made-up values, nothing is stored</string>
+    <string name="demo_stopped">Demo stopped</string>
     <string name="plot_now">now</string>
     <string name="plot_minutes_ago">-%1$d min</string>
     <string name="hud_mirror">Windshield mirror</string>

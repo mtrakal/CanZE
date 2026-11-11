@@ -24,6 +24,14 @@ class AppState {
     /** Type of device: ELM327, USB, Http, CanSee. */
     var deviceType: String? = null
 
+    /**
+     * The demo mode is on: a `DemoDevice` makes up the values instead of a dongle. Not stored (a restart
+     * ends it); while it is on, field values are not written to the history database or the logs and
+     * the safe driving mode ignores the made-up speed.
+     */
+    @Volatile
+    var demoMode: Boolean = false
+
     /** The car is moving (a field update showed a speed above 10). Read by the safe driving mode. */
     var isDriving: Boolean = false
 

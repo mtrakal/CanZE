@@ -361,4 +361,8 @@ open class Field(
         get() = ((this.options.toInt() and FieldOptions.FIELD_SELFPROPELLED.toInt()) == FieldOptions.FIELD_SELFPROPELLED.toInt())
 
     fun isList(): Boolean = list != null && list != ""
+
+    /** How many entries the list of a list field has (0 without a list). */
+    val listSize: Int
+        get() = list?.split(";")?.count { it.isNotEmpty() } ?: 0
 }

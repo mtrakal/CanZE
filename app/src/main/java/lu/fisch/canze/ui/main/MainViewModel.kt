@@ -36,6 +36,9 @@ class MainViewModel : ViewModel() {
 
     var aaDemoActive by mutableStateOf(false)
 
+    /** The demo mode is on (the menu shows "Stop demo"). */
+    var demoActive by mutableStateOf(false)
+
     var disclaimerShown = false
     var startupHandled = false
 

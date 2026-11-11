@@ -620,6 +620,10 @@
     <string name="consumption_legend_range">Dojezd</string>
     <string name="range_legend_energy">Energie</string>
     <string name="auxbatt_legend_voltage">Napětí</string>
+    <string name="menu_demo">Demo</string>
+    <string name="menu_demo_stop">Ukončit demo</string>
+    <string name="demo_started">Demo spuštěno: smyšlené hodnoty, nic se neukládá</string>
+    <string name="demo_stopped">Demo ukončeno</string>
     <string name="plot_now">teď</string>
     <string name="plot_minutes_ago">-%1$d min</string>
     <string name="hud_mirror">Zrcadlení pro čelní sklo</string>
