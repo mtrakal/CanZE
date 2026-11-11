@@ -414,6 +414,9 @@
     <string name="heat_legend_low">Bas</string>
     <string name="heat_legend_mean">Moyenne</string>
     <string name="heat_legend_high">Haut</string>
+    <string name="charging_state_on">En charge</string>
+    <string name="charging_state_off">Pas en charge</string>
+    <string name="charging_power_plot">Puissance de charge DC (kW)</string>
     <string name="plot_now">maintenant</string>
     <string name="plot_minutes_ago">-%1$d min</string>
     <string name="hud_mirror">Miroir de pare-brise</string>

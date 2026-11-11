@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.charging
 
+import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.flow.SharingStarted
@@ -22,18 +23,43 @@ data class ChargingState(
     val realSoc: String = DASH,
     val stateOfHealth: String = DASH,
     val hvTemperature: String = DASH,
-)
+    /** The last DC power as a number (kW, NaN before a value): the hero card and the charging chip. */
+    val dcPowerKw: Double = Double.NaN,
+    /** The last usable state of charge as a number (%, NaN before a value): the ring of the hero card. */
+    val userSocPercent: Double = Double.NaN,
+    /** DC power of the last [ChargingViewModel.HISTORY_MS], oldest first (the modern time plot). */
+    val powerHistory: List<PowerSample> = emptyList(),
+) {
+    /** The battery takes power: more than [CHARGING_KW]. */
+    val charging: Boolean get() = dcPowerKw.isFinite() && dcPowerKw > CHARGING_KW
 
-/** The charging screen has no user actions. */
-class ChargingViewModel(observe: ObserveChargingUseCase) : MviViewModel<ChargingState, Nothing, Nothing>() {
+    companion object {
+        const val CHARGING_KW = 0.5
+    }
+}
+
+/** One point of the charging power plot: [timeMs] on the ViewModel clock, DC power in kW. */
+data class PowerSample(val timeMs: Long, val kw: Double)
+
+/** The charging screen has no user actions; [clock] times the points of the power plot. */
+class ChargingViewModel(observe: ObserveChargingUseCase, clock: () -> Long = SystemClock::elapsedRealtime) :
+    MviViewModel<ChargingState, Nothing, Nothing>() {
 
     override val state: StateFlow<ChargingState> = observe()
-        .scan(ChargingState()) { previous, status -> next(previous, status) }
+        .scan(ChargingState()) { previous, status ->
+            next(previous, status).copy(powerHistory = history(previous.powerHistory, status.dcPower, clock()))
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ChargingState())
 
     override fun onIntent(intent: Nothing) = Unit
 
     companion object {
+        /** The time plot shows the last 40 minutes. */
+        const val HISTORY_MS = 40 * 60_000L
+
+        /** No two points closer than this (the use case emits on every field). */
+        private const val MIN_STEP_MS = 1_000L
+
         /** Above this the available charging power is not real (no charger). */
         private const val MAX_CHARGING_POWER_KW = 45.0
 
@@ -66,7 +92,24 @@ class ChargingViewModel(observe: ObserveChargingUseCase) : MviViewModel<Charging
                 realSoc = decimal(previous.realSoc, status.realSoc),
                 stateOfHealth = decimal(previous.stateOfHealth, status.stateOfHealth),
                 hvTemperature = decimal(previous.hvTemperature, status.hvTemperature),
+                dcPowerKw = status.dcPower ?: previous.dcPowerKw,
+                userSocPercent = status.userSoc ?: previous.userSocPercent,
             )
+        }
+
+        /**
+         * [previous] plus [dcPower] at [now] when it is a number; within [MIN_STEP_MS] of the last point
+         * that point takes the new value (keeping its time). Points older than [HISTORY_MS] drop out.
+         */
+        fun history(previous: List<PowerSample>, dcPower: Double?, now: Long): List<PowerSample> {
+            val recent = previous.filter { now - it.timeMs <= HISTORY_MS }
+            val kw = dcPower?.takeIf { it.isFinite() } ?: return recent
+            val last = recent.lastOrNull()
+            return if (last != null && now - last.timeMs < MIN_STEP_MS) {
+                recent.dropLast(1) + PowerSample(last.timeMs, kw)
+            } else {
+                recent + PowerSample(now, kw)
+            }
         }
 
         private fun decimal(value: Double): String = String.format(Locale.getDefault(), "%.1f", value)

@@ -609,6 +609,9 @@
     <string name="heat_legend_low">Alacsony</string>
     <string name="heat_legend_mean">Átlag</string>
     <string name="heat_legend_high">Magas</string>
+    <string name="charging_state_on">Töltés</string>
+    <string name="charging_state_off">Nem tölt</string>
+    <string name="charging_power_plot">DC töltési teljesítmény (kW)</string>
     <string name="plot_now">most</string>
     <string name="plot_minutes_ago">-%1$d perc</string>
     <string name="hud_mirror">Szélvédő-tükör</string>

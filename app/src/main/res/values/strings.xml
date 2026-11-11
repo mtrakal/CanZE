@@ -620,6 +620,9 @@
     <string name="heat_legend_low">Low</string>
     <string name="heat_legend_mean">Mean</string>
     <string name="heat_legend_high">High</string>
+    <string name="charging_state_on">Charging</string>
+    <string name="charging_state_off">Not charging</string>
+    <string name="charging_power_plot">DC charging power (kW)</string>
     <string name="plot_now">now</string>
     <string name="plot_minutes_ago">-%1$d min</string>
     <string name="hud_mirror">Windshield mirror</string>

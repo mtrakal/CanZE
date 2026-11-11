@@ -318,6 +318,9 @@
     <string name="heat_legend_low">Низька</string>
     <string name="heat_legend_mean">Середня</string>
     <string name="heat_legend_high">Висока</string>
+    <string name="charging_state_on">Заряджання</string>
+    <string name="charging_state_off">Не заряджається</string>
+    <string name="charging_power_plot">Потужність заряджання DC (кВт)</string>
     <string name="plot_now">зараз</string>
     <string name="plot_minutes_ago">-%1$d хв</string>
     <string name="hud_mirror">Дзеркало для лобового скла</string>

@@ -24,6 +24,7 @@ import lu.fisch.canze.ui.cansee.CanSeeRoute
 import lu.fisch.canze.ui.charging.ChargingHistRoute
 import lu.fisch.canze.ui.charging.ChargingRoute
 import lu.fisch.canze.ui.charging.ChargingTechRoute
+import lu.fisch.canze.ui.charging.ModernChargingRoute
 import lu.fisch.canze.ui.charginggraph.ChargingGraphRoute
 import lu.fisch.canze.ui.climatech.ClimaTechRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
@@ -158,6 +159,16 @@ private fun BatteryEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> U
     }
 }
 
+/** The charging screen in the chosen style. */
+@Composable
+private fun ChargingEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
+    if (uiStyle == UiStyle.MODERN) {
+        ModernTheme(themeMode) { ModernChargingRoute(onBack, onBluetoothClick) }
+    } else {
+        ChargingRoute(onBack, onBluetoothClick)
+    }
+}
+
 /** The temperature heatmap in the chosen style; the modern one in its own theme. */
 @Composable
 private fun HeatmapBatcompEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
@@ -199,7 +210,7 @@ private fun ScreenContent(
         Screen.ChargingHist -> ChargingHistRoute(onBack, onBluetoothClick)
         Screen.HeatmapBatcomp -> HeatmapBatcompEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.HeatmapCellvoltage -> HeatmapCellvoltageEntry(uiStyle, themeMode, onBack, onBluetoothClick)
-        Screen.Charging -> ChargingRoute(onBack, onBluetoothClick)
+        Screen.Charging -> ChargingEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.Firmware -> FirmwareRoute(screen, FirmwareKind.FIRMWARE, onBack, onBluetoothClick)
         Screen.TwingoTest -> FirmwareRoute(screen, FirmwareKind.TWINGO, onBack, onBluetoothClick)
         Screen.TwizyTest -> FirmwareRoute(screen, FirmwareKind.TWIZY, onBack, onBluetoothClick)
