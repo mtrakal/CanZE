@@ -1,15 +1,19 @@
 package lu.fisch.canze.ui.range
 
+import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import lu.fisch.canze.domain.range.ObserveRangeUseCase
 import lu.fisch.canze.domain.range.RangeLossStore
 import lu.fisch.canze.domain.range.RangeValues
+import lu.fisch.canze.ui.modern.PlotPoints
+import lu.fisch.canze.ui.modern.appendPoint
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** `@string/default_Dash`: the text of a value before the first update. */
@@ -26,7 +30,20 @@ data class RangeState(
     /** The text on the seek bar, "10%". */
     val lossText: String,
     val values: RangeValues? = null,
+    /** Range and available energy of the last [RangeViewModel.HISTORY_MS] (the modern time plot). */
+    val history: RangeHistory = RangeHistory(),
 )
+
+/** The last values and the lines of the range plot, [nowMs] the newest time. */
+data class RangeHistory(val values: RangeValues? = null, val range: PlotPoints = emptyList(), val energy: PlotPoints = emptyList(), val nowMs: Long = 0L) {
+    /** These lines plus [values] at [now]. */
+    fun next(values: RangeValues, now: Long) = RangeHistory(
+        values = values,
+        range = appendPoint(range, values.rangeEstimate, now, RangeViewModel.HISTORY_MS),
+        energy = appendPoint(energy, values.availableEnergy, now, RangeViewModel.HISTORY_MS),
+        nowMs = now,
+    )
+}
 
 sealed interface RangeIntent {
     /** The loss seek bar was moved to [progress]. */
@@ -37,13 +54,16 @@ sealed interface RangeIntent {
  * The range screen (was `RangeActivity`): the car's estimate and CanZE's from the available energy
  * and the average consumptions, with a driving style loss the user sets (stored).
  */
-class RangeViewModel(observeRange: ObserveRangeUseCase, private val lossStore: RangeLossStore) : MviViewModel<RangeState, RangeIntent, Nothing>() {
+class RangeViewModel(observeRange: ObserveRangeUseCase, private val lossStore: RangeLossStore, clock: () -> Long = SystemClock::elapsedRealtime) :
+    MviViewModel<RangeState, RangeIntent, Nothing>() {
 
     /** As `RangeActivity.onCreate`: the stored loss puts the seek bar (clamped to its range), the bar sets the loss. */
     private val progress = MutableStateFlow(initialProgress(lossStore.load()))
 
-    override val state: StateFlow<RangeState> = combine(observeRange(), progress) { values, position ->
-        stateOf(values, position)
+    private val history = observeRange().scan(RangeHistory()) { history, values -> history.next(values, clock()) }
+
+    override val state: StateFlow<RangeState> = combine(history, progress) { history, position ->
+        stateOf(history.values, position).copy(history = history)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), stateOf(null, progress.value))
 
     override fun onIntent(intent: RangeIntent) {
@@ -57,6 +77,9 @@ class RangeViewModel(observeRange: ObserveRangeUseCase, private val lossStore: R
     }
 
     companion object {
+        /** The modern time plot shows the last 30 minutes. */
+        const val HISTORY_MS = 30 * 60_000L
+
         const val LOSS_PROGRESS_MAX = 100
         private const val LOSS_OFFSET = 50
         private const val PERCENT = 100.0

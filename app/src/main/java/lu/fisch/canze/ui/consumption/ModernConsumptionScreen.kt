@@ -1,6 +1,5 @@
 package lu.fisch.canze.ui.consumption
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -10,19 +9,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -42,6 +36,7 @@ import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.driving.BarCard
 import lu.fisch.canze.ui.driving.TorqueBars
 import lu.fisch.canze.ui.modern.PlotAxis
+import lu.fisch.canze.ui.modern.PlotLegend
 import lu.fisch.canze.ui.modern.PlotPoints
 import lu.fisch.canze.ui.modern.PlotSeries
 import lu.fisch.canze.ui.modern.TimePlot
@@ -168,22 +163,9 @@ private fun PlotCard(title: String, left: PlotLine, right: PlotLine, nowMs: Long
             plotHeight = Dp.Unspecified,
         )
         Row(Modifier.padding(top = TITLE_GAP), horizontalArrangement = Arrangement.spacedBy(LEGEND_GAP)) {
-            Legend(left.label, left.color, dashed = false)
-            Legend(right.label, right.color, dashed = true)
+            PlotLegend(left.label, left.color, dashed = false)
+            PlotLegend(right.label, right.color, dashed = true)
         }
-    }
-}
-
-/** A short line (dashed for the right axis) and the label. */
-@Composable
-private fun Legend(label: String, color: Color, dashed: Boolean) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Canvas(Modifier.size(LEGEND_LINE, LEGEND_STROKE)) {
-            val dash = if (dashed) PathEffect.dashPathEffect(floatArrayOf(LEGEND_DASH.toPx(), LEGEND_DASH.toPx())) else null
-            drawLine(color, Offset(0f, size.height / 2), Offset(size.width, size.height / 2), size.height, pathEffect = dash)
-        }
-        Spacer(Modifier.width(LEGEND_LABEL_GAP))
-        Text(label, style = ModernTheme.type.label, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
     }
 }
 
@@ -212,10 +194,6 @@ private val SCREEN_VERTICAL = 12.dp
 private val CARD_PADDING = 12.dp
 private val TITLE_GAP = 6.dp
 private val LEGEND_GAP = 16.dp
-private val LEGEND_LINE = 16.dp
-private val LEGEND_STROKE = 2.5.dp
-private val LEGEND_DASH = 4.dp
-private val LEGEND_LABEL_GAP = 6.dp
 
 @PreviewAll
 @Composable

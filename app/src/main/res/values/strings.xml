@@ -629,6 +629,7 @@
     <string name="consumption_legend_consumption">Consumption</string>
     <string name="consumption_legend_delta">Delta with reality</string>
     <string name="consumption_legend_range">Range</string>
+    <string name="range_legend_energy">Energy</string>
     <string name="plot_now">now</string>
     <string name="plot_minutes_ago">-%1$d min</string>
     <string name="hud_mirror">Windshield mirror</string>

@@ -17,46 +17,27 @@ import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.ui.alldata.AllDataRoute
 import lu.fisch.canze.ui.auxbatt.AuxBattTechRoute
-import lu.fisch.canze.ui.battery.BatteryRoute
-import lu.fisch.canze.ui.battery.ModernBatteryRoute
-import lu.fisch.canze.ui.braking.BrakingRoute
-import lu.fisch.canze.ui.braking.ModernBrakingRoute
 import lu.fisch.canze.ui.cansee.CanSeeRoute
 import lu.fisch.canze.ui.charging.ChargingHistRoute
-import lu.fisch.canze.ui.charging.ChargingRoute
 import lu.fisch.canze.ui.charging.ChargingTechRoute
-import lu.fisch.canze.ui.charging.ModernChargingRoute
 import lu.fisch.canze.ui.charginggraph.ChargingGraphRoute
 import lu.fisch.canze.ui.climatech.ClimaTechRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.LocalWidgetOpener
-import lu.fisch.canze.ui.consumption.ConsumptionRoute
-import lu.fisch.canze.ui.consumption.ModernConsumptionRoute
 import lu.fisch.canze.ui.dash.DashRoute
-import lu.fisch.canze.ui.driving.DrivingHudRoute
-import lu.fisch.canze.ui.driving.DrivingRoute
-import lu.fisch.canze.ui.driving.ModernDrivingRoute
 import lu.fisch.canze.ui.driving.showHud
 import lu.fisch.canze.ui.dtc.DtcRoute
 import lu.fisch.canze.ui.elmtest.ElmTestRoute
 import lu.fisch.canze.ui.fieldtest.FieldTestRoute
 import lu.fisch.canze.ui.firmware.FirmwareRoute
-import lu.fisch.canze.ui.heatmap.HeatmapBatcompRoute
-import lu.fisch.canze.ui.heatmap.HeatmapCellvoltageRoute
-import lu.fisch.canze.ui.heatmap.ModernHeatmapBatcompRoute
-import lu.fisch.canze.ui.heatmap.ModernHeatmapCellvoltageRoute
 import lu.fisch.canze.ui.leakcurrents.LeakCurrentsRoute
 import lu.fisch.canze.ui.logging.LoggingRoute
 import lu.fisch.canze.ui.prediction.PredictionRoute
-import lu.fisch.canze.ui.range.RangeRoute
 import lu.fisch.canze.ui.research.ResearchRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.settings.SettingsRoute
-import lu.fisch.canze.ui.speedcontrol.ModernSpeedcontrolRoute
-import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
 import lu.fisch.canze.ui.summary.SummaryRoute
 import lu.fisch.canze.ui.theme.TokenSheet
-import lu.fisch.canze.ui.theme.modern.ModernTheme
 import lu.fisch.canze.ui.tires.TiresRoute
 import lu.fisch.canze.ui.widget.WidgetRoute
 import lu.fisch.canze.widgets.Drawable
@@ -132,96 +113,6 @@ fun CanzeNavigation(
     }
 }
 
-/** The driving screen in the chosen style; the modern one is wrapped in its own theme and opens the HUD with [onOpenHud]. */
-@Composable
-private fun DrivingEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit, onOpenHud: () -> Unit) {
-    if (uiStyle == UiStyle.MODERN) {
-        ModernTheme(themeMode) { ModernDrivingRoute(onBack, onBluetoothClick, onOpenHud = onOpenHud) }
-    } else {
-        DrivingRoute(onBack, onBluetoothClick)
-    }
-}
-
-/** The driving HUD in the modern style (landscape lock); with the classic style there is no HUD: the classic driving screen. */
-@Composable
-private fun DrivingHudEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
-    if (uiStyle == UiStyle.MODERN) {
-        ModernTheme(themeMode) { DrivingHudRoute(onBack, onBluetoothClick, lockLandscape = true) }
-    } else {
-        DrivingRoute(onBack, onBluetoothClick)
-    }
-}
-
-/** The battery screen in the chosen style; the modern one opens the heatmaps from its cards with [onOpen]. */
-@Composable
-private fun BatteryEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit, onOpen: (Screen) -> Unit) {
-    if (uiStyle == UiStyle.MODERN) {
-        ModernTheme(themeMode) { ModernBatteryRoute(onBack, onBluetoothClick, onOpen) }
-    } else {
-        BatteryRoute(onBack, onBluetoothClick)
-    }
-}
-
-/** The consumption screen in the chosen style. */
-@Composable
-private fun ConsumptionEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
-    if (uiStyle == UiStyle.MODERN) {
-        ModernTheme(themeMode) { ModernConsumptionRoute(onBack, onBluetoothClick) }
-    } else {
-        ConsumptionRoute(onBack, onBluetoothClick)
-    }
-}
-
-/** The braking screen in the chosen style. */
-@Composable
-private fun BrakingEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
-    if (uiStyle == UiStyle.MODERN) {
-        ModernTheme(themeMode) { ModernBrakingRoute(onBack, onBluetoothClick) }
-    } else {
-        BrakingRoute(onBack, onBluetoothClick)
-    }
-}
-
-/** The average speed screen in the chosen style. */
-@Composable
-private fun SpeedcontrolEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
-    if (uiStyle == UiStyle.MODERN) {
-        ModernTheme(themeMode) { ModernSpeedcontrolRoute(onBack, onBluetoothClick) }
-    } else {
-        SpeedcontrolRoute(onBack, onBluetoothClick)
-    }
-}
-
-/** The charging screen in the chosen style. */
-@Composable
-private fun ChargingEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
-    if (uiStyle == UiStyle.MODERN) {
-        ModernTheme(themeMode) { ModernChargingRoute(onBack, onBluetoothClick) }
-    } else {
-        ChargingRoute(onBack, onBluetoothClick)
-    }
-}
-
-/** The temperature heatmap in the chosen style; the modern one in its own theme. */
-@Composable
-private fun HeatmapBatcompEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
-    if (uiStyle == UiStyle.MODERN) {
-        ModernTheme(themeMode) { ModernHeatmapBatcompRoute(onBack, onBluetoothClick) }
-    } else {
-        HeatmapBatcompRoute(onBack, onBluetoothClick)
-    }
-}
-
-/** The voltage heatmap in the chosen style; the modern one (cell card on tap) in its own theme. */
-@Composable
-private fun HeatmapCellvoltageEntry(uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
-    if (uiStyle == UiStyle.MODERN) {
-        ModernTheme(themeMode) { ModernHeatmapCellvoltageRoute(onBack, onBluetoothClick) }
-    } else {
-        HeatmapCellvoltageRoute(onBack, onBluetoothClick)
-    }
-}
-
 /** The composable of each [Screen]; [onOpen] puts another screen on top. */
 @Composable
 private fun ScreenContent(
@@ -264,7 +155,7 @@ private fun ScreenContent(
         Screen.ChargingGraph -> ChargingGraphRoute(onBack, onBluetoothClick)
         Screen.LeakCurrents -> LeakCurrentsRoute(onBack, onBluetoothClick)
         Screen.Dash -> DashRoute(onBack, onBluetoothClick)
-        Screen.Range -> RangeRoute(onBack, onBluetoothClick)
+        Screen.Range -> RangeEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.Consumption -> ConsumptionEntry(uiStyle, themeMode, onBack, onBluetoothClick)
         Screen.ClimaTech -> ClimaTechRoute(onBack, onBluetoothClick)
         Screen.AuxBattTech -> AuxBattTechRoute(onBack, onBluetoothClick)

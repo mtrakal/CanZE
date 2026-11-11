@@ -59,6 +59,23 @@ class RangeViewModelTest :
                 }
             }
 
+            should("collect range and energy on the ViewModel clock") {
+                runTest {
+                    var now = 3_000L
+                    val obd = FakeObdRepository().apply {
+                        emit(mapOf(ObserveRangeUseCase.RANGE_ESTIMATE to 150.0, ObserveRangeUseCase.AVAILABLE_ENERGY to 30.0))
+                    }
+                    val viewModel = RangeViewModel(ObserveRangeUseCase(obd), store(10)) { now }
+
+                    val first = viewModel.state.first { it.history.range.isNotEmpty() }.history
+                    first.range shouldBe listOf(3_000L to 150.0)
+                    first.energy shouldBe listOf(3_000L to 30.0)
+                    now = 5_000
+                    obd.emit(mapOf(ObserveRangeUseCase.RANGE_ESTIMATE to 149.0))
+                    viewModel.state.first { it.history.range.size == 2 }.history.nowMs shouldBe 5_000
+                }
+            }
+
             should("show a dash and zeros before the first value") {
                 val state = RangeViewModel(ObserveRangeUseCase(FakeObdRepository()), store(10)).state.value
 

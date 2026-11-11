@@ -423,6 +423,7 @@
     <string name="consumption_legend_consumption">Consommation</string>
     <string name="consumption_legend_delta">Écart avec la réalité</string>
     <string name="consumption_legend_range">Autonomie</string>
+    <string name="range_legend_energy">Énergie</string>
     <string name="plot_now">maintenant</string>
     <string name="plot_minutes_ago">-%1$d min</string>
     <string name="hud_mirror">Miroir de pare-brise</string>
