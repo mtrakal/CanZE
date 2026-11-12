@@ -43,6 +43,7 @@ import lu.fisch.canze.domain.charging.ObserveChargingGraphUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingHistoryUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingTechUseCase
 import lu.fisch.canze.domain.charging.ObserveChargingUseCase
+import lu.fisch.canze.domain.clima.ObserveClimaPlotsUseCase
 import lu.fisch.canze.domain.clima.ObserveClimaTechUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionPlotsUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionUseCase
@@ -341,5 +342,6 @@ class AppContainer(
     )
 
     val observeClimaTech: ObserveClimaTechUseCase by lazy { ObserveClimaTechUseCase(obdRepository, currentCar) }
+    val observeClimaPlots: ObserveClimaPlotsUseCase by lazy { ObserveClimaPlotsUseCase(obdRepository, currentCar) }
     val observeAuxBatt: ObserveAuxBattUseCase by lazy { ObserveAuxBattUseCase(obdRepository) }
 }

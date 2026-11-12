@@ -54,7 +54,7 @@ fun TiresRoute(
 
 /** The debug line shows the device's debug messages and the SID of each updated field, whichever came last. */
 @Composable
-private fun rememberTiresDebugText(lastUpdatedSid: String?): String {
+internal fun rememberTiresDebugText(lastUpdatedSid: String?): String {
     val debug = rememberDebugText()
     val merged = remember { MergedDebugText(debug) }
     return merged.next(debug, lastUpdatedSid)

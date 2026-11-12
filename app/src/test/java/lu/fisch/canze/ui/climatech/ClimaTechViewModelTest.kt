@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.setMain
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.clima.ClimaTechValues
+import lu.fisch.canze.domain.clima.ObserveClimaPlotsUseCase
 import lu.fisch.canze.domain.clima.ObserveClimaTechUseCase
 import lu.fisch.canze.domain.obd.FakeObdRepository
 import lu.fisch.canze.domain.obd.FieldReading
@@ -52,6 +53,47 @@ class ClimaTechViewModelTest :
                 ClimaTechState(Car.ZOE_R90).rows[1].label shouldBe R.string.label_DcPwr
                 ClimaTechState(Car.ZOE_PH2).rows[1].label shouldBe R.string.label_ThermalComfortPower
                 ClimaTechState(Car.ZOE_PH2).rows.map { it.value }.toSet() shouldBe setOf("-")
+            }
+        }
+
+        context("the modern plots") {
+            should("collect the compressor and temperature lines on the ViewModel clock") {
+                runTest {
+                    var now = 5_000L
+                    val obd = FakeObdRepository().apply {
+                        emit(mapOf(ObserveClimaPlotsUseCase.COMPRESSOR_POWER to 1500.0, ObserveClimaPlotsUseCase.EXTERNAL to 8.0))
+                    }
+                    val viewModel = ClimaTechViewModel(
+                        ObserveClimaTechUseCase(obd) { Car.ZOE_R90 },
+                        Car.ZOE_R90,
+                        lists,
+                        ObserveClimaPlotsUseCase(obd) { Car.ZOE_R90 },
+                        clock = { now },
+                    )
+
+                    val first = viewModel.state.first { it.plots.compressorPower.isNotEmpty() }.plots
+                    first.compressorPower shouldBe listOf(5_000L to 1500.0)
+                    first.external shouldBe listOf(5_000L to 8.0)
+                    first.nowMs shouldBe 5_000
+                    now = 7_000
+                    obd.emit(mapOf(ObserveClimaPlotsUseCase.COMPRESSOR_POWER to 0.0))
+                    viewModel.state.first { it.plots.compressorPower.size == 2 }.plots.nowMs shouldBe 7_000
+                }
+            }
+
+            should("not poll the compressor on a Spring and keep the plots empty without the use case") {
+                runTest {
+                    val obd = FakeObdRepository().apply {
+                        emit(mapOf(ObserveClimaPlotsUseCase.COMPRESSOR_POWER to 1500.0, ObserveClimaPlotsUseCase.SETPOINT to 21.0))
+                    }
+                    val springCar = { Car.SPRING }
+                    val spring = ClimaTechViewModel(ObserveClimaTechUseCase(obd, springCar), Car.SPRING, lists, ObserveClimaPlotsUseCase(obd, springCar))
+                    val plots = spring.state.first { it.plots.setpoint.isNotEmpty() }.plots
+                    plots.compressorPower shouldBe emptyList()
+
+                    ClimaTechViewModel(ObserveClimaTechUseCase(obd) { Car.ZOE_R90 }, Car.ZOE_R90, lists)
+                        .state.first { it.values != null }.plots shouldBe ClimaPlots()
+                }
             }
         }
 

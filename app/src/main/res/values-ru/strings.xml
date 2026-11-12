@@ -328,6 +328,12 @@
     <string name="consumption_legend_consumption">Расход</string>
     <string name="consumption_legend_delta">Отклонение от реальности</string>
     <string name="consumption_legend_range">Запас хода</string>
+    <string name="clima_legend_compressor_power">Мощность компрессора (Вт)</string>
+    <string name="clima_legend_compressor_on">Компрессор включён</string>
+    <string name="clima_legend_outside">Снаружи</string>
+    <string name="clima_legend_cabin">Салон</string>
+    <string name="clima_legend_setpoint">Уставка</string>
+    <string name="clima_legend_battery">Батарея</string>
     <string name="range_legend_energy">Энергия</string>
     <string name="auxbatt_legend_voltage">Напряжение</string>
     <string name="menu_demo">Демо</string>

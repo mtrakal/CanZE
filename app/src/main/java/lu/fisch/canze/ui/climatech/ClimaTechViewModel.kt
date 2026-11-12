@@ -1,18 +1,27 @@
 package lu.fisch.canze.ui.climatech
 
 import android.content.res.Resources
+import android.os.SystemClock
 import androidx.annotation.StringRes
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.clima.ClimaPlotValues
 import lu.fisch.canze.domain.clima.ClimaTechValues
+import lu.fisch.canze.domain.clima.ObserveClimaPlotsUseCase
 import lu.fisch.canze.domain.clima.ObserveClimaTechUseCase
 import lu.fisch.canze.domain.obd.FieldReading
+import lu.fisch.canze.ui.modern.PlotPoints
+import lu.fisch.canze.ui.modern.appendPoint
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** `@string/default_Dash`: a value before its first update. */
@@ -22,7 +31,38 @@ private const val NO_VALUE = "-"
 data class ClimaRow(@StringRes val label: Int, val value: String = NO_VALUE)
 
 /** Everything the climate screen draws besides its time plots. */
-data class ClimaTechState(val car: Car, val rows: List<ClimaRow> = ClimaTechViewModel.emptyRows(car), val values: ClimaTechValues? = null)
+data class ClimaTechState(
+    val car: Car,
+    val rows: List<ClimaRow> = ClimaTechViewModel.emptyRows(car),
+    val values: ClimaTechValues? = null,
+    /** The lines of the modern time plots (empty on the classic screen, its widgets poll themselves). */
+    val plots: ClimaPlots = ClimaPlots(),
+)
+
+/** The lines of the modern plots of the last [ClimaTechViewModel.PLOT_WINDOW_MS], [nowMs] the newest time. */
+data class ClimaPlots(
+    val compressorPower: PlotPoints = emptyList(),
+    val compressorState: PlotPoints = emptyList(),
+    val external: PlotPoints = emptyList(),
+    val internal: PlotPoints = emptyList(),
+    val setpoint: PlotPoints = emptyList(),
+    val battery: PlotPoints = emptyList(),
+    val nowMs: Long = 0L,
+) {
+    /** These lines plus [values] at [now]. */
+    fun next(values: ClimaPlotValues, now: Long): ClimaPlots {
+        val window = ClimaTechViewModel.PLOT_WINDOW_MS
+        return ClimaPlots(
+            compressorPower = appendPoint(compressorPower, values.compressorPower, now, window),
+            compressorState = appendPoint(compressorState, values.compressorState, now, window),
+            external = appendPoint(external, values.external, now, window),
+            internal = appendPoint(internal, values.internal, now, window),
+            setpoint = appendPoint(setpoint, values.setpoint, now, window),
+            battery = appendPoint(battery, values.battery, now, window),
+            nowMs = now,
+        )
+    }
+}
 
 /** The status texts of the HVAC values (`R.array.list_*`, the Ph2 variants on a Ph2). */
 data class ClimaStatusLists(val cooling: List<String>, val conditioning: List<String>, val climate: List<String>) {
@@ -38,16 +78,34 @@ data class ClimaStatusLists(val cooling: List<String>, val conditioning: List<St
     }
 }
 
-/** The climate screen (was `ClimaTechActivity`): no user actions and no effects. */
-class ClimaTechViewModel(observe: ObserveClimaTechUseCase, car: Car, lists: ClimaStatusLists) : MviViewModel<ClimaTechState, Nothing, Nothing>() {
+/**
+ * The climate screen (was `ClimaTechActivity`): no user actions and no effects. With [observePlots]
+ * (the modern screen) it also collects the plot lines on [clock].
+ */
+class ClimaTechViewModel(
+    observe: ObserveClimaTechUseCase,
+    car: Car,
+    lists: ClimaStatusLists,
+    observePlots: ObserveClimaPlotsUseCase? = null,
+    clock: () -> Long = SystemClock::elapsedRealtime,
+) : MviViewModel<ClimaTechState, Nothing, Nothing>() {
 
-    override val state: StateFlow<ClimaTechState> = observe()
-        .scan(ClimaTechState(car)) { state, values -> reduce(state, values, lists) }
+    private val updates: Flow<(ClimaTechState) -> ClimaTechState> = merge(
+        observe().map { values -> { state: ClimaTechState -> reduce(state, values, lists) } },
+        observePlots?.invoke()?.map { values -> { state: ClimaTechState -> state.copy(plots = state.plots.next(values, clock())) } }
+            ?: emptyFlow(),
+    )
+
+    override val state: StateFlow<ClimaTechState> = updates
+        .scan(ClimaTechState(car)) { state, update -> update(state) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ClimaTechState(car))
 
     override fun onIntent(intent: Nothing) = Unit
 
     companion object {
+        /** The modern plots show the last 10 minutes. */
+        const val PLOT_WINDOW_MS = 10 * 60_000L
+
         private val HVAC_LABELS = listOf(
             R.string.label_EngineFanSpeed,
             R.string.label_DcPwr,

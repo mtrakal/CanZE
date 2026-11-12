@@ -423,6 +423,12 @@
     <string name="consumption_legend_consumption">Consommation</string>
     <string name="consumption_legend_delta">Écart avec la réalité</string>
     <string name="consumption_legend_range">Autonomie</string>
+    <string name="clima_legend_compressor_power">Puissance du compresseur (W)</string>
+    <string name="clima_legend_compressor_on">Compresseur en marche</string>
+    <string name="clima_legend_outside">Extérieur</string>
+    <string name="clima_legend_cabin">Habitacle</string>
+    <string name="clima_legend_setpoint">Consigne</string>
+    <string name="clima_legend_battery">Batterie</string>
     <string name="range_legend_energy">Énergie</string>
     <string name="auxbatt_legend_voltage">Tension</string>
     <string name="menu_demo">Démo</string>

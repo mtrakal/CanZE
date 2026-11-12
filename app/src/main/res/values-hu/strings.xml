@@ -618,6 +618,12 @@
     <string name="consumption_legend_consumption">Fogyasztás</string>
     <string name="consumption_legend_delta">Eltérés a valóságtól</string>
     <string name="consumption_legend_range">Hatótáv</string>
+    <string name="clima_legend_compressor_power">Kompresszor teljesítmény (W)</string>
+    <string name="clima_legend_compressor_on">Kompresszor be</string>
+    <string name="clima_legend_outside">Kint</string>
+    <string name="clima_legend_cabin">Utastér</string>
+    <string name="clima_legend_setpoint">Beállított</string>
+    <string name="clima_legend_battery">Akkumulátor</string>
     <string name="range_legend_energy">Energia</string>
     <string name="auxbatt_legend_voltage">Feszültség</string>
     <string name="menu_demo">Demó</string>

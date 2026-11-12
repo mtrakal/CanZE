@@ -16,45 +16,25 @@ import lu.fisch.canze.domain.firmware.FirmwareKind
 import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.ui.alldata.AllDataRoute
-import lu.fisch.canze.ui.auxbatt.AuxBattTechRoute
-import lu.fisch.canze.ui.auxbatt.ModernAuxBattTechRoute
-import lu.fisch.canze.ui.braking.BrakingRoute
-import lu.fisch.canze.ui.braking.ModernBrakingRoute
 import lu.fisch.canze.ui.cansee.CanSeeRoute
 import lu.fisch.canze.ui.charging.ChargingHistRoute
-import lu.fisch.canze.ui.charging.ChargingRoute
 import lu.fisch.canze.ui.charging.ChargingTechRoute
-import lu.fisch.canze.ui.charging.ModernChargingRoute
 import lu.fisch.canze.ui.charginggraph.ChargingGraphRoute
-import lu.fisch.canze.ui.climatech.ClimaTechRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.LocalWidgetOpener
-import lu.fisch.canze.ui.consumption.ConsumptionRoute
-import lu.fisch.canze.ui.consumption.ModernConsumptionRoute
 import lu.fisch.canze.ui.dash.DashRoute
 import lu.fisch.canze.ui.driving.showHud
 import lu.fisch.canze.ui.dtc.DtcRoute
 import lu.fisch.canze.ui.elmtest.ElmTestRoute
 import lu.fisch.canze.ui.fieldtest.FieldTestRoute
 import lu.fisch.canze.ui.firmware.FirmwareRoute
-import lu.fisch.canze.ui.heatmap.HeatmapBatcompRoute
-import lu.fisch.canze.ui.heatmap.HeatmapCellvoltageRoute
-import lu.fisch.canze.ui.heatmap.ModernHeatmapBatcompRoute
-import lu.fisch.canze.ui.heatmap.ModernHeatmapCellvoltageRoute
-import lu.fisch.canze.ui.leakcurrents.LeakCurrentsRoute
-import lu.fisch.canze.ui.leakcurrents.ModernLeakCurrentsRoute
 import lu.fisch.canze.ui.logging.LoggingRoute
 import lu.fisch.canze.ui.prediction.PredictionRoute
-import lu.fisch.canze.ui.range.ModernRangeRoute
-import lu.fisch.canze.ui.range.RangeRoute
 import lu.fisch.canze.ui.research.ResearchRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.settings.SettingsRoute
-import lu.fisch.canze.ui.speedcontrol.ModernSpeedcontrolRoute
-import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
 import lu.fisch.canze.ui.summary.SummaryRoute
 import lu.fisch.canze.ui.theme.TokenSheet
-import lu.fisch.canze.ui.tires.TiresRoute
 import lu.fisch.canze.ui.widget.WidgetRoute
 import lu.fisch.canze.widgets.Drawable
 import lu.fisch.canze.widgets.SelectedWidget
@@ -142,91 +122,29 @@ private fun ScreenContent(
 ) {
     when (screen) {
         Screen.Home -> home()
-
         Screen.Battery -> BatteryEntry(uiStyle, themeMode, onBack, onBluetoothClick, onOpen)
-
         Screen.Settings -> SettingsRoute(onClose = onBack, onOpen = onOpen)
-
         Screen.SettingsCustom -> CustomButtonsRoute(onClose = onBack)
-
         Screen.ThemeTokens -> ConnectionScaffold(screen.title, onBack, onBluetoothClick) { TokenSheet() }
-
         Screen.ChargingTech -> ChargingTechRoute(onBack, onBluetoothClick)
-
         Screen.ChargingHist -> ChargingHistRoute(onBack, onBluetoothClick)
-
-        Screen.HeatmapBatcomp -> StyledEntry(uiStyle, themeMode, { HeatmapBatcompRoute(onBack, onBluetoothClick) }) {
-            ModernHeatmapBatcompRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.HeatmapCellvoltage -> StyledEntry(uiStyle, themeMode, { HeatmapCellvoltageRoute(onBack, onBluetoothClick) }) {
-            ModernHeatmapCellvoltageRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.Charging -> StyledEntry(uiStyle, themeMode, { ChargingRoute(onBack, onBluetoothClick) }) {
-            ModernChargingRoute(onBack, onBluetoothClick)
-        }
-
         Screen.Firmware -> FirmwareRoute(screen, FirmwareKind.FIRMWARE, onBack, onBluetoothClick)
-
         Screen.TwingoTest -> FirmwareRoute(screen, FirmwareKind.TWINGO, onBack, onBluetoothClick)
-
         Screen.TwizyTest -> FirmwareRoute(screen, FirmwareKind.TWIZY, onBack, onBluetoothClick)
-
         Screen.Research -> ResearchRoute(onBack, onBluetoothClick)
-
-        Screen.Tires -> TiresRoute(onBack, onBluetoothClick)
-
-        Screen.Braking -> StyledEntry(uiStyle, themeMode, { BrakingRoute(onBack, onBluetoothClick) }) {
-            ModernBrakingRoute(onBack, onBluetoothClick)
-        }
-
         Screen.Driving -> DrivingEntry(uiStyle, themeMode, onBack, onBluetoothClick, onOpenHud = { onOpen(Screen.DrivingHud) })
-
         Screen.DrivingHud -> DrivingHudEntry(uiStyle, themeMode, onBack, onBluetoothClick)
-
-        Screen.Speedcontrol -> StyledEntry(uiStyle, themeMode, { SpeedcontrolRoute(onBack, onBluetoothClick) }) {
-            ModernSpeedcontrolRoute(onBack, onBluetoothClick)
-        }
-
         Screen.Summary -> SummaryRoute(onBack, onBluetoothClick)
-
         Screen.Prediction -> PredictionRoute(onBack, onBluetoothClick)
-
         Screen.FieldTest -> FieldTestRoute(onBack, onBluetoothClick)
-
         Screen.Dtc -> DtcRoute(onBack, onBluetoothClick)
-
         Screen.AllData -> AllDataRoute(onBack, onBluetoothClick)
-
         Screen.ElmTest -> ElmTestRoute(onBack, onBluetoothClick)
-
         Screen.CanSee -> CanSeeRoute(onClose = onBack)
-
         Screen.Logging -> LoggingRoute(onClose = onBack)
-
         Screen.ChargingGraph -> ChargingGraphRoute(onBack, onBluetoothClick)
-
-        Screen.LeakCurrents -> StyledEntry(uiStyle, themeMode, { LeakCurrentsRoute(onBack, onBluetoothClick) }) {
-            ModernLeakCurrentsRoute(onBack, onBluetoothClick)
-        }
-
         Screen.Dash -> DashRoute(onBack, onBluetoothClick)
-
-        Screen.Range -> StyledEntry(uiStyle, themeMode, { RangeRoute(onBack, onBluetoothClick) }) {
-            ModernRangeRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.Consumption -> StyledEntry(uiStyle, themeMode, { ConsumptionRoute(onBack, onBluetoothClick) }) {
-            ModernConsumptionRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.ClimaTech -> ClimaTechRoute(onBack, onBluetoothClick)
-
-        Screen.AuxBattTech -> StyledEntry(uiStyle, themeMode, { AuxBattTechRoute(onBack, onBluetoothClick) }) {
-            ModernAuxBattTechRoute(onBack, onBluetoothClick)
-        }
-
         Screen.Widget -> WidgetRoute(onBack, onBluetoothClick)
+        else -> StyledScreen(screen, uiStyle, themeMode, onBack, onBluetoothClick)
     }
 }
