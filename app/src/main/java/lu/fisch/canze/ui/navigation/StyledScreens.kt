@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import lu.fisch.canze.domain.firmware.FirmwareKind
 import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.domain.settings.UiStyle
+import lu.fisch.canze.ui.alldata.AllDataRoute
+import lu.fisch.canze.ui.alldata.ModernAllDataRoute
 import lu.fisch.canze.ui.auxbatt.AuxBattTechRoute
 import lu.fisch.canze.ui.auxbatt.ModernAuxBattTechRoute
 import lu.fisch.canze.ui.braking.BrakingRoute
@@ -24,6 +26,10 @@ import lu.fisch.canze.ui.dash.DashRoute
 import lu.fisch.canze.ui.dash.ModernDashRoute
 import lu.fisch.canze.ui.dtc.DtcRoute
 import lu.fisch.canze.ui.dtc.ModernDtcRoute
+import lu.fisch.canze.ui.elmtest.ElmTestRoute
+import lu.fisch.canze.ui.elmtest.ModernElmTestRoute
+import lu.fisch.canze.ui.fieldtest.FieldTestRoute
+import lu.fisch.canze.ui.fieldtest.ModernFieldTestRoute
 import lu.fisch.canze.ui.firmware.FirmwareRoute
 import lu.fisch.canze.ui.firmware.ModernFirmwareRoute
 import lu.fisch.canze.ui.heatmap.HeatmapBatcompRoute
@@ -36,6 +42,8 @@ import lu.fisch.canze.ui.prediction.ModernPredictionRoute
 import lu.fisch.canze.ui.prediction.PredictionRoute
 import lu.fisch.canze.ui.range.ModernRangeRoute
 import lu.fisch.canze.ui.range.RangeRoute
+import lu.fisch.canze.ui.research.ModernResearchRoute
+import lu.fisch.canze.ui.research.ResearchRoute
 import lu.fisch.canze.ui.speedcontrol.ModernSpeedcontrolRoute
 import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
 import lu.fisch.canze.ui.summary.ModernSummaryRoute
@@ -137,6 +145,22 @@ private val STYLED_ROUTES: Map<Screen, StyledRoutes> = mapOf(
     Screen.Dtc to StyledRoutes(
         { back, bluetooth -> DtcRoute(back, bluetooth) },
         { back, bluetooth -> ModernDtcRoute(back, bluetooth) },
+    ),
+    Screen.AllData to StyledRoutes(
+        { back, bluetooth -> AllDataRoute(back, bluetooth) },
+        { back, bluetooth -> ModernAllDataRoute(back, bluetooth) },
+    ),
+    Screen.ElmTest to StyledRoutes(
+        { back, bluetooth -> ElmTestRoute(back, bluetooth) },
+        { back, bluetooth -> ModernElmTestRoute(back, bluetooth) },
+    ),
+    Screen.Research to StyledRoutes(
+        { back, bluetooth -> ResearchRoute(back, bluetooth) },
+        { back, bluetooth -> ModernResearchRoute(back, bluetooth) },
+    ),
+    Screen.FieldTest to StyledRoutes(
+        { back, bluetooth -> FieldTestRoute(back, bluetooth) },
+        { back, bluetooth -> ModernFieldTestRoute(back, bluetooth) },
     ),
 )
 

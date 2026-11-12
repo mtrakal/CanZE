@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.flow.Flow
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.domain.research.ResearchField
 import lu.fisch.canze.ui.components.ConnectionScaffold
@@ -38,16 +39,22 @@ fun ResearchRoute(
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val close by rememberUpdatedState(onBack)
-    LaunchedEffect(viewModel) {
-        viewModel.effects.collect { effect ->
+    ResearchEffects(viewModel.effects, onBack)
+    ConnectionScaffold(Screen.Research.title, onBack, onBluetoothClick, modifier) {
+        ResearchScreen(state, rememberDebugText())
+    }
+}
+
+/** Closes the screen when there is nothing to show (both styles). */
+@Composable
+internal fun ResearchEffects(effects: Flow<ResearchEffect>, onClose: () -> Unit) {
+    val close by rememberUpdatedState(onClose)
+    LaunchedEffect(effects) {
+        effects.collect { effect ->
             when (effect) {
                 ResearchEffect.Close -> close()
             }
         }
-    }
-    ConnectionScaffold(Screen.Research.title, onBack, onBluetoothClick, modifier) {
-        ResearchScreen(state, rememberDebugText())
     }
 }
 
