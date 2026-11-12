@@ -8,7 +8,9 @@ import lu.fisch.canze.ui.auxbatt.ModernAuxBattTechRoute
 import lu.fisch.canze.ui.braking.BrakingRoute
 import lu.fisch.canze.ui.braking.ModernBrakingRoute
 import lu.fisch.canze.ui.charging.ChargingRoute
+import lu.fisch.canze.ui.charging.ChargingTechRoute
 import lu.fisch.canze.ui.charging.ModernChargingRoute
+import lu.fisch.canze.ui.charging.ModernChargingTechRoute
 import lu.fisch.canze.ui.climatech.ClimaTechRoute
 import lu.fisch.canze.ui.climatech.ModernClimaTechRoute
 import lu.fisch.canze.ui.consumption.ConsumptionRoute
@@ -21,6 +23,8 @@ import lu.fisch.canze.ui.heatmap.ModernHeatmapBatcompRoute
 import lu.fisch.canze.ui.heatmap.ModernHeatmapCellvoltageRoute
 import lu.fisch.canze.ui.leakcurrents.LeakCurrentsRoute
 import lu.fisch.canze.ui.leakcurrents.ModernLeakCurrentsRoute
+import lu.fisch.canze.ui.prediction.ModernPredictionRoute
+import lu.fisch.canze.ui.prediction.PredictionRoute
 import lu.fisch.canze.ui.range.ModernRangeRoute
 import lu.fisch.canze.ui.range.RangeRoute
 import lu.fisch.canze.ui.speedcontrol.ModernSpeedcontrolRoute
@@ -84,6 +88,14 @@ internal fun StyledScreen(screen: Screen, uiStyle: UiStyle, themeMode: ThemeMode
 
         Screen.Dash -> StyledEntry(uiStyle, themeMode, { DashRoute(onBack, onBluetoothClick) }) {
             ModernDashRoute(onBack, onBluetoothClick)
+        }
+
+        Screen.Prediction -> StyledEntry(uiStyle, themeMode, { PredictionRoute(onBack, onBluetoothClick) }) {
+            ModernPredictionRoute(onBack, onBluetoothClick)
+        }
+
+        Screen.ChargingTech -> StyledEntry(uiStyle, themeMode, { ChargingTechRoute(onBack, onBluetoothClick) }) {
+            ModernChargingTechRoute(onBack, onBluetoothClick)
         }
 
         else -> Unit

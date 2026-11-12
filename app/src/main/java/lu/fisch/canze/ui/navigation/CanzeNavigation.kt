@@ -18,7 +18,6 @@ import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.ui.alldata.AllDataRoute
 import lu.fisch.canze.ui.cansee.CanSeeRoute
 import lu.fisch.canze.ui.charging.ChargingHistRoute
-import lu.fisch.canze.ui.charging.ChargingTechRoute
 import lu.fisch.canze.ui.charginggraph.ChargingGraphRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.LocalWidgetOpener
@@ -28,7 +27,6 @@ import lu.fisch.canze.ui.elmtest.ElmTestRoute
 import lu.fisch.canze.ui.fieldtest.FieldTestRoute
 import lu.fisch.canze.ui.firmware.FirmwareRoute
 import lu.fisch.canze.ui.logging.LoggingRoute
-import lu.fisch.canze.ui.prediction.PredictionRoute
 import lu.fisch.canze.ui.research.ResearchRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.settings.SettingsRoute
@@ -124,7 +122,6 @@ private fun ScreenContent(
         Screen.Settings -> SettingsRoute(onClose = onBack, onOpen = onOpen)
         Screen.SettingsCustom -> CustomButtonsRoute(onClose = onBack)
         Screen.ThemeTokens -> ConnectionScaffold(screen.title, onBack, onBluetoothClick) { TokenSheet() }
-        Screen.ChargingTech -> ChargingTechRoute(onBack, onBluetoothClick)
         Screen.ChargingHist -> ChargingHistRoute(onBack, onBluetoothClick)
         Screen.Firmware -> FirmwareRoute(screen, FirmwareKind.FIRMWARE, onBack, onBluetoothClick)
         Screen.TwingoTest -> FirmwareRoute(screen, FirmwareKind.TWINGO, onBack, onBluetoothClick)
@@ -132,7 +129,6 @@ private fun ScreenContent(
         Screen.Research -> ResearchRoute(onBack, onBluetoothClick)
         Screen.Driving -> DrivingEntry(uiStyle, themeMode, onBack, onBluetoothClick, onOpenHud = { onOpen(Screen.DrivingHud) })
         Screen.DrivingHud -> DrivingHudEntry(uiStyle, themeMode, onBack, onBluetoothClick)
-        Screen.Prediction -> PredictionRoute(onBack, onBluetoothClick)
         Screen.FieldTest -> FieldTestRoute(onBack, onBluetoothClick)
         Screen.Dtc -> DtcRoute(onBack, onBluetoothClick)
         Screen.AllData -> AllDataRoute(onBack, onBluetoothClick)
