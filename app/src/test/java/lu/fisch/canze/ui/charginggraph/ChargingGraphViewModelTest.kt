@@ -27,4 +27,19 @@ class ChargingGraphViewModelTest :
                 state.values?.pilotCurrent shouldBe 16.0
             }
         }
+
+        should("keep the plot lines on the ViewModel clock and leave out values the car did not send") {
+            runTest {
+                var now = 1_000L
+                val obd = FakeObdRepository().apply { emit(mapOf(ObserveChargingGraphUseCase.CHARGING_POWER to 11.0)) }
+                val viewModel = ChargingGraphViewModel(ObserveChargingGraphUseCase(obd)) { now }
+
+                val first = viewModel.state.first { it.plots.chargingPower.isNotEmpty() }.plots
+                first.chargingPower shouldBe listOf(1_000L to 11.0)
+                first.pilotCurrent shouldBe emptyList()
+                now = 11_000
+                obd.emit(mapOf(ObserveChargingGraphUseCase.CHARGING_POWER to 10.5))
+                viewModel.state.first { it.plots.chargingPower.size == 2 }.plots.nowMs shouldBe 11_000
+            }
+        }
     })

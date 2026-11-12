@@ -17,8 +17,6 @@ import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.ui.alldata.AllDataRoute
 import lu.fisch.canze.ui.cansee.CanSeeRoute
-import lu.fisch.canze.ui.charging.ChargingHistRoute
-import lu.fisch.canze.ui.charginggraph.ChargingGraphRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.LocalWidgetOpener
 import lu.fisch.canze.ui.driving.showHud
@@ -122,7 +120,6 @@ private fun ScreenContent(
         Screen.Settings -> SettingsRoute(onClose = onBack, onOpen = onOpen)
         Screen.SettingsCustom -> CustomButtonsRoute(onClose = onBack)
         Screen.ThemeTokens -> ConnectionScaffold(screen.title, onBack, onBluetoothClick) { TokenSheet() }
-        Screen.ChargingHist -> ChargingHistRoute(onBack, onBluetoothClick)
         Screen.Firmware -> FirmwareRoute(screen, FirmwareKind.FIRMWARE, onBack, onBluetoothClick)
         Screen.TwingoTest -> FirmwareRoute(screen, FirmwareKind.TWINGO, onBack, onBluetoothClick)
         Screen.TwizyTest -> FirmwareRoute(screen, FirmwareKind.TWIZY, onBack, onBluetoothClick)
@@ -135,7 +132,6 @@ private fun ScreenContent(
         Screen.ElmTest -> ElmTestRoute(onBack, onBluetoothClick)
         Screen.CanSee -> CanSeeRoute(onClose = onBack)
         Screen.Logging -> LoggingRoute(onClose = onBack)
-        Screen.ChargingGraph -> ChargingGraphRoute(onBack, onBluetoothClick)
         Screen.Widget -> WidgetRoute(onBack, onBluetoothClick)
         else -> StyledScreen(screen, uiStyle, themeMode, onBack, onBluetoothClick)
     }

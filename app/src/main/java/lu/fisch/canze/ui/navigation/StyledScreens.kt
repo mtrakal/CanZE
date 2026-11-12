@@ -7,10 +7,14 @@ import lu.fisch.canze.ui.auxbatt.AuxBattTechRoute
 import lu.fisch.canze.ui.auxbatt.ModernAuxBattTechRoute
 import lu.fisch.canze.ui.braking.BrakingRoute
 import lu.fisch.canze.ui.braking.ModernBrakingRoute
+import lu.fisch.canze.ui.charging.ChargingHistRoute
 import lu.fisch.canze.ui.charging.ChargingRoute
 import lu.fisch.canze.ui.charging.ChargingTechRoute
+import lu.fisch.canze.ui.charging.ModernChargingHistRoute
 import lu.fisch.canze.ui.charging.ModernChargingRoute
 import lu.fisch.canze.ui.charging.ModernChargingTechRoute
+import lu.fisch.canze.ui.charginggraph.ChargingGraphRoute
+import lu.fisch.canze.ui.charginggraph.ModernChargingGraphRoute
 import lu.fisch.canze.ui.climatech.ClimaTechRoute
 import lu.fisch.canze.ui.climatech.ModernClimaTechRoute
 import lu.fisch.canze.ui.consumption.ConsumptionRoute
@@ -96,6 +100,14 @@ internal fun StyledScreen(screen: Screen, uiStyle: UiStyle, themeMode: ThemeMode
 
         Screen.ChargingTech -> StyledEntry(uiStyle, themeMode, { ChargingTechRoute(onBack, onBluetoothClick) }) {
             ModernChargingTechRoute(onBack, onBluetoothClick)
+        }
+
+        Screen.ChargingGraph -> StyledEntry(uiStyle, themeMode, { ChargingGraphRoute(onBack, onBluetoothClick) }) {
+            ModernChargingGraphRoute(onBack, onBluetoothClick)
+        }
+
+        Screen.ChargingHist -> StyledEntry(uiStyle, themeMode, { ChargingHistRoute(onBack, onBluetoothClick) }) {
+            ModernChargingHistRoute(onBack, onBluetoothClick)
         }
 
         else -> Unit
