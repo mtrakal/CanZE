@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.util.Locale
+import kotlinx.coroutines.flow.Flow
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.firmware.FirmwareKind
@@ -69,10 +70,20 @@ fun FirmwareRoute(
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    FirmwareEffects(viewModel.effects, messages)
+    if (kind.keepsPollerHalted) KeepPollerHalted()
+    ConnectionScaffold(screen.title, onBack, onBluetoothClick, modifier) {
+        FirmwareScreen(state, viewModel::onIntent, rememberDebugText())
+    }
+}
+
+/** Opens the links of the help text and shows "no view" messages (both styles). */
+@Composable
+internal fun FirmwareEffects(effects: Flow<FirmwareEffect>, messages: UserMessages) {
     val uriHandler by rememberUpdatedState(LocalUriHandler.current)
     val noViewFormat by rememberUpdatedState(stringResource(R.string.format_NoView))
-    LaunchedEffect(viewModel) {
-        viewModel.effects.collect { effect ->
+    LaunchedEffect(effects) {
+        effects.collect { effect ->
             when (effect) {
                 is FirmwareEffect.OpenUri -> uriHandler.openUri(effect.url)
 
@@ -82,10 +93,6 @@ fun FirmwareRoute(
                 }
             }
         }
-    }
-    if (kind.keepsPollerHalted) KeepPollerHalted()
-    ConnectionScaffold(screen.title, onBack, onBluetoothClick, modifier) {
-        FirmwareScreen(state, viewModel::onIntent, rememberDebugText())
     }
 }
 

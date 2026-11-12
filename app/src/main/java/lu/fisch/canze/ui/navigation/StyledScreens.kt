@@ -1,6 +1,7 @@
 package lu.fisch.canze.ui.navigation
 
 import androidx.compose.runtime.Composable
+import lu.fisch.canze.domain.firmware.FirmwareKind
 import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.ui.auxbatt.AuxBattTechRoute
@@ -21,6 +22,10 @@ import lu.fisch.canze.ui.consumption.ConsumptionRoute
 import lu.fisch.canze.ui.consumption.ModernConsumptionRoute
 import lu.fisch.canze.ui.dash.DashRoute
 import lu.fisch.canze.ui.dash.ModernDashRoute
+import lu.fisch.canze.ui.dtc.DtcRoute
+import lu.fisch.canze.ui.dtc.ModernDtcRoute
+import lu.fisch.canze.ui.firmware.FirmwareRoute
+import lu.fisch.canze.ui.firmware.ModernFirmwareRoute
 import lu.fisch.canze.ui.heatmap.HeatmapBatcompRoute
 import lu.fisch.canze.ui.heatmap.HeatmapCellvoltageRoute
 import lu.fisch.canze.ui.heatmap.ModernHeatmapBatcompRoute
@@ -38,78 +43,106 @@ import lu.fisch.canze.ui.summary.SummaryRoute
 import lu.fisch.canze.ui.tires.ModernTiresRoute
 import lu.fisch.canze.ui.tires.TiresRoute
 
-/** The screens with a classic and a modern route of the same signature, by [uiStyle]; nothing for any other screen. */
+/** A route of a screen: back and the Bluetooth icon. */
+private typealias Route = @Composable (onBack: () -> Unit, onBluetoothClick: () -> Unit) -> Unit
+
+/** The classic and the modern route of a screen. */
+private class StyledRoutes(val classic: Route, val modern: Route)
+
+/** The screens with a classic and a modern route, by [uiStyle]; nothing for any other screen. */
 @Composable
 internal fun StyledScreen(screen: Screen, uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
-    when (screen) {
-        Screen.HeatmapBatcomp -> StyledEntry(uiStyle, themeMode, { HeatmapBatcompRoute(onBack, onBluetoothClick) }) {
-            ModernHeatmapBatcompRoute(onBack, onBluetoothClick)
+    val kind = FIRMWARE_KINDS[screen]
+    val routes = STYLED_ROUTES[screen]
+    when {
+        kind != null -> StyledEntry(uiStyle, themeMode, { FirmwareRoute(screen, kind, onBack, onBluetoothClick) }) {
+            ModernFirmwareRoute(screen, kind, onBack, onBluetoothClick)
         }
 
-        Screen.HeatmapCellvoltage -> StyledEntry(uiStyle, themeMode, { HeatmapCellvoltageRoute(onBack, onBluetoothClick) }) {
-            ModernHeatmapCellvoltageRoute(onBack, onBluetoothClick)
+        routes != null -> StyledEntry(uiStyle, themeMode, { routes.classic(onBack, onBluetoothClick) }) {
+            routes.modern(onBack, onBluetoothClick)
         }
-
-        Screen.Charging -> StyledEntry(uiStyle, themeMode, { ChargingRoute(onBack, onBluetoothClick) }) {
-            ModernChargingRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.Tires -> StyledEntry(uiStyle, themeMode, { TiresRoute(onBack, onBluetoothClick) }) {
-            ModernTiresRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.Braking -> StyledEntry(uiStyle, themeMode, { BrakingRoute(onBack, onBluetoothClick) }) {
-            ModernBrakingRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.Speedcontrol -> StyledEntry(uiStyle, themeMode, { SpeedcontrolRoute(onBack, onBluetoothClick) }) {
-            ModernSpeedcontrolRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.LeakCurrents -> StyledEntry(uiStyle, themeMode, { LeakCurrentsRoute(onBack, onBluetoothClick) }) {
-            ModernLeakCurrentsRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.Range -> StyledEntry(uiStyle, themeMode, { RangeRoute(onBack, onBluetoothClick) }) {
-            ModernRangeRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.Consumption -> StyledEntry(uiStyle, themeMode, { ConsumptionRoute(onBack, onBluetoothClick) }) {
-            ModernConsumptionRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.ClimaTech -> StyledEntry(uiStyle, themeMode, { ClimaTechRoute(onBack, onBluetoothClick) }) {
-            ModernClimaTechRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.AuxBattTech -> StyledEntry(uiStyle, themeMode, { AuxBattTechRoute(onBack, onBluetoothClick) }) {
-            ModernAuxBattTechRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.Summary -> StyledEntry(uiStyle, themeMode, { SummaryRoute(onBack, onBluetoothClick) }) {
-            ModernSummaryRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.Dash -> StyledEntry(uiStyle, themeMode, { DashRoute(onBack, onBluetoothClick) }) {
-            ModernDashRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.Prediction -> StyledEntry(uiStyle, themeMode, { PredictionRoute(onBack, onBluetoothClick) }) {
-            ModernPredictionRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.ChargingTech -> StyledEntry(uiStyle, themeMode, { ChargingTechRoute(onBack, onBluetoothClick) }) {
-            ModernChargingTechRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.ChargingGraph -> StyledEntry(uiStyle, themeMode, { ChargingGraphRoute(onBack, onBluetoothClick) }) {
-            ModernChargingGraphRoute(onBack, onBluetoothClick)
-        }
-
-        Screen.ChargingHist -> StyledEntry(uiStyle, themeMode, { ChargingHistRoute(onBack, onBluetoothClick) }) {
-            ModernChargingHistRoute(onBack, onBluetoothClick)
-        }
-
-        else -> Unit
     }
 }
+
+private val STYLED_ROUTES: Map<Screen, StyledRoutes> = mapOf(
+    Screen.HeatmapBatcomp to StyledRoutes(
+        { back, bluetooth -> HeatmapBatcompRoute(back, bluetooth) },
+        { back, bluetooth -> ModernHeatmapBatcompRoute(back, bluetooth) },
+    ),
+    Screen.HeatmapCellvoltage to StyledRoutes(
+        { back, bluetooth -> HeatmapCellvoltageRoute(back, bluetooth) },
+        { back, bluetooth -> ModernHeatmapCellvoltageRoute(back, bluetooth) },
+    ),
+    Screen.Charging to StyledRoutes(
+        { back, bluetooth -> ChargingRoute(back, bluetooth) },
+        { back, bluetooth -> ModernChargingRoute(back, bluetooth) },
+    ),
+    Screen.Tires to StyledRoutes(
+        { back, bluetooth -> TiresRoute(back, bluetooth) },
+        { back, bluetooth -> ModernTiresRoute(back, bluetooth) },
+    ),
+    Screen.Braking to StyledRoutes(
+        { back, bluetooth -> BrakingRoute(back, bluetooth) },
+        { back, bluetooth -> ModernBrakingRoute(back, bluetooth) },
+    ),
+    Screen.Speedcontrol to StyledRoutes(
+        { back, bluetooth -> SpeedcontrolRoute(back, bluetooth) },
+        { back, bluetooth -> ModernSpeedcontrolRoute(back, bluetooth) },
+    ),
+    Screen.LeakCurrents to StyledRoutes(
+        { back, bluetooth -> LeakCurrentsRoute(back, bluetooth) },
+        { back, bluetooth -> ModernLeakCurrentsRoute(back, bluetooth) },
+    ),
+    Screen.Range to StyledRoutes(
+        { back, bluetooth -> RangeRoute(back, bluetooth) },
+        { back, bluetooth -> ModernRangeRoute(back, bluetooth) },
+    ),
+    Screen.Consumption to StyledRoutes(
+        { back, bluetooth -> ConsumptionRoute(back, bluetooth) },
+        { back, bluetooth -> ModernConsumptionRoute(back, bluetooth) },
+    ),
+    Screen.ClimaTech to StyledRoutes(
+        { back, bluetooth -> ClimaTechRoute(back, bluetooth) },
+        { back, bluetooth -> ModernClimaTechRoute(back, bluetooth) },
+    ),
+    Screen.AuxBattTech to StyledRoutes(
+        { back, bluetooth -> AuxBattTechRoute(back, bluetooth) },
+        { back, bluetooth -> ModernAuxBattTechRoute(back, bluetooth) },
+    ),
+    Screen.Summary to StyledRoutes(
+        { back, bluetooth -> SummaryRoute(back, bluetooth) },
+        { back, bluetooth -> ModernSummaryRoute(back, bluetooth) },
+    ),
+    Screen.Dash to StyledRoutes(
+        { back, bluetooth -> DashRoute(back, bluetooth) },
+        { back, bluetooth -> ModernDashRoute(back, bluetooth) },
+    ),
+    Screen.Prediction to StyledRoutes(
+        { back, bluetooth -> PredictionRoute(back, bluetooth) },
+        { back, bluetooth -> ModernPredictionRoute(back, bluetooth) },
+    ),
+    Screen.ChargingTech to StyledRoutes(
+        { back, bluetooth -> ChargingTechRoute(back, bluetooth) },
+        { back, bluetooth -> ModernChargingTechRoute(back, bluetooth) },
+    ),
+    Screen.ChargingGraph to StyledRoutes(
+        { back, bluetooth -> ChargingGraphRoute(back, bluetooth) },
+        { back, bluetooth -> ModernChargingGraphRoute(back, bluetooth) },
+    ),
+    Screen.ChargingHist to StyledRoutes(
+        { back, bluetooth -> ChargingHistRoute(back, bluetooth) },
+        { back, bluetooth -> ModernChargingHistRoute(back, bluetooth) },
+    ),
+    Screen.Dtc to StyledRoutes(
+        { back, bluetooth -> DtcRoute(back, bluetooth) },
+        { back, bluetooth -> ModernDtcRoute(back, bluetooth) },
+    ),
+)
+
+/** The firmware screen and the two test screens share one layout; the kind selects the behaviour. */
+private val FIRMWARE_KINDS = mapOf(
+    Screen.Firmware to FirmwareKind.FIRMWARE,
+    Screen.TwingoTest to FirmwareKind.TWINGO,
+    Screen.TwizyTest to FirmwareKind.TWIZY,
+)

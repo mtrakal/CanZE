@@ -635,6 +635,7 @@
     <string name="clima_legend_cabin">Cabin</string>
     <string name="clima_legend_setpoint">Set point</string>
     <string name="clima_legend_battery">Battery</string>
+    <string name="label_Ecu" translatable="false">ECU</string>
     <string name="range_legend_energy">Energy</string>
     <string name="auxbatt_legend_voltage">Voltage</string>
     <string name="menu_demo">Demo</string>
