@@ -13,6 +13,8 @@ import lu.fisch.canze.ui.climatech.ClimaTechRoute
 import lu.fisch.canze.ui.climatech.ModernClimaTechRoute
 import lu.fisch.canze.ui.consumption.ConsumptionRoute
 import lu.fisch.canze.ui.consumption.ModernConsumptionRoute
+import lu.fisch.canze.ui.dash.DashRoute
+import lu.fisch.canze.ui.dash.ModernDashRoute
 import lu.fisch.canze.ui.heatmap.HeatmapBatcompRoute
 import lu.fisch.canze.ui.heatmap.HeatmapCellvoltageRoute
 import lu.fisch.canze.ui.heatmap.ModernHeatmapBatcompRoute
@@ -23,6 +25,8 @@ import lu.fisch.canze.ui.range.ModernRangeRoute
 import lu.fisch.canze.ui.range.RangeRoute
 import lu.fisch.canze.ui.speedcontrol.ModernSpeedcontrolRoute
 import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
+import lu.fisch.canze.ui.summary.ModernSummaryRoute
+import lu.fisch.canze.ui.summary.SummaryRoute
 import lu.fisch.canze.ui.tires.ModernTiresRoute
 import lu.fisch.canze.ui.tires.TiresRoute
 
@@ -72,6 +76,14 @@ internal fun StyledScreen(screen: Screen, uiStyle: UiStyle, themeMode: ThemeMode
 
         Screen.AuxBattTech -> StyledEntry(uiStyle, themeMode, { AuxBattTechRoute(onBack, onBluetoothClick) }) {
             ModernAuxBattTechRoute(onBack, onBluetoothClick)
+        }
+
+        Screen.Summary -> StyledEntry(uiStyle, themeMode, { SummaryRoute(onBack, onBluetoothClick) }) {
+            ModernSummaryRoute(onBack, onBluetoothClick)
+        }
+
+        Screen.Dash -> StyledEntry(uiStyle, themeMode, { DashRoute(onBack, onBluetoothClick) }) {
+            ModernDashRoute(onBack, onBluetoothClick)
         }
 
         else -> Unit

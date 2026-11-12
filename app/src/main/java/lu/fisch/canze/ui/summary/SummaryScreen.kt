@@ -98,7 +98,7 @@ private fun SummaryTableRow(row: SummaryRow, modifier: Modifier = Modifier) {
 
 /** The row labels of `SummaryActivity`. */
 @get:StringRes
-private val SummaryItem.label: Int
+internal val SummaryItem.label: Int
     get() = when (this) {
         SummaryItem.USER_SOC -> R.string.label_UserSOC
         SummaryItem.REAL_SOC -> R.string.label_RealSoC
