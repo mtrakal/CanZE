@@ -27,11 +27,12 @@ a canvas export kap. 2 (rozměry, pořadí dlaždic, mapování skupin na klíč
 
 ## Úlohy
 
-- [ ] **H.1 Skupiny (domain, bez UI).** `domain/home/HomeGroup.kt`: `enum class HomeGroup(val key)`
+- [x] **H.1 Skupiny (domain, bez UI).** `domain/home/HomeGroup.kt`: `enum class HomeGroup(val key)`
       DRIVING, BATTERY, CHARGING, RANGE, CLIMATE, TIRES, DIAGNOSTICS, EXPERT a mapování na klíče
       `ScreenCatalog` přesně podle tabulky v canvas exportu (4 + 5 + 5 + 1 + 1 + 1 + 3 + 4 = 24).
       Test: každý z 24 klíčů je právě v jedné skupině; skupina s jednou obrazovkou ji otevírá přímo.
-      Pro Twingo/Twizy/Spring filtrovat obrazovky jako dnes `HomeMenu.technical(car)`.
+      Pro Twingo/Twizy/Spring filtrovat obrazovky jako dnes `HomeMenu.technical(car)` (zbývá, v H.3/H.4).
+      Hotovo: `domain/home/HomeGroup.kt` + `HomeGroupTest`.
 - [ ] **H.2 Stavová data.** `ObserveHomeStatusUseCase` (vzor `ObserveSummaryUseCase`): uživatelské SOC,
       dojezd, SOH, 12 V, zapojený kabel; interval 5 s. `HomeStatusViewModel` (MVI) + test s
       `FakeObdRepository`. Bez spojení `-`. Shrnutí na dlaždicích (trip, dostupná energie, nabíjení,
