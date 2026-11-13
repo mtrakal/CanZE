@@ -72,6 +72,18 @@ class ModernHomeScreenshotTest {
     }
 
     @Test
+    fun groupSheet() {
+        val picked = mutableListOf<String>()
+        val charging = homeGroups(ScreenCatalog.all).first { it.first == HomeGroup.CHARGING }
+        compose.screenshot("HomeModern_group") {
+            ModernTheme(darkTheme = false) { GroupList(charging.first, charging.second, onPick = { picked += it.key }) }
+        }
+
+        compose.onNodeWithText(context.getString(R.string.button_ChargingPrediction)).performClick()
+        assertEquals(listOf(ScreenCatalog.CHARGING_PREDICTION), picked)
+    }
+
+    @Test
     fun dark() = shot("HomeModern_dark", dark = true)
 
     @Test

@@ -21,6 +21,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -59,6 +60,7 @@ import lu.fisch.canze.ui.components.OverflowItem
 import lu.fisch.canze.ui.components.PollerHaltedHost
 import lu.fisch.canze.ui.home.HomeButton
 import lu.fisch.canze.ui.home.HomeRoute
+import lu.fisch.canze.ui.home.ModernHomeRoute
 import lu.fisch.canze.ui.main.AppFieldRegistrar
 import lu.fisch.canze.ui.main.AppSettingsLoader
 import lu.fisch.canze.ui.main.BluetoothIconActions
@@ -74,6 +76,7 @@ import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.navigation.ScreenCatalog
 import lu.fisch.canze.ui.navigation.ScreenNavigator
 import lu.fisch.canze.ui.navigation.Screens
+import lu.fisch.canze.ui.navigation.StyledEntry
 import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.widgets.WidgetHost
 
@@ -172,13 +175,23 @@ class ComposeMainActivity :
                     uiStyle = uiStyle,
                     themeMode = themeMode,
                     home = {
-                        HomeRoute(
-                            viewModel,
-                            menuItems = homeMenuItems(),
-                            onBluetoothClick = { iconActions.onBluetoothIconClick() },
-                            onOpen = ::openHomeButton,
-                            onLink = { url -> startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) },
-                        )
+                        val classic: @Composable () -> Unit = {
+                            HomeRoute(
+                                viewModel,
+                                menuItems = homeMenuItems(),
+                                onBluetoothClick = { iconActions.onBluetoothIconClick() },
+                                onOpen = ::openHomeButton,
+                                onLink = { url -> startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) },
+                            )
+                        }
+                        StyledEntry(uiStyle, themeMode, classic) {
+                            ModernHomeRoute(
+                                viewModel,
+                                menuItems = homeMenuItems(),
+                                onBluetoothClick = { iconActions.onBluetoothIconClick() },
+                                onOpen = ::openHomeScreen,
+                            )
+                        }
                     },
                 )
             }
@@ -370,12 +383,17 @@ class ComposeMainActivity :
 
     /** A menu button was tapped (as the fragments' activateButton). */
     private fun openHomeButton(button: HomeButton) {
+        button.screen?.let(::openHomeScreen)
+    }
+
+    /** A screen from the home menu: not while driving in the safe driving mode, only with a dongle set. */
+    private fun openHomeScreen(screen: Screen) {
         if (!SafeDriving.isSafe) return
         if (container.device == null) {
             AppToast.toast(MessageLevel.ALWAYS, R.string.toast_AdjustSettings)
             return
         }
-        button.screen?.let { openScreen(it) }
+        openScreen(screen)
     }
 
     private fun openSettings() {

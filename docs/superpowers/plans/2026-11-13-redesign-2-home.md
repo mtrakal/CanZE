@@ -48,16 +48,19 @@ a canvas export kap. 2 (rozměry, pořadí dlaždic, mapování skupin na klíč
       sloupce (window size class). Screenshoty: světlý, tmavý, dynamic, bez dat, na šířku.
       Hotovo: `ui/home/ModernHomeScreen.kt` (+ `homeGroups`, `HomeGroup.titleRes`), shrnutí dlaždic =
       názvy jejich obrazovek; screenshoty `HomeModern*`. Zatím nezapojeno (H.5).
-- [ ] **H.4 Podseznam skupiny.** Klepnutí na dlaždici s více obrazovkami otevře list (bottom sheet
+- [x] **H.4 Podseznam skupiny.** Klepnutí na dlaždici s více obrazovkami otevře list (bottom sheet
       nebo vlastní `Screen.HomeGroup(key)` v Navigation 3 – rozhodnout podle back stacku; preferovat
       sheet, nepřidává klíč do navigace). Položka = ikona + název z `CatalogScreen`, otevírá
       `HomeButton`/`Screen` stejně jako dnes `onOpen`. Bezpečná jízda (`SafeDriving.isSafe`) platí
       i zde. Test: klik na skupinu → list; klik na položku → `onOpen` se správnou obrazovkou.
-- [ ] **H.5 Zapojení.** `Screen.Home` v moderním stylu → `ModernHomeRoute`, klasický → `HomeRoute`
+- [x] **H.5 Zapojení.** `Screen.Home` v moderním stylu → `ModernHomeRoute`, klasický → `HomeRoute`
       (jako `StyledEntry`). Startovní obrazovka (klíč) funguje beze změny. Uložená startovní
       *záložka* (`HomeTab`): main/custom → Home; technical/experimental → Home (spec: bez rozbalení,
       pokud skupiny nerozbalují). Převod jen při čtení, uložená hodnota se nepřepisuje (návrat do
       classic funguje). Test převodu.
+      Hotovo (H.4 + H.5): `ModernHomeRoute` + `GroupSheet` (ModalBottomSheet), Home podle stylu přes
+      `StyledEntry` v `ComposeMainActivity`; obrazovky otevírá `openHomeScreen` (bezpečná jízda, dongle).
+      Uložená záložka se v moderním stylu prostě ignoruje (start = Home), nic se nepřepisuje.
 - [ ] **H.6 Úklid a doklady.** `MIGRATION_PLAN.md` 7.2: plán 2 hotový; screenshoty v
       `docs/screenshots/compose`; ověřit na telefonu (`assembleFdroidDebug` + `adb -s … install -r`).
 
