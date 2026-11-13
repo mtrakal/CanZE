@@ -40,12 +40,14 @@ a canvas export kap. 2 (rozměry, pořadí dlaždic, mapování skupin na klíč
       (canvas: „Read trouble codes“, „All data, tests, logs“) – nová pole nepřidávat bez rozhodnutí.
       Hotovo: `ObserveHomeStatusUseCase` (pole jako Souhrn, 5 s), `HomeStatusViewModel` + test;
       dlaždice podle rozhodnutí bez živých hodnot.
-- [ ] **H.3 `ModernHomeScreen` (stateless).** Horní lišta 56 dp (logo 32, „CanZE“, overflow menu =
+- [x] **H.3 `ModernHomeScreen` (stateless).** Horní lišta 56 dp (logo 32, „CanZE“, overflow menu =
       dnešní `menuItems`, ikona Bluetooth), stavová karta (hero 28, SOC 52 sp + progress, dojezd 28 sp,
       řádek SOH / 12 V / kabel, čip připojení), mřížka 2 sloupce 8 dlaždic (radius 24, kruh 40 dp
       s ikonou, titulek 16 medium, shrnutí 12), „QUICK ACCESS“ + vodorovný řádek čipů (vlastní
       tlačítka, 48 dp), nápověda/novinky dole (`viewModel.news`, `HintBar`). Na šířku / tablet 3–4
       sloupce (window size class). Screenshoty: světlý, tmavý, dynamic, bez dat, na šířku.
+      Hotovo: `ui/home/ModernHomeScreen.kt` (+ `homeGroups`, `HomeGroup.titleRes`), shrnutí dlaždic =
+      názvy jejich obrazovek; screenshoty `HomeModern*`. Zatím nezapojeno (H.5).
 - [ ] **H.4 Podseznam skupiny.** Klepnutí na dlaždici s více obrazovkami otevře list (bottom sheet
       nebo vlastní `Screen.HomeGroup(key)` v Navigation 3 – rozhodnout podle back stacku; preferovat
       sheet, nepřidává klíč do navigace). Položka = ikona + název z `CatalogScreen`, otevírá

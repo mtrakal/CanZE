@@ -185,7 +185,7 @@ data class OverflowItem(val title: String, val onClick: () -> Unit)
  * [ConnectionScaffold]: 36dp wide, 4dp from the end, a drop-down with [items].
  */
 @Composable
-fun OverflowMenu(items: List<OverflowItem>, modifier: Modifier = Modifier) {
+fun OverflowMenu(items: List<OverflowItem>, modifier: Modifier = Modifier, tint: Color = CanzeTheme.colors.onAppBar) {
     val dimens = CanzeTheme.dimens
     var expanded by remember { mutableStateOf(false) }
     Box(
@@ -199,7 +199,7 @@ fun OverflowMenu(items: List<OverflowItem>, modifier: Modifier = Modifier) {
         Icon(
             painterResource(R.drawable.ic_more_vert),
             contentDescription = stringResource(R.string.more_options),
-            tint = CanzeTheme.colors.onAppBar,
+            tint = tint,
         )
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             for (item in items) {

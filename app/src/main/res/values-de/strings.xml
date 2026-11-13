@@ -632,6 +632,12 @@
     <string name="clima_legend_cabin">Innenraum</string>
     <string name="clima_legend_setpoint">Sollwert</string>
     <string name="clima_legend_battery">Batterie</string>
+    <string name="home_group_diagnostics">Diagnose</string>
+    <string name="home_group_expert">Experte</string>
+    <string name="home_quick_access">Schnellzugriff</string>
+    <string name="home_plugged">Eingesteckt</string>
+    <string name="home_unplugged">Ausgesteckt</string>
+    <string name="home_health">Zustand</string>
     <string name="range_legend_energy">Energie</string>
     <string name="auxbatt_legend_voltage">Spannung</string>
     <string name="menu_demo">Demo</string>

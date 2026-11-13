@@ -429,6 +429,12 @@
     <string name="clima_legend_cabin">Habitacle</string>
     <string name="clima_legend_setpoint">Consigne</string>
     <string name="clima_legend_battery">Batterie</string>
+    <string name="home_group_diagnostics">Diagnostic</string>
+    <string name="home_group_expert">Expert</string>
+    <string name="home_quick_access">Accès rapide</string>
+    <string name="home_plugged">Branché</string>
+    <string name="home_unplugged">Débranché</string>
+    <string name="home_health">Santé</string>
     <string name="range_legend_energy">Énergie</string>
     <string name="auxbatt_legend_voltage">Tension</string>
     <string name="menu_demo">Démo</string>

@@ -333,6 +333,12 @@
     <string name="clima_legend_cabin">Салон</string>
     <string name="clima_legend_setpoint">Уставка</string>
     <string name="clima_legend_battery">Батарея</string>
+    <string name="home_group_diagnostics">Діагностика</string>
+    <string name="home_group_expert">Експерт</string>
+    <string name="home_quick_access">Швидкий доступ</string>
+    <string name="home_plugged">Підключено</string>
+    <string name="home_unplugged">Відключено</string>
+    <string name="home_health">Здоровʼя</string>
     <string name="range_legend_energy">Енергія</string>
     <string name="auxbatt_legend_voltage">Напруга</string>
     <string name="menu_demo">Демо</string>

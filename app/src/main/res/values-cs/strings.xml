@@ -624,6 +624,12 @@
     <string name="clima_legend_cabin">Kabina</string>
     <string name="clima_legend_setpoint">Nastaveno</string>
     <string name="clima_legend_battery">Baterie</string>
+    <string name="home_group_diagnostics">Diagnostika</string>
+    <string name="home_group_expert">Expert</string>
+    <string name="home_quick_access">Rychlý přístup</string>
+    <string name="home_plugged">Zapojeno</string>
+    <string name="home_unplugged">Odpojeno</string>
+    <string name="home_health">Zdraví</string>
     <string name="range_legend_energy">Energie</string>
     <string name="auxbatt_legend_voltage">Napětí</string>
     <string name="menu_demo">Demo</string>

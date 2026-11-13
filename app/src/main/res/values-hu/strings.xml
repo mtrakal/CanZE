@@ -624,6 +624,12 @@
     <string name="clima_legend_cabin">Utastér</string>
     <string name="clima_legend_setpoint">Beállított</string>
     <string name="clima_legend_battery">Akkumulátor</string>
+    <string name="home_group_diagnostics">Diagnosztika</string>
+    <string name="home_group_expert">Szakértő</string>
+    <string name="home_quick_access">Gyors elérés</string>
+    <string name="home_plugged">Csatlakoztatva</string>
+    <string name="home_unplugged">Kihúzva</string>
+    <string name="home_health">Állapot</string>
     <string name="range_legend_energy">Energia</string>
     <string name="auxbatt_legend_voltage">Feszültség</string>
     <string name="menu_demo">Demó</string>

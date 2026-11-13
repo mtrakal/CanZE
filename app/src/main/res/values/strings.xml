@@ -635,6 +635,12 @@
     <string name="clima_legend_cabin">Cabin</string>
     <string name="clima_legend_setpoint">Set point</string>
     <string name="clima_legend_battery">Battery</string>
+    <string name="home_group_diagnostics">Diagnostics</string>
+    <string name="home_group_expert">Expert</string>
+    <string name="home_quick_access">Quick access</string>
+    <string name="home_plugged">Plugged in</string>
+    <string name="home_unplugged">Unplugged</string>
+    <string name="home_health">Health</string>
     <string name="label_Ecu" translatable="false">ECU</string>
     <string name="range_legend_energy">Energy</string>
     <string name="auxbatt_legend_voltage">Voltage</string>
