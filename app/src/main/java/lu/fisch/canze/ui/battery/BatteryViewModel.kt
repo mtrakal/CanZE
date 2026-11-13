@@ -1,16 +1,19 @@
 package lu.fisch.canze.ui.battery
 
-import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import lu.fisch.canze.domain.battery.BatterySerial
 import lu.fisch.canze.domain.battery.BatteryStatus
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.obd.StoredHistory
+import lu.fisch.canze.ui.modern.scanFrom
+import lu.fisch.canze.ui.modern.withStored
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** Everything the battery screen draws. */
@@ -40,11 +43,16 @@ sealed interface BatteryEffect {
  * The template for the screen ViewModels: [state] comes from the use case while the screen is
  * visible, intents map to new state or effects.
  */
-class BatteryViewModel(observeBattery: ObserveBatteryUseCase, car: Car, clock: () -> Long = SystemClock::elapsedRealtime) :
-    MviViewModel<BatteryState, BatteryIntent, BatteryEffect>() {
+class BatteryViewModel(
+    observeBattery: ObserveBatteryUseCase,
+    car: Car,
+    clock: () -> Long = System::currentTimeMillis,
+    history: StoredHistory? = null,
+    io: CoroutineDispatcher = Dispatchers.IO,
+) : MviViewModel<BatteryState, BatteryIntent, BatteryEffect>() {
 
     override val state: StateFlow<BatteryState> = observeBattery()
-        .scan(BatteryState(car)) { previous, status ->
+        .scanFrom(io, { BatteryState(car, socHistory = stored(history, clock())) }) { previous, status ->
             BatteryState(car = car, serial = serialText(status.serial), status = status, socHistory = history(previous.socHistory, status, clock()))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BatteryState(car))
@@ -56,8 +64,19 @@ class BatteryViewModel(observeBattery: ObserveBatteryUseCase, car: Car, clock: (
     }
 
     companion object {
-        /** The time plot shows the last 30 minutes. */
-        const val HISTORY_MS = 30 * 60_000L
+        /** The time plot shows the last hour (the history the app keeps). */
+        const val HISTORY_MS = 60 * 60_000L
+
+        /**
+         * The SOC samples of the [history] the app kept, up to [now]: one per stored real SOC, with the
+         * last user SOC stored by then (the two fields are stored at their own times).
+         */
+        fun stored(history: StoredHistory?, now: Long): List<SocSample> {
+            val points = history?.of(listOf(ObserveBatteryUseCase.REAL_SOC, ObserveBatteryUseCase.USER_SOC)).orEmpty()
+            val real = withStored(emptyList(), points[ObserveBatteryUseCase.REAL_SOC].orEmpty(), now, HISTORY_MS)
+            val user = withStored(emptyList(), points[ObserveBatteryUseCase.USER_SOC].orEmpty(), now, HISTORY_MS)
+            return real.map { (time, soc) -> SocSample(time, soc, user.lastOrNull { it.first <= time }?.second ?: Double.NaN) }
+        }
 
         /** No two points closer than this (the use case emits on every field, the SOC comes every 2 s). */
         private const val MIN_STEP_MS = 1_000L

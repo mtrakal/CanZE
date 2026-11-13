@@ -49,7 +49,8 @@ fun ModernBatteryRoute(
     onOpen: (Screen) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BatteryViewModel = viewModel {
-        BatteryViewModel(CanZeApplication.container.observeBattery, CanZeApplication.container.currentCar())
+        val container = CanZeApplication.container
+        BatteryViewModel(container.observeBattery, container.currentCar(), history = container.storedHistory)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

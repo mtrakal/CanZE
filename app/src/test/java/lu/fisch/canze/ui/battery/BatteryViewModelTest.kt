@@ -15,6 +15,7 @@ import lu.fisch.canze.domain.battery.BatteryStatus
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.obd.FakeObdRepository
+import lu.fisch.canze.domain.obd.StoredHistory
 
 /** The template for ViewModel tests: Kotest `ShouldSpec`, a fake repository behind the real use case. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -24,6 +25,19 @@ class BatteryViewModelTest :
         afterTest { Dispatchers.resetMain() }
 
         fun viewModel(obd: FakeObdRepository, car: Car) = BatteryViewModel(ObserveBatteryUseCase(obd) { car }, car)
+
+        should("start the SOC plot with the stored real SOC and the user SOC stored by then") {
+            val stored = StoredHistory { sid ->
+                when (sid) {
+                    ObserveBatteryUseCase.REAL_SOC -> listOf(1_000L to 60.0, 5_000L to 61.0)
+                    ObserveBatteryUseCase.USER_SOC -> listOf(2_000L to 55.0)
+                    else -> emptyList()
+                }
+            }
+
+            BatteryViewModel.stored(stored, now = 10_000L).map { Triple(it.timeMs, it.real, it.user) } shouldBe
+                listOf(Triple(1_000L, 60.0, Double.NaN), Triple(5_000L, 61.0, 55.0))
+        }
 
         should("follow the values") {
             runTest {
@@ -81,7 +95,7 @@ class BatteryViewModelTest :
                 runTest {
                     var now = 5_000L
                     val obd = FakeObdRepository().apply { emit(mapOf(ObserveBatteryUseCase.REAL_SOC to 76.0, ObserveBatteryUseCase.USER_SOC to 72.0)) }
-                    val viewModel = BatteryViewModel(ObserveBatteryUseCase(obd) { Car.ZOE_R90 }, Car.ZOE_R90) { now }
+                    val viewModel = BatteryViewModel(ObserveBatteryUseCase(obd) { Car.ZOE_R90 }, Car.ZOE_R90, clock = { now })
 
                     viewModel.state.first { it.socHistory.isNotEmpty() }.socHistory shouldBe listOf(SocSample(5_000, 76.0, 72.0))
                     now = 7_000

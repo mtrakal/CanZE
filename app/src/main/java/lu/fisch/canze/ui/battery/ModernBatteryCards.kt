@@ -252,7 +252,7 @@ internal fun TemperatureCard(temperatures: List<HeatCell>, onClick: () -> Unit) 
     }
 }
 
-/** Real and user SOC of the last 30 minutes, 0 to 120 %, the legend under it. */
+/** Real and user SOC of the last hour, 0 to 120 %, the legend under it. */
 @Composable
 internal fun SocPlotCard(history: List<SocSample>) {
     val minutes = (BatteryViewModel.HISTORY_MS / MINUTE_MS).toInt()
