@@ -22,6 +22,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -45,14 +46,16 @@ fun SettingsScaffold(
     onCancel: (() -> Unit)?,
     modifier: Modifier = Modifier,
     showUp: Boolean = true,
+    containerColor: Color = CanzeTheme.colors.background,
+    appBarColor: Color = CanzeTheme.colors.appBar,
+    onAppBarColor: Color = CanzeTheme.colors.onAppBar,
     content: @Composable () -> Unit,
 ) {
-    val colors = CanzeTheme.colors
     val dimens = CanzeTheme.dimens
-    Column(modifier.fillMaxSize().background(colors.background)) {
-        Surface(color = colors.appBar, contentColor = colors.onAppBar, shadowElevation = dimens.appBarElevation) {
+    Column(modifier.fillMaxSize().background(containerColor)) {
+        Surface(color = appBarColor, contentColor = onAppBarColor, shadowElevation = dimens.appBarElevation) {
             Row(Modifier.fillMaxWidth().height(dimens.appBarHeight), verticalAlignment = Alignment.CenterVertically) {
-                if (showUp) UpButton(onBack)
+                if (showUp) UpButton(onBack, onAppBarColor)
                 Text(
                     title,
                     Modifier
@@ -62,7 +65,7 @@ fun SettingsScaffold(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (onCancel != null) OverflowMenu(onCancel)
+                if (onCancel != null) OverflowMenu(onCancel, onAppBarColor)
             }
         }
         Box(Modifier.fillMaxWidth().weight(1f)) { content() }
@@ -70,7 +73,7 @@ fun SettingsScaffold(
 }
 
 @Composable
-private fun UpButton(onBack: () -> Unit) {
+private fun UpButton(onBack: () -> Unit, tint: Color) {
     Box(
         Modifier.size(CanzeTheme.dimens.appBarHeight).clickable(role = Role.Button, onClick = onBack),
         contentAlignment = Alignment.Center,
@@ -78,14 +81,14 @@ private fun UpButton(onBack: () -> Unit) {
         Icon(
             painterResource(R.drawable.ic_arrow_back),
             contentDescription = stringResource(R.string.navigate_up),
-            tint = CanzeTheme.colors.onAppBar,
+            tint = tint,
         )
     }
 }
 
 /** The overflow button with the "Cancel" item. */
 @Composable
-private fun OverflowMenu(onCancel: () -> Unit) {
+private fun OverflowMenu(onCancel: () -> Unit, tint: Color) {
     val colors = CanzeTheme.colors
     val dimens = CanzeTheme.dimens
     var menuOpen by remember { mutableStateOf(false) }
@@ -97,7 +100,7 @@ private fun OverflowMenu(onCancel: () -> Unit) {
             Icon(
                 painterResource(R.drawable.ic_more_vert),
                 contentDescription = stringResource(R.string.more_options),
-                tint = colors.onAppBar,
+                tint = tint,
             )
         }
         DropdownMenu(menuOpen, onDismissRequest = { menuOpen = false }, containerColor = colors.floating) {

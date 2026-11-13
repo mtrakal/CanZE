@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.flow.Flow
 import lu.fisch.canze.ui.components.CanzeCheckBox
 import lu.fisch.canze.ui.components.CanzeEditText
 import lu.fisch.canze.ui.components.CanzeRadioButton
@@ -31,14 +32,7 @@ import lu.fisch.canze.ui.theme.preview.PreviewAll
 @Composable
 fun CanSeeRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: CanSeeViewModel = viewModel { CanSeeViewModel() }) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val close by rememberUpdatedState(onClose)
-    LaunchedEffect(viewModel) {
-        viewModel.effects.collect { effect ->
-            when (effect) {
-                CanSeeEffect.Close -> close()
-            }
-        }
-    }
+    CanSeeEffects(viewModel.effects, onClose)
     // a plain AppCompatActivity: back arrow, no menu
     SettingsScaffold(
         title = stringResource(Screen.CanSee.title),
@@ -47,6 +41,19 @@ fun CanSeeRoute(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: C
         modifier = modifier,
     ) {
         CanSeeScreen(state, viewModel::onIntent)
+    }
+}
+
+/** Closes the screen once the settings are saved (both styles). */
+@Composable
+internal fun CanSeeEffects(effects: Flow<CanSeeEffect>, onClose: () -> Unit) {
+    val close by rememberUpdatedState(onClose)
+    LaunchedEffect(effects) {
+        effects.collect { effect ->
+            when (effect) {
+                CanSeeEffect.Close -> close()
+            }
+        }
     }
 }
 

@@ -10,6 +10,8 @@ import lu.fisch.canze.ui.auxbatt.AuxBattTechRoute
 import lu.fisch.canze.ui.auxbatt.ModernAuxBattTechRoute
 import lu.fisch.canze.ui.braking.BrakingRoute
 import lu.fisch.canze.ui.braking.ModernBrakingRoute
+import lu.fisch.canze.ui.cansee.CanSeeRoute
+import lu.fisch.canze.ui.cansee.ModernCanSeeRoute
 import lu.fisch.canze.ui.charging.ChargingHistRoute
 import lu.fisch.canze.ui.charging.ChargingRoute
 import lu.fisch.canze.ui.charging.ChargingTechRoute
@@ -38,6 +40,8 @@ import lu.fisch.canze.ui.heatmap.ModernHeatmapBatcompRoute
 import lu.fisch.canze.ui.heatmap.ModernHeatmapCellvoltageRoute
 import lu.fisch.canze.ui.leakcurrents.LeakCurrentsRoute
 import lu.fisch.canze.ui.leakcurrents.ModernLeakCurrentsRoute
+import lu.fisch.canze.ui.logging.LoggingRoute
+import lu.fisch.canze.ui.logging.ModernLoggingRoute
 import lu.fisch.canze.ui.prediction.ModernPredictionRoute
 import lu.fisch.canze.ui.prediction.PredictionRoute
 import lu.fisch.canze.ui.range.ModernRangeRoute
@@ -70,6 +74,10 @@ internal fun StyledScreen(screen: Screen, uiStyle: UiStyle, themeMode: ThemeMode
         routes != null -> StyledEntry(uiStyle, themeMode, { routes.classic(onBack, onBluetoothClick) }) {
             routes.modern(onBack, onBluetoothClick)
         }
+
+        screen == Screen.Logging -> StyledEntry(uiStyle, themeMode, { LoggingRoute(onClose = onBack) }) { ModernLoggingRoute(onClose = onBack) }
+
+        screen == Screen.CanSee -> StyledEntry(uiStyle, themeMode, { CanSeeRoute(onClose = onBack) }) { ModernCanSeeRoute(onClose = onBack) }
     }
 }
 

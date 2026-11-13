@@ -14,11 +14,9 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.domain.settings.UiStyle
-import lu.fisch.canze.ui.cansee.CanSeeRoute
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.LocalWidgetOpener
 import lu.fisch.canze.ui.driving.showHud
-import lu.fisch.canze.ui.logging.LoggingRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.settings.SettingsRoute
 import lu.fisch.canze.ui.theme.TokenSheet
@@ -115,8 +113,6 @@ private fun ScreenContent(
         Screen.ThemeTokens -> ConnectionScaffold(screen.title, onBack, onBluetoothClick) { TokenSheet() }
         Screen.Driving -> DrivingEntry(uiStyle, themeMode, onBack, onBluetoothClick, onOpenHud = { onOpen(Screen.DrivingHud) })
         Screen.DrivingHud -> DrivingHudEntry(uiStyle, themeMode, onBack, onBluetoothClick)
-        Screen.CanSee -> CanSeeRoute(onClose = onBack)
-        Screen.Logging -> LoggingRoute(onClose = onBack)
         Screen.Widget -> WidgetRoute(onBack, onBluetoothClick)
         else -> StyledScreen(screen, uiStyle, themeMode, onBack, onBluetoothClick)
     }
