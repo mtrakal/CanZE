@@ -65,7 +65,7 @@ class RangeViewModelTest :
                     val obd = FakeObdRepository().apply {
                         emit(mapOf(ObserveRangeUseCase.RANGE_ESTIMATE to 150.0, ObserveRangeUseCase.AVAILABLE_ENERGY to 30.0))
                     }
-                    val viewModel = RangeViewModel(ObserveRangeUseCase(obd), store(10)) { now }
+                    val viewModel = RangeViewModel(ObserveRangeUseCase(obd), store(10), clock = { now })
 
                     val first = viewModel.state.first { it.history.range.isNotEmpty() }.history
                     first.range shouldBe listOf(3_000L to 150.0)

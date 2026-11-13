@@ -55,7 +55,10 @@ fun ModernChargingRoute(
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ChargingViewModel = viewModel { ChargingViewModel(CanZeApplication.container.observeCharging) },
+    viewModel: ChargingViewModel = viewModel {
+        val container = CanZeApplication.container
+        ChargingViewModel(container.observeCharging, history = container.storedHistory)
+    },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scheme = MaterialTheme.colorScheme
@@ -203,6 +206,7 @@ private fun PowerPlotCard(history: List<PowerSample>) {
         Spacer(Modifier.height(TITLE_GAP))
         TimePlot(
             series = listOf(PlotSeries(history.map { it.timeMs to it.kw }, DataColors.energyIn)),
+            title = stringResource(R.string.charging_power_plot),
             nowMs = history.lastOrNull()?.timeMs ?: 0L,
             windowMs = ChargingViewModel.HISTORY_MS,
             axis = PlotAxis(0.0, ticks.last(), ticks),

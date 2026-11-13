@@ -1,19 +1,22 @@
 package lu.fisch.canze.ui.range
 
-import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
+import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.domain.range.ObserveRangeUseCase
 import lu.fisch.canze.domain.range.RangeLossStore
 import lu.fisch.canze.domain.range.RangeValues
 import lu.fisch.canze.ui.modern.PlotPoints
 import lu.fisch.canze.ui.modern.appendPoint
+import lu.fisch.canze.ui.modern.scanFrom
+import lu.fisch.canze.ui.modern.withStored
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** `@string/default_Dash`: the text of a value before the first update. */
@@ -43,6 +46,18 @@ data class RangeHistory(val values: RangeValues? = null, val range: PlotPoints =
         energy = appendPoint(energy, values.availableEnergy, now, RangeViewModel.HISTORY_MS),
         nowMs = now,
     )
+
+    companion object {
+        /** The lines of the [history] the app kept, up to [now]. */
+        fun stored(history: StoredHistory?, now: Long): RangeHistory {
+            val points = history?.of(listOf(ObserveRangeUseCase.RANGE_ESTIMATE, ObserveRangeUseCase.AVAILABLE_ENERGY)).orEmpty()
+            return RangeHistory(
+                range = withStored(emptyList(), points[ObserveRangeUseCase.RANGE_ESTIMATE].orEmpty(), now, RangeViewModel.HISTORY_MS),
+                energy = withStored(emptyList(), points[ObserveRangeUseCase.AVAILABLE_ENERGY].orEmpty(), now, RangeViewModel.HISTORY_MS),
+                nowMs = now,
+            )
+        }
+    }
 }
 
 sealed interface RangeIntent {
@@ -54,16 +69,21 @@ sealed interface RangeIntent {
  * The range screen (was `RangeActivity`): the car's estimate and CanZE's from the available energy
  * and the average consumptions, with a driving style loss the user sets (stored).
  */
-class RangeViewModel(observeRange: ObserveRangeUseCase, private val lossStore: RangeLossStore, clock: () -> Long = SystemClock::elapsedRealtime) :
-    MviViewModel<RangeState, RangeIntent, Nothing>() {
+class RangeViewModel(
+    observeRange: ObserveRangeUseCase,
+    private val lossStore: RangeLossStore,
+    clock: () -> Long = System::currentTimeMillis,
+    history: StoredHistory? = null,
+    io: CoroutineDispatcher = Dispatchers.IO,
+) : MviViewModel<RangeState, RangeIntent, Nothing>() {
 
     /** As `RangeActivity.onCreate`: the stored loss puts the seek bar (clamped to its range), the bar sets the loss. */
     private val progress = MutableStateFlow(initialProgress(lossStore.load()))
 
-    private val history = observeRange().scan(RangeHistory()) { history, values -> history.next(values, clock()) }
+    private val plotHistory = observeRange().scanFrom(io, { RangeHistory.stored(history, clock()) }) { lines, values -> lines.next(values, clock()) }
 
-    override val state: StateFlow<RangeState> = combine(history, progress) { history, position ->
-        stateOf(history.values, position).copy(history = history)
+    override val state: StateFlow<RangeState> = combine(plotHistory, progress) { lines, position ->
+        stateOf(lines.values, position).copy(history = lines)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), stateOf(null, progress.value))
 
     override fun onIntent(intent: RangeIntent) {

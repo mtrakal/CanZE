@@ -32,7 +32,7 @@ class ChargingGraphViewModelTest :
             runTest {
                 var now = 1_000L
                 val obd = FakeObdRepository().apply { emit(mapOf(ObserveChargingGraphUseCase.CHARGING_POWER to 11.0)) }
-                val viewModel = ChargingGraphViewModel(ObserveChargingGraphUseCase(obd)) { now }
+                val viewModel = ChargingGraphViewModel(ObserveChargingGraphUseCase(obd), clock = { now })
 
                 val first = viewModel.state.first { it.plots.chargingPower.isNotEmpty() }.plots
                 first.chargingPower shouldBe listOf(1_000L to 11.0)

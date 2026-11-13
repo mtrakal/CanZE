@@ -1,15 +1,18 @@
 package lu.fisch.canze.ui.leakcurrents
 
-import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import lu.fisch.canze.domain.leakcurrents.LeakCurrents
 import lu.fisch.canze.domain.leakcurrents.ObserveLeakCurrentsUseCase
+import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.ui.modern.PlotPoints
 import lu.fisch.canze.ui.modern.appendPoint
+import lu.fisch.canze.ui.modern.scanFrom
+import lu.fisch.canze.ui.modern.withStored
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /**
@@ -25,19 +28,39 @@ data class LeakCurrentsState(
     val nowMs: Long = 0L,
 )
 
-/** The leak currents: no user actions and no effects. Collecting [state] keeps the BCB awake. */
-class LeakCurrentsViewModel(observe: ObserveLeakCurrentsUseCase, clock: () -> Long = SystemClock::elapsedRealtime) :
-    MviViewModel<LeakCurrentsState, Nothing, Nothing>() {
+/**
+ * The leak currents: no user actions and no effects. Collecting [state] keeps the BCB awake. The
+ * plot lines are timed on [clock] (wall time) and start with the [history] the app kept.
+ */
+class LeakCurrentsViewModel(
+    observe: ObserveLeakCurrentsUseCase,
+    clock: () -> Long = System::currentTimeMillis,
+    history: StoredHistory? = null,
+    io: CoroutineDispatcher = Dispatchers.IO,
+) : MviViewModel<LeakCurrentsState, Nothing, Nothing>() {
 
     override val state: StateFlow<LeakCurrentsState> = observe()
-        .scan(LeakCurrentsState()) { state, currents -> next(state, currents, clock()) }
+        .scanFrom(io, { stored(history, clock()) }) { state, currents -> next(state, currents, clock()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LeakCurrentsState())
 
     override fun onIntent(intent: Nothing) = Unit
 
     companion object {
-        /** The modern time plots show the last 10 minutes. */
-        const val HISTORY_MS = 10 * 60_000L
+        /** The modern time plots show the last hour (the history the app keeps). */
+        const val HISTORY_MS = 60 * 60_000L
+
+        /** The lines of the [history] the app kept, up to [now]. */
+        fun stored(history: StoredHistory?, now: Long): LeakCurrentsState {
+            val points = history?.of(ObserveLeakCurrentsUseCase.CURRENTS).orEmpty()
+            fun line(sid: String) = withStored(emptyList(), points[sid].orEmpty(), now, HISTORY_MS)
+            return LeakCurrentsState(
+                dc = line(ObserveLeakCurrentsUseCase.DC),
+                lowFrequency = line(ObserveLeakCurrentsUseCase.LOW_FREQUENCY),
+                highFrequency = line(ObserveLeakCurrentsUseCase.HIGH_FREQUENCY),
+                extraHighFrequency = line(ObserveLeakCurrentsUseCase.EXTRA_HIGH_FREQUENCY),
+                nowMs = now,
+            )
+        }
 
         /** [state] with [currents] as the last values and in the plot lines at [now]. */
         fun next(state: LeakCurrentsState, currents: LeakCurrents, now: Long) = LeakCurrentsState(

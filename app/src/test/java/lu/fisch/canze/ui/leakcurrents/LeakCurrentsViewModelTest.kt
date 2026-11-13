@@ -33,7 +33,7 @@ class LeakCurrentsViewModelTest :
             runTest {
                 val obd = FakeObdRepository().apply { emit(mapOf(ObserveLeakCurrentsUseCase.DC to 1.5)) }
 
-                val state = LeakCurrentsViewModel(ObserveLeakCurrentsUseCase(obd)) { 4_000L }.state.first { it.dc.isNotEmpty() }
+                val state = LeakCurrentsViewModel(ObserveLeakCurrentsUseCase(obd), clock = { 4_000L }).state.first { it.dc.isNotEmpty() }
 
                 state.dc shouldBe listOf(4_000L to 1.5)
                 state.highFrequency shouldBe emptyList()

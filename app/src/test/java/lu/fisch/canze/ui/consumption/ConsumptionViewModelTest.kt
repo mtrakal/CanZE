@@ -15,6 +15,7 @@ import lu.fisch.canze.domain.consumption.ConsumptionValues
 import lu.fisch.canze.domain.consumption.ObserveConsumptionPlotsUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionUseCase
 import lu.fisch.canze.domain.obd.FakeObdRepository
+import lu.fisch.canze.domain.obd.StoredHistory
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class ConsumptionViewModelTest :
@@ -97,7 +98,8 @@ class ConsumptionViewModelTest :
                         Car.ZOE_R90,
                         milesMode = false,
                         observePlots = ObserveConsumptionPlotsUseCase(obd),
-                    ) { now }
+                        clock = { now },
+                    )
 
                     val first = viewModel.state.first { it.plots.power.isNotEmpty() }.plots
                     first.power shouldBe listOf(5_000L to 12.0)
@@ -106,6 +108,34 @@ class ConsumptionViewModelTest :
                     now = 7_000
                     obd.emit(mapOf(ObserveConsumptionPlotsUseCase.POWER to -4.0))
                     viewModel.state.first { it.plots.power.size == 2 }.plots.nowMs shouldBe 7_000
+                }
+            }
+
+            should("start the plots with the stored history of the last hour, before the live points") {
+                runTest {
+                    val now = 4 * 60 * 60_000L
+                    val stored = StoredHistory { sid ->
+                        if (sid == ObserveConsumptionPlotsUseCase.SPEED) {
+                            // too old, two within a second (one kept), one in the hour
+                            listOf(now - 2 * 60 * 60_000L to 10.0, now - 50 * 60_000L to 30.0, now - 50 * 60_000L + 500 to 31.0, now - 60_000L to 80.0)
+                        } else {
+                            emptyList()
+                        }
+                    }
+                    val obd = FakeObdRepository().apply { emit(mapOf(ObserveConsumptionPlotsUseCase.SPEED to 90.0)) }
+                    val viewModel = ConsumptionViewModel(
+                        ObserveConsumptionUseCase(obd),
+                        Car.ZOE_R90,
+                        milesMode = false,
+                        observePlots = ObserveConsumptionPlotsUseCase(obd),
+                        clock = { now },
+                        history = stored,
+                        io = UnconfinedTestDispatcher(testScheduler),
+                    )
+
+                    val speed = viewModel.state.first { it.plots.speed.size == 3 }.plots.speed
+
+                    speed shouldBe listOf(now - 50 * 60_000L to 31.0, now - 60_000L to 80.0, now to 90.0)
                 }
             }
 

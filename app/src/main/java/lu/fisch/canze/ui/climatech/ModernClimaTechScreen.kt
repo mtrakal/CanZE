@@ -52,7 +52,13 @@ fun ModernClimaTechRoute(
         viewModel {
             val container = CanZeApplication.container
             val car = container.currentCar()
-            ClimaTechViewModel(container.observeClimaTech, car, ClimaStatusLists.load(resources, car), container.observeClimaPlots)
+            ClimaTechViewModel(
+                container.observeClimaTech,
+                car,
+                ClimaStatusLists.load(resources, car),
+                container.observeClimaPlots,
+                history = container.storedHistory,
+            )
         }
     },
 ) {
@@ -134,7 +140,8 @@ private fun PlotCard(title: String, lines: List<Line>, nowMs: Long, axis: PlotAx
         Text(title, style = ModernTheme.type.cardTitle, color = scheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(TITLE_GAP))
         TimePlot(
-            series = lines.map { it.series },
+            series = lines.map { it.series.copy(label = it.label) },
+            title = title,
             nowMs = nowMs,
             windowMs = ClimaTechViewModel.PLOT_WINDOW_MS,
             axis = axis,

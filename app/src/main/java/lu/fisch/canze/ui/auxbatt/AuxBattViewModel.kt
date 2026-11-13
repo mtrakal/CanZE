@@ -1,19 +1,22 @@
 package lu.fisch.canze.ui.auxbatt
 
 import android.content.res.Resources
-import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.auxbatt.AuxBattValues
 import lu.fisch.canze.domain.auxbatt.ObserveAuxBattUseCase
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.ui.modern.PlotPoints
 import lu.fisch.canze.ui.modern.appendPoint
+import lu.fisch.canze.ui.modern.scanFrom
+import lu.fisch.canze.ui.modern.withStored
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** `@string/default_Dash`: a value before its first update. */
@@ -48,19 +51,37 @@ data class AuxBattStatusLists(val vehicleState: List<String>, val auxStatus: Lis
     }
 }
 
-/** The 12 V battery screen (was `AuxBattTechActivity`): no user actions and no effects. */
-class AuxBattViewModel(observe: ObserveAuxBattUseCase, lists: AuxBattStatusLists, clock: () -> Long = SystemClock::elapsedRealtime) :
-    MviViewModel<AuxBattState, Nothing, Nothing>() {
+/**
+ * The 12 V battery screen (was `AuxBattTechActivity`): no user actions and no effects. The plot
+ * lines are timed on [clock] (wall time) and start with the [history] the app kept.
+ */
+class AuxBattViewModel(
+    observe: ObserveAuxBattUseCase,
+    lists: AuxBattStatusLists,
+    clock: () -> Long = System::currentTimeMillis,
+    history: StoredHistory? = null,
+    io: CoroutineDispatcher = Dispatchers.IO,
+) : MviViewModel<AuxBattState, Nothing, Nothing>() {
 
     override val state: StateFlow<AuxBattState> = observe()
-        .scan(AuxBattState()) { state, values -> history(reduce(state, values, lists), values, clock()) }
+        .scanFrom(io, { stored(history, clock()) }) { state, values -> history(reduce(state, values, lists), values, clock()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AuxBattState())
 
     override fun onIntent(intent: Nothing) = Unit
 
     companion object {
-        /** The modern time plot shows the last 30 minutes. */
-        const val HISTORY_MS = 30 * 60_000L
+        /** The modern time plot shows the last hour (the history the app keeps). */
+        const val HISTORY_MS = 60 * 60_000L
+
+        /** The lines of the [history] the app kept, up to [now]. */
+        fun stored(history: StoredHistory?, now: Long): AuxBattState {
+            val points = history?.of(listOf(ObserveAuxBattUseCase.VOLTAGE, ObserveAuxBattUseCase.VEHICLE_STATE)).orEmpty()
+            return AuxBattState(
+                voltageHistory = withStored(emptyList(), points[ObserveAuxBattUseCase.VOLTAGE].orEmpty(), now, HISTORY_MS),
+                stateHistory = withStored(emptyList(), points[ObserveAuxBattUseCase.VEHICLE_STATE].orEmpty(), now, HISTORY_MS),
+                nowMs = now,
+            )
+        }
 
         /** [state] with the voltage and vehicle state of [values] at [now] in its plot lines. */
         fun history(state: AuxBattState, values: AuxBattValues, now: Long): AuxBattState = state.copy(

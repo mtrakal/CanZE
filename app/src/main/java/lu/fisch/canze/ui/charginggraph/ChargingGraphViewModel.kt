@@ -1,15 +1,18 @@
 package lu.fisch.canze.ui.charginggraph
 
-import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
 import lu.fisch.canze.domain.charging.ChargingGraphValues
 import lu.fisch.canze.domain.charging.ObserveChargingGraphUseCase
+import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.ui.modern.PlotPoints
 import lu.fisch.canze.ui.modern.appendPoint
+import lu.fisch.canze.ui.modern.scanFrom
+import lu.fisch.canze.ui.modern.withStored
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /**
@@ -41,14 +44,40 @@ data class ChargingGraphPlots(
             nowMs = now,
         )
     }
+
+    companion object {
+        /** The lines of the [history] the app kept, up to [now]. */
+        fun stored(history: StoredHistory?, now: Long): ChargingGraphPlots {
+            val points = history?.of(ObserveChargingGraphUseCase.SLOW_FIELDS + ObserveChargingGraphUseCase.BATTERY_TEMPERATURE).orEmpty()
+            fun line(sid: String) = withStored(emptyList(), points[sid].orEmpty(), now, ChargingGraphViewModel.HISTORY_MS)
+            return ChargingGraphPlots(
+                pilotCurrent = line(ObserveChargingGraphUseCase.PILOT_CURRENT),
+                chargingPower = line(ObserveChargingGraphUseCase.CHARGING_POWER),
+                maxChargingPower = line(ObserveChargingGraphUseCase.MAX_CHARGING_POWER),
+                dcChargingPower = line(ObserveChargingGraphUseCase.DC_CHARGING_POWER),
+                availableEnergy = line(ObserveChargingGraphUseCase.AVAILABLE_ENERGY),
+                batteryTemperature = line(ObserveChargingGraphUseCase.BATTERY_TEMPERATURE),
+                nowMs = now,
+            )
+        }
+    }
 }
 
-/** The charging graphs: no user actions and no effects; the plot lines are kept on [clock]. */
-class ChargingGraphViewModel(observe: ObserveChargingGraphUseCase, clock: () -> Long = SystemClock::elapsedRealtime) :
-    MviViewModel<ChargingGraphState, Nothing, Nothing>() {
+/**
+ * The charging graphs: no user actions and no effects; the plot lines are kept on [clock] (wall
+ * time) and start with the [history] the app kept.
+ */
+class ChargingGraphViewModel(
+    observe: ObserveChargingGraphUseCase,
+    clock: () -> Long = System::currentTimeMillis,
+    history: StoredHistory? = null,
+    io: CoroutineDispatcher = Dispatchers.IO,
+) : MviViewModel<ChargingGraphState, Nothing, Nothing>() {
 
     override val state: StateFlow<ChargingGraphState> = observe()
-        .scan(ChargingGraphState()) { state, values -> ChargingGraphState(values, state.plots.next(values, clock())) }
+        .scanFrom(io, { ChargingGraphState(plots = ChargingGraphPlots.stored(history, clock())) }) { state, values ->
+            ChargingGraphState(values, state.plots.next(values, clock()))
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ChargingGraphState())
 
     override fun onIntent(intent: Nothing) = Unit

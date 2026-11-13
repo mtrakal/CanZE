@@ -46,7 +46,10 @@ fun ModernLeakCurrentsRoute(
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: LeakCurrentsViewModel = viewModel { LeakCurrentsViewModel(CanZeApplication.container.observeLeakCurrents) },
+    viewModel: LeakCurrentsViewModel = viewModel {
+        val container = CanZeApplication.container
+        LeakCurrentsViewModel(container.observeLeakCurrents, history = container.storedHistory)
+    },
 ) {
     // collected so the fields are polled (and the BCB kept awake) while the screen is visible
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -108,6 +111,7 @@ private fun CurrentCard(@StringRes title: Int, points: PlotPoints, axis: PlotAxi
         Spacer(Modifier.height(TITLE_GAP))
         TimePlot(
             series = listOf(PlotSeries(points, DataColors.consumption)),
+            title = stringResource(title),
             nowMs = nowMs,
             windowMs = LeakCurrentsViewModel.HISTORY_MS,
             axis = axis,

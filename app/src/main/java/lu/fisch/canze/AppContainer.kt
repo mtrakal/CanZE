@@ -31,6 +31,7 @@ import lu.fisch.canze.data.research.FileResearchDefinitions
 import lu.fisch.canze.data.settings.SettingsRangeLossStore
 import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.data.tires.FileTpmsSets
+import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.devices.DemoDevice
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.alldata.AllDataSource
@@ -66,6 +67,7 @@ import lu.fisch.canze.domain.obd.FieldCatalog
 import lu.fisch.canze.domain.obd.FrameDefinitions
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.obd.PollerControl
+import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.domain.prediction.ObservePredictionUseCase
 import lu.fisch.canze.domain.range.ObserveRangeUseCase
 import lu.fisch.canze.domain.range.RangeLossStore
@@ -300,6 +302,11 @@ class AppContainer(
     val rangeLoss: RangeLossStore by lazy { SettingsRangeLossStore({ settingsRepository }, logger) }
     val observeConsumption: ObserveConsumptionUseCase by lazy { ObserveConsumptionUseCase(obdRepository) }
     val observeConsumptionPlots: ObserveConsumptionPlotsUseCase by lazy { ObserveConsumptionPlotsUseCase(obdRepository) }
+
+    /** The field history the app keeps (about an hour), the start of the modern time plots. */
+    val storedHistory: StoredHistory = StoredHistory { sid ->
+        CanzeDataSource.instance?.getData(sid).orEmpty().mapNotNull { point -> point?.let { it.date to it.value } }
+    }
 
     /** Miles instead of km (as last loaded from the settings). */
     val milesMode: () -> Boolean = { appState.milesMode }

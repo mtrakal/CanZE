@@ -1,15 +1,19 @@
 package lu.fisch.canze.ui.charging
 
-import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.scan
 import kotlinx.coroutines.flow.stateIn
+import lu.fisch.canze.classes.Sid
 import lu.fisch.canze.domain.charging.ChargingStatus
 import lu.fisch.canze.domain.charging.ObserveChargingUseCase
+import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.ui.modern.appendPoint
+import lu.fisch.canze.ui.modern.scanFrom
+import lu.fisch.canze.ui.modern.withStored
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** Everything the charging screen draws; "-" until a value came. */
@@ -42,12 +46,19 @@ data class ChargingState(
 /** One point of the charging power plot: [timeMs] on the ViewModel clock, DC power in kW. */
 data class PowerSample(val timeMs: Long, val kw: Double)
 
-/** The charging screen has no user actions; [clock] times the points of the power plot. */
-class ChargingViewModel(observe: ObserveChargingUseCase, clock: () -> Long = SystemClock::elapsedRealtime) :
-    MviViewModel<ChargingState, Nothing, Nothing>() {
+/**
+ * The charging screen has no user actions; [clock] (wall time) times the points of the power plot,
+ * which starts with the [history] the app kept.
+ */
+class ChargingViewModel(
+    observe: ObserveChargingUseCase,
+    clock: () -> Long = System::currentTimeMillis,
+    history: StoredHistory? = null,
+    io: CoroutineDispatcher = Dispatchers.IO,
+) : MviViewModel<ChargingState, Nothing, Nothing>() {
 
     override val state: StateFlow<ChargingState> = observe()
-        .scan(ChargingState()) { previous, status ->
+        .scanFrom(io, { stored(history, clock()) }) { previous, status ->
             next(previous, status).copy(powerHistory = history(previous.powerHistory, status.dcPower, clock()))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ChargingState())
@@ -55,8 +66,14 @@ class ChargingViewModel(observe: ObserveChargingUseCase, clock: () -> Long = Sys
     override fun onIntent(intent: Nothing) = Unit
 
     companion object {
-        /** The time plot shows the last 40 minutes. */
-        const val HISTORY_MS = 40 * 60_000L
+        /** The time plot shows the last hour (the history the app keeps). */
+        const val HISTORY_MS = 60 * 60_000L
+
+        /** The power line of the [history] the app kept, up to [now]. */
+        fun stored(history: StoredHistory?, now: Long): ChargingState {
+            val points = history?.points(Sid.DcPowerIn).orEmpty()
+            return ChargingState(powerHistory = withStored(emptyList(), points, now, HISTORY_MS).map { (time, kw) -> PowerSample(time, kw) })
+        }
 
         /** Above this the available charging power is not real (no charger). */
         private const val MAX_CHARGING_POWER_KW = 45.0

@@ -46,7 +46,10 @@ fun ModernChargingGraphRoute(
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ChargingGraphViewModel = viewModel { ChargingGraphViewModel(CanZeApplication.container.observeChargingGraph) },
+    viewModel: ChargingGraphViewModel = viewModel {
+        val container = CanZeApplication.container
+        ChargingGraphViewModel(container.observeChargingGraph, history = container.storedHistory)
+    },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val scheme = MaterialTheme.colorScheme
@@ -118,7 +121,8 @@ private fun PlotCard(title: String, left: Line, right: Line, nowMs: Long, modifi
         Text(title, style = ModernTheme.type.cardTitle, color = scheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(TITLE_GAP))
         TimePlot(
-            series = listOf(PlotSeries(left.points, left.color), PlotSeries(right.points, right.color, right = true)),
+            series = listOf(PlotSeries(left.points, left.color, label = left.label), PlotSeries(right.points, right.color, right = true, label = right.label)),
+            title = title,
             nowMs = nowMs,
             windowMs = ChargingGraphViewModel.HISTORY_MS,
             axis = left.axis,

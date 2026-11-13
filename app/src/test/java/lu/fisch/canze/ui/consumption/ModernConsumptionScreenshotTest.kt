@@ -6,14 +6,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.domain.consumption.ConsumptionPlotValues
 import lu.fisch.canze.ui.PHONE
 import lu.fisch.canze.ui.components.ConnectionScaffold
+import lu.fisch.canze.ui.modern.FULL_SCREEN_PLOT_TAG
+import lu.fisch.canze.ui.modern.TIME_PLOT_TAG
 import lu.fisch.canze.ui.screenshot
 import lu.fisch.canze.ui.theme.modern.ModernTheme
 import lu.fisch.canze.ui.theme.preview.DynamicPreviewSchemes
@@ -69,6 +74,16 @@ class ModernConsumptionScreenshotTest {
         shot("ConsumptionModern")
         compose.onNodeWithText(context.getString(R.string.graph_DeltaRange)).assertIsDisplayed()
         compose.onNodeWithText("210 Nm").assertIsDisplayed()
+    }
+
+    @Test
+    fun tapOpensFullScreenPlot() {
+        shot("ConsumptionModern")
+        compose.onAllNodesWithTag(TIME_PLOT_TAG)[0].performClick()
+
+        compose.onNodeWithTag(FULL_SCREEN_PLOT_TAG, useUnmergedTree = true).assertExists()
+        // the full-screen plot has the legend of its card
+        compose.onAllNodesWithText(context.getString(R.string.consumption_legend_power)).assertCountEquals(2)
     }
 
     @Test

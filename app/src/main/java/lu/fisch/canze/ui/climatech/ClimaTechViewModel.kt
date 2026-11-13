@@ -1,14 +1,17 @@
 package lu.fisch.canze.ui.climatech
 
 import android.content.res.Resources
-import android.os.SystemClock
 import androidx.annotation.StringRes
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.scan
@@ -20,8 +23,10 @@ import lu.fisch.canze.domain.clima.ClimaTechValues
 import lu.fisch.canze.domain.clima.ObserveClimaPlotsUseCase
 import lu.fisch.canze.domain.clima.ObserveClimaTechUseCase
 import lu.fisch.canze.domain.obd.FieldReading
+import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.ui.modern.PlotPoints
 import lu.fisch.canze.ui.modern.appendPoint
+import lu.fisch.canze.ui.modern.withStored
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** `@string/default_Dash`: a value before its first update. */
@@ -62,6 +67,20 @@ data class ClimaPlots(
             nowMs = now,
         )
     }
+
+    /** These lines after the [stored] history (by SID of [ObserveClimaPlotsUseCase]) up to [now]. */
+    fun withStored(stored: Map<String, PlotPoints>, now: Long): ClimaPlots {
+        fun line(current: PlotPoints, sid: String) = withStored(current, stored[sid].orEmpty(), now, ClimaTechViewModel.PLOT_WINDOW_MS)
+        return copy(
+            compressorPower = line(compressorPower, ObserveClimaPlotsUseCase.COMPRESSOR_POWER),
+            compressorState = line(compressorState, ObserveClimaPlotsUseCase.COMPRESSOR_STATE),
+            external = line(external, ObserveClimaPlotsUseCase.EXTERNAL),
+            internal = line(internal, ObserveClimaPlotsUseCase.INTERNAL),
+            setpoint = line(setpoint, ObserveClimaPlotsUseCase.SETPOINT),
+            battery = line(battery, ObserveClimaPlotsUseCase.BATTERY),
+            nowMs = maxOf(nowMs, now),
+        )
+    }
 }
 
 /** The status texts of the HVAC values (`R.array.list_*`, the Ph2 variants on a Ph2). */
@@ -80,20 +99,30 @@ data class ClimaStatusLists(val cooling: List<String>, val conditioning: List<St
 
 /**
  * The climate screen (was `ClimaTechActivity`): no user actions and no effects. With [observePlots]
- * (the modern screen) it also collects the plot lines on [clock].
+ * (the modern screen) it also collects the plot lines on [clock] (wall time), starting with the
+ * [history] the app kept, read on [io].
  */
 class ClimaTechViewModel(
     observe: ObserveClimaTechUseCase,
     car: Car,
     lists: ClimaStatusLists,
     observePlots: ObserveClimaPlotsUseCase? = null,
-    clock: () -> Long = SystemClock::elapsedRealtime,
+    clock: () -> Long = System::currentTimeMillis,
+    history: StoredHistory? = null,
+    io: CoroutineDispatcher = Dispatchers.IO,
 ) : MviViewModel<ClimaTechState, Nothing, Nothing>() {
 
     private val updates: Flow<(ClimaTechState) -> ClimaTechState> = merge(
         observe().map { values -> { state: ClimaTechState -> reduce(state, values, lists) } },
         observePlots?.invoke()?.map { values -> { state: ClimaTechState -> state.copy(plots = state.plots.next(values, clock())) } }
             ?: emptyFlow(),
+        history?.let { stored ->
+            flow {
+                val points = stored.of(ObserveClimaPlotsUseCase.COMPRESSOR + ObserveClimaPlotsUseCase.TEMPERATURES + ObserveClimaPlotsUseCase.SETPOINT)
+                val now = clock()
+                emit { state: ClimaTechState -> state.copy(plots = state.plots.withStored(points, now)) }
+            }.flowOn(io)
+        } ?: emptyFlow(),
     )
 
     override val state: StateFlow<ClimaTechState> = updates
@@ -103,8 +132,8 @@ class ClimaTechViewModel(
     override fun onIntent(intent: Nothing) = Unit
 
     companion object {
-        /** The modern plots show the last 10 minutes. */
-        const val PLOT_WINDOW_MS = 10 * 60_000L
+        /** The modern plots show the last hour (the history the app keeps). */
+        const val PLOT_WINDOW_MS = 60 * 60_000L
 
         private val HVAC_LABELS = listOf(
             R.string.label_EngineFanSpeed,

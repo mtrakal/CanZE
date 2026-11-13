@@ -55,7 +55,13 @@ fun ModernConsumptionRoute(
     modifier: Modifier = Modifier,
     viewModel: ConsumptionViewModel = viewModel {
         val container = CanZeApplication.container
-        ConsumptionViewModel(container.observeConsumption, container.currentCar(), container.milesMode(), container.observeConsumptionPlots)
+        ConsumptionViewModel(
+            container.observeConsumption,
+            container.currentCar(),
+            container.milesMode(),
+            container.observeConsumptionPlots,
+            history = container.storedHistory,
+        )
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -148,7 +154,8 @@ private fun PlotCard(title: String, left: PlotLine, right: PlotLine, nowMs: Long
         Text(title, style = ModernTheme.type.cardTitle, color = scheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(TITLE_GAP))
         TimePlot(
-            series = listOf(PlotSeries(left.points, left.color), PlotSeries(right.points, right.color, right = true)),
+            series = listOf(PlotSeries(left.points, left.color, label = left.label), PlotSeries(right.points, right.color, right = true, label = right.label)),
+            title = title,
             nowMs = nowMs,
             windowMs = ConsumptionViewModel.PLOT_WINDOW_MS,
             axis = left.axis,

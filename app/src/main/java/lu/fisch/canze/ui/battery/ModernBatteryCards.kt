@@ -268,9 +268,10 @@ internal fun SocPlotCard(history: List<SocSample>) {
     ) {
         TimePlot(
             series = listOf(
-                PlotSeries(history.map { it.timeMs to it.real }, DataColors.socReal),
-                PlotSeries(history.map { it.timeMs to it.user }, DataColors.socUser),
+                PlotSeries(history.map { it.timeMs to it.real }, DataColors.socReal, label = stringResource(R.string.battery_soc_real)),
+                PlotSeries(history.map { it.timeMs to it.user }, DataColors.socUser, label = stringResource(R.string.battery_soc_user)),
             ),
+            title = stringResource(R.string.graph_RealIndicatedSoc),
             nowMs = history.lastOrNull()?.timeMs ?: 0L,
             windowMs = BatteryViewModel.HISTORY_MS,
             axis = PlotAxis(0.0, SOC_AXIS_MAX, SOC_TICKS),

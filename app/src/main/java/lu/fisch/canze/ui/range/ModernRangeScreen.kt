@@ -50,7 +50,7 @@ fun ModernRangeRoute(
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RangeViewModel = viewModel {
-        RangeViewModel(CanZeApplication.container.observeRange, CanZeApplication.container.rangeLoss)
+        RangeViewModel(CanZeApplication.container.observeRange, CanZeApplication.container.rangeLoss, history = CanZeApplication.container.storedHistory)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -138,7 +138,11 @@ private fun RangePlotCard(history: RangeHistory, modifier: Modifier = Modifier) 
         Text(stringResource(R.string.graph_DistanceEnergy), style = ModernTheme.type.cardTitle, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
         Spacer(Modifier.height(TITLE_GAP))
         TimePlot(
-            series = listOf(PlotSeries(history.range, DataColors.consumption), PlotSeries(history.energy, DataColors.energyIn, right = true)),
+            series = listOf(
+                PlotSeries(history.range, DataColors.consumption, label = stringResource(R.string.consumption_legend_range)),
+                PlotSeries(history.energy, DataColors.energyIn, right = true, label = stringResource(R.string.range_legend_energy)),
+            ),
+            title = stringResource(R.string.graph_DistanceEnergy),
             nowMs = history.nowMs,
             windowMs = RangeViewModel.HISTORY_MS,
             axis = growingAxis(history.range.maxOfOrNull { it.second } ?: 0.0, RANGE_MIN_TOP_KM, RANGE_STEP_KM),

@@ -48,7 +48,7 @@ fun ModernAuxBattTechRoute(
     viewModel: AuxBattViewModel = LocalResources.current.let { resources ->
         viewModel {
             val container = CanZeApplication.container
-            AuxBattViewModel(container.observeAuxBatt, AuxBattStatusLists.load(resources, container.currentCar()))
+            AuxBattViewModel(container.observeAuxBatt, AuxBattStatusLists.load(resources, container.currentCar()), history = container.storedHistory)
         }
     },
 ) {
@@ -127,9 +127,10 @@ private fun VoltagePlotCard(state: AuxBattState, modifier: Modifier = Modifier) 
         Spacer(Modifier.height(TITLE_GAP))
         TimePlot(
             series = listOf(
-                PlotSeries(state.voltageHistory, DataColors.consumption),
-                PlotSeries(state.stateHistory, DataColors.warning, right = true),
+                PlotSeries(state.voltageHistory, DataColors.consumption, label = stringResource(R.string.auxbatt_legend_voltage)),
+                PlotSeries(state.stateHistory, DataColors.warning, right = true, label = stringResource(R.string.label_vehiclestate)),
             ),
+            title = stringResource(R.string.graph_VoltageState),
             nowMs = state.nowMs,
             windowMs = AuxBattViewModel.HISTORY_MS,
             axis = VOLTAGE_AXIS,

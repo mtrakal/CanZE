@@ -113,7 +113,7 @@ class ChargingViewModelTest :
                 runTest {
                     var now = 5_000L
                     val obd = FakeObdRepository().apply { emit(mapOf(Sid.DcPowerIn to 21.0)) }
-                    val viewModel = ChargingViewModel(ObserveChargingUseCase(obd) { Car.SPRING }) { now }
+                    val viewModel = ChargingViewModel(ObserveChargingUseCase(obd) { Car.SPRING }, clock = { now })
 
                     viewModel.state.first { it.powerHistory.isNotEmpty() }.powerHistory shouldBe listOf(PowerSample(5_000, 21.0))
                     now = 7_000

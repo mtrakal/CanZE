@@ -1,13 +1,16 @@
 package lu.fisch.canze.ui.consumption
 
-import android.os.SystemClock
 import androidx.lifecycle.viewModelScope
 import kotlin.math.max
 import kotlin.math.min
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.scan
@@ -17,8 +20,10 @@ import lu.fisch.canze.domain.consumption.ConsumptionPlotValues
 import lu.fisch.canze.domain.consumption.ConsumptionValues
 import lu.fisch.canze.domain.consumption.ObserveConsumptionPlotsUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionUseCase
+import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.ui.modern.PlotPoints
 import lu.fisch.canze.ui.modern.appendPoint
+import lu.fisch.canze.ui.modern.withStored
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** The text right of "Instant Consumption". */
@@ -81,24 +86,49 @@ data class ConsumptionPlots(
             nowMs = now,
         )
     }
+
+    /** These lines after the [stored] history (by SID of [ObserveConsumptionPlotsUseCase]) up to [now]. */
+    fun withStored(stored: Map<String, PlotPoints>, now: Long): ConsumptionPlots {
+        val window = ConsumptionViewModel.PLOT_WINDOW_MS
+        fun line(current: PlotPoints, sid: String) = withStored(current, stored[sid].orEmpty(), now, window)
+        return copy(
+            power = line(power, ObserveConsumptionPlotsUseCase.POWER),
+            soc = line(soc, ObserveConsumptionPlotsUseCase.SOC),
+            speed = line(speed, ObserveConsumptionPlotsUseCase.SPEED),
+            consumption = line(consumption, ObserveConsumptionPlotsUseCase.CONSUMPTION),
+            rangeDelta = line(rangeDelta, ObserveConsumptionPlotsUseCase.RANGE_DELTA),
+            range = line(range, ObserveConsumptionPlotsUseCase.RANGE),
+            nowMs = maxOf(nowMs, now),
+        )
+    }
 }
 
 /**
  * The consumption screen (was `ConsumptionActivity`): no user actions and no effects. With
- * [observePlots] (the modern screen) it also collects the plot lines on [clock].
+ * [observePlots] (the modern screen) it also collects the plot lines on [clock] (wall time), starting
+ * with the [history] the app kept, read on [io].
  */
 class ConsumptionViewModel(
     observe: ObserveConsumptionUseCase,
     car: Car,
     milesMode: Boolean,
     observePlots: ObserveConsumptionPlotsUseCase? = null,
-    clock: () -> Long = SystemClock::elapsedRealtime,
+    clock: () -> Long = System::currentTimeMillis,
+    history: StoredHistory? = null,
+    io: CoroutineDispatcher = Dispatchers.IO,
 ) : MviViewModel<ConsumptionState, Nothing, Nothing>() {
 
     private val updates: Flow<(ConsumptionState) -> ConsumptionState> = merge(
         observe().map { values -> { state: ConsumptionState -> reduce(state, values) } },
         observePlots?.invoke()?.map { values -> { state: ConsumptionState -> state.copy(plots = state.plots.next(values, clock())) } }
             ?: emptyFlow(),
+        history?.let { stored ->
+            flow {
+                val points = stored.of(ObserveConsumptionPlotsUseCase.FAST + ObserveConsumptionPlotsUseCase.SLOW)
+                val now = clock()
+                emit { state: ConsumptionState -> state.copy(plots = state.plots.withStored(points, now)) }
+            }.flowOn(io)
+        } ?: emptyFlow(),
     )
 
     override val state: StateFlow<ConsumptionState> = updates
@@ -108,8 +138,8 @@ class ConsumptionViewModel(
     override fun onIntent(intent: Nothing) = Unit
 
     companion object {
-        /** The modern plots show the last 10 minutes. */
-        const val PLOT_WINDOW_MS = 10 * 60_000L
+        /** The modern plots show the last hour: the history the app keeps, as the classic plots. */
+        const val PLOT_WINDOW_MS = 60 * 60_000L
 
         /** Unit of the torque fields and of the instant consumption field. */
         const val TORQUE_UNIT = "Nm"
