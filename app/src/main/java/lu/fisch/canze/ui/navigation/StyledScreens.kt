@@ -48,6 +48,7 @@ import lu.fisch.canze.ui.range.ModernRangeRoute
 import lu.fisch.canze.ui.range.RangeRoute
 import lu.fisch.canze.ui.research.ModernResearchRoute
 import lu.fisch.canze.ui.research.ResearchRoute
+import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.settings.SettingsRoute
 import lu.fisch.canze.ui.speedcontrol.ModernSpeedcontrolRoute
 import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
@@ -86,6 +87,8 @@ internal fun StyledScreen(
         screen == Screen.Logging -> StyledEntry(uiStyle, themeMode, { LoggingRoute(onClose = onBack) }) { ModernLoggingRoute(onClose = onBack) }
 
         screen == Screen.Settings -> StyledEntry(uiStyle, themeMode, { SettingsRoute(onBack, onOpen) }) { SettingsRoute(onBack, onOpen, modern = true) }
+
+        screen == Screen.SettingsCustom -> StyledEntry(uiStyle, themeMode, { CustomButtonsRoute(onBack) }) { CustomButtonsRoute(onBack, modern = true) }
 
         screen == Screen.CanSee -> StyledEntry(uiStyle, themeMode, { CanSeeRoute(onClose = onBack) }) { ModernCanSeeRoute(onClose = onBack) }
     }

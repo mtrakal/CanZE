@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +34,7 @@ import lu.fisch.canze.ui.theme.preview.PreviewAll
 fun CustomButtonsRoute(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    modern: Boolean = false,
     viewModel: CustomButtonsViewModel = viewModel {
         CustomButtonsViewModel(SettingsCustomButtonsStore(CanZeApplication.container.settingsRepository))
     },
@@ -51,13 +53,17 @@ fun CustomButtonsRoute(
         viewModel.onIntent(CustomButtonsIntent.Done)
         CanZeApplication.container.darkModeHandler?.handleDarkMode()
     }
+    val scheme = MaterialTheme.colorScheme
     SettingsScaffold(
         title = stringResource(Screen.SettingsCustom.title),
         onBack = { viewModel.onIntent(CustomButtonsIntent.Done) },
         onCancel = { viewModel.onIntent(CustomButtonsIntent.Cancel) },
         modifier = modifier,
+        containerColor = if (modern) scheme.surface else CanzeTheme.colors.background,
+        appBarColor = if (modern) scheme.surface else CanzeTheme.colors.appBar,
+        onAppBarColor = if (modern) scheme.onSurface else CanzeTheme.colors.onAppBar,
     ) {
-        CustomButtonsScreen(state, viewModel::onIntent)
+        if (modern) ModernCustomButtonsScreen(state, viewModel::onIntent) else CustomButtonsScreen(state, viewModel::onIntent)
     }
 }
 

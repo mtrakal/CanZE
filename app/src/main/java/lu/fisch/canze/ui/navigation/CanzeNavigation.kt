@@ -17,7 +17,6 @@ import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.LocalWidgetOpener
 import lu.fisch.canze.ui.driving.showHud
-import lu.fisch.canze.ui.settings.CustomButtonsRoute
 import lu.fisch.canze.ui.theme.TokenSheet
 import lu.fisch.canze.ui.widget.WidgetRoute
 import lu.fisch.canze.widgets.Drawable
@@ -107,7 +106,6 @@ private fun ScreenContent(
     when (screen) {
         Screen.Home -> home()
         Screen.Battery -> BatteryEntry(uiStyle, themeMode, onBack, onBluetoothClick, onOpen)
-        Screen.SettingsCustom -> CustomButtonsRoute(onClose = onBack)
         Screen.ThemeTokens -> ConnectionScaffold(screen.title, onBack, onBluetoothClick) { TokenSheet() }
         Screen.Driving -> DrivingEntry(uiStyle, themeMode, onBack, onBluetoothClick, onOpenHud = { onOpen(Screen.DrivingHud) })
         Screen.DrivingHud -> DrivingHudEntry(uiStyle, themeMode, onBack, onBluetoothClick)

@@ -23,6 +23,9 @@ import lu.fisch.canze.ui.logging.LoggingIntent
 import lu.fisch.canze.ui.logging.LoggingState
 import lu.fisch.canze.ui.logging.ModernLoggingScreen
 import lu.fisch.canze.ui.screenshot
+import lu.fisch.canze.ui.settings.CustomButtonsIntent
+import lu.fisch.canze.ui.settings.CustomButtonsState
+import lu.fisch.canze.ui.settings.ModernCustomButtonsScreen
 import lu.fisch.canze.ui.settings.SettingsScreen
 import lu.fisch.canze.ui.settings.SettingsState
 import lu.fisch.canze.ui.settings.SettingsViewModel
@@ -83,6 +86,25 @@ class ModernSettingsScreensScreenshotTest {
 
     @Test
     fun settingsDark() = settings("SettingsModern_dark", dark = true)
+
+    private val custom = CustomButtonsState(
+        all = listOf("CONSUMPTION", "CHARGING", "BATTERY", "DRIVING", "CLIMATE", "TIRES"),
+        selected = listOf("BATTERY", "DRIVING", "RANGE"),
+        allPosition = 2,
+        selectedHighlight = 1,
+    )
+
+    @Test
+    fun customButtonsLight() {
+        val intents = mutableListOf<CustomButtonsIntent>()
+        shot("CustomButtonsModern", "Custom buttons", dark = false) { ModernCustomButtonsScreen(custom, onIntent = { intents += it }) }
+
+        compose.onNodeWithText("Up").performClick()
+        assertEquals(listOf(CustomButtonsIntent.Up), intents)
+    }
+
+    @Test
+    fun customButtonsDark() = shot("CustomButtonsModern_dark", "Custom buttons", dark = true) { ModernCustomButtonsScreen(custom, onIntent = {}) }
 
     private val speed = LoggableField("5d7.0", "5d7.0 : Speed [km/h]")
     private val soc = LoggableField("42e.0", "42e.0 : User SOC [%]")
