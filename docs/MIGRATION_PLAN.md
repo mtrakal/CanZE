@@ -523,7 +523,7 @@ Hlavní překážka nejsou kód, ale data (které DID/rámce) a testování (pot
       Plán 1 hotový (`docs/superpowers/plans/2026-11-09-redesign-1-foundation-driving.md`): přepínač
       stylu classic/modern (výchozí modern), eco model (EMA ~4 s, hystereze) s nastavitelnými hranicemi,
       `ModernTheme` + Roboto Flex, dvouvrstvý budík, moderní Driving, jízdní HUD se zrcadlením (jas na
-      maximum, zámek na šířku, auto-přepnutí na šířku). Zbývá plán 2 (Home s dlaždicemi, ostatní
+      maximum, zámek na šířku, auto-přepnutí na šířku). Zbývá plán 2 (Home s dlaždicemi, `docs/superpowers/plans/2026-11-13-redesign-2-home.md`; ostatní
       obrazovky; moderní Baterie, Nabíjení, Spotřeba, Brzdění, Průměrná rychlost, Dojezd, 12V baterie, Svodové proudy, Pneumatiky, Klima, Souhrn, Dash, Predikce nabíjení, Nabíjení (technické), Grafy nabíjení, Historie nabíjení, DTC, Firmware (i testy Twingo/Twizy), All data, Test ELM, Research, Field test, Logování, CanSee, Nastavení, Vlastní tlačítka a heatmapy napětí i teplot už jsou hotové) a plán 3 (Android Auto). Na telefonu
       ještě neověřeno.
 - [x] **7.3** Heatmapa článků baterie (nový styl): klepnutí na článek pod heatmapou rozbalí samostatnou
