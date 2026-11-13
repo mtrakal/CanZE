@@ -57,6 +57,7 @@ import lu.fisch.canze.domain.fieldtest.ObserveFieldTestUseCase
 import lu.fisch.canze.domain.firmware.FirmwareUseCase
 import lu.fisch.canze.domain.heatmap.ObserveCellVoltagesUseCase
 import lu.fisch.canze.domain.heatmap.ObserveCompartmentTemperaturesUseCase
+import lu.fisch.canze.domain.home.ObserveHomeStatusUseCase
 import lu.fisch.canze.domain.leakcurrents.ObserveLeakCurrentsUseCase
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
@@ -319,6 +320,7 @@ class AppContainer(
     val fieldCatalog: FieldCatalog by lazy { FieldsCatalog() }
 
     val observeSummary: ObserveSummaryUseCase by lazy { ObserveSummaryUseCase(obdRepository, fieldCatalog) }
+    val observeHomeStatus: ObserveHomeStatusUseCase by lazy { ObserveHomeStatusUseCase(obdRepository, fieldCatalog) }
 
     val observePrediction: ObservePredictionUseCase by lazy { ObservePredictionUseCase(obdRepository) }
 

@@ -33,11 +33,13 @@ a canvas export kap. 2 (rozměry, pořadí dlaždic, mapování skupin na klíč
       Test: každý z 24 klíčů je právě v jedné skupině; skupina s jednou obrazovkou ji otevírá přímo.
       Pro Twingo/Twizy/Spring filtrovat obrazovky jako dnes `HomeMenu.technical(car)` (zbývá, v H.3/H.4).
       Hotovo: `domain/home/HomeGroup.kt` + `HomeGroupTest`.
-- [ ] **H.2 Stavová data.** `ObserveHomeStatusUseCase` (vzor `ObserveSummaryUseCase`): uživatelské SOC,
+- [x] **H.2 Stavová data.** `ObserveHomeStatusUseCase` (vzor `ObserveSummaryUseCase`): uživatelské SOC,
       dojezd, SOH, 12 V, zapojený kabel; interval 5 s. `HomeStatusViewModel` (MVI) + test s
       `FakeObdRepository`. Bez spojení `-`. Shrnutí na dlaždicích (trip, dostupná energie, nabíjení,
       dojezd, vnitřní teplota, tlaky) jen z polí, která už use case čte, jinak statický text
       (canvas: „Read trouble codes“, „All data, tests, logs“) – nová pole nepřidávat bez rozhodnutí.
+      Hotovo: `ObserveHomeStatusUseCase` (pole jako Souhrn, 5 s), `HomeStatusViewModel` + test;
+      dlaždice podle rozhodnutí bez živých hodnot.
 - [ ] **H.3 `ModernHomeScreen` (stateless).** Horní lišta 56 dp (logo 32, „CanZE“, overflow menu =
       dnešní `menuItems`, ikona Bluetooth), stavová karta (hero 28, SOC 52 sp + progress, dojezd 28 sp,
       řádek SOH / 12 V / kabel, čip připojení), mřížka 2 sloupce 8 dlaždic (radius 24, kruh 40 dp
@@ -57,10 +59,8 @@ a canvas export kap. 2 (rozměry, pořadí dlaždic, mapování skupin na klíč
 - [ ] **H.6 Úklid a doklady.** `MIGRATION_PLAN.md` 7.2: plán 2 hotový; screenshoty v
       `docs/screenshots/compose`; ověřit na telefonu (`assembleFdroidDebug` + `adb -s … install -r`).
 
-## Otevřené otázky pro uživatele (před H.2 / H.4)
+## Rozhodnuto (uživatel, 2026-11-13)
 
-1. Živé hodnoty na Home: stačí stavová karta (SOC, dojezd, SOH, 12 V, kabel), nebo i shrnutí na
-   každé dlaždici (víc polí v polleru, i když je auto jen zaparkované)?
-2. Podseznam skupiny: bottom sheet (doporučeno), nebo samostatná obrazovka?
-3. Rychlé čipy: dnešní vlastní tlačítka (nastavení „Configure custom buttons“), nebo nový výběr
-   oblíbených přímo na Home?
+1. Živé hodnoty jen ve stavové kartě (SOC, dojezd, SOH, 12 V, kabel); dlaždice mají statická shrnutí.
+2. Podseznam skupiny = bottom sheet.
+3. Rychlé čipy = dnešní vlastní tlačítka z nastavení (zatím).
