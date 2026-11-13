@@ -48,6 +48,7 @@ import lu.fisch.canze.ui.range.ModernRangeRoute
 import lu.fisch.canze.ui.range.RangeRoute
 import lu.fisch.canze.ui.research.ModernResearchRoute
 import lu.fisch.canze.ui.research.ResearchRoute
+import lu.fisch.canze.ui.settings.SettingsRoute
 import lu.fisch.canze.ui.speedcontrol.ModernSpeedcontrolRoute
 import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
 import lu.fisch.canze.ui.summary.ModernSummaryRoute
@@ -61,9 +62,16 @@ private typealias Route = @Composable (onBack: () -> Unit, onBluetoothClick: () 
 /** The classic and the modern route of a screen. */
 private class StyledRoutes(val classic: Route, val modern: Route)
 
-/** The screens with a classic and a modern route, by [uiStyle]; nothing for any other screen. */
+/** The screens with a classic and a modern route, by [uiStyle]; [onOpen] opens another screen (from the settings). */
 @Composable
-internal fun StyledScreen(screen: Screen, uiStyle: UiStyle, themeMode: ThemeMode, onBack: () -> Unit, onBluetoothClick: () -> Unit) {
+internal fun StyledScreen(
+    screen: Screen,
+    uiStyle: UiStyle,
+    themeMode: ThemeMode,
+    onBack: () -> Unit,
+    onBluetoothClick: () -> Unit,
+    onOpen: (Screen) -> Unit,
+) {
     val kind = FIRMWARE_KINDS[screen]
     val routes = STYLED_ROUTES[screen]
     when {
@@ -76,6 +84,8 @@ internal fun StyledScreen(screen: Screen, uiStyle: UiStyle, themeMode: ThemeMode
         }
 
         screen == Screen.Logging -> StyledEntry(uiStyle, themeMode, { LoggingRoute(onClose = onBack) }) { ModernLoggingRoute(onClose = onBack) }
+
+        screen == Screen.Settings -> StyledEntry(uiStyle, themeMode, { SettingsRoute(onBack, onOpen) }) { SettingsRoute(onBack, onOpen, modern = true) }
 
         screen == Screen.CanSee -> StyledEntry(uiStyle, themeMode, { CanSeeRoute(onClose = onBack) }) { ModernCanSeeRoute(onClose = onBack) }
     }

@@ -15,7 +15,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -39,11 +41,14 @@ import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.settings.SettingChoice
 import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.domain.settings.UiStyle
+import lu.fisch.canze.ui.components.LocalSettingRowColors
 import lu.fisch.canze.ui.components.SettingCategory
 import lu.fisch.canze.ui.components.SettingRow
 import lu.fisch.canze.ui.components.SettingSwitchRow
 import lu.fisch.canze.ui.components.SettingsScaffold
+import lu.fisch.canze.ui.components.modernSettingRowColors
 import lu.fisch.canze.ui.navigation.Screen
+import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
 import lu.fisch.canze.ui.theme.preview.PreviewAll
 
@@ -53,6 +58,7 @@ fun SettingsRoute(
     onClose: () -> Unit,
     onOpen: (Screen) -> Unit,
     modifier: Modifier = Modifier,
+    modern: Boolean = false,
     viewModel: SettingsViewModel = LocalContext.current.applicationContext.let { context ->
         viewModel { settingsViewModel(context) }
     },
@@ -94,13 +100,20 @@ fun SettingsRoute(
     }
     // the back gesture and the up arrow save; "Cancel" in the menu does not
     BackHandler { viewModel.onIntent(SettingsIntent.Done) }
+    val scheme = MaterialTheme.colorScheme
     SettingsScaffold(
         title = stringResource(Screen.Settings.title),
         onBack = { viewModel.onIntent(SettingsIntent.Done) },
         onCancel = { viewModel.onIntent(SettingsIntent.Cancel) },
         modifier = modifier,
+        containerColor = if (modern) scheme.surface else CanzeTheme.colors.background,
+        appBarColor = if (modern) scheme.surface else CanzeTheme.colors.appBar,
+        onAppBarColor = if (modern) scheme.onSurface else CanzeTheme.colors.onAppBar,
     ) {
-        SettingsScreen(state, viewModel::onIntent)
+        // the modern style (inside ModernTheme) draws the same rows in the Material colours
+        CompositionLocalProvider(LocalSettingRowColors provides if (modern) modernSettingRowColors() else null) {
+            SettingsScreen(state, viewModel::onIntent)
+        }
     }
 }
 

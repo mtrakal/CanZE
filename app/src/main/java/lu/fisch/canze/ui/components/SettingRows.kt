@@ -14,11 +14,14 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import lu.fisch.canze.ui.theme.CanzeTheme
@@ -30,12 +33,20 @@ import lu.fisch.canze.ui.theme.preview.PreviewAll
  * 16dp from the start and the end, 16dp above and below the 16sp title and the 14sp summary.
  */
 
+/** The classic colours, or the modern ones when the screen provides them. */
+@Composable
+@ReadOnlyComposable
+private fun rowColors(): SettingRowColors = LocalSettingRowColors.current ?: CanzeTheme.colors.let {
+    SettingRowColors(it.divider, it.settingAccent, it.onBackground, it.textSecondary, it.textDisabled)
+}
+
 /** A `PreferenceCategory` title in the accent colour; [divider]: the 1dp line above (all but the first category). */
 @Composable
 fun SettingCategory(title: String, modifier: Modifier = Modifier, divider: Boolean = true) {
     val dimens = CanzeTheme.dimens
+    val colors = rowColors()
     Column(modifier.fillMaxWidth()) {
-        if (divider) HorizontalDivider(thickness = dimens.listDivider, color = CanzeTheme.colors.divider)
+        if (divider) HorizontalDivider(thickness = dimens.listDivider, color = colors.divider)
         Text(
             title,
             Modifier.padding(
@@ -44,7 +55,7 @@ fun SettingCategory(title: String, modifier: Modifier = Modifier, divider: Boole
                 top = dimens.settingCategoryTop,
                 bottom = dimens.settingCategoryBottom,
             ),
-            color = CanzeTheme.colors.settingAccent,
+            color = colors.accent,
             style = CanzeTheme.text.settingCategory,
         )
     }
@@ -81,7 +92,10 @@ fun SettingSwitchRow(
         summary,
         enabled = true,
         modifier.toggleable(value = checked, role = Role.Switch, onValueChange = onCheckedChange),
-    ) { CanzeSwitch(checked) }
+    ) {
+        // the modern style draws the Material switch
+        if (LocalSettingRowColors.current != null) Switch(checked = checked, onCheckedChange = null) else CanzeSwitch(checked)
+    }
 }
 
 @Composable
@@ -92,7 +106,7 @@ private fun SettingRowLayout(
     modifier: Modifier = Modifier,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val colors = CanzeTheme.colors
+    val colors = rowColors()
     val spacing = CanzeTheme.spacing
     Row(
         modifier
@@ -101,11 +115,11 @@ private fun SettingRowLayout(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(vertical = CanzeTheme.dimens.settingPaddingVertical)) {
-            Text(title, color = if (enabled) colors.onBackground else colors.textDisabled, style = CanzeTheme.text.settingTitle)
+            Text(title, color = if (enabled) colors.title else colors.disabled, style = CanzeTheme.text.settingTitle)
             if (!summary.isNullOrEmpty()) {
                 Text(
                     summary,
-                    color = if (enabled) colors.textSecondary else colors.textDisabled,
+                    color = if (enabled) colors.summary else colors.disabled,
                     style = CanzeTheme.text.settingSummary,
                     maxLines = SUMMARY_MAX_LINES,
                 )

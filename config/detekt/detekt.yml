@@ -71,8 +71,9 @@ Compose:
   CompositionLocalAllowlist:
     active: true
     # the design tokens of CanzeTheme; LocalWidgetOpener: a tapped LegacyWidget opens Screen.Widget;
-    # LocalWidgetClock: the time of the time plots, fixed in screenshot tests
-    allowedCompositionLocals: LocalCanzeColors,LocalCanzeTextStyles,LocalCanzeSpacing,LocalCanzeDimens,LocalWidgetOpener,LocalWidgetClock
+    # LocalWidgetClock: the time of the time plots, fixed in screenshot tests; LocalSettingRowColors: the
+    # modern colours of the shared setting rows
+    allowedCompositionLocals: LocalCanzeColors,LocalCanzeTextStyles,LocalCanzeSpacing,LocalCanzeDimens,LocalWidgetOpener,LocalWidgetClock,LocalSettingRowColors
   CompositionLocalNaming:
     active: true
   ContentEmitterReturningValues:
