@@ -429,6 +429,7 @@
     <string name="clima_legend_cabin">Habitacle</string>
     <string name="clima_legend_setpoint">Consigne</string>
     <string name="clima_legend_battery">Batterie</string>
+    <string name="aa_cell_voltage_range">Tension des cellules min – max (V)</string>
     <string name="home_group_diagnostics">Diagnostic</string>
     <string name="home_group_expert">Expert</string>
     <string name="home_quick_access">Accès rapide</string>

@@ -29,11 +29,13 @@ se projeví do 2 s; nový template jen při změně obsahu; limity šablon ově�
 
 ## Úlohy
 
-- [ ] **AA.1 Model panelů (čisté Kotlin, bez Car App).** `androidauto/AaDashboard.kt`:
+- [x] **AA.1 Model panelů (čisté Kotlin, bez Car App).** `androidauto/AaDashboard.kt`:
       `data class AaRow(title, text)`, `data class AaPane(title, rows: List<AaRow>, image: AaImage?)`
       a funkce `drivingPane(DrivingState, DrivingEco)`, `batteryPane(...)`, `chargingPane(ChargingState)`
       podle tabulky kap. 4 (texty z `strings.xml`, nové klíče `aa_*` v 7 jazycích). Kotest: řádky,
       pořadí, „-“ bez hodnot, miles mode.
+      Hotovo: `androidauto/AaDashboard.kt` (Jízda, Baterie, Nabíjení z `DrivingState`/`DrivingEco`,
+      `BatteryState`, `ChargingState`; jen nový text `aa_cell_voltage_range`) + `AaDashboardTest`.
 - [ ] **AA.2 Zdroj hodnot.** `AaDashboardSource`: odebírá use casy Jízdy/Baterie/Nabíjení jen pro
       zobrazený panel (lifecycle `Screen`), vyhlazení eco jako `DrivingEco`; test s `FakeObdRepository`.
 - [ ] **AA.3 Šablony bez obrázků.** `CanZeCarScreen` → `PaneTemplate` z `AaPane` (akce mezi panely

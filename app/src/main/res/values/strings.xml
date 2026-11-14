@@ -635,6 +635,7 @@
     <string name="clima_legend_cabin">Cabin</string>
     <string name="clima_legend_setpoint">Set point</string>
     <string name="clima_legend_battery">Battery</string>
+    <string name="aa_cell_voltage_range">Cell voltage range (V)</string>
     <string name="home_group_diagnostics">Diagnostics</string>
     <string name="home_group_expert">Expert</string>
     <string name="home_quick_access">Quick access</string>

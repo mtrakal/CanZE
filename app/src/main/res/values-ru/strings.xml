@@ -334,6 +334,7 @@
     <string name="clima_legend_cabin">Салон</string>
     <string name="clima_legend_setpoint">Уставка</string>
     <string name="clima_legend_battery">Батарея</string>
+    <string name="aa_cell_voltage_range">Диапазон напряжения ячеек (В)</string>
     <string name="home_group_diagnostics">Диагностика</string>
     <string name="home_group_expert">Эксперт</string>
     <string name="home_quick_access">Быстрый доступ</string>

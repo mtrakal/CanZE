@@ -632,6 +632,7 @@
     <string name="clima_legend_cabin">Innenraum</string>
     <string name="clima_legend_setpoint">Sollwert</string>
     <string name="clima_legend_battery">Batterie</string>
+    <string name="aa_cell_voltage_range">Zellspannung min – max (V)</string>
     <string name="home_group_diagnostics">Diagnose</string>
     <string name="home_group_expert">Experte</string>
     <string name="home_quick_access">Schnellzugriff</string>

@@ -624,6 +624,7 @@
     <string name="clima_legend_cabin">Utastér</string>
     <string name="clima_legend_setpoint">Beállított</string>
     <string name="clima_legend_battery">Akkumulátor</string>
+    <string name="aa_cell_voltage_range">Cellafeszültség tartomány (V)</string>
     <string name="home_group_diagnostics">Diagnosztika</string>
     <string name="home_group_expert">Szakértő</string>
     <string name="home_quick_access">Gyors elérés</string>

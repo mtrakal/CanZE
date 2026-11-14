@@ -333,6 +333,7 @@
     <string name="clima_legend_cabin">Салон</string>
     <string name="clima_legend_setpoint">Уставка</string>
     <string name="clima_legend_battery">Батарея</string>
+    <string name="aa_cell_voltage_range">Діапазон напруги комірок (В)</string>
     <string name="home_group_diagnostics">Діагностика</string>
     <string name="home_group_expert">Експерт</string>
     <string name="home_quick_access">Швидкий доступ</string>
