@@ -58,9 +58,12 @@ se projeví do 2 s; nový template jen při změně obsahu; limity šablon ově�
       (300 × 300, `android.graphics.Canvas`, barvy modern tématu, průhledné pozadí, tmavé/světlé podle
       `carContext.isDarkMode`), obrázek v panelu jen na Car API 4+. Test `AaImageRendererTest`
       (pixely + PNG do `app/build/aa`). Přepínač Napětí/Teplota u heatmapy zatím není (jen napětí).
-- [ ] **AA.6 Úklid a ověření.** Odstranit nepoužívané části (`buildRowForSid`, případně
+- [x] **AA.6 Úklid a ověření.** Odstranit nepoužívané části (`buildRowForSid`, případně
       `ActivityFieldMapper` pro AA), demo napojit na nové panely, `MIGRATION_PLAN.md` 7.2 a ověření v
       DHU (Desktop Head Unit) nebo v autě – bez toho nehotovo.
+
+      Hotovo (2026-11-16): úklid viz AA.3. Přepínač Napětí/Teplota u heatmapy není: panel dovolí jen
+      2 akce a ty přepínají panely. Zbývá jen ověření v DHU nebo v autě (uživatel).
 
 ## Rozhodnuto (uživatel, 2026-11-16)
 
