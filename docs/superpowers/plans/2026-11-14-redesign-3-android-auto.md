@@ -36,11 +36,16 @@ se projeví do 2 s; nový template jen při změně obsahu; limity šablon ově�
       pořadí, „-“ bez hodnot, miles mode.
       Hotovo: `androidauto/AaDashboard.kt` (Jízda, Baterie, Nabíjení z `DrivingState`/`DrivingEco`,
       `BatteryState`, `ChargingState`; jen nový text `aa_cell_voltage_range`) + `AaDashboardTest`.
-- [ ] **AA.2 Zdroj hodnot.** `AaDashboardSource`: odebírá use casy Jízdy/Baterie/Nabíjení jen pro
+- [x] **AA.2 Zdroj hodnot.** `AaDashboardSource`: odebírá use casy Jízdy/Baterie/Nabíjení jen pro
       zobrazený panel (lifecycle `Screen`), vyhlazení eco jako `DrivingEco`; test s `FakeObdRepository`.
-- [ ] **AA.3 Šablony bez obrázků.** `CanZeCarScreen` → `PaneTemplate` z `AaPane` (akce mezi panely
+- [x] **AA.3 Šablony bez obrázků.** `CanZeCarScreen` → `PaneTemplate` z `AaPane` (akce mezi panely
       v `ActionStrip`/pane actions), `invalidateIfChanged` porovnává `AaPane`. Test s `TestCarContext`
       (`app-testing`): šablona má správné řádky a akce; bez spojení uvítací `ListTemplate`.
+      Hotovo (AA.2 + AA.3): `AaDashboardSource` (ViewModely telefonu přes `BackgroundObdRepository`,
+      čte jen zobrazený panel), `CanZeCarScreen` = `PaneTemplate` (řádky podle limitu hosta, ostatní 2
+      panely jako akce), uvítací list bez spojení/dat/dema. Z AA.6 rovnou uklizeno: `ActivityFieldMapper`,
+      `AaDemoManager`, „Demo AA“ v debug menu a nepoužité texty `aa_*`; demo pro AA = nový Demo režim.
+      Testy `AaDashboardSourceTest`, `CanZeCarScreenTest` (`TestCarContext`).
 - [ ] **AA.4 Taby.** Na car API ≥ 6 `TabTemplate` (Jízda, Baterie, Nabíjení), jinak AA.3 s akcemi.
       Ověřit limity (počet akcí v Pane uvnitř Tab) – při rozporu odebrat přepínač Napětí/Teplota z akcí
       a dát ho jako řádek.
@@ -52,8 +57,8 @@ se projeví do 2 s; nový template jen při změně obsahu; limity šablon ově�
       `ActivityFieldMapper` pro AA), demo napojit na nové panely, `MIGRATION_PLAN.md` 7.2 a ověření v
       DHU (Desktop Head Unit) nebo v autě – bez toho nehotovo.
 
-## Otázky pro uživatele (před AA.3)
+## Rozhodnuto (uživatel, 2026-11-16)
 
-1. Vlastní tlačítka dnes určují, co AA ukazuje. Mají po přechodu úplně zmizet (jen 3 pevné panely),
-   nebo nechat čtvrtý panel „Vlastní“ s dnešním seznamem?
-2. Máš možnost testu v DHU nebo v autě? Bez něj je hotové jen to, co pokryjí testy.
+1. Jen 3 pevné panely (Jízda, Baterie, Nabíjení); panel „Vlastní“ ani výběr podle vlastních tlačítek
+   v AA nezůstává (`ActivityFieldMapper` pro AA odpadne v AA.6).
+2. Test v DHU / autě: zatím neznámý – hotové je jen to, co pokryjí testy.

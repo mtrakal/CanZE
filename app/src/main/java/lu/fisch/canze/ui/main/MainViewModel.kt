@@ -34,8 +34,6 @@ class MainViewModel : ViewModel() {
     var refresh by mutableIntStateOf(0)
         private set
 
-    var aaDemoActive by mutableStateOf(false)
-
     /** The demo mode is on (the menu shows "Stop demo"). */
     var demoActive by mutableStateOf(false)
 

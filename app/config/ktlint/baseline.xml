@@ -8,16 +8,6 @@
         <error line="287" column="25" source="standard:property-naming" />
         <error line="351" column="13" source="standard:property-naming" />
     </file>
-    <file name="src/main/java/lu/fisch/canze/androidauto/AaDemoManager.kt">
-        <error line="152" column="160" source="standard:max-line-length" />
-        <error line="175" column="160" source="standard:max-line-length" />
-    </file>
-    <file name="src/main/java/lu/fisch/canze/androidauto/ActivityFieldMapper.kt">
-        <error line="342" column="9" source="standard:kdoc" />
-    </file>
-    <file name="src/main/java/lu/fisch/canze/androidauto/CanZeCarScreen.kt">
-        <error line="398" column="13" source="standard:kdoc" />
-    </file>
     <file name="src/main/java/lu/fisch/canze/bluetooth/BluetoothManager.kt">
         <error line="67" column="9" source="standard:kdoc" />
         <error line="92" column="5" source="standard:kdoc" />

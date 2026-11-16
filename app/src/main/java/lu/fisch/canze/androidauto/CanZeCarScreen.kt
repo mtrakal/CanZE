@@ -22,278 +22,46 @@ package lu.fisch.canze.androidauto
 
 import androidx.car.app.CarContext
 import androidx.car.app.Screen
+import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.model.Action
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
+import androidx.car.app.model.Pane
+import androidx.car.app.model.PaneTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
-import java.util.Locale
-import kotlin.Any
-import kotlin.Array
-import kotlin.Boolean
-import kotlin.Exception
-import kotlin.Int
-import kotlin.String
-import kotlin.Suppress
-import kotlin.arrayOf
 import kotlin.concurrent.Volatile
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
-import lu.fisch.canze.androidauto.AaDemoManager.DemoDataListener
-import lu.fisch.canze.classes.Sid
-import lu.fisch.canze.domain.logging.AppLog
 
 /**
- * Main Android Auto screen for CanZE.
- * Displays key vehicle information on the Android Auto display.
- *
- * The fields are registered with the device as application fields (so they are polled whatever
- * screen the phone shows) and read once a second on the main thread. Reading instead of listening
- * survives the device and the field objects being replaced (every loadSettings).
+ * The CanZE screen of Android Auto (plan 3): one of the three dashboards (Driving, Battery,
+ * Charging) as a pane, the other two as its actions; a welcome list until the dongle is connected,
+ * data arrived or the demo runs. A new template only when the shown content changed.
  */
-class CanZeCarScreen(carContext: CarContext) :
-    Screen(carContext),
-    DemoDataListener {
-    // Dynamic field values map - stores the SID values received so far (main thread only)
-    private val fieldValues: MutableMap<String?, Double?> = HashMap<String?, Double?>()
+@OptIn(ExperimentalCoroutinesApi::class)
+class CanZeCarScreen(
+    carContext: CarContext,
+    private val source: AaDashboardSource = defaultSource(),
+    connected: Flow<Boolean> = CanZeApplication.container.connectionManager.state.map { CanZeApplication.container.device?.isConnected == true },
+    private val demo: () -> Boolean = { CanZeApplication.container.appState.demoMode },
+) : Screen(carContext) {
 
-    // True once at least one real field value has been received from the device
-    private var hasRealData = false
-    private var connected = false
+    private val panel = MutableStateFlow(AaPanel.DRIVING)
+    private var pane: AaPane? = null
+    private var isConnected = false
     private var lastShown: String? = null
 
-    // SIDs to monitor (default or from Custom page)
-    private var activeSids: Array<String>? = null
-
-    /**
-     * Loads active SIDs based on user's Custom page selection.
-     * If Custom page is empty, uses default SIDs.
-     */
-    private fun loadActiveSids() {
-        try {
-            val selectedKeys = ActivityFieldMapper.selectedScreenKeys
-            activeSids = ActivityFieldMapper.getAggregatedSids(selectedKeys)
-        } catch (e: Exception) {
-            AppLog.w("CanZeCarScreen: Error loading custom SIDs: " + e.message)
-            activeSids = null
-        }
-
-        // If no custom selection or no mappings found, use default fields
-        if (activeSids.isNullOrEmpty()) {
-            activeSids = arrayOf<String>(
-                Sid.UserSoC,
-                Sid.RealSoC,
-                Sid.RangeEstimate,
-                Sid.DcPowerIn,
-                Sid.HvTemp,
-                Sid.RealSpeed,
-                Sid.SOH,
-            )
-        }
-
-        // values are not known until they arrive: no defaults, missing ones are shown as "–"
-    }
-
-    override fun onGetTemplate(): Template {
-        // a pane shows only about 4 rows in most cars, a list shows more
-        val listBuilder = ItemList.Builder()
-        val isDemoActive: Boolean = AaDemoManager.instance.isDemoActive
-
-        // Show welcome screen until demo is active, the dongle is connected or data arrives
-        if (!isDemoActive && !connected && !hasRealData) {
-            listBuilder.addItem(
-                Row.Builder()
-                    .setTitle(carContext.getString(R.string.aa_connection_status_title))
-                    .addText(carContext.getString(R.string.aa_connection_status_disconnected))
-                    .build(),
-            )
-            listBuilder.addItem(
-                Row.Builder()
-                    .setTitle(carContext.getString(R.string.aa_connection_instructions_title))
-                    .addText(carContext.getString(R.string.aa_connection_instructions_text))
-                    .build(),
-            )
-            return list(listBuilder, carContext.getString(R.string.app_name))
-        }
-
-        // Dynamically build rows based on active SIDs from Custom page
-        if (activeSids != null) {
-            for (sid in activeSids) {
-                val row = buildRowForSid(sid)
-                if (row != null) {
-                    listBuilder.addItem(row)
-                }
-            }
-        }
-
-        val title = if (isDemoActive) {
-            carContext.getString(R.string.app_name) + " " + carContext.getString(R.string.aa_demo_badge)
-        } else {
-            carContext.getString(R.string.app_name)
-        }
-        return list(listBuilder, title)
-    }
-
-    @Suppress("deprecation") // setTitle/setHeaderAction: Header needs car API level 7
-    private fun list(listBuilder: ItemList.Builder, title: String): Template = ListTemplate.Builder()
-        .setSingleList(listBuilder.build())
-        .setTitle(title)
-        .setHeaderAction(Action.APP_ICON)
-        .build()
-
-    /**
-     * Builds a Row for display based on SID.
-     * Returns null if SID is unknown or should not be displayed.
-     */
-    private fun buildRowForSid(sid: String): Row {
-        var value = fieldValues.get(sid)
-        if (value == null) {
-            value = Double.NaN // not received yet, shown as "–"
-        }
-
-        when (sid) {
-            Sid.UserSoC -> return row(R.string.aa_user_soc_title, R.string.aa_format_percent, value)
-
-            Sid.RealSoC -> return row(R.string.aa_real_soc_title, R.string.aa_format_percent, value)
-
-            Sid.SOH -> return row(R.string.aa_soh_title, R.string.aa_format_percent, value)
-
-            Sid.RangeEstimate -> return row(R.string.aa_range_title, R.string.aa_format_km, value)
-
-            Sid.AvailableEnergy -> return row(R.string.label_AvEner, R.string.aa_format_kwh, value)
-
-            Sid.Total_kWh -> return row(R.string.label_TotKwh, R.string.aa_format_kwh0, value)
-
-            Sid.Counter_Full -> return row(R.string.label_CountFull, R.string.aa_format_number, value)
-
-            Sid.Counter_Partial -> return row(R.string.label_CountPartial, R.string.aa_format_number, value)
-
-            Sid.RealSpeed -> return row(R.string.aa_speed_title, R.string.aa_format_kmh, value)
-
-            Sid.TripMeterB -> return row(R.string.label_TripDistance, R.string.aa_format_km, value)
-
-            Sid.TripEnergyB -> return row(R.string.label_TripEnergy, R.string.aa_format_kwh, value)
-
-            Sid.EVC_Odometer -> return row(R.string.label_distance, R.string.aa_format_km, value)
-
-            Sid.HvTemp -> return row(R.string.aa_hv_temp_title, R.string.aa_format_celsius, value)
-
-            Sid.AverageBatteryTemperature -> return row(R.string.label_BatteryTemperature, R.string.aa_format_celsius, value)
-
-            Sid.HvEvaporationTemp -> return row(R.string.label_HVEvaporationTemp, R.string.aa_format_celsius, value)
-
-            Sid.DcPowerIn -> return row(R.string.aa_charging_power_title, R.string.aa_format_kw, value)
-
-            Sid.DcPowerOut -> return row(R.string.label_DcPwr, R.string.aa_format_kw, value)
-
-            Sid.TractionBatteryVoltage -> return row(R.string.label_Volt, R.string.aa_format_v1, value)
-
-            Sid.TractionBatteryCurrent -> return row(R.string.label_Amps, R.string.aa_format_a, value)
-
-            Sid.Instant_Consumption -> return row(R.string.label_InstantConsumption, R.string.aa_format_kwh100km, value)
-
-            Sid.AverageConsumption -> return row(R.string.label_TripConsumption, R.string.aa_format_kwh100km, value)
-
-            Sid.WorstAverageConsumption -> return row(R.string.label_kWh100km, R.string.aa_format_kwh100km, value)
-
-            Sid.BestAverageConsumption -> return row(R.string.label_kWh100km, R.string.aa_format_kwh100km, value)
-
-            Sid.TotalPositiveTorque -> return row(R.string.label_driver_torque_request, R.string.aa_format_nm, value)
-
-            Sid.TotalNegativeTorque -> return row(R.string.label_WheelTorque, R.string.aa_format_nm, value)
-
-            Sid.TotalPotentialResistiveWheelsTorque -> return row(R.string.label_WheelTorque, R.string.aa_format_nm, value)
-
-            Sid.FrictionTorque -> return row(R.string.label_diff_friction_torque, R.string.aa_format_nm, value)
-
-            Sid.ElecBrakeTorque -> return row(R.string.label_ElecBrakeWheelsTorqueApplied, R.string.aa_format_nm, value)
-
-            Sid.MaxCharge -> return row(R.string.label_max_charge, R.string.aa_format_a, value)
-
-            Sid.ACPilot -> return row(R.string.label_max_pilot, R.string.aa_format_a, value)
-
-            Sid.AvailableChargingPower -> return row(R.string.label_AvChPwr, R.string.aa_format_kw, value)
-
-            Sid.PlugConnected -> return rowText(
-                R.string.label_Plug,
-                if (value > 0) R.string.aa_plug_connected else R.string.aa_plug_disconnected,
-            )
-
-            Sid.MainsActivePower -> return row(R.string.label_MainsActivePowerConsumed, R.string.aa_format_kw, value)
-
-            Sid.Phase1currentRMS, Sid.Phase2CurrentRMS, Sid.Phase3CurrentRMS -> return row(R.string.label_phaseCurrent, R.string.aa_format_a, value)
-
-            Sid.PhaseVoltage1, Sid.PhaseVoltage2, Sid.PhaseVoltage3 -> return row(R.string.label_PhaseVoltage, R.string.aa_format_v0, value)
-
-            Sid.InterPhaseVoltage12, Sid.InterPhaseVoltage23, Sid.InterPhaseVoltage31 -> return row(
-                R.string.label_InterPhaseVoltage,
-                R.string.aa_format_v0,
-                value,
-            )
-
-            Sid.Aux12V -> return row(R.string.label_12V, R.string.aa_format_v2, value)
-
-            Sid.Aux12A -> return row(R.string.label_12A, R.string.aa_format_a, value)
-
-            Sid.DcLoad -> return row(R.string.label_DcLoad, R.string.aa_format_w, value)
-
-            Sid.AuxStatus -> return row(R.string.label_AuxStatus, R.string.aa_format_number, value)
-
-            Sid.VehicleState -> return row(R.string.label_vehiclestate, R.string.aa_format_number, value)
-
-            Sid.VoltageUnderLoad -> return row(R.string.label_VoltageLoad, R.string.aa_format_v2, value)
-
-            Sid.CurrentUnderLoad -> return row(R.string.label_CurrentLoad, R.string.aa_format_a, value)
-
-            Sid.EngineFanSpeed -> return row(R.string.label_EngineFanSpeed, R.string.aa_format_percent, value)
-
-            Sid.HvCoolingState -> return row(R.string.label_HVCoolingState, R.string.aa_format_number, value)
-
-            Sid.Pressure -> return row(R.string.label_ACPressure, R.string.aa_format_bar, value)
-
-            Sid.BatteryConditioningMode -> return row(R.string.label_HVBatConditioningMode, R.string.aa_format_number, value)
-
-            Sid.ThermalComfortPower -> return row(R.string.label_ThermalComfortPower, R.string.aa_format_kw, value)
-
-            Sid.TireFLPressure -> return row(R.string.label_TireFL, R.string.aa_format_kpa, value)
-
-            Sid.TireFRPressure -> return row(R.string.label_TireFR, R.string.aa_format_kpa, value)
-
-            Sid.TireRLPressure -> return row(R.string.label_TireRL, R.string.aa_format_kpa, value)
-
-            Sid.TireRRPressure -> return row(R.string.label_TireRR, R.string.aa_format_kpa, value)
-
-            Sid.TireFLState -> return row(R.string.label_TireFL, R.string.aa_format_number, value)
-
-            Sid.TireFRState -> return row(R.string.label_TireFR, R.string.aa_format_number, value)
-
-            Sid.TireRLState -> return row(R.string.label_TireRL, R.string.aa_format_number, value)
-
-            Sid.TireRRState -> return row(R.string.label_TireRR, R.string.aa_format_number, value)
-
-            Sid.HvKilometers -> return row(R.string.label_HKM, R.string.aa_format_km, value)
-
-            Sid.BcbTesterAwake -> return rowText(
-                R.string.label_ChaStatus,
-                if (value > 0) R.string.aa_bcb_awake else R.string.aa_bcb_sleeping,
-            )
-
-            else -> return Row.Builder()
-                .setTitle("SID: " + sid)
-                .addText(if (java.lang.Double.isNaN(value)) NO_VALUE else fmt("%.2f", value))
-                .build()
-        }
-    }
-
     init {
-        // Load custom fields from user's Custom page selection
-        loadActiveSids()
-
-        AaDemoManager.instance.addListener(this)
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 startedScreens++
@@ -304,103 +72,104 @@ class CanZeCarScreen(carContext: CarContext) :
             }
 
             override fun onDestroy(owner: LifecycleOwner) {
-                AaDemoManager.instance.removeListener(this@CanZeCarScreen)
+                source.clear()
             }
         })
-        // the shown fields stay polled (application fields, also on a new device) until the
-        // screen is destroyed, which cancels the scope
-        val container = CanZeApplication.container
         lifecycleScope.launch {
-            container.obdRepository.observeInBackground(activeSids?.toList() ?: emptyList(), FIELD_INTERVAL)
-                .collect { onValues(it) }
+            // only the shown dashboard polls its fields
+            panel.flatMapLatest { source.pane(it) }.collect { shown ->
+                pane = shown
+                invalidateIfChanged()
+            }
         }
         lifecycleScope.launch {
-            container.connectionManager.state.collect {
-                connected = container.device?.isConnected == true
+            connected.collect {
+                isConnected = it
                 invalidateIfChanged()
             }
         }
     }
 
-    /** Builds a Row using a label string resource and a format string resource with a double value.  */
-    private fun row(titleRes: Int, formatRes: Int, value: Double): Row = Row.Builder()
-        .setTitle(carContext.getString(titleRes))
-        .addText(
-            if (java.lang.Double.isNaN(value)) {
-                NO_VALUE
-            } else {
-                String.format(Locale.getDefault(), carContext.getString(formatRes), value)
-            },
-        )
-        .build()
+    override fun onGetTemplate(): Template {
+        val shown = pane?.takeIf { isConnected || demo() || hasValues(it) }
+        return if (shown == null) welcome() else paneTemplate(shown)
+    }
 
-    /** Builds a Row using two string resources (title + text, no formatting).  */
-    private fun rowText(titleRes: Int, textRes: Int): Row = Row.Builder()
-        .setTitle(carContext.getString(titleRes))
-        .addText(carContext.getString(textRes))
-        .build()
-
-    private fun row(title: String, text: String): Row = Row.Builder().setTitle(title).addText(text).build()
-
-    private fun fmt(format: String, vararg args: Any?): String = String.format(Locale.getDefault(), format, *args)
-
-    /** New values of the shown fields (main thread). */
-    private fun onValues(values: Map<String, Double>) {
-        connected = CanZeApplication.container.device?.isConnected == true
-        // demo values win while the demo runs; a field without a value yet keeps its last one
-        if (!AaDemoManager.instance.isDemoActive) {
-            for ((sid, value) in values) {
-                if (!value.isNaN()) {
-                    fieldValues[sid] = value
-                    hasRealData = true
-                }
-            }
+    /** The rows the host allows (about four while driving), the other dashboards as actions. */
+    @Suppress("deprecation") // setTitle/setHeaderAction: Header needs car API level 7
+    private fun paneTemplate(shown: AaPane): Template {
+        val pane = Pane.Builder()
+        shown.rows.take(maxRows()).forEach { row ->
+            pane.addRow(Row.Builder().setTitle(row.title).addText(carContext.getString(row.text)).build())
         }
+        AaPanel.entries.filter { it != panel.value }.forEach { other ->
+            pane.addAction(Action.Builder().setTitle(carContext.getString(titleOf(other))).setOnClickListener { show(other) }.build())
+        }
+        return PaneTemplate.Builder(pane.build())
+            .setTitle(title(carContext.getString(shown.title)))
+            .setHeaderAction(Action.APP_ICON)
+            .build()
+    }
+
+    /** No dongle, no data, no demo: how to connect. */
+    @Suppress("deprecation") // setTitle/setHeaderAction: Header needs car API level 7
+    private fun welcome(): Template {
+        val list = ItemList.Builder()
+            .addItem(row(R.string.aa_connection_status_title, R.string.aa_connection_status_disconnected))
+            .addItem(row(R.string.aa_connection_instructions_title, R.string.aa_connection_instructions_text))
+            .build()
+        return ListTemplate.Builder().setSingleList(list).setTitle(title(carContext.getString(R.string.app_name))).setHeaderAction(Action.APP_ICON).build()
+    }
+
+    private fun row(title: Int, text: Int): Row = Row.Builder().setTitle(carContext.getString(title)).addText(carContext.getString(text)).build()
+
+    private fun title(text: String): String = if (demo()) text + " " + carContext.getString(R.string.aa_demo_badge) else text
+
+    private fun show(other: AaPanel) {
+        panel.value = other
         invalidateIfChanged()
     }
 
-    /**
-     * Redraw only on a change: the host limits how often templates may be updated.
-     */
+    /** The pane rows of the host (car API 2+), else the four rows most hosts show while driving (also before the level is known). */
+    private fun maxRows(): Int = if (runCatching { carContext.carAppApiLevel }.getOrDefault(1) >= 2) {
+        carContext.getCarService(ConstraintManager::class.java).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_PANE)
+    } else {
+        DEFAULT_ROWS
+    }
+
+    /** Redraw only on a change: the host limits how often templates may be updated. */
     private fun invalidateIfChanged() {
-        val shown = connected.toString() + " " + hasRealData + " " + AaDemoManager.instance.isDemoActive + " " + fieldValues
+        val shown = "$isConnected ${demo()} ${panel.value} $pane"
         if (shown != lastShown) {
             lastShown = shown
             invalidate()
         }
     }
 
-    // --- AaDemoManager.DemoDataListener ---
-    override fun onDemoDataUpdate(sid: String?, value: Double) {
-        fieldValues.put(sid, value)
-        invalidateIfChanged()
-    }
-
-    override fun onDemoStateChanged(active: Boolean) {
-        if (!active) {
-            // Demo stopped – forget the demo values, real ones are read again
-            fieldValues.clear()
-            hasRealData = false
-        }
-        invalidateIfChanged()
-    }
-
     companion object {
-        // how often the device should query the fields shown in the car
-        private const val FIELD_INTERVAL = 2000
+        private const val DEFAULT_ROWS = 4
 
         // number of started car screens: while > 0 the phone keeps the dongle connected in the background
         @Volatile
         private var startedScreens = 0
 
+        /** True while Android Auto shows CanZE, so the connection must survive the phone activity going to the background. */
         @JvmStatic
         val isActive: Boolean
-            /**
-             * @return true while Android Auto shows CanZE, so the connection must survive the phone
-             * activity going to the background
-             */
             get() = startedScreens > 0
 
-        private const val NO_VALUE = "–"
+        /** A pane with at least one value (a dongle may send without the connection state knowing yet). */
+        internal fun hasValues(pane: AaPane): Boolean = pane.rows.any { it.title != "-" }
+
+        internal fun titleOf(panel: AaPanel): Int = when (panel) {
+            AaPanel.DRIVING -> R.string.button_Driving
+            AaPanel.BATTERY -> R.string.button_Battery
+            AaPanel.CHARGING -> R.string.button_Charging
+        }
+
+        private fun defaultSource(): AaDashboardSource {
+            val container = CanZeApplication.container
+            return AaDashboardSource(container.obdRepository, container.settingsRepository, container.currentCar, container.milesMode())
+        }
     }
 }

@@ -5,16 +5,4 @@
     <string name="aa_connection_status_disconnected">Не подключено к автомобилю</string>
     <string name="aa_connection_instructions_title">Инструкции</string>
     <string name="aa_connection_instructions_text">Откройте приложение CanZE и подключитесь к автомобилю</string>
-
-    <string name="aa_user_soc_title">Батарея (User SOC)</string>
-    <string name="aa_real_soc_title">Реальный заряд (Real SOC)</string>
-    <string name="aa_range_title">Оставшийся запас хода</string>
-    <string name="aa_speed_title">Скорость</string>
-    <string name="aa_hv_temp_title">Температура HV батареи</string>
-    <string name="aa_charging_power_title">Мощность зарядки</string>
-    <string name="aa_soh_title">Состояние батареи (SOH)</string>
-    <string name="aa_plug_connected">Подключено</string>
-    <string name="aa_plug_disconnected">Не подключено</string>
-    <string name="aa_bcb_awake">Активен</string>
-    <string name="aa_bcb_sleeping">В спящем режиме</string>
 </resources>

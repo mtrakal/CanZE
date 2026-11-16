@@ -283,7 +283,6 @@
     <string name="label_12A">Courant batterie 12 volts (A)</string>
     <string name="label_DcLoad">Charge DCDC (%)</string>
     <string name="label_HKM">Kilométrage de la batterie de traction</string>
-    <string name="label_ChaStatus">État de la charge</string>
     <string name="label_Plug">État de la prise</string>
     <string-array name="list_PlugStatus">
         <item>Déconnectée</item>

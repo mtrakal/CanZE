@@ -534,7 +534,6 @@
         <item>Витік DC+НЧ+ВЧ</item>
     </string-array>
     <string name="label_ChargingPrediction">Прогноз зарядки</string>
-    <string name="label_ChaStatus">Стан зарядки</string>
     <string name="message_clear">Очистити</string>
     <string name="prompt_Accept">Так, зрозуміло!</string>
     <string name="prompt_Attention">УВАГА</string>

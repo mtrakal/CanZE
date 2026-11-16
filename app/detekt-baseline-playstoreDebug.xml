@@ -29,12 +29,10 @@
     <ID>ComplexCondition:TiresActivity.kt:TiresActivity$idsWrite[0] == -1 || idsWrite[1] == -1 || idsWrite[2] == -1 || idsWrite[3] == -1</ID>
     <ID>ComplexCondition:TiresActivity.kt:TiresActivity$idsWrite[0] == 0 &amp;&amp; idsWrite[1] == 0 &amp;&amp; idsWrite[2] == 0 &amp;&amp; idsWrite[3] == 0</ID>
     <ID>ComplexCondition:TiresActivity.kt:TiresActivity$state == previousState || ecu == null || ecuFromId == 0 || MainActivity.device == null</ID>
-    <ID>CyclomaticComplexMethod:AaDemoManager.kt:AaDemoManager$private fun randomValueForSid: Double</ID>
     <ID>CyclomaticComplexMethod:AllDataActivity.kt:AllDataActivity$private fun dogetAllData</ID>
     <ID>CyclomaticComplexMethod:BleTransport.kt:BleTransport$private fun connectLocked: Boolean</ID>
     <ID>CyclomaticComplexMethod:BleUart.kt:BleUart$@JvmStatic fun pickChannel: Channel?</ID>
     <ID>CyclomaticComplexMethod:BluetoothManager.kt:BluetoothManager$private fun privateConnect</ID>
-    <ID>CyclomaticComplexMethod:CanZeCarScreen.kt:CanZeCarScreen$private fun buildRowForSid: Row</ID>
     <ID>CyclomaticComplexMethod:DtcActivity.kt:DtcActivity$private fun doQueryEcu</ID>
     <ID>CyclomaticComplexMethod:Dtcs.kt:Dtcs$fun getDisplayCodeById: String</ID>
     <ID>CyclomaticComplexMethod:ELM327.kt:ELM327$@Synchronized override fun initDevice: Boolean</ID>
@@ -116,7 +114,6 @@
     <ID>LargeClass:Fields.kt:Fields</ID>
     <ID>LongMethod:AllDataActivity.kt:AllDataActivity$private fun dogetAllData</ID>
     <ID>LongMethod:BluetoothManager.kt:BluetoothManager$private fun privateConnect</ID>
-    <ID>LongMethod:CanZeCarScreen.kt:CanZeCarScreen$private fun buildRowForSid: Row</ID>
     <ID>LongMethod:ChargingTechActivity.kt:ChargingTechActivity$override fun initListeners</ID>
     <ID>LongMethod:ChargingTechActivity.kt:ChargingTechActivity.&lt;no name provided&gt;$override fun run</ID>
     <ID>LongMethod:DrivingActivity.kt:DrivingActivity.&lt;no name provided&gt;$override fun run</ID>
@@ -138,26 +135,6 @@
     <ID>LoopWithTooManyJumpStatements:ELM327.kt:ELM327$while</ID>
     <ID>LoopWithTooManyJumpStatements:SettingsActivity.kt:SettingsActivity.SettingsFragment$for</ID>
     <ID>LoopWithTooManyJumpStatements:SummaryActivity.kt:SummaryActivity$for</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$100</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$1000</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$100000</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$11.5</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$120</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$130</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$15</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$200</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$2000</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$200000</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$25</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$3</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$30</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$300</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$32</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$4</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$40</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$400</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$5</ID>
-    <ID>MagicNumber:AaDemoManager.kt:AaDemoManager$50</ID>
     <ID>MagicNumber:AllDataActivity.kt:AllDataActivity$0x18daf1d2</ID>
     <ID>MagicNumber:AllDataActivity.kt:AllDataActivity$0x800</ID>
     <ID>MagicNumber:AllDataActivity.kt:AllDataActivity$0x801</ID>
@@ -455,8 +432,6 @@
     <ID>MagicNumber:VirtualField.kt:VirtualField$0x800</ID>
     <ID>MagicNumber:WidgetView.kt:WidgetView$20</ID>
     <ID>MapGetWithNotNullAssertionOperator:Intervals.kt:Intervals$intervals.get(sid)!!</ID>
-    <ID>MaxLineLength:AaDemoManager.kt:AaDemoManager$Sid.MaxCharge</ID>
-    <ID>MaxLineLength:AaDemoManager.kt:AaDemoManager$Sid.TireFLState</ID>
     <ID>MaxLineLength:AllDataActivity.kt:AllDataActivity$arrayAdapter.add(ecu.mnemonic)</ID>
     <ID>MaxLineLength:Device.kt:Device$if (MainActivity.altFieldsMode) messages.show(UserMessage.Text("Free frame in ISOTP mode:" + frame.rID, MessageLevel.ALWAYS))</ID>
     <ID>MaxLineLength:Device.kt:Device.&lt;no name provided&gt;$override fun compare: Int</ID>
@@ -590,8 +565,6 @@
     <ID>PrintStackTrace:WidgetView.kt:WidgetView$e</ID>
     <ID>ProtectedMemberInFinalClass:Timeplot.kt:Timeplot$protected var values: HashMap&lt;String?, ArrayList&lt;TimePoint?&gt;?&gt; = HashMap&lt;String?, ArrayList&lt;TimePoint?&gt;?&gt;()</ID>
     <ID>ProtectedMemberInFinalClass:WidgetView.kt:WidgetView$protected var landscape: Boolean = true</ID>
-    <ID>ReturnCount:AaDemoManager.kt:AaDemoManager$private fun randomValueForSid: Double</ID>
-    <ID>ReturnCount:ActivityFieldMapper.kt:ActivityFieldMapper$fun getAggregatedSids: Array&lt;String&gt;?</ID>
     <ID>ReturnCount:AllDataActivity.kt:AllDataActivity$private fun createDump</ID>
     <ID>ReturnCount:AllDataActivity.kt:AllDataActivity$private fun testerInit: Boolean</ID>
     <ID>ReturnCount:AssetLoadHelper.kt:AssetLoadHelper$fun getBufferedReaderFromAsset: BufferedReader?</ID>
@@ -605,7 +578,6 @@
     <ID>ReturnCount:BluetoothManager.kt:BluetoothManager$private fun privateConnect</ID>
     <ID>ReturnCount:CanSee.kt:CanSee$private fun responseToMessage: Message</ID>
     <ID>ReturnCount:CanSeeActivity.kt:CanSeeActivity$override fun onOptionsItemSelected: Boolean</ID>
-    <ID>ReturnCount:CanZeCarScreen.kt:CanZeCarScreen$private fun buildRowForSid: Row</ID>
     <ID>ReturnCount:DataLogger.kt:DataLogger$fun createNewLog: Boolean</ID>
     <ID>ReturnCount:DebugLogger.kt:DebugLogger$private fun createNewLog: Boolean</ID>
     <ID>ReturnCount:Device.kt:Device$open fun addActivityField</ID>
@@ -691,13 +663,10 @@
     <ID>SwallowedException:UsbTransport.kt:UsbTransport$e: RuntimeException</ID>
     <ID>SwallowedException:Utils.kt:Utils.Companion$e: Exception</ID>
     <ID>SwallowedException:WifiTransport.kt:WifiTransport$e: IOException</ID>
-    <ID>TooGenericExceptionCaught:AaDemoManager.kt:AaDemoManager$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:ActivityFieldMapper.kt:ActivityFieldMapper$e: Exception</ID>
     <ID>TooGenericExceptionCaught:AllDataActivity.kt:AllDataActivity$e: Exception</ID>
     <ID>TooGenericExceptionCaught:AssetLoadHelper.kt:AssetLoadHelper$e: NullPointerException</ID>
     <ID>TooGenericExceptionCaught:BluetoothManager.kt:BluetoothManager$e: Exception</ID>
     <ID>TooGenericExceptionCaught:BluetoothManager.kt:BluetoothManager.&lt;no name provided&gt;$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:CanZeCarScreen.kt:CanZeCarScreen$e: Exception</ID>
     <ID>TooGenericExceptionCaught:CanzeDataSource.kt:CanzeDataSource$e: Exception</ID>
     <ID>TooGenericExceptionCaught:CanzeOpenHelper.kt:CanzeOpenHelper$e: Exception</ID>
     <ID>TooGenericExceptionCaught:Device.kt:Device$e: Exception</ID>
@@ -728,7 +697,6 @@
     <ID>TooManyFunctions:Battery.kt:Battery</ID>
     <ID>TooManyFunctions:BleTransport.kt:BleTransport : ElmTransport</ID>
     <ID>TooManyFunctions:BluetoothManager.kt:BluetoothManager</ID>
-    <ID>TooManyFunctions:CanZeCarScreen.kt:CanZeCarScreen : ScreenDemoDataListener</ID>
     <ID>TooManyFunctions:CanzeActivity.kt:CanzeActivity : AppCompatActivityFieldListenerWidgetHost</ID>
     <ID>TooManyFunctions:CanzeDataSource.kt:CanzeDataSource : FieldListener</ID>
     <ID>TooManyFunctions:Device.kt:Device</ID>
@@ -810,7 +778,6 @@
     <ID>UnsafeCallOnNullableType:WidgetSpec.kt:WidgetFactory$spec.minorTicks!!</ID>
     <ID>UnusedParameter:Http.kt:Http$timeout: Int</ID>
     <ID>UnusedParameter:Http.kt:Http$waitMillis: Int</ID>
-    <ID>UnusedPrivateFunction:CanZeCarScreen.kt:CanZeCarScreen$private fun row: Row</ID>
     <ID>UnusedPrivateFunction:DtcActivity.kt:DtcActivity$private fun createDump</ID>
     <ID>UnusedPrivateFunction:Ecus.kt:Ecus$private fun getByRenaultId: Ecu?</ID>
     <ID>UnusedPrivateFunction:Ecus.kt:Ecus$private fun getByToId: Ecu?</ID>
@@ -833,12 +800,10 @@
     <ID>UnusedVariable:TiresActivity.kt:TiresActivity$retries</ID>
     <ID>UnusedVariable:VirtualField.kt:VirtualField$field</ID>
     <ID>UnusedVariable:WidgetView.kt:WidgetView$val pointerId = event.getPointerId(pointerIndex)</ID>
-    <ID>UseIsNullOrEmpty:ActivityFieldMapper.kt:ActivityFieldMapper$selectedActivityIds == null || selectedActivityIds.isEmpty()</ID>
     <ID>UseIsNullOrEmpty:BluetoothManager.kt:BluetoothManager$bluetoothAddress == null || bluetoothAddress.isEmpty()</ID>
     <ID>UseIsNullOrEmpty:Field.kt:Field$sid == null || sid == ""</ID>
     <ID>UseIsNullOrEmpty:MainFragment.kt:MainFragment$msg == null || "" == msg</ID>
     <ID>UseIsNullOrEmpty:WidgetSpec.kt:WidgetFactory$fieldSid == null || fieldSid == ""</ID>
-    <ID>UseOrEmpty:CanZeCarScreen.kt:CanZeCarScreen$activeSids?.toList() ?: emptyList()</ID>
     <ID>UseOrEmpty:ClimaTechActivity.kt:ClimaTechActivity$field.listValue ?: ""</ID>
     <ID>UseOrEmpty:Fields.kt:Fields$field.responseId ?: ""</ID>
     <ID>UseOrEmpty:Fields.kt:Fields$virtualField.responseId ?: ""</ID>

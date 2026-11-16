@@ -534,7 +534,6 @@
         <item>Утечка DC+НЧ+ВЧ</item>
     </string-array>
     <string name="label_ChargingPrediction">Прогноз зарядки</string>
-    <string name="label_ChaStatus">Состояние зарядки</string>
     <string name="message_clear">Очистить</string>
     <string name="prompt_Accept">Да, понятно!</string>
     <string name="prompt_Attention">ВНИМАНИЕ</string>

@@ -349,7 +349,6 @@
     <string name="label_12A">Proud 12 voltů (A)</string>
     <string name="label_DcLoad">Zatížení DC-DC (%)</string>
     <string name="label_HKM">Tachometr baterie</string>
-    <string name="label_ChaStatus">Stav nabíjení</string>
     <string name="label_Plug">Stav zásuvky</string>
     <string-array name="list_PlugStatus">
         <item>Nepřipojeno</item>

@@ -33,7 +33,6 @@ import lu.fisch.canze.BuildConfig
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.SystemUiCompat
-import lu.fisch.canze.androidauto.AaDemoManager
 import lu.fisch.canze.androidauto.CanZeCarScreen
 import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.classes.AppToast
@@ -430,23 +429,8 @@ class ComposeMainActivity :
         add(OverflowItem(getString(R.string.action_settings)) { openSettings() })
         // Demo for Android auto, when we don't have real data from vehicle; force crash: debug builds only
         if (BuildConfig.DEBUG) {
-            val demoTitle = if (viewModel.aaDemoActive) R.string.menu_aa_demo_stop else R.string.menu_aa_demo
-            add(OverflowItem(getString(demoTitle)) { toggleAaDemo() })
             add(OverflowItem(getString(if (viewModel.demoActive) R.string.menu_demo_stop else R.string.menu_demo)) { toggleDemo() })
             add(OverflowItem("Force crash") { showForceCrash() })
-        }
-    }
-
-    private fun toggleAaDemo() {
-        // Demo is only available when no real device address is configured.
-        val addr: String? = container.appState.dongleAddress()
-        val isConfigured = container.device != null && !addr.isNullOrEmpty()
-        if (isConfigured) {
-            Toast.makeText(this, R.string.aa_demo_unavailable, Toast.LENGTH_SHORT).show()
-        } else {
-            val nowActive = AaDemoManager.instance.toggleDemo()
-            Toast.makeText(this, if (nowActive) R.string.aa_demo_started else R.string.aa_demo_stopped, Toast.LENGTH_SHORT).show()
-            viewModel.aaDemoActive = nowActive
         }
     }
 
