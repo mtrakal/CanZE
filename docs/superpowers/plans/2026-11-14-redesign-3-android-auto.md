@@ -49,10 +49,14 @@ se projeví do 2 s; nový template jen při změně obsahu; limity šablon ově�
 - [ ] **AA.4 Taby.** Na car API ≥ 6 `TabTemplate` (Jízda, Baterie, Nabíjení), jinak AA.3 s akcemi.
       Ověřit limity (počet akcí v Pane uvnitř Tab) – při rozporu odebrat přepínač Napětí/Teplota z akcí
       a dát ho jako řádek.
-- [ ] **AA.5 Obrázky (bitmapy).** Renderer 300 × 300: budík Jízdy (prstenec výkonu + eco disk, jako
+- [x] **AA.5 Obrázky (bitmapy).** Renderer 300 × 300: budík Jízdy (prstenec výkonu + eco disk, jako
       `PowerGauge`), heatmapa článků 12 × 8 (Napětí/Teplota), graf výkonu nabíjení (40 min, z
       `StoredHistory`). Kreslení přes `android.graphics.Canvas` sdílenou geometrií (`GaugeGeometry`).
       Test: bitmapa má očekávané rozměry a pixely v klíčových bodech (Robolectric native graphics).
+      Hotovo: `AaImage` v `AaPane` (budík, heatmapa článků, graf DC výkonu), `AaImageRenderer`
+      (300 × 300, `android.graphics.Canvas`, barvy modern tématu, průhledné pozadí, tmavé/světlé podle
+      `carContext.isDarkMode`), obrázek v panelu jen na Car API 4+. Test `AaImageRendererTest`
+      (pixely + PNG do `app/build/aa`). Přepínač Napětí/Teplota u heatmapy zatím není (jen napětí).
 - [ ] **AA.6 Úklid a ověření.** Odstranit nepoužívané části (`buildRowForSid`, případně
       `ActivityFieldMapper` pro AA), demo napojit na nové panely, `MIGRATION_PLAN.md` 7.2 a ověření v
       DHU (Desktop Head Unit) nebo v autě – bez toho nehotovo.

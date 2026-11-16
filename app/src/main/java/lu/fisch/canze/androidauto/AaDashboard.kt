@@ -4,8 +4,10 @@ import androidx.annotation.StringRes
 import java.util.Locale
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.battery.BatteryStatus
+import lu.fisch.canze.domain.driving.eco.EcoState
 import lu.fisch.canze.ui.battery.BatteryState
 import lu.fisch.canze.ui.charging.ChargingState
+import lu.fisch.canze.ui.charging.ChargingViewModel
 import lu.fisch.canze.ui.driving.DrivingEco
 import lu.fisch.canze.ui.driving.DrivingState
 import lu.fisch.canze.ui.driving.TripDisplay
@@ -15,8 +17,20 @@ import lu.fisch.canze.ui.modern.formatPowerKw
 /** A row of an Android Auto pane: the value as its [title] (read at a glance), what it is as [text]. */
 data class AaRow(val title: String, @StringRes val text: Int)
 
-/** An Android Auto dashboard (plan 3, canvas export 4): its [title] and its rows, the most important first. */
-data class AaPane(@StringRes val title: Int, val rows: List<AaRow>)
+/** An Android Auto dashboard (plan 3, canvas export 4): its [title], its rows (the most important first) and its [image]. */
+data class AaPane(@StringRes val title: Int, val rows: List<AaRow>, val image: AaImage? = null)
+
+/** What the image of a pane shows; [AaImageRenderer] draws it (300 × 300). */
+sealed interface AaImage {
+    /** The power gauge of the driving screen: instant power on the ring, the eco state in the disc, the speed in it. */
+    data class Gauge(val instantKw: Double?, val eco: EcoState, val speed: String) : AaImage
+
+    /** The cell voltages as a heatmap, 12 cells a row (NaN: no value). */
+    data class Heatmap(val cells: List<Double>) : AaImage
+
+    /** The DC power of the last [windowMs] up to [nowMs] (kW). */
+    data class PowerPlot(val points: List<Pair<Long, Double>>, val nowMs: Long, val windowMs: Long) : AaImage
+}
 
 /**
  * The three Android Auto dashboards built from the states of the phone screens, so both show the
@@ -37,6 +51,7 @@ object AaDashboard {
             AaRow((state.trip as? TripDisplay.Values)?.consumption ?: DASH, R.string.label_TripConsumption),
             AaRow(state.distanceToDestination, R.string.label_DistToDest),
         ),
+        AaImage.Gauge(eco.instantKw, eco.state, wholeNumber(state.speedValue)),
     )
 
     /** Usable and real SOC, state of health, the cell voltage range and the mean module temperature. */
@@ -51,6 +66,7 @@ object AaDashboard {
                 AaRow(cellRange(status), R.string.aa_cell_voltage_range),
                 AaRow(number("%.1f", status?.moduleTemperatures?.filter { it.isFinite() }?.takeIf { it.isNotEmpty() }?.average()), R.string.label_HvTemp),
             ),
+            status?.cellVoltages?.takeIf { it.isNotEmpty() }?.let { AaImage.Heatmap(it) },
         )
     }
 
@@ -64,6 +80,11 @@ object AaDashboard {
             AaRow(state.availableChargingPower, R.string.label_AvChPwr),
             AaRow(state.hvTemperature, R.string.label_HvTemp),
         ),
+        AaImage.PowerPlot(
+            state.powerHistory.map { it.timeMs to it.kw },
+            state.powerHistory.lastOrNull()?.timeMs ?: 0L,
+            ChargingViewModel.HISTORY_MS,
+        ),
     )
 
     /** "3.842 – 3.861" (V) from the finite cell voltages; "-" without any. */
@@ -72,6 +93,8 @@ object AaDashboard {
         if (cells.isEmpty()) return DASH
         return number("%.3f", cells.min()) + " – " + number("%.3f", cells.max())
     }
+
+    private fun wholeNumber(value: Double?): String = number("%.0f", value)
 
     private fun number(pattern: String, value: Double?): String =
         value?.takeIf { it.isFinite() }?.let { String.format(Locale.getDefault(), pattern, it) } ?: DASH

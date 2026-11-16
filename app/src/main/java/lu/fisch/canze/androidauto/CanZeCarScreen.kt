@@ -24,12 +24,14 @@ import androidx.car.app.CarContext
 import androidx.car.app.Screen
 import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.model.Action
+import androidx.car.app.model.CarIcon
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Pane
 import androidx.car.app.model.PaneTemplate
 import androidx.car.app.model.Row
 import androidx.car.app.model.Template
+import androidx.core.graphics.drawable.IconCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -59,7 +61,7 @@ class CanZeCarScreen(
     private val panel = MutableStateFlow(AaPanel.DRIVING)
     private var pane: AaPane? = null
     private var isConnected = false
-    private var lastShown: String? = null
+    private var lastShown: Shown? = null
 
     init {
         lifecycle.addObserver(object : DefaultLifecycleObserver {
@@ -102,6 +104,10 @@ class CanZeCarScreen(
         shown.rows.take(maxRows()).forEach { row ->
             pane.addRow(Row.Builder().setTitle(row.title).addText(carContext.getString(row.text)).build())
         }
+        shown.image?.takeIf { apiLevel() >= IMAGE_API_LEVEL }?.let { image ->
+            val bitmap = AaImageRenderer.render(image, carContext.isDarkMode)
+            pane.setImage(CarIcon.Builder(IconCompat.createWithBitmap(bitmap)).build())
+        }
         AaPanel.entries.filter { it != panel.value }.forEach { other ->
             pane.addAction(Action.Builder().setTitle(carContext.getString(titleOf(other))).setOnClickListener { show(other) }.build())
         }
@@ -131,23 +137,32 @@ class CanZeCarScreen(
     }
 
     /** The pane rows of the host (car API 2+), else the four rows most hosts show while driving (also before the level is known). */
-    private fun maxRows(): Int = if (runCatching { carContext.carAppApiLevel }.getOrDefault(1) >= 2) {
+    private fun maxRows(): Int = if (apiLevel() >= 2) {
         carContext.getCarService(ConstraintManager::class.java).getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_PANE)
     } else {
         DEFAULT_ROWS
     }
 
+    /** The car API level of the host; 1 before it is known. */
+    private fun apiLevel(): Int = runCatching { carContext.carAppApiLevel }.getOrDefault(1)
+
     /** Redraw only on a change: the host limits how often templates may be updated. */
     private fun invalidateIfChanged() {
-        val shown = "$isConnected ${demo()} ${panel.value} $pane"
+        val shown = Shown(isConnected, demo(), panel.value, pane)
         if (shown != lastShown) {
             lastShown = shown
             invalidate()
         }
     }
 
+    /** What the template depends on. */
+    private data class Shown(val connected: Boolean, val demo: Boolean, val panel: AaPanel, val pane: AaPane?)
+
     companion object {
         private const val DEFAULT_ROWS = 4
+
+        /** `Pane.setImage` needs car API 4. */
+        private const val IMAGE_API_LEVEL = 4
 
         // number of started car screens: while > 0 the phone keeps the dongle connected in the background
         @Volatile
