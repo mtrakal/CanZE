@@ -61,4 +61,32 @@ class ScreenNavigatorTest :
             s.stack.shouldContainExactly(Screen.Home)
             s.events.shouldContainExactly("open Settings", "close Settings")
         }
+
+        should("report the shown page as the entry screen, also below other screens") {
+            val s = Setup()
+            s.navigator.attach(s.stack)
+
+            s.navigator.page = Screen.Battery
+            s.navigator.open(Screen.Consumption)
+            s.navigator.entry shouldBe Screen.Battery
+
+            s.navigator.page = Screen.Charging
+            s.navigator.page = null
+            s.navigator.entry shouldBe Screen.Consumption
+            s.events.shouldContainExactly("open Battery", "close Battery", "open Charging", "close Charging", "open Consumption")
+        }
+
+        should("show a top-level screen as its page instead of putting it on the stack") {
+            val s = Setup()
+            val pages = mutableListOf<Screen>()
+            s.navigator.pageOpener = { screen -> (TopLevel.of(screen) != null).also { if (it) pages += screen } }
+            s.navigator.open(Screen.Range)
+            s.navigator.attach(s.stack)
+
+            s.navigator.open(Screen.Consumption)
+            s.navigator.popToHome()
+
+            s.stack.shouldContainExactly(Screen.Home)
+            pages.shouldContainExactly(Screen.Range, Screen.Home)
+        }
     })

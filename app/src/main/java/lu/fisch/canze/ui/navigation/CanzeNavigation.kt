@@ -4,10 +4,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -46,75 +48,97 @@ fun CanzeNavigation(
     themeMode: ThemeMode = ThemeMode.DEFAULT,
 ) {
     val backStack = rememberNavBackStack(start)
-    DisposableEffect(backStack) {
-        navigator.attach(backStack)
-        onDispose { navigator.detach() }
-    }
-    // back presses and screens opened inside the composition
-    LaunchedEffect(backStack) {
-        snapshotFlow { backStack.getOrNull(1) }.collect { navigator.sync() }
-    }
+    val modern = uiStyle == UiStyle.MODERN
+    // the modern main menu: pages of the top-level screens
+    val pages = rememberTopLevelPages(backStack)
+    NavigatorEffects(navigator, backStack, pages, modern)
     // only where the driving screen below would turn into the auto HUD (modern style, phone-class landscape)
     val landscape = showHud(uiStyle)
-    val back: () -> Unit = {
-        if (backStack.size > 1) {
-            if (canNavigate()) repeat(entriesToPop(backStack, landscape)) { backStack.removeLastOrNull() }
-        } else if (start == Screen.Home || canNavigate()) {
-            onExit()
-        }
+    val back = backAction(backStack, pages.takeIf { modern }, landscape, canNavigate) {
+        if (start == Screen.Home || canNavigate()) onExit()
     }
     // a tapped widget opens full screen on top of its screen (Screen.Widget shows the selected drawable)
     val openWidget: (Drawable) -> Unit = { drawable ->
         SelectedWidget.drawable = drawable
         backStack.add(Screen.Widget)
     }
-    // the bar of the modern style: a tap replaces the stack above home, like back it is blocked in safe mode
-    val select: (TopLevel) -> Unit = { item ->
-        if (TopLevel.of(backStack) != item && canNavigate()) backStack.showTopLevel(item)
+    // a top-level screen opens as its page in the modern style
+    val open: (Screen) -> Unit = { screen ->
+        val item = TopLevel.of(screen).takeIf { modern }
+        if (item != null) pages.show(item) else backStack.add(screen)
     }
-    // the driving screen turned into the auto HUD gets the whole window
-    val selected = TopLevel.of(backStack).takeUnless { landscape && it == TopLevel.DRIVING }
+    // the driving screen turned into the auto HUD gets the whole window and keeps its page
+    val hud = landscape && pages.pager.currentPage == TopLevel.DRIVING.ordinal
+    val homeContent = remember(home) { movableContentOf(home) }
+    val menu: @Composable () -> Unit = {
+        if (modern) {
+            TopLevelPager(pages, swipe = !hud) { item ->
+                if (item == TopLevel.HOME) homeContent() else ScreenContent(item.screen, back, open, onBluetoothClick, homeContent, uiStyle, themeMode)
+            }
+        } else {
+            homeContent()
+        }
+    }
     val display: @Composable () -> Unit = {
         NavDisplay(
             backStack = backStack,
             modifier = modifier,
             onBack = back,
-            entryDecorators = listOf(
-                rememberSaveableStateHolderNavEntryDecorator(),
-                rememberViewModelStoreNavEntryDecorator(),
-            ),
-            entryProvider = { key ->
-                NavEntry(key) {
-                    ScreenContent(
-                        key as Screen,
-                        onBack = back,
-                        onOpen = { screen -> backStack.add(screen) },
-                        onBluetoothClick = onBluetoothClick,
-                        home = home,
-                        uiStyle = uiStyle,
-                        themeMode = themeMode,
-                    )
-                }
-            },
+            entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+            entryProvider = { key -> NavEntry(key) { ScreenContent(key as Screen, back, open, onBluetoothClick, menu, uiStyle, themeMode) } },
         )
     }
     CompositionLocalProvider(LocalWidgetOpener provides openWidget) {
-        if (uiStyle == UiStyle.MODERN) {
-            ModernTheme(themeMode) { TopLevelScaffold(selected, select, content = display) }
+        if (modern) {
+            // the bar is blocked in safe mode like back
+            ModernTheme(themeMode) { TopLevelScaffold(pages.selected.takeUnless { hud }, onSelect = { if (canNavigate()) pages.show(it) }, content = display) }
         } else {
             display()
         }
     }
 }
 
-/** Shows [item] as [TopLevel.backStack]: keeps a home root (and its state), replaces everything else. */
-fun MutableList<NavKey>.showTopLevel(item: TopLevel) {
-    if (firstOrNull() == Screen.Home) {
-        while (size > 1) removeAt(lastIndex)
-        if (item != TopLevel.HOME) add(item.screen)
-    } else {
-        clear()
-        addAll(item.backStack)
+/** Connects [navigator] with [backStack] and, in the modern style, with the pages of the menu. */
+@Composable
+private fun NavigatorEffects(navigator: ScreenNavigator, backStack: NavBackStack<NavKey>, pages: TopLevelPages, modern: Boolean) {
+    DisposableEffect(backStack, modern) {
+        navigator.pageOpener = if (modern) { screen -> TopLevel.of(screen)?.also(pages::show) != null } else null
+        navigator.attach(backStack)
+        onDispose {
+            navigator.pageOpener = null
+            navigator.detach()
+        }
+    }
+    // back presses and screens opened inside the composition
+    LaunchedEffect(backStack) {
+        snapshotFlow { backStack.getOrNull(1) }.collect { navigator.sync() }
+    }
+    // the shown page counts as the screen above the menu (connection handling of the activity)
+    LaunchedEffect(pages, modern) {
+        snapshotFlow { pages.pager.settledPage }.collect { page ->
+            navigator.page = TopLevel.entries[page].screen.takeIf { modern && it != Screen.Home }
+        }
+    }
+}
+
+/**
+ * Back: closes the screen on top (blocked by [canNavigate]), on the menu turns from another page to home
+ * ([pages], modern style only), on the home page [onExitMenu].
+ */
+private fun backAction(
+    backStack: MutableList<NavKey>,
+    pages: TopLevelPages?,
+    landscape: Boolean,
+    canNavigate: () -> Boolean,
+    onExitMenu: () -> Unit,
+): () -> Unit = {
+    val onMenu = backStack.size == 1
+    val otherPage = onMenu && pages != null && pages.pager.currentPage != TopLevel.HOME.ordinal
+    when {
+        onMenu && !otherPage -> onExitMenu()
+        !canNavigate() -> Unit
+        onMenu -> pages?.back()
+        else -> repeat(entriesToPop(backStack, landscape)) { backStack.removeLastOrNull() }
     }
 }
 

@@ -344,6 +344,8 @@ class ComposeMainActivity :
 
     /** A screen came on top of the menu (the menu "paused", the screen "created"). */
     private fun entryOpened(screen: Screen) {
+        // a page of the modern menu (bar, swipe) is opened from the menu like a tapped button
+        if (navigator.page == screen) leaveBluetoothOn = true
         homePause()
         leftOnItsOwn = false
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)

@@ -44,14 +44,22 @@ canvas export kap. 2 (Home).
       stylu obalí `NavDisplay` `NavigationSuiteScaffold`; klik na položku nahradí kořen back stacku
       (ne push), viditelnost podle bodu 3. Test: klik → back stack; vnořená obrazovka → lišta skrytá;
       zpět → vidět. Snímky telefon (lišta) a tablet (rail).
-      Hotovo: `TopLevel` (enum, `of(backStack)`, `showTopLevel`), `TopLevelScaffold`
+      Hotovo: `TopLevel` (enum), `TopLevelScaffold`
       (`NavigationSuiteScaffold` 1.4.0: lišta pod šířkou 600 dp, jinak rail; `None` na vnořené obrazovce a
       u jízdy jako HUD na šířku), ikony `ic_nav_*`, text `nav_home`. Klik na lištu blokuje bezpečný režim
       jako zpět. Testy `TopLevelTest`, `TopLevelScaffoldTest` → `TopLevel_Home_phone/tablet.png`.
-- [ ] **AD.3 Swipe mezi top-level.** `HorizontalPager` přes 5 top-level obrazovek synchronizovaný s
+- [x] **AD.3 Swipe mezi top-level.** `HorizontalPager` přes 5 top-level obrazovek synchronizovaný s
       lištou (vybraná položka ↔ stránka), stránky drží stav (`rememberSaveable`, ViewModely per entry).
       Gesto nesmí kolidovat s posuvníky (Dojezd – slider ztráty) ani grafy (tap na celou obrazovku).
       Test: swipe mění položku, klik mění stránku.
+      Hotovo (mění AD.2): Domů v modern stylu = `TopLevelPager` (`HorizontalPager`) pěti obrazovek v
+      kořeni back stacku; lišta, swipe, zpět (na jiné stránce → Domů) a otevření top-level obrazovky
+      (dlaždice, `ScreenNavigator.open`) jen otáčí stránku (`TopLevelPages`), ostatní obrazovky jdou na
+      stack nad ní a lištu skryjí. ViewModely stránek jsou v entry Domů a sbírají data jen viditelné
+      stránky (`WhileSubscribed`). `ScreenNavigator.page` = zobrazená stránka je „vstupní obrazovka“
+      pro připojení v aktivitě (stránka se otevírá jako z tlačítka, nespouští odpojení). Jízda jako HUD na
+      šířku: bez lišty a bez swipe. Slider a posuvné řádky mají gesto přednostně (vnořený scroll pageru).
+      Testy `TopLevelTest`, `ScreenNavigatorTest`, `TopLevelScaffoldTest` (swipe, klik, skrytí lišty).
 - [ ] **AD.4 Grid.** `@OptIn(ExperimentalGridApi::class)` `Grid` místo `chunked(2)` řad v Home
       (dlaždice 2/3/4 sloupce), Souhrnu, Nabíjení-tech, Klimatu, Pneumatikách, Research; dlaždice se
       přeskládají podle `constraints.maxWidth`. Snímky telefon/tablet.

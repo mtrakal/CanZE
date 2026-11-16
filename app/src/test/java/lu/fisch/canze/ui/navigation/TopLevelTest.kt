@@ -1,42 +1,24 @@
 package lu.fisch.canze.ui.navigation
 
-import androidx.navigation3.runtime.NavKey
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.shouldBe
 
 class TopLevelTest :
     ShouldSpec({
-        should("select the top-level screen alone or on top of home") {
-            TopLevel.of(listOf(Screen.Home)) shouldBe TopLevel.HOME
-            TopLevel.of(listOf(Screen.Home, Screen.Battery)) shouldBe TopLevel.BATTERY
-            TopLevel.of(listOf(Screen.Range)) shouldBe TopLevel.RANGE
+        should("find the top-level destination of a screen") {
+            TopLevel.of(Screen.Home) shouldBe TopLevel.HOME
+            TopLevel.of(Screen.Range) shouldBe TopLevel.RANGE
+            TopLevel.of(Screen.Consumption) shouldBe null
+            TopLevel.of(null) shouldBe null
         }
 
-        should("hide the bar on a nested screen and show it again after back") {
-            val stack = mutableListOf<NavKey>(Screen.Home, Screen.Battery, Screen.Consumption)
-            TopLevel.of(stack) shouldBe null
-            TopLevel.of(listOf(Screen.Home, Screen.Consumption)) shouldBe null
-            TopLevel.of(listOf(Screen.Home, Screen.Driving, Screen.Battery)) shouldBe null
-
-            stack.removeAt(stack.lastIndex)
-            TopLevel.of(stack) shouldBe TopLevel.BATTERY
+        should("select the page while only the menu is open") {
+            TopLevel.selected(listOf(Screen.Home), 0) shouldBe TopLevel.HOME
+            TopLevel.selected(listOf(Screen.Home), 2) shouldBe TopLevel.BATTERY
         }
 
-        should("replace the stack above home on a tap") {
-            val stack = mutableListOf<NavKey>(Screen.Home, Screen.Battery, Screen.Consumption)
-
-            stack.showTopLevel(TopLevel.CHARGING)
-            stack shouldBe listOf(Screen.Home, Screen.Charging)
-
-            stack.showTopLevel(TopLevel.HOME)
-            stack shouldBe listOf(Screen.Home)
-        }
-
-        should("start from home when the stack has another root") {
-            val stack = mutableListOf<NavKey>(Screen.Widget)
-
-            stack.showTopLevel(TopLevel.DRIVING)
-
-            stack shouldBe listOf(Screen.Home, Screen.Driving)
+        should("hide the bar while a screen is open above the menu") {
+            TopLevel.selected(listOf(Screen.Home, Screen.Consumption), 2) shouldBe null
+            TopLevel.selected(listOf(Screen.Widget), 0) shouldBe null
         }
     })
