@@ -1,0 +1,65 @@
+# Redesign – plán 4: adaptivní UI (tablety, skládací telefony, na šířku)
+
+> Pro agenta: skill `adaptive` (postup a API), úlohy po jedné s testem, kontrolami z `CLAUDE.md` a
+> commitem. Týká se jen stylu **modern**; klasický vzhled se nemění (jeho screenshoty zůstávají).
+
+**Cíl (uživatel, 2026-11-16):** modern styl dostane navigaci podle velikosti okna. Na telefonu na výšku
+je **spodní lišta s ikonami skupin** a mezi skupinami jde přejíždět prstem (swipe). Na tabletu,
+rozloženém skládacím telefonu a na šířku je místo lišty boční **navigation rail**, na velmi širokém
+okně boční panel. Obsah se přeskládá podle šířky (víc sloupců), na širokém okně vedle sebe seznam a
+detail. Mřížky přes experimentální Compose `Grid` (uživatel souhlasí s `@OptIn(ExperimentalGridApi)`).
+
+**Spec:** `2026-11-09-redesign-design.md` (Moje volby → adaptivní rozvržení podle window size classes),
+canvas export kap. 2 (Home).
+
+## Výchozí stav
+
+- Navigation 3 (`CanzeNavigation.kt`, `NavDisplay`, back stack `Screen`), moderní obrazovky přes
+  `StyledScreens.kt` / `StyledEntry`, moderní Home = `ModernHomeRoute` (dlaždice 2/4 sloupce podle
+  šířky, `BoxWithConstraints`), skupiny `HomeGroup` (8), podseznam = bottom sheet.
+- Compose foundation 1.12.1 (je `Grid`), material3 z BOM 2026.09.00; chybí
+  `material3-adaptive-navigation-suite` a `adaptive-navigation3`.
+- Screenshot testy Roborazzi jen v kvalifikátoru `PHONE` (+ několik `wide`).
+
+## Rozhodnuto
+
+1. Lišta jen v modern stylu; klasické swipe záložky zůstávají beze změny.
+2. Položky lišty (moje volba, ≤ 5 kvůli spodní liště): **Domů** (dlaždice), **Jízda**, **Baterie**,
+   **Nabíjení**, **Dojezd** – první obrazovka své skupiny; ostatní obrazovky skupin dál přes dlaždice
+   a bottom sheet na Domů. Swipe přepíná mezi těmito pěti.
+3. Lišta/rail jsou vidět jen na těchto pěti „top-level“ obrazovkách; otevřená vnořená obrazovka (např.
+   Spotřeba z dlaždice) lištu skryje (`NavigationSuiteScaffoldState.hide()`), zpět ji ukáže.
+4. Grid: experimentální `Grid` (ne `LazyVerticalGrid`), počet sloupců podle šířky.
+
+## Úlohy
+
+- [ ] **AD.1 Snímky pro velikosti okna.** Anotace/kvalifikátory pro telefon na výšku i šířku,
+      skládací telefon, tablet, desktop (Roborazzi `@Config(qualifiers = …)`); záznam výchozího stavu
+      Home, Jízdy, Baterie, Nabíjení, Spotřeby. Bez změny UI.
+- [ ] **AD.2 Top-level destinace + `NavigationSuiteScaffold`.** Přidat
+      `androidx.compose.material3:material3-adaptive-navigation-suite`. `TopLevel` enum (Domů, Jízda,
+      Baterie, Nabíjení, Dojezd) s ikonami (`ic_*` drawables / `CatalogScreen.icon`) a texty. V modern
+      stylu obalí `NavDisplay` `NavigationSuiteScaffold`; klik na položku nahradí kořen back stacku
+      (ne push), viditelnost podle bodu 3. Test: klik → back stack; vnořená obrazovka → lišta skrytá;
+      zpět → vidět. Snímky telefon (lišta) a tablet (rail).
+- [ ] **AD.3 Swipe mezi top-level.** `HorizontalPager` přes 5 top-level obrazovek synchronizovaný s
+      lištou (vybraná položka ↔ stránka), stránky drží stav (`rememberSaveable`, ViewModely per entry).
+      Gesto nesmí kolidovat s posuvníky (Dojezd – slider ztráty) ani grafy (tap na celou obrazovku).
+      Test: swipe mění položku, klik mění stránku.
+- [ ] **AD.4 Grid.** `@OptIn(ExperimentalGridApi::class)` `Grid` místo `chunked(2)` řad v Home
+      (dlaždice 2/3/4 sloupce), Souhrnu, Nabíjení-tech, Klimatu, Pneumatikách, Research; dlaždice se
+      přeskládají podle `constraints.maxWidth`. Snímky telefon/tablet.
+- [ ] **AD.5 Seznam a detail na širokém okně.** `adaptive-navigation3`, `ListDetailSceneStrategy`:
+      Domů (dlaždice / seznam skupiny) jako list pane, otevřená obrazovka jako detail pane s
+      placeholderem; na telefonu beze změny. Detail bez šipky zpět, když je vedle seznamu.
+- [ ] **AD.6 Stav při změně konfigurace.** Audit `remember` v modern obrazovkách → `rememberSaveable`
+      / `rememberScrollState` / `rememberLazyListState`; otočení a rozložení nic neztratí (test přes
+      `StateRestorationTester`).
+- [ ] **AD.7 (volitelné) Desktop:** klávesové zkratky (přepínání top-level, zpět), tooltipy u ikon.
+- [ ] **AD.8 Ověření** na telefonu (`assembleFdroidDebug` + `adb -s … install -r`), tabletu/emulátoru
+      jen pokud ho uživatel chce; `MIGRATION_PLAN.md`.
+
+## Otevřené otázky (řešit, až na ně dojde)
+
+- AD.2: je pět položek lišty správně, nebo místo Dojezdu jiná skupina (Klima, Diagnostika)?
+- AD.5: na tabletu seznam–detail i pro jiné dvojice (např. Baterie → heatmapy)?

@@ -525,7 +525,7 @@ Hlavní překážka nejsou kód, ale data (které DID/rámce) a testování (pot
       `ModernTheme` + Roboto Flex, dvouvrstvý budík, moderní Driving, jízdní HUD se zrcadlením (jas na
       maximum, zámek na šířku, auto-přepnutí na šířku). Plán 2 (Home s dlaždicemi, `docs/superpowers/plans/2026-11-13-redesign-2-home.md`) hotový až na
       ověření na telefonu (H.6); ostatní
-      obrazovky; moderní Baterie, Nabíjení, Spotřeba, Brzdění, Průměrná rychlost, Dojezd, 12V baterie, Svodové proudy, Pneumatiky, Klima, Souhrn, Dash, Predikce nabíjení, Nabíjení (technické), Grafy nabíjení, Historie nabíjení, DTC, Firmware (i testy Twingo/Twizy), All data, Test ELM, Research, Field test, Logování, CanSee, Nastavení, Vlastní tlačítka a heatmapy napětí i teplot už jsou hotové) a plán 3 (Android Auto, `docs/superpowers/plans/2026-11-14-redesign-3-android-auto.md`, hotový až na ověření v DHU/autě). Na telefonu
+      obrazovky; moderní Baterie, Nabíjení, Spotřeba, Brzdění, Průměrná rychlost, Dojezd, 12V baterie, Svodové proudy, Pneumatiky, Klima, Souhrn, Dash, Predikce nabíjení, Nabíjení (technické), Grafy nabíjení, Historie nabíjení, DTC, Firmware (i testy Twingo/Twizy), All data, Test ELM, Research, Field test, Logování, CanSee, Nastavení, Vlastní tlačítka a heatmapy napětí i teplot už jsou hotové) a plán 3 (Android Auto, `docs/superpowers/plans/2026-11-14-redesign-3-android-auto.md`, hotový až na ověření v DHU/autě). Plán 4 (adaptivní UI, `docs/superpowers/plans/2026-11-16-redesign-4-adaptive.md`) nezačatý. Na telefonu
       ještě neověřeno.
 - [x] **7.3** Heatmapa článků baterie (nový styl): klepnutí na článek pod heatmapou rozbalí samostatnou
       kartu s údaji o článku (číslo článku, aktuální napětí, kapacita a další, pokud je auto posílá);
