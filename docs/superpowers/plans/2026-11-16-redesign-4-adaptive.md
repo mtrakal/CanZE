@@ -24,7 +24,7 @@ canvas export kap. 2 (Home).
 ## Rozhodnuto
 
 1. Lišta jen v modern stylu; klasické swipe záložky zůstávají beze změny.
-2. Položky lišty (moje volba, ≤ 5 kvůli spodní liště): **Domů** (dlaždice), **Jízda**, **Baterie**,
+2. Položky lišty (potvrzeno uživatelem 2026-11-16, ≤ 5 kvůli spodní liště): **Domů** (dlaždice), **Jízda**, **Baterie**,
    **Nabíjení**, **Dojezd** – první obrazovka své skupiny; ostatní obrazovky skupin dál přes dlaždice
    a bottom sheet na Domů. Swipe přepíná mezi těmito pěti.
 3. Lišta/rail jsou vidět jen na těchto pěti „top-level“ obrazovkách; otevřená vnořená obrazovka (např.
@@ -63,5 +63,4 @@ canvas export kap. 2 (Home).
 
 ## Otevřené otázky (řešit, až na ně dojde)
 
-- AD.2: je pět položek lišty správně, nebo místo Dojezdu jiná skupina (Klima, Diagnostika)?
 - AD.5: na tabletu seznam–detail i pro jiné dvojice (např. Baterie → heatmapy)?
