@@ -33,9 +33,11 @@ canvas export kap. 2 (Home).
 
 ## Úlohy
 
-- [ ] **AD.1 Snímky pro velikosti okna.** Anotace/kvalifikátory pro telefon na výšku i šířku,
+- [x] **AD.1 Snímky pro velikosti okna.** Anotace/kvalifikátory pro telefon na výšku i šířku,
       skládací telefon, tablet, desktop (Roborazzi `@Config(qualifiers = …)`); záznam výchozího stavu
       Home, Jízdy, Baterie, Nabíjení, Spotřeby. Bez změny UI.
+      Hotovo: kvalifikátory `FOLDABLE`, `TABLET`, `DESKTOP` (+ `LANDSCAPE`) v `ScreenshotRule.kt`,
+      `FormFactorScreenshotTest` (Home, Souhrn) → `FormFactor_*.png`. Ostatní obrazovky přibudou s úlohami.
 - [ ] **AD.2 Top-level destinace + `NavigationSuiteScaffold`.** Přidat
       `androidx.compose.material3:material3-adaptive-navigation-suite`. `TopLevel` enum (Domů, Jízda,
       Baterie, Nabíjení, Dojezd) s ikonami (`ic_*` drawables / `CatalogScreen.icon`) a texty. V modern

@@ -28,6 +28,15 @@ const val PHONE = "w411dp-h816dp-420dpi"
 /** The landscape phone size of the driving HUD (spec 3.1: 832 x 378 dp usable). */
 const val LANDSCAPE = "w844dp-h390dp-420dpi"
 
+/** An unfolded foldable (Pixel Fold class, plan 4). */
+const val FOLDABLE = "w673dp-h841dp-420dpi"
+
+/** A tablet in landscape (plan 4). */
+const val TABLET = "w1280dp-h800dp-xhdpi"
+
+/** A desktop or ChromeOS window (plan 4). */
+const val DESKTOP = "w1920dp-h1080dp-mdpi"
+
 /** Directory of the Compose screenshots, relative to the `app` module. */
 const val SCREENSHOTS = "../docs/screenshots/compose"
 
