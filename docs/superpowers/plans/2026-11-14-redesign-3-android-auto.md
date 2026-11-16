@@ -46,7 +46,8 @@ se projeví do 2 s; nový template jen při změně obsahu; limity šablon ově�
       panely jako akce), uvítací list bez spojení/dat/dema. Z AA.6 rovnou uklizeno: `ActivityFieldMapper`,
       `AaDemoManager`, „Demo AA“ v debug menu a nepoužité texty `aa_*`; demo pro AA = nový Demo režim.
       Testy `AaDashboardSourceTest`, `CanZeCarScreenTest` (`TestCarContext`).
-- [ ] **AA.4 Taby.** Na car API ≥ 6 `TabTemplate` (Jízda, Baterie, Nabíjení), jinak AA.3 s akcemi.
+- [x] ~~**AA.4 Taby.**~~ Zrušeno (uživatel, 2026-11-16): stačí přepínání tlačítky v panelu.
+      Původně: Na car API ≥ 6 `TabTemplate` (Jízda, Baterie, Nabíjení), jinak AA.3 s akcemi.
       Ověřit limity (počet akcí v Pane uvnitř Tab) – při rozporu odebrat přepínač Napětí/Teplota z akcí
       a dát ho jako řádek.
 - [x] **AA.5 Obrázky (bitmapy).** Renderer 300 × 300: budík Jízdy (prstenec výkonu + eco disk, jako
