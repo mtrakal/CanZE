@@ -38,12 +38,16 @@ canvas export kap. 2 (Home).
       Home, Jízdy, Baterie, Nabíjení, Spotřeby. Bez změny UI.
       Hotovo: kvalifikátory `FOLDABLE`, `TABLET`, `DESKTOP` (+ `LANDSCAPE`) v `ScreenshotRule.kt`,
       `FormFactorScreenshotTest` (Home, Souhrn) → `FormFactor_*.png`. Ostatní obrazovky přibudou s úlohami.
-- [ ] **AD.2 Top-level destinace + `NavigationSuiteScaffold`.** Přidat
+- [x] **AD.2 Top-level destinace + `NavigationSuiteScaffold`.** Přidat
       `androidx.compose.material3:material3-adaptive-navigation-suite`. `TopLevel` enum (Domů, Jízda,
       Baterie, Nabíjení, Dojezd) s ikonami (`ic_*` drawables / `CatalogScreen.icon`) a texty. V modern
       stylu obalí `NavDisplay` `NavigationSuiteScaffold`; klik na položku nahradí kořen back stacku
       (ne push), viditelnost podle bodu 3. Test: klik → back stack; vnořená obrazovka → lišta skrytá;
       zpět → vidět. Snímky telefon (lišta) a tablet (rail).
+      Hotovo: `TopLevel` (enum, `of(backStack)`, `showTopLevel`), `TopLevelScaffold`
+      (`NavigationSuiteScaffold` 1.4.0: lišta pod šířkou 600 dp, jinak rail; `None` na vnořené obrazovce a
+      u jízdy jako HUD na šířku), ikony `ic_nav_*`, text `nav_home`. Klik na lištu blokuje bezpečný režim
+      jako zpět. Testy `TopLevelTest`, `TopLevelScaffoldTest` → `TopLevel_Home_phone/tablet.png`.
 - [ ] **AD.3 Swipe mezi top-level.** `HorizontalPager` přes 5 top-level obrazovek synchronizovaný s
       lištou (vybraná položka ↔ stránka), stránky drží stav (`rememberSaveable`, ViewModely per entry).
       Gesto nesmí kolidovat s posuvníky (Dojezd – slider ztráty) ani grafy (tap na celou obrazovku).

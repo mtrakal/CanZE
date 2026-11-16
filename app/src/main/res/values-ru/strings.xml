@@ -337,6 +337,7 @@
     <string name="aa_cell_voltage_range">Диапазон напряжения ячеек (В)</string>
     <string name="home_group_diagnostics">Диагностика</string>
     <string name="home_group_expert">Эксперт</string>
+    <string name="nav_home">Главная</string>
     <string name="home_quick_access">Быстрый доступ</string>
     <string name="home_plugged">Подключено</string>
     <string name="home_unplugged">Отключено</string>

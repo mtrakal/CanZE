@@ -637,6 +637,7 @@
     <string name="aa_cell_voltage_range">Cell voltage range (V)</string>
     <string name="home_group_diagnostics">Diagnostics</string>
     <string name="home_group_expert">Expert</string>
+    <string name="nav_home">Home</string>
     <string name="home_quick_access">Quick access</string>
     <string name="home_plugged">Plugged in</string>
     <string name="home_unplugged">Unplugged</string>

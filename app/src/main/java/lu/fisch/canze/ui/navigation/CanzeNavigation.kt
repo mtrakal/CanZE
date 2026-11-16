@@ -9,6 +9,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavEntry
+import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
@@ -18,6 +19,7 @@ import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.LocalWidgetOpener
 import lu.fisch.canze.ui.driving.showHud
 import lu.fisch.canze.ui.theme.TokenSheet
+import lu.fisch.canze.ui.theme.modern.ModernTheme
 import lu.fisch.canze.ui.widget.WidgetRoute
 import lu.fisch.canze.widgets.Drawable
 import lu.fisch.canze.widgets.SelectedWidget
@@ -66,7 +68,13 @@ fun CanzeNavigation(
         SelectedWidget.drawable = drawable
         backStack.add(Screen.Widget)
     }
-    CompositionLocalProvider(LocalWidgetOpener provides openWidget) {
+    // the bar of the modern style: a tap replaces the stack above home, like back it is blocked in safe mode
+    val select: (TopLevel) -> Unit = { item ->
+        if (TopLevel.of(backStack) != item && canNavigate()) backStack.showTopLevel(item)
+    }
+    // the driving screen turned into the auto HUD gets the whole window
+    val selected = TopLevel.of(backStack).takeUnless { landscape && it == TopLevel.DRIVING }
+    val display: @Composable () -> Unit = {
         NavDisplay(
             backStack = backStack,
             modifier = modifier,
@@ -89,6 +97,24 @@ fun CanzeNavigation(
                 }
             },
         )
+    }
+    CompositionLocalProvider(LocalWidgetOpener provides openWidget) {
+        if (uiStyle == UiStyle.MODERN) {
+            ModernTheme(themeMode) { TopLevelScaffold(selected, select, content = display) }
+        } else {
+            display()
+        }
+    }
+}
+
+/** Shows [item] as [TopLevel.backStack]: keeps a home root (and its state), replaces everything else. */
+fun MutableList<NavKey>.showTopLevel(item: TopLevel) {
+    if (firstOrNull() == Screen.Home) {
+        while (size > 1) removeAt(lastIndex)
+        if (item != TopLevel.HOME) add(item.screen)
+    } else {
+        clear()
+        addAll(item.backStack)
     }
 }
 

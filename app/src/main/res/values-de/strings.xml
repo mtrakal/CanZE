@@ -634,6 +634,7 @@
     <string name="aa_cell_voltage_range">Zellspannung min – max (V)</string>
     <string name="home_group_diagnostics">Diagnose</string>
     <string name="home_group_expert">Experte</string>
+    <string name="nav_home">Start</string>
     <string name="home_quick_access">Schnellzugriff</string>
     <string name="home_plugged">Eingesteckt</string>
     <string name="home_unplugged">Ausgesteckt</string>

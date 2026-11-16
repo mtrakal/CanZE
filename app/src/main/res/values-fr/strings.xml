@@ -431,6 +431,7 @@
     <string name="aa_cell_voltage_range">Tension des cellules min – max (V)</string>
     <string name="home_group_diagnostics">Diagnostic</string>
     <string name="home_group_expert">Expert</string>
+    <string name="nav_home">Accueil</string>
     <string name="home_quick_access">Accès rapide</string>
     <string name="home_plugged">Branché</string>
     <string name="home_unplugged">Débranché</string>

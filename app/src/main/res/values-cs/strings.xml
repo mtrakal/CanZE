@@ -626,6 +626,7 @@
     <string name="aa_cell_voltage_range">Rozsah napětí článků (V)</string>
     <string name="home_group_diagnostics">Diagnostika</string>
     <string name="home_group_expert">Expert</string>
+    <string name="nav_home">Domů</string>
     <string name="home_quick_access">Rychlý přístup</string>
     <string name="home_plugged">Zapojeno</string>
     <string name="home_unplugged">Odpojeno</string>
