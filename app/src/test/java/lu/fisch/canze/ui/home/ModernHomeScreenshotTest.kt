@@ -2,6 +2,8 @@ package lu.fisch.canze.ui.home
 
 import android.app.Application
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -81,6 +83,17 @@ class ModernHomeScreenshotTest {
 
         compose.onNodeWithText(context.getString(R.string.button_ChargingPrediction)).performClick()
         assertEquals(listOf(ScreenCatalog.CHARGING_PREDICTION), picked)
+    }
+
+    /** The icons take the colour of the theme: light on the dark sheet. */
+    @Test
+    fun groupSheetDark() {
+        val charging = homeGroups(ScreenCatalog.all).first { it.first == HomeGroup.CHARGING }
+        compose.screenshot("HomeModern_group_dark", darkTheme = true) {
+            ModernTheme(darkTheme = true) {
+                Surface(color = MaterialTheme.colorScheme.surfaceContainerLow) { GroupList(charging.first, charging.second, onPick = {}) }
+            }
+        }
     }
 
     @Test

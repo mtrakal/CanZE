@@ -2,6 +2,7 @@ package lu.fisch.canze.data.connection
 
 import android.bluetooth.BluetoothSocket
 import java.security.InvalidParameterException
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -38,6 +39,9 @@ class ConnectionManager(
     @Volatile
     private var bluetoothAddress: String? = null
 
+    /** "Can't connect" was shown since the last connection: the poller retries endlessly, the message once. */
+    private val cantConnectShown = AtomicBoolean(false)
+
     @Volatile
     private var secureBluetooth: Boolean = true
 
@@ -61,7 +65,7 @@ class ConnectionManager(
             background(
                 Runnable {
                     if (!current.connect()) {
-                        messages.show(UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS))
+                        cantConnect()
                     }
                 },
             )
@@ -79,6 +83,8 @@ class ConnectionManager(
             current.stopAndJoin()
             if (reset) current.clearFields()
         }
+        // a full stop (leaving the app): the next failure is news again
+        if (reset) cantConnectShown.set(false)
 
         // USB and WiFi devices manage their own connection
         if (current != null && !current.usesBluetoothManager()) {
@@ -103,13 +109,13 @@ class ConnectionManager(
             Runnable {
                 try {
                     if (!current.usesBluetoothManager()) {
-                        if (!current.connect()) messages.show(UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS))
+                        if (!current.connect()) cantConnect()
                     } else {
                         bluetooth.reconnect()
                     }
                 } catch (e: InvalidParameterException) {
                     logger.w("ConnectionManager.ensureConnected: no dongle address", e)
-                    messages.show(UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS))
+                    cantConnect()
                 }
             },
         )
@@ -134,7 +140,14 @@ class ConnectionManager(
 
     /** A device without a real link (the demo) is up. */
     fun reportConnected() {
+        cantConnectShown.set(false)
         mutableState.value = ConnectionState.CONNECTED
+    }
+
+    private fun cantConnect() {
+        if (cantConnectShown.compareAndSet(false, true)) {
+            messages.show(UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS))
+        }
     }
 
     /** The link went down outside of the events (e.g. Android reports the Bluetooth ACL gone). */
@@ -153,6 +166,7 @@ class ConnectionManager(
 
         override fun onAfterConnect(bluetoothSocket: BluetoothSocket?) {
             onConnected()
+            cantConnectShown.set(false)
             mutableState.value = ConnectionState.CONNECTED
         }
 

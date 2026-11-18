@@ -21,6 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AssistChip
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -170,7 +171,9 @@ private fun GroupTile(group: HomeGroup, screens: List<CatalogScreen>, onClick: (
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
         Box(Modifier.size(ICON_CIRCLE).clip(CircleShape).background(scheme.primaryContainer), contentAlignment = Alignment.Center) {
-            screens.firstOrNull()?.let { Image(painterResource(it.icon), contentDescription = null, modifier = Modifier.size(ICON)) }
+            screens.firstOrNull()?.let { screen ->
+                Icon(painterResource(screen.icon), contentDescription = null, modifier = Modifier.size(ICON), tint = scheme.onPrimaryContainer)
+            }
         }
         Column {
             Text(stringResource(group.titleRes), style = ModernTheme.type.body, color = scheme.onSurface, maxLines = 1)
@@ -189,7 +192,7 @@ private fun QuickAccess(quick: List<CatalogScreen>, onQuick: (CatalogScreen) -> 
                 AssistChip(
                     onClick = { onQuick(screen) },
                     label = { Text(stringResource(screen.title), maxLines = 1) },
-                    leadingIcon = { Image(painterResource(screen.icon), contentDescription = null, modifier = Modifier.size(CHIP_ICON)) },
+                    leadingIcon = { Icon(painterResource(screen.icon), contentDescription = null, modifier = Modifier.size(CHIP_ICON)) },
                     modifier = Modifier.height(CHIP_HEIGHT),
                 )
             }

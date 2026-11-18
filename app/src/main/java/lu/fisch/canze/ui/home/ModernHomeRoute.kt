@@ -1,6 +1,5 @@
 package lu.fisch.canze.ui.home
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
@@ -115,7 +115,7 @@ internal fun GroupList(group: HomeGroup, screens: List<CatalogScreen>, onPick: (
                     .padding(horizontal = SHEET_PADDING, vertical = ROW_PADDING),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Image(painterResource(screen.icon), contentDescription = null, modifier = Modifier.size(ICON))
+                Icon(painterResource(screen.icon), contentDescription = null, modifier = Modifier.size(ICON), tint = scheme.onSurfaceVariant)
                 Text(stringResource(screen.title), Modifier.padding(start = SHEET_PADDING), style = ModernTheme.type.body, color = scheme.onSurface)
             }
         }

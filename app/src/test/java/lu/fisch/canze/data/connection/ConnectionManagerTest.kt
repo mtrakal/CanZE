@@ -118,6 +118,26 @@ class ConnectionManagerTest {
     }
 
     @Test
+    fun connect_failingAgain_tellsTheUserOnceUntilConnectedOrStopped() {
+        val manager = manager(FakeDevice(direct = true, connects = false))
+        val failure = UserMessage.Resource(R.string.message_CantConnect, MessageLevel.ALWAYS)
+        fun attempt() {
+            manager.connect()
+            background.removeAt(0).run()
+        }
+
+        // the poller restarts the connection over and over
+        repeat(5) { attempt() }
+        assertEquals(listOf(failure), messages.messages)
+
+        manager.connectionEvents {}.onAfterConnect(null)
+        attempt()
+        manager.disconnect(reset = true)
+        attempt()
+        assertEquals(listOf(failure, failure, failure), messages.messages)
+    }
+
+    @Test
     fun disconnect_classicBluetooth_stopsThePollerThenTheLink() {
         val device = FakeDevice(direct = false)
 
