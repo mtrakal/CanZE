@@ -12,6 +12,7 @@ import lu.fisch.canze.domain.clima.ClimaPlotValues
 import lu.fisch.canze.domain.clima.ClimaTechValues
 import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.ui.PHONE
+import lu.fisch.canze.ui.TABLET
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.screenshot
 import lu.fisch.canze.ui.theme.modern.ModernTheme
@@ -89,6 +90,11 @@ class ModernClimaTechScreenshotTest {
 
     @Test
     fun noData() = shot("ClimaTechModern_nodata", state = ClimaTechState(Car.ZOE_R90))
+
+    /** Plan 4 (AD.4): the tiles in four columns. */
+    @Test
+    @Config(qualifiers = TABLET)
+    fun tablet() = shot("ClimaTechModern_tablet")
 
     @Test
     fun spring() {

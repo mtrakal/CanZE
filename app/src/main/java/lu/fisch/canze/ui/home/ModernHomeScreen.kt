@@ -7,7 +7,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,6 +39,8 @@ import lu.fisch.canze.domain.home.HomeGroup
 import lu.fisch.canze.ui.components.BluetoothStateIcon
 import lu.fisch.canze.ui.components.OverflowItem
 import lu.fisch.canze.ui.components.OverflowMenu
+import lu.fisch.canze.ui.modern.MIN_TILE
+import lu.fisch.canze.ui.modern.TileGrid
 import lu.fisch.canze.ui.navigation.CatalogScreen
 import lu.fisch.canze.ui.navigation.ScreenCatalog
 import lu.fisch.canze.ui.theme.modern.ModernShapeTokens
@@ -81,25 +82,21 @@ fun ModernHomeScreen(
             BluetoothStateIcon(connection, onBluetoothClick)
             OverflowMenu(menuItems, tint = scheme.onSurface)
         }
-        BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-            val columns = if (maxWidth >= WIDE) WIDE_COLUMNS else COLUMNS
-            Column(
-                Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = ModernTheme.space.screenPadding, vertical = GAP),
-                verticalArrangement = Arrangement.spacedBy(TILE_GAP),
-            ) {
-                StatusCard(carName, status)
-                groups.chunked(columns).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(TILE_GAP)) {
-                        row.forEach { (group, screens) -> GroupTile(group, screens, { onGroup(group) }, Modifier.weight(1f)) }
-                        repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-                    }
-                }
-                if (quick.isNotEmpty()) QuickAccess(quick, onQuick)
-                if (!news.isNullOrEmpty()) Text(news, style = ModernTheme.type.label, color = scheme.onSurfaceVariant)
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .weight(1f)
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = ModernTheme.space.screenPadding, vertical = GAP),
+            verticalArrangement = Arrangement.spacedBy(TILE_GAP),
+        ) {
+            StatusCard(carName, status)
+            // 2 columns on a phone, 3 from the medium width, 4 on a foldable, tablet or in landscape
+            TileGrid(minTile = MIN_TILE, gap = TILE_GAP) {
+                groups.forEach { (group, screens) -> GroupTile(group, screens, { onGroup(group) }, Modifier.fillMaxWidth()) }
             }
+            if (quick.isNotEmpty()) QuickAccess(quick, onQuick)
+            if (!news.isNullOrEmpty()) Text(news, style = ModernTheme.type.label, color = scheme.onSurfaceVariant)
         }
     }
 }
@@ -219,9 +216,6 @@ fun homeGroups(available: List<CatalogScreen>): List<Pair<HomeGroup, List<Catalo
     group.screenKeys.mapNotNull { key -> available.firstOrNull { it.key == key } }.takeIf { it.isNotEmpty() }?.let { group to it }
 }
 
-private const val COLUMNS = 2
-private const val WIDE_COLUMNS = 4
-private val WIDE = 600.dp
 private val APP_BAR = 56.dp
 private val LOGO = 32.dp
 private val GAP = 8.dp

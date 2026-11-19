@@ -10,6 +10,9 @@ import lu.fisch.canze.ui.home.HomeStatusState
 import lu.fisch.canze.ui.home.ModernHomeScreen
 import lu.fisch.canze.ui.home.homeGroups
 import lu.fisch.canze.ui.navigation.ScreenCatalog
+import lu.fisch.canze.ui.research.ModernResearchScreen
+import lu.fisch.canze.ui.research.ResearchScreenSamples
+import lu.fisch.canze.ui.research.ResearchViewModel
 import lu.fisch.canze.ui.summary.ModernSummaryScreen
 import lu.fisch.canze.ui.summary.SummaryRow
 import lu.fisch.canze.ui.summary.SummaryState
@@ -111,4 +114,13 @@ class FormFactorScreenshotTest {
     @Test
     @Config(qualifiers = DESKTOP)
     fun summaryDesktop() = summary("FormFactor_Summary_desktop")
+
+    /** Plan 4 (AD.4): the tiles of a tool screen in four columns. */
+    @Test
+    @Config(qualifiers = TABLET)
+    fun researchTablet() = compose.screenshot("FormFactor_Research_tablet") {
+        ModernTheme(darkTheme = false) {
+            ModernResearchScreen(ResearchViewModel.stateOf(ResearchScreenSamples.fields, ResearchScreenSamples.values), debugText = "7ec.623206.24")
+        }
+    }
 }

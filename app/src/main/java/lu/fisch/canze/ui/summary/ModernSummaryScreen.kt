@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -26,6 +25,7 @@ import lu.fisch.canze.domain.summary.SummaryItem
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
 import lu.fisch.canze.ui.components.rememberDebugText
+import lu.fisch.canze.ui.modern.TileGrid
 import lu.fisch.canze.ui.modern.ValueTile
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.modern.ModernShapeTokens
@@ -60,7 +60,7 @@ fun ModernSummaryRoute(
 
 /**
  * The usable state of charge and the range in a hero card, every other row of the classic table as
- * a tile, two in a row and in the same order, and the debug line. Scrolls.
+ * a tile, two in a row on a phone (more on a wider window) and in the same order, and the debug line. Scrolls.
  */
 @Composable
 fun ModernSummaryScreen(state: SummaryState, debugText: String, modifier: Modifier = Modifier) {
@@ -72,14 +72,11 @@ fun ModernSummaryScreen(state: SummaryState, debugText: String, modifier: Modifi
             verticalArrangement = Arrangement.spacedBy(GAP),
         ) {
             if (hero.isNotEmpty()) HeroCard(hero)
-            tiles.chunked(2).forEach { pair ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                    pair.forEach { row ->
-                        // the unit in the smaller unit style, so "14.8 kWh/100 km" fits
-                        val (value, unit) = splitUnit(row.value)
-                        ValueTile(stringResource(row.item.label), value, Modifier.weight(1f), unit = unit)
-                    }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+            TileGrid(gap = GAP) {
+                tiles.forEach { row ->
+                    // the unit in the smaller unit style, so "14.8 kWh/100 km" fits
+                    val (value, unit) = splitUnit(row.value)
+                    ValueTile(stringResource(row.item.label), value, Modifier.fillMaxWidth(), unit = unit)
                 }
             }
         }

@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -30,6 +29,7 @@ import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
 import lu.fisch.canze.ui.components.rememberDebugText
+import lu.fisch.canze.ui.modern.TileGrid
 import lu.fisch.canze.ui.modern.ValueTile
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.modern.ModernShapeTokens
@@ -68,7 +68,7 @@ fun ModernChargingTechRoute(
 
 /**
  * The sections of the classic screen (charger, battery, driving, compartments, grid, CCS station on
- * a ZOE phase 2) with their values as tiles, two in a row; the compartments as a grid of
+ * a ZOE phase 2) with their values as tiles, two in a row on a phone; the compartments as a grid of
  * temperature and balancing; the three phase values in one tile each. Scrolls.
  */
 @Composable
@@ -116,7 +116,7 @@ private fun Header(@StringRes title: Int) {
     Text(stringResource(title), Modifier.padding(top = HEADER_TOP), style = ModernTheme.type.cardTitle, color = MaterialTheme.colorScheme.primary)
 }
 
-/** A header and its values as tiles, two in a row. */
+/** A header and its values as tiles, two in a row on a phone. */
 @Composable
 private fun Section(@StringRes title: Int, values: List<Pair<Int, String>>) {
     Header(title)
@@ -125,11 +125,8 @@ private fun Section(@StringRes title: Int, values: List<Pair<Int, String>>) {
 
 @Composable
 private fun Tiles(values: List<Pair<String, String>>) {
-    values.chunked(2).forEach { pair ->
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-            pair.forEach { (label, value) -> ValueTile(label, value, Modifier.weight(1f)) }
-            if (pair.size == 1) Spacer(Modifier.weight(1f))
-        }
+    TileGrid(gap = GAP) {
+        values.forEach { (label, value) -> ValueTile(label, value, Modifier.fillMaxWidth()) }
     }
 }
 

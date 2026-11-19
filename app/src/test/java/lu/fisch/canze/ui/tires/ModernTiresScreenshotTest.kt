@@ -17,6 +17,7 @@ import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.domain.tires.TiresStatus
 import lu.fisch.canze.domain.tires.Wheel
 import lu.fisch.canze.ui.PHONE
+import lu.fisch.canze.ui.TABLET
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.screenshot
 import lu.fisch.canze.ui.theme.modern.ModernTheme
@@ -92,6 +93,11 @@ class ModernTiresScreenshotTest {
 
     @Test
     fun dynamic() = shot("TiresModern_dynamic", dynamicScheme = DynamicPreviewSchemes.of(false))
+
+    /** Plan 4 (AD.4): the wheels stay front and rear as on the car. */
+    @Test
+    @Config(qualifiers = TABLET)
+    fun tablet() = shot("TiresModern_tablet")
 
     @Test
     fun noData() {

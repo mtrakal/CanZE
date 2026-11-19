@@ -2,8 +2,6 @@ package lu.fisch.canze.ui.research
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,6 +18,7 @@ import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
 import lu.fisch.canze.ui.components.rememberDebugText
+import lu.fisch.canze.ui.modern.TileGrid
 import lu.fisch.canze.ui.modern.ValueTile
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.modern.ModernTheme
@@ -53,7 +52,7 @@ fun ModernResearchRoute(
     }
 }
 
-/** The fields of the research file as tiles, two in a row (rows without a field left out), and the debug line. */
+/** The fields of the research file as tiles, two in a row on a phone (rows without a field left out), and the debug line. */
 @Composable
 fun ModernResearchScreen(state: ResearchState, debugText: String, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxSize().padding(horizontal = ModernTheme.space.screenPadding, vertical = SCREEN_VERTICAL)) {
@@ -61,11 +60,8 @@ fun ModernResearchScreen(state: ResearchState, debugText: String, modifier: Modi
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(GAP),
         ) {
-            state.rows.filter { it.label.isNotEmpty() }.chunked(2).forEach { pair ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                    pair.forEach { row -> ValueTile(row.label, row.value.ifEmpty { DASH }, Modifier.weight(1f)) }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
-                }
+            TileGrid(gap = GAP) {
+                state.rows.filter { it.label.isNotEmpty() }.forEach { row -> ValueTile(row.label, row.value.ifEmpty { DASH }, Modifier.fillMaxWidth()) }
             }
         }
         DebugLine(debugText)

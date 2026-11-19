@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -33,6 +32,7 @@ import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.modern.PlotAxis
 import lu.fisch.canze.ui.modern.PlotLegend
 import lu.fisch.canze.ui.modern.PlotSeries
+import lu.fisch.canze.ui.modern.TileGrid
 import lu.fisch.canze.ui.modern.TimePlot
 import lu.fisch.canze.ui.modern.ValueTile
 import lu.fisch.canze.ui.navigation.Screen
@@ -78,7 +78,7 @@ fun ModernClimaTechRoute(
 }
 
 /**
- * The values of the classic table as tiles, two in a row, the compressor power and state (not on a
+ * The values of the classic table as tiles, two in a row on a phone, the compressor power and state (not on a
  * Spring) and the four temperatures of the last 10 minutes (the battery grey as on the classic plot), and the debug line. Scrolls (a Spring
  * has 19 values).
  */
@@ -90,11 +90,8 @@ fun ModernClimaTechScreen(state: ClimaTechState, debugText: String, modifier: Mo
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(GAP),
         ) {
-            state.rows.chunked(2).forEach { pair ->
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                    pair.forEach { row -> ValueTile(stringResource(row.label), row.value, Modifier.weight(1f)) }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
-                }
+            TileGrid(gap = GAP) {
+                state.rows.forEach { row -> ValueTile(stringResource(row.label), row.value, Modifier.fillMaxWidth()) }
             }
             if (state.car != Car.SPRING) {
                 PlotCard(

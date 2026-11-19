@@ -60,9 +60,14 @@ canvas export kap. 2 (Home).
       pro připojení v aktivitě (stránka se otevírá jako z tlačítka, nespouští odpojení). Jízda jako HUD na
       šířku: bez lišty a bez swipe. Slider a posuvné řádky mají gesto přednostně (vnořený scroll pageru).
       Testy `TopLevelTest`, `ScreenNavigatorTest`, `TopLevelScaffoldTest` (swipe, klik, skrytí lišty).
-- [ ] **AD.4 Grid.** `@OptIn(ExperimentalGridApi::class)` `Grid` místo `chunked(2)` řad v Home
+- [x] **AD.4 Grid.** `@OptIn(ExperimentalGridApi::class)` `Grid` místo `chunked(2)` řad v Home
       (dlaždice 2/3/4 sloupce), Souhrnu, Nabíjení-tech, Klimatu, Pneumatikách, Research; dlaždice se
       přeskládají podle `constraints.maxWidth`. Snímky telefon/tablet.
+      Hotovo: `ui/modern/TileGrid` (jediné místo s opt-in, obsah je obyčejná composable lambda):
+      sloupců kolik se vejde po ≥ 140 dp (`tileColumns`), 1–4, řádek tak vysoký jako nejvyšší
+      dlaždice. Telefon 2, od 600 dp 3, skládací/tablet/na šířku 4. Pneumatiky drží 2 sloupce (přední
+      a zadní kola jako na autě). Mřížky buněk (heatmapy, články baterie, komory) zůstávají `chunked`
+      – pevný počet podle dat, ne podle šířky. Test `TileGridTest`, snímky `*_tablet.png`.
 - [ ] **AD.5 Seznam a detail na širokém okně.** `adaptive-navigation3`, `ListDetailSceneStrategy`:
       Domů (dlaždice / seznam skupiny) jako list pane, otevřená obrazovka jako detail pane s
       placeholderem; na telefonu beze změny. Detail bez šipky zpět, když je vedle seznamu.

@@ -33,6 +33,7 @@ import lu.fisch.canze.domain.tires.TiresStatus
 import lu.fisch.canze.domain.tires.Wheel
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
+import lu.fisch.canze.ui.modern.TileGrid
 import lu.fisch.canze.ui.modern.ValueTile
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.modern.ModernShapeTokens
@@ -79,8 +80,12 @@ fun ModernTiresScreen(state: TiresState, onIntent: (TiresIntent) -> Unit, debugT
             Modifier.fillMaxWidth().weight(1f).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(GAP),
         ) {
-            WheelRow(Wheel.FRONT_LEFT, Wheel.FRONT_RIGHT, state, onIntent)
-            WheelRow(Wheel.REAR_LEFT, Wheel.REAR_RIGHT, state, onIntent)
+            // front and rear as on the car, also on a wide window
+            TileGrid(maxColumns = 2, gap = GAP) {
+                listOf(Wheel.FRONT_LEFT, Wheel.FRONT_RIGHT, Wheel.REAR_LEFT, Wheel.REAR_RIGHT).forEach { wheel ->
+                    WheelCard(wheel, state, onIntent, Modifier.fillMaxWidth())
+                }
+            }
             Text(stringResource(R.string.help_PressuresMbar), style = ModernTheme.type.label, color = scheme.onSurfaceVariant)
             val misadaption = state.status.misadaption
             ValueTile(
@@ -92,14 +97,6 @@ fun ModernTiresScreen(state: TiresState, onIntent: (TiresIntent) -> Unit, debugT
             TpmsButtons(state.tpmsEnabled, onIntent)
         }
         DebugLine(debugText)
-    }
-}
-
-@Composable
-private fun WheelRow(left: Wheel, right: Wheel, state: TiresState, onIntent: (TiresIntent) -> Unit) {
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
-        WheelCard(left, state, onIntent, Modifier.weight(1f))
-        WheelCard(right, state, onIntent, Modifier.weight(1f))
     }
 }
 
