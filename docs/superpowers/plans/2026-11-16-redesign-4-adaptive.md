@@ -80,9 +80,16 @@ canvas export kap. 2 (Home).
       `LocalUpArrow` v `ConnectionScaffold` (nastavení si šipku nechávají – znamená „uložit a odejít“).
       Placeholder: logo + `nav_detail_placeholder` (7 jazyků). Testy `HomeListTest`, `TopLevelTest`,
       `ListDetailTest` → `ListDetail_tablet(_open).png`.
-- [ ] **AD.6 Stav při změně konfigurace.** Audit `remember` v modern obrazovkách → `rememberSaveable`
+- [x] **AD.6 Stav při změně konfigurace.** Audit `remember` v modern obrazovkách → `rememberSaveable`
       / `rememberScrollState` / `rememberLazyListState`; otočení a rozložení nic neztratí (test přes
       `StateRestorationTester`).
+      Hotovo: data drží ViewModely (per entry), back stack a stránka pageru (`rememberPagerState`),
+      otevřená skupina Domů, rozbalený graf a scroll (`rememberScrollState`) už byly uložené; lazy
+      seznamy s ručním `remember { …State() }` nejsou. Nově `rememberSaveable`: otevřená rozbalovací
+      menu (`ModernSelect`, `CanzeSpinner`, přetékající menu app barů) a text v dialogu vzdálenosti
+      do cíle. Ostatní `remember` jsou odvozené hodnoty nebo animace (snímek ikony Bluetooth,
+      widgety). Test `StateRestorationTest` (stránka menu, otevřený výběr); dialog vzdálenosti v
+      Robolectricu nedojde do klidu (fokus), proto bez testu.
 - [ ] **AD.7 (volitelné) Desktop:** klávesové zkratky (přepínání top-level, zpět), tooltipy u ikon.
 - [ ] **AD.8 Ověření** na telefonu (`assembleFdroidDebug` + `adb -s … install -r`), tabletu/emulátoru
       jen pokud ho uživatel chce; `MIGRATION_PLAN.md`.

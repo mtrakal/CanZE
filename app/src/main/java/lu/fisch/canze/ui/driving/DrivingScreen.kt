@@ -20,6 +20,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -232,7 +233,7 @@ private fun TableRow(label: String, value: String, style: TextStyle, onClick: ((
 /** `alert_dist_to_dest`: a number field; OK adds the distance to the odometer, Double twice the distance. */
 @Composable
 internal fun DistanceDialog(onIntent: (DrivingIntent) -> Unit) {
-    var distance by remember { mutableStateOf("") }
+    var distance by rememberSaveable { mutableStateOf("") }
     val focus = remember { FocusRequester() }
     AlertDialog(
         onDismissRequest = { onIntent(DrivingIntent.DismissDistanceDialog) },

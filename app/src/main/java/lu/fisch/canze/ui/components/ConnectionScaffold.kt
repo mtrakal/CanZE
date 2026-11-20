@@ -26,6 +26,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -197,7 +198,7 @@ data class OverflowItem(val title: String, val onClick: () -> Unit)
 @Composable
 fun OverflowMenu(items: List<OverflowItem>, modifier: Modifier = Modifier, tint: Color = CanzeTheme.colors.onAppBar) {
     val dimens = CanzeTheme.dimens
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     Box(
         modifier
             .padding(end = dimens.overflowButtonEnd)
