@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -97,6 +98,12 @@ fun ConnectionScaffold(
     }
 }
 
+/**
+ * False where the screen is shown beside the list it was opened from (plan 4, AD.5): the app bar has
+ * no back arrow, the title starts like without one.
+ */
+val LocalUpArrow = staticCompositionLocalOf { true }
+
 /** `Widget.AppCompat.ActionBar`: 56dp, app bar colour, 4dp shadow; title 72dp from the start. */
 @Composable
 private fun CanzeAppBar(
@@ -111,19 +118,22 @@ private fun CanzeAppBar(
     val dimens = CanzeTheme.dimens
     Surface(color = appBarColor, contentColor = onAppBarColor, shadowElevation = dimens.appBarElevation) {
         Row(Modifier.fillMaxWidth().height(dimens.appBarHeight), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                Modifier.size(dimens.appBarHeight).clickable(role = Role.Button, onClick = onBack),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    painterResource(R.drawable.ic_arrow_back),
-                    contentDescription = stringResource(R.string.navigate_up),
-                    tint = onAppBarColor,
-                )
+            val up = LocalUpArrow.current
+            if (up) {
+                Box(
+                    Modifier.size(dimens.appBarHeight).clickable(role = Role.Button, onClick = onBack),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painterResource(R.drawable.ic_arrow_back),
+                        contentDescription = stringResource(R.string.navigate_up),
+                        tint = onAppBarColor,
+                    )
+                }
             }
             Text(
                 title,
-                Modifier.weight(1f).padding(start = dimens.appBarTitleStart - dimens.appBarHeight),
+                Modifier.weight(1f).padding(start = if (up) dimens.appBarTitleStart - dimens.appBarHeight else dimens.appBarContentInset),
                 style = CanzeTheme.text.appBarTitle,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

@@ -72,7 +72,7 @@ class TopLevelScaffoldTest {
         compose.setContent {
             ModernTheme {
                 val pages = rememberTopLevelPages(stack)
-                TopLevelScaffold(pages.selected, onSelect = pages::show) {
+                TopLevelScaffold(pages.selected(), onSelect = pages::show) {
                     TopLevelPager(pages, swipe = true, modifier = Modifier.testTag(PAGER)) { item ->
                         Text(item.name, Modifier.fillMaxSize())
                     }

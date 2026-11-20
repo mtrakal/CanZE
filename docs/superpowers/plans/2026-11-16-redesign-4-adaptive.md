@@ -68,9 +68,18 @@ canvas export kap. 2 (Home).
       dlaždice. Telefon 2, od 600 dp 3, skládací/tablet/na šířku 4. Pneumatiky drží 2 sloupce (přední
       a zadní kola jako na autě). Mřížky buněk (heatmapy, články baterie, komory) zůstávají `chunked`
       – pevný počet podle dat, ne podle šířky. Test `TileGridTest`, snímky `*_tablet.png`.
-- [ ] **AD.5 Seznam a detail na širokém okně.** `adaptive-navigation3`, `ListDetailSceneStrategy`:
+- [x] **AD.5 Seznam a detail na širokém okně.** `adaptive-navigation3`, `ListDetailSceneStrategy`:
       Domů (dlaždice / seznam skupiny) jako list pane, otevřená obrazovka jako detail pane s
       placeholderem; na telefonu beze změny. Detail bez šipky zpět, když je vedle seznamu.
+      Hotovo (uživatel 2026-11-20: vedle sebe jen z Domů, vpravo placeholder): `ListDetail.kt`
+      (`adaptive-navigation3` 1.3.0, `shouldHandleSinglePaneLayout = false`). Dvě části od šířky 840 dp
+      (tablet, telefon na šířku; rozložený skládací telefon 673 dp zůstává v jedné). Seznam = kořen menu
+      na stránce Domů (`showsHomeList`, podle `settledPage`), detail = každá obrazovka otevřená nad ním;
+      ostatní stránky (Jízda, Baterie, …) a obrazovky z nich mají celé okno. Rail zůstává vidět s
+      vybraným Domů (klik zavře detail), swipe pageru je pod otevřenou obrazovkou vypnutý. Šipka zpět:
+      `LocalUpArrow` v `ConnectionScaffold` (nastavení si šipku nechávají – znamená „uložit a odejít“).
+      Placeholder: logo + `nav_detail_placeholder` (7 jazyků). Testy `HomeListTest`, `TopLevelTest`,
+      `ListDetailTest` → `ListDetail_tablet(_open).png`.
 - [ ] **AD.6 Stav při změně konfigurace.** Audit `remember` v modern obrazovkách → `rememberSaveable`
       / `rememberScrollState` / `rememberLazyListState`; otočení a rozložení nic neztratí (test přes
       `StateRestorationTester`).

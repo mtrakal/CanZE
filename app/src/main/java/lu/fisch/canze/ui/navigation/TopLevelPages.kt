@@ -19,8 +19,8 @@ import kotlinx.coroutines.launch
  */
 @Stable
 class TopLevelPages(val pager: PagerState, private val scope: CoroutineScope, private val backStack: MutableList<NavKey>) {
-    /** The item the bar shows as selected, null while a screen is open above the menu. */
-    val selected: TopLevel? get() = TopLevel.selected(backStack, pager.currentPage)
+    /** The item the bar shows as selected, null while a screen covers the menu (not one [besideList]). */
+    fun selected(besideList: Boolean = false): TopLevel? = TopLevel.selected(backStack, pager.currentPage, besideList)
 
     /** Shows [item]: closes the screens above the menu and turns to its page. */
     fun show(item: TopLevel) {

@@ -18,6 +18,7 @@ import androidx.navigation3.ui.NavDisplay
 import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.ui.components.ConnectionScaffold
+import lu.fisch.canze.ui.components.LocalUpArrow
 import lu.fisch.canze.ui.components.LocalWidgetOpener
 import lu.fisch.canze.ui.driving.showHud
 import lu.fisch.canze.ui.theme.TokenSheet
@@ -69,10 +70,15 @@ fun CanzeNavigation(
     }
     // the driving screen turned into the auto HUD gets the whole window and keeps its page
     val hud = landscape && pages.pager.currentPage == TopLevel.DRIVING.ordinal
+    // a wide window shows the Home page as a list and the screen opened from it beside it (AD.5)
+    val directive = paneDirective()
+    val listDetail = rememberListDetail(directive)
+    val homeList = showsHomeList(modern, twoPanes(directive), backStack, pages.pager.settledPage)
     val homeContent = remember(home) { movableContentOf(home) }
     val menu: @Composable () -> Unit = {
         if (modern) {
-            TopLevelPager(pages, swipe = !hud) { item ->
+            // no swipe under a screen (beside it the page must stay Home)
+            TopLevelPager(pages, swipe = !hud && backStack.size == 1) { item ->
                 if (item == TopLevel.HOME) homeContent() else ScreenContent(item.screen, back, open, onBluetoothClick, homeContent, uiStyle, themeMode)
             }
         } else {
@@ -85,13 +91,22 @@ fun CanzeNavigation(
             modifier = modifier,
             onBack = back,
             entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
-            entryProvider = { key -> NavEntry(key) { ScreenContent(key as Screen, back, open, onBluetoothClick, menu, uiStyle, themeMode) } },
+            sceneStrategies = listOf(listDetail),
+            entryProvider = { key ->
+                NavEntry(key, metadata = paneMetadata(key, homeList)) {
+                    // a screen beside the list needs no back arrow
+                    CompositionLocalProvider(LocalUpArrow provides !(homeList && key != Screen.Home)) {
+                        ScreenContent(key as Screen, back, open, onBluetoothClick, menu, uiStyle, themeMode)
+                    }
+                }
+            },
         )
     }
     CompositionLocalProvider(LocalWidgetOpener provides openWidget) {
         if (modern) {
             // the bar is blocked in safe mode like back
-            ModernTheme(themeMode) { TopLevelScaffold(pages.selected.takeUnless { hud }, onSelect = { if (canNavigate()) pages.show(it) }, content = display) }
+            val selected = pages.selected(besideList = homeList).takeUnless { hud }
+            ModernTheme(themeMode) { TopLevelScaffold(selected, onSelect = { if (canNavigate()) pages.show(it) }, content = display) }
         } else {
             display()
         }

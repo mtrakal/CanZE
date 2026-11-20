@@ -21,4 +21,9 @@ class TopLevelTest :
             TopLevel.selected(listOf(Screen.Home, Screen.Consumption), 2) shouldBe null
             TopLevel.selected(listOf(Screen.Widget), 0) shouldBe null
         }
+
+        should("keep the page selected while a screen is shown beside the menu") {
+            TopLevel.selected(listOf(Screen.Home, Screen.Consumption), 0, besideList = true) shouldBe TopLevel.HOME
+            TopLevel.selected(listOf(Screen.Widget, Screen.Consumption), 0, besideList = true) shouldBe null
+        }
     })
