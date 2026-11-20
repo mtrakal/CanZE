@@ -639,6 +639,7 @@
     <string name="home_group_expert">Expert</string>
     <string name="nav_home">Home</string>
     <string name="nav_detail_placeholder">Choose a screen</string>
+    <string name="shortcut_group_navigation">Navigation</string>
     <string name="home_quick_access">Quick access</string>
     <string name="home_plugged">Plugged in</string>
     <string name="home_unplugged">Unplugged</string>

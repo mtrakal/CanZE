@@ -121,15 +121,17 @@ private fun CanzeAppBar(
         Row(Modifier.fillMaxWidth().height(dimens.appBarHeight), verticalAlignment = Alignment.CenterVertically) {
             val up = LocalUpArrow.current
             if (up) {
-                Box(
-                    Modifier.size(dimens.appBarHeight).clickable(role = Role.Button, onClick = onBack),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painterResource(R.drawable.ic_arrow_back),
-                        contentDescription = stringResource(R.string.navigate_up),
-                        tint = onAppBarColor,
-                    )
+                IconTooltip(stringResource(R.string.navigate_up)) {
+                    Box(
+                        Modifier.size(dimens.appBarHeight).clickable(role = Role.Button, onClick = onBack),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.ic_arrow_back),
+                            contentDescription = stringResource(R.string.navigate_up),
+                            tint = onAppBarColor,
+                        )
+                    }
                 }
             }
             Text(
@@ -165,15 +167,17 @@ internal fun BluetoothStateIcon(connection: ConnectionState, onClick: () -> Unit
             CONNECTING_FRAMES[index]
         }
     }
-    Box(
-        Modifier.fillMaxHeight().clickable(role = Role.Button, onClick = onClick).padding(CanzeTheme.dimens.appBarIconPadding),
-        contentAlignment = Alignment.Center,
-    ) {
-        Image(
-            painterResource(frame),
-            contentDescription = stringResource(R.string.menu_Bluetooth),
-            modifier = Modifier.width(CanzeTheme.dimens.appBarIconSize).fillMaxHeight(),
-        )
+    IconTooltip(stringResource(R.string.menu_Bluetooth)) {
+        Box(
+            Modifier.fillMaxHeight().clickable(role = Role.Button, onClick = onClick).padding(CanzeTheme.dimens.appBarIconPadding),
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painterResource(frame),
+                contentDescription = stringResource(R.string.menu_Bluetooth),
+                modifier = Modifier.width(CanzeTheme.dimens.appBarIconSize).fillMaxHeight(),
+            )
+        }
     }
 }
 
@@ -199,28 +203,30 @@ data class OverflowItem(val title: String, val onClick: () -> Unit)
 fun OverflowMenu(items: List<OverflowItem>, modifier: Modifier = Modifier, tint: Color = CanzeTheme.colors.onAppBar) {
     val dimens = CanzeTheme.dimens
     var expanded by rememberSaveable { mutableStateOf(false) }
-    Box(
-        modifier
-            .padding(end = dimens.overflowButtonEnd)
-            .width(dimens.overflowButtonWidth)
-            .fillMaxHeight()
-            .clickable(role = Role.Button) { expanded = true },
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_more_vert),
-            contentDescription = stringResource(R.string.more_options),
-            tint = tint,
-        )
-        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-            for (item in items) {
-                DropdownMenuItem(
-                    text = { Text(item.title, style = CanzeTheme.text.settingTitle) },
-                    onClick = {
-                        expanded = false
-                        item.onClick()
-                    },
-                )
+    IconTooltip(stringResource(R.string.more_options)) {
+        Box(
+            modifier
+                .padding(end = dimens.overflowButtonEnd)
+                .width(dimens.overflowButtonWidth)
+                .fillMaxHeight()
+                .clickable(role = Role.Button) { expanded = true },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_more_vert),
+                contentDescription = stringResource(R.string.more_options),
+                tint = tint,
+            )
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                for (item in items) {
+                    DropdownMenuItem(
+                        text = { Text(item.title, style = CanzeTheme.text.settingTitle) },
+                        onClick = {
+                            expanded = false
+                            item.onClick()
+                        },
+                    )
+                }
             }
         }
     }

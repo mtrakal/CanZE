@@ -13,6 +13,9 @@ import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.view.KeyEvent
+import android.view.KeyboardShortcutGroup
+import android.view.Menu
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.LinearLayout
@@ -75,7 +78,10 @@ import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.navigation.ScreenCatalog
 import lu.fisch.canze.ui.navigation.ScreenNavigator
 import lu.fisch.canze.ui.navigation.Screens
+import lu.fisch.canze.ui.navigation.ShortcutAction
 import lu.fisch.canze.ui.navigation.StyledEntry
+import lu.fisch.canze.ui.navigation.shortcutAction
+import lu.fisch.canze.ui.navigation.shortcutGroups
 import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.widgets.WidgetHost
 
@@ -227,6 +233,25 @@ class ComposeMainActivity :
         setIntent(intent)
         // singleTask: a plugged-in USB dongle reuses this instance; the screens above the menu are closed (as the old task did)
         if (!openRequestedScreen(intent) && intent.action == UsbManager.ACTION_USB_DEVICE_ATTACHED) navigator.popToHome()
+    }
+
+    /** Plan 4 (AD.7): Ctrl+1 to Ctrl+5 the bar items (blocked like the bar while driving in safe mode), Alt+Left back. */
+    override fun onKeyDown(keyCode: Int, event: KeyEvent): Boolean {
+        val modern = uiStyle == UiStyle.MODERN
+        val action = shortcutAction(keyCode, event.isCtrlPressed, event.isAltPressed, event.isShiftPressed, modern)
+            ?: return super.onKeyDown(keyCode, event)
+        if (event.repeatCount == 0) {
+            when (action) {
+                is ShortcutAction.Open -> if (SafeDriving.isSafe) navigator.open(action.item.screen)
+                ShortcutAction.Back -> onBackPressedDispatcher.onBackPressed()
+            }
+        }
+        return true
+    }
+
+    override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {
+        super.onProvideKeyboardShortcuts(data, menu, deviceId)
+        data += shortcutGroups(this, uiStyle == UiStyle.MODERN)
     }
 
     override fun onStart() {

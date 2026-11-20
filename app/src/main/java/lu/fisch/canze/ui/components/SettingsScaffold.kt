@@ -74,15 +74,17 @@ fun SettingsScaffold(
 
 @Composable
 private fun UpButton(onBack: () -> Unit, tint: Color) {
-    Box(
-        Modifier.size(CanzeTheme.dimens.appBarHeight).clickable(role = Role.Button, onClick = onBack),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_arrow_back),
-            contentDescription = stringResource(R.string.navigate_up),
-            tint = tint,
-        )
+    IconTooltip(stringResource(R.string.navigate_up)) {
+        Box(
+            Modifier.size(CanzeTheme.dimens.appBarHeight).clickable(role = Role.Button, onClick = onBack),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_arrow_back),
+                contentDescription = stringResource(R.string.navigate_up),
+                tint = tint,
+            )
+        }
     }
 }
 
@@ -93,15 +95,17 @@ private fun OverflowMenu(onCancel: () -> Unit, tint: Color) {
     val dimens = CanzeTheme.dimens
     var menuOpen by rememberSaveable { mutableStateOf(false) }
     Box {
-        Box(
-            Modifier.size(dimens.appBarOverflowWidth, dimens.appBarHeight).clickable(role = Role.Button) { menuOpen = true },
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(
-                painterResource(R.drawable.ic_more_vert),
-                contentDescription = stringResource(R.string.more_options),
-                tint = tint,
-            )
+        IconTooltip(stringResource(R.string.more_options)) {
+            Box(
+                Modifier.size(dimens.appBarOverflowWidth, dimens.appBarHeight).clickable(role = Role.Button) { menuOpen = true },
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_more_vert),
+                    contentDescription = stringResource(R.string.more_options),
+                    tint = tint,
+                )
+            }
         }
         DropdownMenu(menuOpen, onDismissRequest = { menuOpen = false }, containerColor = colors.floating) {
             DropdownMenuItem(

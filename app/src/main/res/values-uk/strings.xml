@@ -338,6 +338,7 @@
     <string name="home_group_expert">Експерт</string>
     <string name="nav_home">Головна</string>
     <string name="nav_detail_placeholder">Виберіть екран</string>
+    <string name="shortcut_group_navigation">Навігація</string>
     <string name="home_quick_access">Швидкий доступ</string>
     <string name="home_plugged">Підключено</string>
     <string name="home_unplugged">Відключено</string>

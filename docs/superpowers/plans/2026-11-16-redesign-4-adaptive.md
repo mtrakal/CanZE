@@ -90,7 +90,15 @@ canvas export kap. 2 (Home).
       do cíle. Ostatní `remember` jsou odvozené hodnoty nebo animace (snímek ikony Bluetooth,
       widgety). Test `StateRestorationTest` (stránka menu, otevřený výběr); dialog vzdálenosti v
       Robolectricu nedojde do klidu (fokus), proto bez testu.
-- [ ] **AD.7 (volitelné) Desktop:** klávesové zkratky (přepínání top-level, zpět), tooltipy u ikon.
+- [x] **AD.7 (volitelné) Desktop:** klávesové zkratky (přepínání top-level, zpět), tooltipy u ikon.
+      Hotovo: `ShortcutAction.kt` – Ctrl+1 až Ctrl+5 položky lišty v pořadí (jen modern, v
+      bezpečném režimu za jízdy blokované jako lišta), Alt+← zpět (oba styly; Escape už Android bere jako
+      zpět). Obsluha v `ComposeMainActivity.onKeyDown` (bez opakování při držení), stejné zkratky v
+      systémovém přehledu (`onProvideKeyboardShortcuts`, skupina `shortcut_group_navigation`).
+      Tooltipy (`IconTooltip`, text = content description): šipka zpět (app bar, nastavení, HUD),
+      Bluetooth, menu „⋮“ (app bar, nastavení), zrcadlení HUD. Lišta/rail mají viditelné popisky, graf
+      se otevírá klepnutím na celou plochu – bez tooltipu. Testy `ShortcutActionTest`,
+      `ShortcutGroupsTest`.
 - [ ] **AD.8 Ověření** na telefonu (`assembleFdroidDebug` + `adb -s … install -r`), tabletu/emulátoru
       jen pokud ho uživatel chce; `MIGRATION_PLAN.md`.
 

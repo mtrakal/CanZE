@@ -44,6 +44,7 @@ import lu.fisch.canze.domain.driving.eco.EcoState
 import lu.fisch.canze.ui.components.BarStyle
 import lu.fisch.canze.ui.components.BluetoothStateIcon
 import lu.fisch.canze.ui.components.CanzeProgressBar
+import lu.fisch.canze.ui.components.IconTooltip
 import lu.fisch.canze.ui.modern.PowerGauge
 import lu.fisch.canze.ui.modern.PowerLine
 import lu.fisch.canze.ui.theme.modern.HudMirrorColors
@@ -163,8 +164,10 @@ private fun BoxScope.HudTitle(onBack: () -> Unit, scale: Float) {
             .testTag(SECONDARY_TAG),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(hudDp(BUTTON, scale)).clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.navigate_up), tint = scheme.onSurface)
+        IconTooltip(stringResource(R.string.navigate_up)) {
+            Box(Modifier.size(hudDp(BUTTON, scale)).clickable(role = Role.Button, onClick = onBack), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.ic_arrow_back), contentDescription = stringResource(R.string.navigate_up), tint = scheme.onSurface)
+            }
         }
         Text(stringResource(R.string.title_activity_driving), style = ModernTheme.type.title, color = scheme.onSurface, maxLines = 1)
     }
@@ -266,21 +269,23 @@ private fun HudValue(
 @Composable
 private fun MirrorToggle(mirrored: Boolean, onMirrorChange: (Boolean) -> Unit, diameter: Dp, modifier: Modifier = Modifier) {
     val scheme = MaterialTheme.colorScheme
-    Box(
-        modifier
-            .size(diameter)
-            .clip(CircleShape)
-            .background(if (mirrored) scheme.primaryContainer else Color.Transparent)
-            .testTag(MIRROR_TAG)
-            .toggleable(value = mirrored, role = Role.Switch, onValueChange = onMirrorChange),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            painterResource(R.drawable.ic_flip_mirror),
-            contentDescription = stringResource(R.string.hud_mirror),
-            modifier = Modifier.size(ICON_SIZE),
-            tint = if (mirrored) scheme.onPrimaryContainer else scheme.onSurface,
-        )
+    IconTooltip(stringResource(R.string.hud_mirror)) {
+        Box(
+            modifier
+                .size(diameter)
+                .clip(CircleShape)
+                .background(if (mirrored) scheme.primaryContainer else Color.Transparent)
+                .testTag(MIRROR_TAG)
+                .toggleable(value = mirrored, role = Role.Switch, onValueChange = onMirrorChange),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                painterResource(R.drawable.ic_flip_mirror),
+                contentDescription = stringResource(R.string.hud_mirror),
+                modifier = Modifier.size(ICON_SIZE),
+                tint = if (mirrored) scheme.onPrimaryContainer else scheme.onSurface,
+            )
+        }
     }
 }
 
