@@ -18,7 +18,6 @@ import androidx.navigation3.ui.NavDisplay
 import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.domain.settings.UiStyle
 import lu.fisch.canze.ui.components.ConnectionScaffold
-import lu.fisch.canze.ui.components.LocalUpArrow
 import lu.fisch.canze.ui.components.LocalWidgetOpener
 import lu.fisch.canze.ui.driving.showHud
 import lu.fisch.canze.ui.theme.TokenSheet
@@ -34,7 +33,8 @@ import lu.fisch.canze.widgets.SelectedWidget
  * [canNavigate] blocks back navigation while driving in safe mode (as the old screens do);
  * [onExit] runs when back is pressed on the first screen. [home] is the content of [Screen.Home],
  * the first screen, which can always be left. [navigator] opens screens from outside of the
- * composition and reports which screen is open above the main menu.
+ * composition and reports which screen is open above the main menu. [pageContent] replaces the
+ * top-level pages other than Home (tests without the application).
  */
 @Composable
 fun CanzeNavigation(
@@ -47,6 +47,7 @@ fun CanzeNavigation(
     home: @Composable () -> Unit = {},
     uiStyle: UiStyle = UiStyle.DEFAULT,
     themeMode: ThemeMode = ThemeMode.DEFAULT,
+    pageContent: (@Composable (TopLevel) -> Unit)? = null,
 ) {
     val backStack = rememberNavBackStack(start)
     val modern = uiStyle == UiStyle.MODERN
@@ -70,16 +71,15 @@ fun CanzeNavigation(
     }
     // the driving screen turned into the auto HUD gets the whole window and keeps its page
     val hud = landscape && pages.pager.currentPage == TopLevel.DRIVING.ordinal
-    // a wide window shows the Home page as a list and the screen opened from it beside it (AD.5)
-    val directive = paneDirective()
-    val listDetail = rememberListDetail(directive)
-    val homeList = showsHomeList(modern, twoPanes(directive), backStack, pages.pager.settledPage)
     val homeContent = remember(home) { movableContentOf(home) }
     val menu: @Composable () -> Unit = {
         if (modern) {
-            // no swipe under a screen (beside it the page must stay Home)
-            TopLevelPager(pages, swipe = !hud && backStack.size == 1) { item ->
-                if (item == TopLevel.HOME) homeContent() else ScreenContent(item.screen, back, open, onBluetoothClick, homeContent, uiStyle, themeMode)
+            TopLevelPager(pages, swipe = !hud) { item ->
+                when {
+                    item == TopLevel.HOME -> homeContent()
+                    pageContent != null -> pageContent(item)
+                    else -> ScreenContent(item.screen, back, open, onBluetoothClick, homeContent, uiStyle, themeMode)
+                }
             }
         } else {
             homeContent()
@@ -91,13 +91,9 @@ fun CanzeNavigation(
             modifier = modifier,
             onBack = back,
             entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
-            sceneStrategies = listOf(listDetail),
             entryProvider = { key ->
-                NavEntry(key, metadata = paneMetadata(key, homeList)) {
-                    // a screen beside the list needs no back arrow
-                    CompositionLocalProvider(LocalUpArrow provides !(homeList && key != Screen.Home)) {
-                        ScreenContent(key as Screen, back, open, onBluetoothClick, menu, uiStyle, themeMode)
-                    }
+                NavEntry(key) {
+                    ScreenContent(key as Screen, back, open, onBluetoothClick, menu, uiStyle, themeMode)
                 }
             },
         )
@@ -105,7 +101,7 @@ fun CanzeNavigation(
     CompositionLocalProvider(LocalWidgetOpener provides openWidget) {
         if (modern) {
             // the bar is blocked in safe mode like back
-            val selected = pages.selected(besideList = homeList).takeUnless { hud }
+            val selected = pages.selected.takeUnless { hud }
             ModernTheme(themeMode) { TopLevelScaffold(selected, onSelect = { if (canNavigate()) pages.show(it) }, content = display) }
         } else {
             display()

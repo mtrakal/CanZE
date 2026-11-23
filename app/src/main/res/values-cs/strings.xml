@@ -627,7 +627,6 @@
     <string name="home_group_diagnostics">Diagnostika</string>
     <string name="home_group_expert">Expert</string>
     <string name="nav_home">Domů</string>
-    <string name="nav_detail_placeholder">Vyberte obrazovku</string>
     <string name="shortcut_group_navigation">Navigace</string>
     <string name="home_quick_access">Rychlý přístup</string>
     <string name="home_plugged">Zapojeno</string>

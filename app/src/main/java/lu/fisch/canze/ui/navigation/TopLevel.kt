@@ -23,13 +23,12 @@ enum class TopLevel(val screen: Screen, @StringRes val title: Int, @DrawableRes 
         fun of(screen: NavKey?): TopLevel? = entries.firstOrNull { it.screen == screen }
 
         /**
-         * The item the bar shows as selected: the pager [page] while the main menu is visible, that is the only
-         * entry of [backStack] or the list a screen is shown [besideList] (plan 4, AD.5); null (bar hidden) while
-         * a screen covers it.
+         * The item the bar shows as selected: the pager [page] while only the main menu is on [backStack],
+         * null (bar hidden) while a screen is open above it.
          */
-        fun selected(backStack: List<NavKey>, page: Int, besideList: Boolean = false): TopLevel? {
-            val menuShown = backStack.firstOrNull() == Screen.Home && (backStack.size == 1 || besideList)
-            return if (menuShown) entries.getOrNull(page) else null
+        fun selected(backStack: List<NavKey>, page: Int): TopLevel? {
+            val menuOnly = backStack.size == 1 && backStack.first() == Screen.Home
+            return if (menuOnly) entries.getOrNull(page) else null
         }
     }
 }

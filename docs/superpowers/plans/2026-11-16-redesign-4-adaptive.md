@@ -68,18 +68,17 @@ canvas export kap. 2 (Home).
       dlaždice. Telefon 2, od 600 dp 3, skládací/tablet/na šířku 4. Pneumatiky drží 2 sloupce (přední
       a zadní kola jako na autě). Mřížky buněk (heatmapy, články baterie, komory) zůstávají `chunked`
       – pevný počet podle dat, ne podle šířky. Test `TileGridTest`, snímky `*_tablet.png`.
-- [x] **AD.5 Seznam a detail na širokém okně.** `adaptive-navigation3`, `ListDetailSceneStrategy`:
+- [x] ~~**AD.5 Seznam a detail na širokém okně.**~~ (zrušeno) `adaptive-navigation3`, `ListDetailSceneStrategy`:
       Domů (dlaždice / seznam skupiny) jako list pane, otevřená obrazovka jako detail pane s
       placeholderem; na telefonu beze změny. Detail bez šipky zpět, když je vedle seznamu.
-      Hotovo (uživatel 2026-11-20: vedle sebe jen z Domů, vpravo placeholder): `ListDetail.kt`
-      (`adaptive-navigation3` 1.3.0, `shouldHandleSinglePaneLayout = false`). Dvě části od šířky 840 dp
-      (tablet, telefon na šířku; rozložený skládací telefon 673 dp zůstává v jedné). Seznam = kořen menu
-      na stránce Domů (`showsHomeList`, podle `settledPage`), detail = každá obrazovka otevřená nad ním;
-      ostatní stránky (Jízda, Baterie, …) a obrazovky z nich mají celé okno. Rail zůstává vidět s
-      vybraným Domů (klik zavře detail), swipe pageru je pod otevřenou obrazovkou vypnutý. Šipka zpět:
-      `LocalUpArrow` v `ConnectionScaffold` (nastavení si šipku nechávají – znamená „uložit a odejít“).
-      Placeholder: logo + `nav_detail_placeholder` (7 jazyků). Testy `HomeListTest`, `TopLevelTest`,
-      `ListDetailTest` → `ListDetail_tablet(_open).png`.
+      **Zrušeno (uživatel 2026-11-23 po zkoušce na tabletu HEY-W09):** seznam a detail z Domů (verze
+      z 2026-11-20) odstraněny, obrazovky se otevírají vždy přes celé okno. Na tabletu byly dvě chyby:
+      Navigation 3 si drží `NavEntry` (i metadata panelů) do změny back stacku (`rememberDecoratedNavEntries`
+      → `remember(backStack.toList())`), takže po přepnutí stránky railem zůstala jiná stránka vmáčknutá
+      vedle placeholderu; a přepínání scény (dvě části ↔ celé okno) po dojetí swipe nechávalo pager stát
+      v půlce stránky. Bez panelů obojí zmizelo. Zůstal test `TopLevelSwipeTest` (skutečný
+      `CanzeNavigation`, stránky přes `pageContent`): swipe končí na celé stránce v souladu s lištou,
+      obrazovka otevřená ze stránky i z Domů má celé okno, zpět se vrací na stránku.
 - [x] **AD.6 Stav při změně konfigurace.** Audit `remember` v modern obrazovkách → `rememberSaveable`
       / `rememberScrollState` / `rememberLazyListState`; otočení a rozložení nic neztratí (test přes
       `StateRestorationTester`).
@@ -104,4 +103,4 @@ canvas export kap. 2 (Home).
 
 ## Otevřené otázky (řešit, až na ně dojde)
 
-- AD.5: na tabletu seznam–detail i pro jiné dvojice (např. Baterie → heatmapy)?
+- ~~AD.5: na tabletu seznam–detail i pro jiné dvojice?~~ Seznam a detail zrušen (2026-11-23).

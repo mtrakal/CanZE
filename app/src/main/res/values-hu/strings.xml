@@ -627,7 +627,6 @@
     <string name="home_group_diagnostics">Diagnosztika</string>
     <string name="home_group_expert">Szakértő</string>
     <string name="nav_home">Kezdőlap</string>
-    <string name="nav_detail_placeholder">Válasszon képernyőt</string>
     <string name="shortcut_group_navigation">Navigáció</string>
     <string name="home_quick_access">Gyors elérés</string>
     <string name="home_plugged">Csatlakoztatva</string>

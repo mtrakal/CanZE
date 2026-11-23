@@ -635,7 +635,6 @@
     <string name="home_group_diagnostics">Diagnose</string>
     <string name="home_group_expert">Experte</string>
     <string name="nav_home">Start</string>
-    <string name="nav_detail_placeholder">Bildschirm auswählen</string>
     <string name="shortcut_group_navigation">Navigation</string>
     <string name="home_quick_access">Schnellzugriff</string>
     <string name="home_plugged">Eingesteckt</string>

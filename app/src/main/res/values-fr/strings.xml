@@ -432,7 +432,6 @@
     <string name="home_group_diagnostics">Diagnostic</string>
     <string name="home_group_expert">Expert</string>
     <string name="nav_home">Accueil</string>
-    <string name="nav_detail_placeholder">Choisissez un écran</string>
     <string name="shortcut_group_navigation">Navigation</string>
     <string name="home_quick_access">Accès rapide</string>
     <string name="home_plugged">Branché</string>
