@@ -58,6 +58,7 @@
     <!-- <string name="toast_WaitingSettings">Stopping Bluetooth. Settings are being loaded. Please wait ....</string> -->
     <string name="toast_NotWhileDriving">Není možné během jízdy…</string>
     <string name="toast_AdjustSettings">Nejdříve si prosím upravte nastavení</string>
+    <string name="toast_BackAgainToExit">Pro ukončení aplikace stiskněte zpět ještě jednou</string>
 
     <!-- Main (fragment) -->
 

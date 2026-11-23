@@ -175,6 +175,7 @@ class ComposeMainActivity :
                     start = Screen.Home,
                     canNavigate = { SafeDriving.isSafe }, // no navigation while driving in safe mode
                     onExit = { finish() },
+                    onExitHint = { AppToast.toast(MessageLevel.ALWAYS, R.string.toast_BackAgainToExit) },
                     onBluetoothClick = { iconActions.onBluetoothIconClick() },
                     navigator = navigator,
                     uiStyle = uiStyle,

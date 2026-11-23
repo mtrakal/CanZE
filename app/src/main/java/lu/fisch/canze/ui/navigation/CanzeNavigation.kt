@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.navigation
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -36,7 +37,8 @@ import lu.fisch.canze.widgets.SelectedWidget
  * rotation and process death; each entry has its own saved state and ViewModels.
  *
  * [canNavigate] blocks back navigation while driving in safe mode (as the old screens do);
- * [onExit] runs when back is pressed on the first screen. [home] is the content of [Screen.Home],
+ * [onExit] runs when back is pressed on the first screen, on the main menu only when pressed twice
+ * ([onExitHint] after the first press, the gesture included). [home] is the content of [Screen.Home],
  * the first screen, which can always be left. [navigator] opens screens from outside of the
  * composition and reports which screen is open above the main menu. [pageContent] replaces the
  * top-level pages other than Home (tests without the application).
@@ -48,6 +50,7 @@ fun CanzeNavigation(
     onExit: () -> Unit,
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
+    onExitHint: () -> Unit = {},
     navigator: ScreenNavigator = remember { ScreenNavigator() },
     home: @Composable () -> Unit = {},
     uiStyle: UiStyle = UiStyle.DEFAULT,
@@ -61,9 +64,7 @@ fun CanzeNavigation(
     NavigatorEffects(navigator, backStack, pages, modern)
     // only where the driving screen below would turn into the auto HUD (modern style, phone-class landscape)
     val landscape = showHud(uiStyle)
-    val back = backAction(backStack, pages.takeIf { modern }, landscape, canNavigate) {
-        if (start == Screen.Home || canNavigate()) onExit()
-    }
+    val back = menuBack(backStack, pages.takeIf { modern }, landscape, canNavigate, leaveDirectly = start != Screen.Home, onExit, onExitHint)
     // a tapped widget opens full screen on top of its screen (Screen.Widget shows the selected drawable)
     val openWidget: (Drawable) -> Unit = { drawable ->
         SelectedWidget.drawable = drawable
@@ -114,6 +115,33 @@ fun CanzeNavigation(
             display()
         }
     }
+}
+
+/**
+ * The back action (bar arrow, keyboard, system back): [backAction], leaving the main menu only when pressed
+ * twice ([onExitHint] after the first press) unless [leaveDirectly]. NavDisplay takes the system back only
+ * above the root, so on the menu a handler of its own turns to the home page or leaves.
+ */
+@Composable
+private fun menuBack(
+    backStack: NavBackStack<NavKey>,
+    pages: TopLevelPages?,
+    landscape: Boolean,
+    canNavigate: () -> Boolean,
+    leaveDirectly: Boolean,
+    onExit: () -> Unit,
+    onExitHint: () -> Unit,
+): () -> Unit {
+    val exit = remember { ExitConfirmation() }
+    val back = backAction(backStack, pages, landscape, canNavigate) {
+        when {
+            leaveDirectly -> if (canNavigate()) onExit()
+            exit.press() -> onExit()
+            else -> onExitHint()
+        }
+    }
+    BackHandler(enabled = backStack.size == 1) { back() }
+    return back
 }
 
 /** Connects [navigator] with [backStack] and, in the modern style, with the pages of the menu. */

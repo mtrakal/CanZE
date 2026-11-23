@@ -25,6 +25,7 @@
     <!-- <string name="toast_WaitingSettings">Arrêt du Bluetooth. Chargement des paramètres. Veuillez patienter…</string> -->
     <string name="toast_NotWhileDriving">Impossible durant la conduite…</string>
     <string name="toast_AdjustSettings">Veuillez d’abord ajuster les paramètres</string>
+    <string name="toast_BackAgainToExit">Appuyez à nouveau sur retour pour quitter</string>
     <string name="menu_Main">Principal</string>
     <string name="help_Main">Faites glisser votre doigt sur l’écran pour basculer entre menu Principal, Technique et Expérimental</string>
     <string name="menu_Technical">Technique</string>

@@ -283,6 +283,7 @@
     <string name="prompt_Disclaimer">Официальный отказ от ответственности</string>
     <string name="toast_CacheCleared">Кеш очищен…</string>
     <string name="toast_AdjustSettings">Пожалуйста, сначала установите настройки</string>
+    <string name="toast_BackAgainToExit">Нажмите «Назад» ещё раз для выхода</string>
     <string name="title_activity_widget">WidgetActivity</string>
     <string name="title_activity_tires">Информация о шинах</string>
     <string name="title_activity_leakCurrents">Токи утечки</string>

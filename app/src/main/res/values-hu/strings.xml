@@ -60,6 +60,7 @@
     <!-- <string name="toast_WaitingSettings">Stopping Bluetooth. Settings are being loaded. Please wait ....</string> -->
     <string name="toast_NotWhileDriving">Vezetés közben nem lehetséges…</string>
     <string name="toast_AdjustSettings">Először módosítsa a beállításokat.</string>
+    <string name="toast_BackAgainToExit">A kilépéshez nyomja meg újra a vissza gombot</string>
 
     <!-- Main (fragment) -->
 

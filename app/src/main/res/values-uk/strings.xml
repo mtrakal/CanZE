@@ -282,6 +282,7 @@
     <string name="prompt_Disclaimer">Офіційна відмова від відповідальності</string>
     <string name="toast_CacheCleared">Кеш очищено…</string>
     <string name="toast_AdjustSettings">Будь ласка, спочатку встановіть налаштування</string>
+    <string name="toast_BackAgainToExit">Натисніть «Назад» ще раз для виходу</string>
     <string name="title_activity_widget">WidgetActivity</string>
     <string name="title_activity_tires">Інформація про шини</string>
     <string name="title_activity_leakCurrents">Струми витоку</string>

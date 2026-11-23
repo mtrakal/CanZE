@@ -68,6 +68,7 @@
     <string name="toast_Reconnecting">baue Bluetooth-Verbindung wieder auf …</string>
     <string name="toast_NotWhileDriving">Während der Fahrt nicht möglich …</string>
     <string name="toast_AdjustSettings">Bitte die Einstellungen bearbeiten</string>
+    <string name="toast_BackAgainToExit">Zum Beenden nochmals zurück drücken</string>
 
     <!-- Main (fragment) -->
 
