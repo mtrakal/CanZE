@@ -27,8 +27,7 @@ fun ValueTile(label: String, value: String, modifier: Modifier = Modifier, unit:
     val content = if (alarm) scheme.onErrorContainer else scheme.onSurface
     Column(
         modifier
-            .clip(ModernShapeTokens.card)
-            .background(if (alarm) scheme.errorContainer else scheme.surfaceContainer)
+            .background(if (alarm) scheme.errorContainer else scheme.surfaceContainer, ModernShapeTokens.card)
             .padding(TILE_PADDING),
     ) {
         Text(

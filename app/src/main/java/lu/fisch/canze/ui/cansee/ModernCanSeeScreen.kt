@@ -101,7 +101,7 @@ fun ModernCanSeeScreen(state: CanSeeState, onIntent: (CanSeeIntent) -> Unit, mod
 private fun SettingsCard(title: String, content: @Composable () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     Column(
-        Modifier.fillMaxWidth().clip(ModernShapeTokens.card).background(scheme.surfaceContainer).padding(CARD_PADDING),
+        Modifier.fillMaxWidth().background(scheme.surfaceContainer, ModernShapeTokens.card).padding(CARD_PADDING),
         verticalArrangement = Arrangement.spacedBy(GAP),
     ) {
         Text(title, style = ModernTheme.type.cardTitle, color = scheme.primary)

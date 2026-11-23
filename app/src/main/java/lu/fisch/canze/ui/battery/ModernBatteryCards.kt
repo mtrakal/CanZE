@@ -136,16 +136,14 @@ private fun SocBar(label: String, value: Double, color: Color) {
             Modifier
                 .fillMaxWidth()
                 .height(BAR_HEIGHT)
-                .clip(ModernShapeTokens.full)
-                .background(scheme.outlineVariant),
+                .background(scheme.outlineVariant, ModernShapeTokens.full),
         ) {
             if (value.isFinite()) {
                 Box(
                     Modifier
                         .fillMaxWidth((value / PERCENT).coerceIn(0.0, 1.0).toFloat())
                         .fillMaxHeight()
-                        .clip(ModernShapeTokens.full)
-                        .background(color),
+                        .background(color, ModernShapeTokens.full),
                 )
             }
         }
@@ -178,8 +176,7 @@ internal fun CellCard(cells: HeatmapCellvoltageState, onClick: () -> Unit) {
                             Modifier
                                 .weight(1f)
                                 .height(CELL_HEIGHT)
-                                .clip(CELL_SHAPE)
-                                .background(heatColor(cell.delta, spread, scheme.outline)),
+                                .background(heatColor(cell.delta, spread, scheme.outline), CELL_SHAPE),
                         )
                     }
                 }
@@ -215,8 +212,7 @@ private fun Legend(label: String, color: Color) {
         Box(
             Modifier
                 .size(LEGEND_SWATCH)
-                .clip(CELL_SHAPE)
-                .background(color),
+                .background(color, CELL_SHAPE),
         )
         Text(label, Modifier.padding(start = LEGEND_LABEL_GAP), style = ModernTheme.type.label, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -239,8 +235,7 @@ internal fun TemperatureCard(temperatures: List<HeatCell>, onClick: () -> Unit) 
                             Modifier
                                 .weight(1f)
                                 .height(MODULE_HEIGHT)
-                                .clip(ModernShapeTokens.small)
-                                .background(heatColor(-cell.delta, spread, scheme.outline)),
+                                .background(heatColor(-cell.delta, spread, scheme.outline), ModernShapeTokens.small),
                             contentAlignment = Alignment.Center,
                         ) {
                             Text(cell.text.takeUnless { it == NAN } ?: DASH, style = ModernTheme.type.cardTitle, color = scheme.onSurface, maxLines = 1)

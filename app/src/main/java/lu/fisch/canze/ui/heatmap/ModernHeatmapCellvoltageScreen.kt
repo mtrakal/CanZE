@@ -124,8 +124,7 @@ private fun SummaryCard(label: String, value: String, modifier: Modifier = Modif
     val type = ModernTheme.type
     Column(
         modifier
-            .clip(ModernShapeTokens.card)
-            .background(scheme.surfaceContainer)
+            .background(scheme.surfaceContainer, ModernShapeTokens.card)
             .padding(horizontal = CARD_PADDING_H, vertical = CARD_PADDING_V),
     ) {
         Text(label, style = type.label, color = scheme.onSurfaceVariant, maxLines = 2, minLines = 2, overflow = TextOverflow.Ellipsis)
@@ -179,8 +178,7 @@ private fun HeatCellBox(cell: HeatCell, selected: Boolean, color: Color, onClick
     val scheme = MaterialTheme.colorScheme
     Box(
         modifier
-            .clip(ModernShapeTokens.small)
-            .background(color)
+            .background(color, ModernShapeTokens.small)
             .then(if (selected) Modifier.border(SELECTED_BORDER, scheme.onSurface, ModernShapeTokens.small) else Modifier)
             .selectable(selected = selected, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,

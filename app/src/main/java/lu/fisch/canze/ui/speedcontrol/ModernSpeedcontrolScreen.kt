@@ -89,8 +89,7 @@ fun ModernSpeedcontrolScreen(state: SpeedcontrolState, onIntent: (SpeedcontrolIn
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(ModernShapeTokens.hero)
-                .background(scheme.primaryContainer)
+                .background(scheme.primaryContainer, ModernShapeTokens.hero)
                 .padding(HERO_PADDING),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -111,8 +110,7 @@ fun ModernSpeedcontrolScreen(state: SpeedcontrolState, onIntent: (SpeedcontrolIn
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(ModernShapeTokens.card)
-                    .background(scheme.surfaceContainer)
+                    .background(scheme.surfaceContainer, ModernShapeTokens.card)
                     .padding(CARD_PADDING),
                 verticalArrangement = Arrangement.spacedBy(GAP),
             ) {

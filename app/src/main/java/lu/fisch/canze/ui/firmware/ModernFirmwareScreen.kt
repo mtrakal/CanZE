@@ -98,7 +98,7 @@ fun ModernFirmwareScreen(state: FirmwareState, onIntent: (FirmwareIntent) -> Uni
             EcuList(state, onIntent, Modifier.fillMaxWidth().weight(1f))
             Text(
                 state.versions.joinToString("\n"),
-                Modifier.fillMaxWidth().clip(ModernShapeTokens.card).background(scheme.surfaceContainer).padding(CARD_PADDING),
+                Modifier.fillMaxWidth().background(scheme.surfaceContainer, ModernShapeTokens.card).padding(CARD_PADDING),
                 style = ModernTheme.type.label.copy(fontFamily = FontFamily.Monospace),
                 color = scheme.onSurface,
                 minLines = state.versions.size,
@@ -120,7 +120,7 @@ private fun HelpCard(html: String, onLink: (String) -> Unit) {
     }
     Text(
         text,
-        Modifier.fillMaxWidth().clip(ModernShapeTokens.card).background(scheme.surfaceContainer).padding(CARD_PADDING),
+        Modifier.fillMaxWidth().background(scheme.surfaceContainer, ModernShapeTokens.card).padding(CARD_PADDING),
         style = ModernTheme.type.body,
         color = scheme.onSurfaceVariant,
     )

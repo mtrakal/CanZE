@@ -86,8 +86,7 @@ fun ModernRangeScreen(state: RangeState, onIntent: (RangeIntent) -> Unit, debugT
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(ModernShapeTokens.hero)
-                .background(scheme.primaryContainer)
+                .background(scheme.primaryContainer, ModernShapeTokens.hero)
                 .padding(HERO_PADDING),
         ) {
             Text(label(R.string.label_RangeRemaining), style = type.label, color = scheme.onPrimaryContainer)
@@ -122,8 +121,7 @@ private fun Card(modifier: Modifier = Modifier, content: @Composable ColumnScope
     Column(
         modifier
             .fillMaxWidth()
-            .clip(ModernShapeTokens.card)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .background(MaterialTheme.colorScheme.surfaceContainer, ModernShapeTokens.card)
             .padding(CARD_PADDING),
     ) {
         content()

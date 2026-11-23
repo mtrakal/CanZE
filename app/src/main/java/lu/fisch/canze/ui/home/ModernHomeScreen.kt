@@ -110,8 +110,7 @@ private fun StatusCard(carName: String, status: HomeStatusState) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(ModernShapeTokens.hero)
-            .background(scheme.primaryContainer)
+            .background(scheme.primaryContainer, ModernShapeTokens.hero)
             .padding(STATUS_PADDING),
     ) {
         Text(carName, style = type.cardTitle, color = content, maxLines = 1)
@@ -167,7 +166,7 @@ private fun GroupTile(group: HomeGroup, screens: List<CatalogScreen>, onClick: (
             .padding(TILE_PADDING),
         verticalArrangement = Arrangement.SpaceBetween,
     ) {
-        Box(Modifier.size(ICON_CIRCLE).clip(CircleShape).background(scheme.primaryContainer), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(ICON_CIRCLE).background(scheme.primaryContainer, CircleShape), contentAlignment = Alignment.Center) {
             screens.firstOrNull()?.let { screen ->
                 Icon(painterResource(screen.icon), contentDescription = null, modifier = Modifier.size(ICON), tint = scheme.onPrimaryContainer)
             }

@@ -1,5 +1,10 @@
 package lu.fisch.canze.ui.navigation
 
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -91,6 +96,8 @@ fun CanzeNavigation(
             modifier = modifier,
             onBack = back,
             entryDecorators = listOf(rememberSaveableStateHolderNavEntryDecorator(), rememberViewModelStoreNavEntryDecorator()),
+            transitionSpec = { fadeThrough() },
+            popTransitionSpec = { fadeThrough() },
             entryProvider = { key ->
                 NavEntry(key) {
                     ScreenContent(key as Screen, back, open, onBluetoothClick, menu, uiStyle, themeMode)
@@ -174,3 +181,14 @@ private fun ScreenContent(
         else -> StyledScreen(screen, uiStyle, themeMode, onBack, onBluetoothClick, onOpen)
     }
 }
+
+/**
+ * Material "fade through": the old screen fades out quickly, then the new one fades in. The default
+ * crossfade of [NavDisplay] (700 ms, both screens drawn with alpha all the time) costs about 40 frames of
+ * two whole screens per navigation, too slow on a low-end tablet GPU.
+ */
+private fun fadeThrough(): ContentTransform =
+    fadeIn(tween(FADE_IN_MS, delayMillis = FADE_OUT_MS)) togetherWith fadeOut(tween(FADE_OUT_MS))
+
+private const val FADE_OUT_MS = 90
+private const val FADE_IN_MS = 210

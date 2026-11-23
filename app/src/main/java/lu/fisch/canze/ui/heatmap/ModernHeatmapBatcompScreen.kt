@@ -99,8 +99,7 @@ fun ModernHeatmapBatcompScreen(state: HeatmapBatcompState, debugText: String, mo
                             Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .clip(ModernShapeTokens.medium)
-                                .background(heatColor(-cell.delta, spread, scheme.outline)),
+                                .background(heatColor(-cell.delta, spread, scheme.outline), ModernShapeTokens.medium),
                         )
                     }
                 }

@@ -104,8 +104,7 @@ private fun SessionCard(session: ChargingSessionTexts) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(ModernShapeTokens.card)
-            .background(scheme.surfaceContainer)
+            .background(scheme.surfaceContainer, ModernShapeTokens.card)
             .padding(CARD_PADDING),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -115,7 +114,7 @@ private fun SessionCard(session: ChargingSessionTexts) {
             }
             Text(
                 session.type,
-                Modifier.clip(ModernShapeTokens.full).background(scheme.secondaryContainer).padding(horizontal = CHIP_H, vertical = CHIP_V),
+                Modifier.background(scheme.secondaryContainer, ModernShapeTokens.full).padding(horizontal = CHIP_H, vertical = CHIP_V),
                 style = type.cardTitle,
                 color = scheme.onSecondaryContainer,
                 maxLines = 1,

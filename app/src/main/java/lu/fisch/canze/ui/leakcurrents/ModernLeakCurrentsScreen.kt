@@ -93,8 +93,7 @@ private fun CurrentCard(@StringRes title: Int, points: PlotPoints, axis: PlotAxi
     Column(
         modifier
             .fillMaxWidth()
-            .clip(ModernShapeTokens.card)
-            .background(scheme.surfaceContainer)
+            .background(scheme.surfaceContainer, ModernShapeTokens.card)
             .padding(CARD_PADDING),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

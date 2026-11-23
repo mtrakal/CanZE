@@ -92,8 +92,7 @@ private fun HeroCard(rows: List<SummaryRow>) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(ModernShapeTokens.hero)
-            .background(scheme.primaryContainer)
+            .background(scheme.primaryContainer, ModernShapeTokens.hero)
             .padding(HERO_PADDING),
         horizontalArrangement = Arrangement.spacedBy(GAP),
         verticalAlignment = Alignment.Bottom,

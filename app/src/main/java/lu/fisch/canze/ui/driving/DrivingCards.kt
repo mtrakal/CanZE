@@ -62,8 +62,7 @@ fun BarCard(label: String, value: String, modifier: Modifier = Modifier, content
     Column(
         modifier
             .fillMaxWidth()
-            .clip(ModernShapeTokens.card)
-            .background(scheme.surfaceContainer)
+            .background(scheme.surfaceContainer, ModernShapeTokens.card)
             .padding(CARD_PADDING_H, CARD_PADDING_V),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {

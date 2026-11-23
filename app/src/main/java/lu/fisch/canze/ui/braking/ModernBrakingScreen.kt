@@ -95,8 +95,7 @@ fun ModernBrakingScreen(state: BrakingState, debugText: String, modifier: Modifi
                 stringResource(R.string.help_AllTorques),
                 Modifier
                     .fillMaxWidth()
-                    .clip(ModernShapeTokens.card)
-                    .background(scheme.surfaceContainerLow)
+                    .background(scheme.surfaceContainerLow, ModernShapeTokens.card)
                     .padding(INFO_PADDING),
                 style = ModernTheme.type.label,
                 color = scheme.onSurfaceVariant,

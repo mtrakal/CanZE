@@ -142,8 +142,7 @@ private fun CompartmentGrid(temperatures: List<String>, balancing: List<String>)
                 Column(
                     Modifier
                         .weight(1f)
-                        .clip(ModernShapeTokens.card)
-                        .background(scheme.surfaceContainer)
+                        .background(scheme.surfaceContainer, ModernShapeTokens.card)
                         .padding(vertical = CELL_PADDING),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {

@@ -112,8 +112,7 @@ private fun WheelCard(wheel: Wheel, state: TiresState, onIntent: (TiresIntent) -
     val content = if (alarm) scheme.onErrorContainer else scheme.onSurface
     Column(
         modifier
-            .clip(ModernShapeTokens.card)
-            .background(if (alarm) scheme.errorContainer else scheme.surfaceContainer)
+            .background(if (alarm) scheme.errorContainer else scheme.surfaceContainer, ModernShapeTokens.card)
             .padding(CARD_PADDING)
             .testTag(WHEEL_TAG),
     ) {

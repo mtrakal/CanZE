@@ -85,8 +85,7 @@ fun ModernAuxBattScreen(state: AuxBattState, debugText: String, modifier: Modifi
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(ModernShapeTokens.hero)
-                .background(scheme.primaryContainer)
+                .background(scheme.primaryContainer, ModernShapeTokens.hero)
                 .padding(HERO_PADDING),
         ) {
             Text(stringResource(R.string.label_12V), style = type.label, color = scheme.onPrimaryContainer)
@@ -119,8 +118,7 @@ private fun VoltagePlotCard(state: AuxBattState, modifier: Modifier = Modifier) 
     Column(
         modifier
             .fillMaxWidth()
-            .clip(ModernShapeTokens.card)
-            .background(scheme.surfaceContainer)
+            .background(scheme.surfaceContainer, ModernShapeTokens.card)
             .padding(CARD_PADDING),
     ) {
         Text(stringResource(R.string.graph_VoltageState), style = ModernTheme.type.cardTitle, color = scheme.onSurface, maxLines = 1)

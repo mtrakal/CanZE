@@ -70,7 +70,7 @@ fun ModernFieldTestScreen(state: FieldTestState, debugText: String, modifier: Mo
         ) {
             state.lines.forEach { line ->
                 Column(
-                    Modifier.fillMaxWidth().clip(ModernShapeTokens.card).background(scheme.surfaceContainer).padding(CARD_PADDING),
+                    Modifier.fillMaxWidth().background(scheme.surfaceContainer, ModernShapeTokens.card).padding(CARD_PADDING),
                     verticalArrangement = Arrangement.spacedBy(GAP),
                 ) {
                     Text(line.text.trim().ifEmpty { DASH }, style = ModernTheme.type.body, color = scheme.onSurface)

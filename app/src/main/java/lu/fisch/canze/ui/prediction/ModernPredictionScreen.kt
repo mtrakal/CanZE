@@ -89,8 +89,7 @@ private fun NowCard(state: PredictionState) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(ModernShapeTokens.hero)
-            .background(scheme.primaryContainer)
+            .background(scheme.primaryContainer, ModernShapeTokens.hero)
             .padding(HERO_PADDING),
     ) {
         Text(stringResource(R.string.label_StateAtThisMoment), style = type.label, color = scheme.onPrimaryContainer)
@@ -120,8 +119,7 @@ private fun PredictionCard(rows: List<PredictionTableRow>) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(ModernShapeTokens.card)
-            .background(scheme.surfaceContainer)
+            .background(scheme.surfaceContainer, ModernShapeTokens.card)
             .padding(CARD_PADDING),
         verticalArrangement = Arrangement.spacedBy(ROW_GAP),
     ) {
@@ -161,12 +159,11 @@ private fun SocBar(percent: Float?) {
             .fillMaxWidth()
             .padding(top = ROW_GAP)
             .height(BAR_HEIGHT)
-            .clip(ModernShapeTokens.full)
-            .background(MaterialTheme.colorScheme.outlineVariant),
+            .background(MaterialTheme.colorScheme.outlineVariant, ModernShapeTokens.full),
     ) {
         val fraction = (percent ?: 0f).coerceIn(0f, PERCENT) / PERCENT
         if (fraction > 0f) {
-            Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().clip(ModernShapeTokens.full).background(DataColors.energyIn))
+            Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(DataColors.energyIn, ModernShapeTokens.full))
         }
     }
 }

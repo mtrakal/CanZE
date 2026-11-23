@@ -130,8 +130,7 @@ private fun PlotCard(title: String, lines: List<Line>, nowMs: Long, axis: PlotAx
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(ModernShapeTokens.card)
-            .background(scheme.surfaceContainer)
+            .background(scheme.surfaceContainer, ModernShapeTokens.card)
             .padding(CARD_PADDING),
     ) {
         Text(title, style = ModernTheme.type.cardTitle, color = scheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis)

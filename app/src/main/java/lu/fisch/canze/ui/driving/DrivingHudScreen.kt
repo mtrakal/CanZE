@@ -273,8 +273,7 @@ private fun MirrorToggle(mirrored: Boolean, onMirrorChange: (Boolean) -> Unit, d
         Box(
             modifier
                 .size(diameter)
-                .clip(CircleShape)
-                .background(if (mirrored) scheme.primaryContainer else Color.Transparent)
+                .background(if (mirrored) scheme.primaryContainer else Color.Transparent, CircleShape)
                 .testTag(MIRROR_TAG)
                 .toggleable(value = mirrored, role = Role.Switch, onValueChange = onMirrorChange),
             contentAlignment = Alignment.Center,

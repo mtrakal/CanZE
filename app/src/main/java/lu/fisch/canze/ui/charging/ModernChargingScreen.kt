@@ -123,8 +123,7 @@ private fun HeroCard(state: ChargingState) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(ModernShapeTokens.hero)
-            .background(scheme.primaryContainer)
+            .background(scheme.primaryContainer, ModernShapeTokens.hero)
             .padding(HERO_PADDING),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -144,16 +143,14 @@ private fun StateChip(charging: Boolean) {
     val scheme = MaterialTheme.colorScheme
     Row(
         Modifier
-            .clip(ModernShapeTokens.full)
-            .background(scheme.surface)
+            .background(scheme.surface, ModernShapeTokens.full)
             .padding(horizontal = CHIP_PADDING_H, vertical = CHIP_PADDING_V),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
             Modifier
                 .size(CHIP_DOT)
-                .clip(ModernShapeTokens.full)
-                .background(if (charging) DataColors.energyIn else scheme.outline),
+                .background(if (charging) DataColors.energyIn else scheme.outline, ModernShapeTokens.full),
         )
         Spacer(Modifier.width(CHIP_GAP))
         Text(
@@ -198,8 +195,7 @@ private fun PowerPlotCard(history: List<PowerSample>) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(ModernShapeTokens.card)
-            .background(scheme.surfaceContainer)
+            .background(scheme.surfaceContainer, ModernShapeTokens.card)
             .padding(CARD_PADDING),
     ) {
         Text(stringResource(R.string.charging_power_plot), style = ModernTheme.type.cardTitle, color = scheme.onSurface, maxLines = 1)
