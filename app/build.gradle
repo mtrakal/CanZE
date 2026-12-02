@@ -26,8 +26,8 @@ android {
     defaultConfig {
         applicationId "cz.mtrakal.canze"
         minSdkVersion 24
-        versionName '1.68'
-        versionCode 103
+        versionName '2.0'
+        versionCode 200
     }
     buildTypes {
         release {
