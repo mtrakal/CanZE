@@ -49,8 +49,11 @@ output.json
 obj/
 .externalNativeBuild
 
-# Keystores
+# Keystores and release secrets (see docs/RELEASE.md)
 *.jks
+*.keystore
+keystore.properties
+play-service-account.json
 
 compiler.xml
 .hotswan/

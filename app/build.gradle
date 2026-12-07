@@ -7,18 +7,41 @@ plugins {
     alias(libs.plugins.ktlint)
     alias(libs.plugins.kover)
     alias(libs.plugins.junit5)
+    alias(libs.plugins.play.publisher)
 }
 apply plugin: 'com.android.application'
 //apply plugin: 'com.google.gms.google-services'
 //apply plugin: 'com.google.firebase.crashlytics'
 
+// Version: 2.0.1 -> versionCode 20001 (major * 10000 + minor * 100 + patch, a suffix like -beta1 is
+// ignored). -Pcanze.versionCode overrides the code, for example for a second upload of the same version.
+def canzeVersionName = (project.findProperty('canze.versionName') ?: '2.0').toString().replaceFirst('^v', '')
+def versionParts = (canzeVersionName.split('-')[0].tokenize('.') + ['0', '0']).take(3).collect { it as int }
+def canzeVersionCode = (project.findProperty('canze.versionCode') ?: versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]) as int
+
+def keystoreProperties = new Properties()
+def keystorePropertiesFile = rootProject.file('keystore.properties')
+if (keystorePropertiesFile.exists()) keystorePropertiesFile.withInputStream { keystoreProperties.load(it) }
+def signingValue = { String key, String env -> System.getenv(env) ?: keystoreProperties.getProperty(key) }
+def releaseSigning = [
+    storeFile    : rootProject.file(signingValue('storeFile', 'CANZE_KEYSTORE_FILE') ?: 'release.keystore'),
+    storePassword: signingValue('storePassword', 'CANZE_KEYSTORE_PASSWORD'),
+    keyAlias     : signingValue('keyAlias', 'CANZE_KEY_ALIAS') ?: 'canze_upload_key',
+    keyPassword  : signingValue('keyPassword', 'CANZE_KEY_PASSWORD') ?: signingValue('storePassword', 'CANZE_KEYSTORE_PASSWORD'),
+]
+
 android {
+    // Release signing (docs/RELEASE.md): the upload key in release.keystore (git-ignored), passwords from
+    // keystore.properties (local, git-ignored) or the CANZE_* environment variables (GitHub Actions).
+    // Without them the release build is left unsigned.
     signingConfigs {
-        release {
-            storeFile file("$project.rootDir/keystores/CanZeKeyStore.jks")
-            storePassword 'canze4us!'
-            keyAlias = 'canze-upload'
-            keyPassword 'canze4us!'
+        if (releaseSigning.storeFile.exists() && releaseSigning.storePassword) {
+            release {
+                storeFile releaseSigning.storeFile
+                storePassword releaseSigning.storePassword
+                keyAlias releaseSigning.keyAlias
+                keyPassword releaseSigning.keyPassword
+            }
         }
     }
     compileSdk 37
@@ -26,14 +49,16 @@ android {
     defaultConfig {
         applicationId "cz.mtrakal.canze"
         minSdkVersion 24
-        versionName '2.0'
-        versionCode 200
+        // a GitHub release passes its tag (-Pcanze.versionName=2.0.1); the code follows from the name
+        versionName canzeVersionName
+        versionCode canzeVersionCode
     }
     buildTypes {
         release {
             // R8 is opt-in until the release build has been checked on a device:
             // ./gradlew :app:minifyFdroidReleaseWithR8 -Pcanze.minify=true
             minifyEnabled project.hasProperty('canze.minify')
+            signingConfig signingConfigs.findByName('release')
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
         //debug {
@@ -55,7 +80,6 @@ android {
         targetSdk 37
         buildConfigField "long", "TIMESTAMP", System.currentTimeMillis() + "L"
         buildConfigField "String", "BRANCH", "\"" + "debug" + "\""
-        signingConfig signingConfigs.release
     }
     namespace 'lu.fisch.canze'
     lint {
@@ -79,6 +103,20 @@ android {
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_21
         targetCompatibility JavaVersion.VERSION_21
+    }
+}
+
+// Google Play upload (Gradle Play Publisher), playstore flavor only (docs/RELEASE.md).
+// ./gradlew :app:publishPlaystoreReleaseBundle uploads the signed bundle to the internal track as a draft.
+play {
+    serviceAccountCredentials = rootProject.file(System.getenv('CANZE_PLAY_CREDENTIALS') ?: 'play-service-account.json')
+    defaultToAppBundles = true
+    track = 'internal'
+    releaseStatus = com.github.triplet.gradle.androidpublisher.ReleaseStatus.DRAFT
+}
+android {
+    playConfigs {
+        register('fdroid') { enabled = false }
     }
 }
 

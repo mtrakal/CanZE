@@ -66,7 +66,8 @@ There are two flavors:
 - `fdroid`: without any Google services.
 - `playstore`: with Firebase Analytics and Crashlytics.
 
-Tests, code quality checks and the developer tools are described in [docs/FORK.md](docs/FORK.md#development).
+Tests, code quality checks and the developer tools are described in [docs/FORK.md](docs/FORK.md#development),
+signed release builds and the Google Play upload in [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Issues
 

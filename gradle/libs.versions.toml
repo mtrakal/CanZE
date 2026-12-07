@@ -44,6 +44,7 @@ serialization = "1.12.0"
 # screenshot tests of the Compose screens on the JVM (no device), compared with docs/screenshots/xml
 robolectric = "4.17"
 roborazzi = "1.78.0"
+playPublisher = "4.1.2"
 
 [libraries]
 androidx-app = { group = "androidx.car.app", name = "app", version.ref = "app" }
@@ -107,3 +108,4 @@ detekt = { id = "dev.detekt", version.ref = "detekt" }
 ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 junit5 = { id = "de.mannodermaus.android-junit5", version.ref = "junit5Android" }
+play-publisher = { id = "com.github.triplet.play", version.ref = "playPublisher" }
