@@ -8,8 +8,10 @@ A release is two files, both signed with the upload key:
 
 ## Version
 
-The version name comes from `-Pcanze.versionName`. A GitHub release passes its tag, and the
-leading `v` is dropped. Without the property the version is `2.0.0`.
+The version is set in code: `MAJOR`, `MINOR` and `PATCH` in
+[`build-logic/.../canze/AppVersion.kt`](../build-logic/convention/src/main/kotlin/canze/AppVersion.kt).
+The version name is `MAJOR.MINOR.PATCH`, for example `2.0.0`. Raise it there before a release;
+`./gradlew -q :app:printVersionName` prints it.
 
 The version code is `MAJOR MM PP BBB`:
 
@@ -29,7 +31,6 @@ Examples:
 
 - `2.0.1` in run 1234 → 2 00 01 234 = `20001234`
 - `2.1.0` locally → `20100000`
-- A suffix such as `-beta1` is ignored for the code.
 
 The largest possible code is 2147483647, so the major version can go up to 213.
 
@@ -59,7 +60,7 @@ second release of the same version gets a higher code. Only every 1000th run wra
 ## Building a release locally
 
 ```shell
-./gradlew :app:assembleRelease :app:bundleRelease -Pcanze.versionName=2.0.1 -Pcanze.buildNumber=1
+./gradlew :app:assembleRelease :app:bundleRelease -Pcanze.buildNumber=1
 ```
 
 Outputs:
@@ -71,7 +72,7 @@ To upload the bundle to Google Play from your machine, put the service account k
 `play-service-account.json` in the repository root (git-ignored), then run:
 
 ```shell
-./gradlew :app:publishReleaseBundle -Pcanze.versionName=2.0.1 -Pcanze.buildNumber=1
+./gradlew :app:publishReleaseBundle -Pcanze.buildNumber=1
 ```
 
 The bundle goes to the **internal** track as a **draft**, and you roll it out in the Play Console.
@@ -90,13 +91,15 @@ Firebase plugins are not applied, and `Crashlytics` calls do nothing.
 
 ## Releasing from GitHub
 
-Publishing a release on GitHub (tag `v2.0.1` or `2.0.1`) runs `.github/workflows/release.yml`. The
-workflow:
+Raise the version in `AppVersion.kt` and push it first. Publishing a release on GitHub then runs
+`.github/workflows/release.yml`. The tag must match the app version, for example `v2.0.1` or `2.0.1`
+for 2.0.1, otherwise the workflow stops. The workflow:
 
-1. runs the unit tests;
-2. builds the signed APK and bundle;
-3. uploads the bundle to Google Play (internal track, draft);
-4. attaches `CanZE-<version>.apk`, `CanZE-<version>.aab` and the R8 mapping, if any, to
+1. checks the tag against the version;
+2. runs the unit tests;
+3. builds the signed APK and bundle;
+4. uploads the bundle to Google Play (internal track, draft);
+5. attaches `CanZE-<version>.apk`, `CanZE-<version>.aab` and the R8 mapping, if any, to
    the release.
 
 You can also start the workflow by hand from the Actions tab. A manual run only builds: it keeps

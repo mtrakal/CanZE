@@ -5,11 +5,8 @@ name: Release
 on:
   release:
     types: [published]
+  # a manual run only builds (no upload to Google Play), the files are kept as a workflow artifact
   workflow_dispatch:
-    inputs:
-      version:
-        description: Version name, for example 2.0.1 (no upload to Google Play)
-        required: true
 
 permissions:
   contents: write
@@ -22,7 +19,6 @@ jobs:
   release:
     runs-on: ubuntu-latest
     env:
-      VERSION: ${{ github.event.release.tag_name || inputs.version }}
       CANZE_KEYSTORE_PASSWORD: ${{ secrets.CANZE_KEYSTORE_PASSWORD }}
       CANZE_KEY_PASSWORD: ${{ secrets.CANZE_KEY_PASSWORD }}
       HAS_PLAY_CREDENTIALS: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
@@ -58,23 +54,32 @@ jobs:
             echo "::warning::No GOOGLE_SERVICES_JSON secret: the release is built without Firebase"
           fi
 
+      - name: Version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          VERSION=$(./gradlew -q :app:printVersionName --console=plain | tail -n 1)
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          if [ -n "$TAG" ] && [ "${TAG#v}" != "$VERSION" ]; then
+            echo "::error::Tag $TAG does not match the app version $VERSION (build-logic: canze.AppVersion)"
+            exit 1
+          fi
+
       - name: Unit tests
         run: ./gradlew :app:testDebugUnitTest --console=plain
 
       - name: Build signed APK and bundle
         run: >
-          ./gradlew :app:assembleRelease :app:bundleRelease
-          -Pcanze.versionName="$VERSION" --console=plain
+          ./gradlew :app:assembleRelease :app:bundleRelease --console=plain
 
       - name: Upload to Google Play (internal track, draft)
         if: github.event_name == 'release' && env.HAS_PLAY_CREDENTIALS == 'true'
         run: >
-          ./gradlew :app:publishReleaseBundle
-          -Pcanze.versionName="$VERSION" --console=plain
+          ./gradlew :app:publishReleaseBundle --console=plain
 
       - name: Rename artifacts
         run: |
-          name="CanZE-${VERSION#v}"
+          name="CanZE-$VERSION"
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk "dist/$name.apk"
           cp app/build/outputs/bundle/release/app-release.aab "dist/$name.aab"

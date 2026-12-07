@@ -9,8 +9,8 @@ import java.util.Properties
 
 /**
  * Everything a release needs, see docs/RELEASE.md:
- * - the version name and code ([AppVersion]) from `-Pcanze.versionName` and the build number
- *   (`-Pcanze.buildNumber`, else `GITHUB_RUN_NUMBER`);
+ * - the version name and code from [AppVersion] and the build number (`-Pcanze.buildNumber`, else
+ *   `GITHUB_RUN_NUMBER`, else 0); `./gradlew -q :app:printVersionName` prints the name;
  * - release signing with the upload key `release.keystore` (alias `canze_upload_key`), passwords from
  *   `keystore.properties` or the `CANZE_*` environment variables; without them the release is unsigned;
  * - the Google Play upload (Gradle Play Publisher): internal track, draft;
@@ -32,14 +32,20 @@ class AndroidReleaseConventionPlugin : Plugin<Project> {
     }
 
     private fun Project.configureVersion() {
-        val version = AppVersion.of(
-            versionName = providers.gradleProperty("canze.versionName").orNull,
-            buildNumber = providers.gradleProperty("canze.buildNumber")
-                .orElse(providers.environmentVariable("GITHUB_RUN_NUMBER")).orNull,
-        )
+        val buildNumber = providers.gradleProperty("canze.buildNumber")
+            .orElse(providers.environmentVariable("GITHUB_RUN_NUMBER"))
+            .map { requireNotNull(it.toIntOrNull()) { "The build number must be a number: $it" } }
+            .getOrElse(0)
         extensions.configure<ApplicationExtension> {
-            defaultConfig.versionName = version.name
-            defaultConfig.versionCode = version.code
+            defaultConfig.versionName = AppVersion.NAME
+            defaultConfig.versionCode = AppVersion.code(buildNumber)
+        }
+        // the release workflow checks that the GitHub tag matches the version
+        tasks.register("printVersionName") {
+            group = "help"
+            description = "Prints the app version name (build-logic: canze.AppVersion)."
+            val name = AppVersion.NAME
+            doLast { println(name) }
         }
     }
 
@@ -57,7 +63,7 @@ class AndroidReleaseConventionPlugin : Plugin<Project> {
             val release = signingConfigs.create("release") {
                 this.storeFile = storeFile
                 this.storePassword = storePassword
-                keyAlias = value("keyAlias", "CANZE_KEY_ALIAS") ?: local.getProperty("alias") ?: "canze_upload_key"
+                keyAlias = value("keyAlias", "CANZE_KEY_ALIAS") ?: local.getProperty("keyAlias") ?: "canze_upload_key"
                 keyPassword = value("keyPassword", "CANZE_KEY_PASSWORD") ?: storePassword
             }
             buildTypes.getByName("release").signingConfig = release
