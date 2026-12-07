@@ -28,8 +28,6 @@ data class HomePage(
     val buttons: List<HomeButton>,
     /** The grey hint bar at the bottom, if the tab has one. */
     @StringRes val hint: Int? = null,
-    /** The news line under the buttons (main tab). */
-    val showNews: Boolean = false,
 )
 
 /** The four tabs with the buttons of `fragment_main`, `_technical`, `_experimental`, `_custom`. */
@@ -50,7 +48,6 @@ object HomeMenu {
             button(R.string.button_speedcontrol, R.drawable.button_speedcam, Screen.Speedcontrol),
         ),
         hint = R.string.help_Main,
-        showNews = true,
     )
 
     /** Tires are hidden on a ZOE phase 2 (as `TechnicalFragment`). */

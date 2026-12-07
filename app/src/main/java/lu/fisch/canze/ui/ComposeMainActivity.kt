@@ -28,7 +28,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.core.net.toUri
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
@@ -187,7 +186,6 @@ class ComposeMainActivity :
                                 menuItems = homeMenuItems(),
                                 onBluetoothClick = { iconActions.onBluetoothIconClick() },
                                 onOpen = ::openHomeButton,
-                                onLink = { url -> startActivity(Intent(Intent.ACTION_VIEW, url.toUri())) },
                             )
                         }
                         StyledEntry(uiStyle, themeMode, classic) {

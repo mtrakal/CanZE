@@ -17,7 +17,6 @@ import lu.fisch.canze.data.settings.carFromCode
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.connection.ConnectionState
 import lu.fisch.canze.domain.home.HomeTab
-import lu.fisch.canze.domain.news.News
 import lu.fisch.canze.ui.components.OverflowItem
 import lu.fisch.canze.ui.main.MainViewModel
 import lu.fisch.canze.ui.navigation.CustomTabSelection
@@ -32,16 +31,14 @@ fun HomeContent(
     menuItems: List<OverflowItem>,
     pages: List<HomePage>,
     pagerState: PagerState,
-    news: News?,
     busyPage: Int?,
     onBluetoothClick: () -> Unit,
     onOpen: (HomeButton) -> Unit,
-    onLink: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.fillMaxSize()) {
         HomeAppBar(icon, connection, onBluetoothClick, menuItems)
-        HomeScreen(pages, pagerState, news, busyPage, onOpen, onLink, Modifier.weight(1f))
+        HomeScreen(pages, pagerState, busyPage, onOpen, Modifier.weight(1f))
     }
 }
 
@@ -55,7 +52,6 @@ fun HomeRoute(
     menuItems: List<OverflowItem>,
     onBluetoothClick: () -> Unit,
     onOpen: (HomeButton) -> Unit,
-    onLink: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     @Suppress("UNUSED_EXPRESSION")
@@ -86,11 +82,9 @@ fun HomeRoute(
         menuItems = menuItems,
         pages = pages,
         pagerState = pagerState,
-        news = viewModel.news,
         busyPage = if (viewModel.busy && tab != HomeTab.CUSTOM) tabs.indexOf(tab) else null,
         onBluetoothClick = onBluetoothClick,
         onOpen = onOpen,
-        onLink = onLink,
         modifier = modifier,
     )
 }
@@ -105,10 +99,8 @@ private fun HomeContentPreview() = CanzePreview(showWholeScreen = true) {
         menuItems = listOf(OverflowItem("Settings") {}),
         pages = pages,
         pagerState = rememberPagerState { pages.size },
-        news = News("Now ZE50 enabled!", isHtml = false),
         busyPage = null,
         onBluetoothClick = {},
         onOpen = {},
-        onLink = {},
     )
 }

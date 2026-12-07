@@ -22,7 +22,6 @@ import lu.fisch.canze.data.dump.DumpFile
 import lu.fisch.canze.data.elmtest.DeviceDongleTestPort
 import lu.fisch.canze.data.firmware.AssetFirmwareDefinitions
 import lu.fisch.canze.data.firmware.CsvFirmwareDump
-import lu.fisch.canze.data.news.GithubNewsRepository
 import lu.fisch.canze.data.obd.AssetFrameDefinitions
 import lu.fisch.canze.data.obd.DeviceObdRepository
 import lu.fisch.canze.data.obd.DevicePollerControl
@@ -63,7 +62,6 @@ import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
 import lu.fisch.canze.domain.messages.UserMessages
-import lu.fisch.canze.domain.news.NewsRepository
 import lu.fisch.canze.domain.obd.FieldCatalog
 import lu.fisch.canze.domain.obd.FrameDefinitions
 import lu.fisch.canze.domain.obd.ObdRepository
@@ -224,8 +222,6 @@ class AppContainer(
             registerApplicationFields = { applicationFields?.registerApplicationFields() },
         )
     }
-
-    val newsRepository: NewsRepository by lazy { GithubNewsRepository() }
 
     val connectionManager: ConnectionManager by lazy {
         ConnectionManager(device = { device }, messages = messages, logger = logger)

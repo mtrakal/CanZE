@@ -6,7 +6,6 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.connection.ConnectionState
-import lu.fisch.canze.domain.news.News
 import lu.fisch.canze.ui.PHONE
 import lu.fisch.canze.ui.battery.BatteryScreen
 import lu.fisch.canze.ui.battery.BatteryState
@@ -38,11 +37,9 @@ class DynamicThemeScreenshotTest {
             menuItems = emptyList(),
             pages = listOf(HomeMenu.main()),
             pagerState = rememberPagerState { 1 },
-            news = News("Now ZE50 enabled!", isHtml = false),
             busyPage = null,
             onBluetoothClick = {},
             onOpen = {},
-            onLink = {},
         )
     }
 

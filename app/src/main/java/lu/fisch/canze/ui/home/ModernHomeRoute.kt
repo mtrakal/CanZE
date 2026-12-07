@@ -68,7 +68,6 @@ fun ModernHomeRoute(
         status = status,
         groups = groups,
         quick = CustomTabSelection.selectedScreens(),
-        news = viewModel.news?.text?.takeUnless { viewModel.news?.isHtml == true },
         menuItems = menuItems,
         onBluetoothClick = onBluetoothClick,
         onGroup = { group ->

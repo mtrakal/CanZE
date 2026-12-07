@@ -51,7 +51,7 @@ import lu.fisch.canze.ui.theme.preview.PreviewAll
 /**
  * The modern home screen (canvas export 2, plan 2): the app bar, the status card of the car, the
  * eight group tiles (two columns, four on a wide window), the quick access chips (the custom
- * buttons) and the news line. [groups] are the tiles the car has, each with its screens.
+ * buttons). [groups] are the tiles the car has, each with its screens.
  */
 @Composable
 fun ModernHomeScreen(
@@ -60,7 +60,6 @@ fun ModernHomeScreen(
     status: HomeStatusState,
     groups: List<Pair<HomeGroup, List<CatalogScreen>>>,
     quick: List<CatalogScreen>,
-    news: String?,
     menuItems: List<OverflowItem>,
     onBluetoothClick: () -> Unit,
     onGroup: (HomeGroup) -> Unit,
@@ -96,7 +95,6 @@ fun ModernHomeScreen(
                 groups.forEach { (group, screens) -> GroupTile(group, screens, { onGroup(group) }, Modifier.fillMaxWidth()) }
             }
             if (quick.isNotEmpty()) QuickAccess(quick, onQuick)
-            if (!news.isNullOrEmpty()) Text(news, style = ModernTheme.type.label, color = scheme.onSurfaceVariant)
         }
     }
 }
@@ -239,7 +237,6 @@ private fun ModernHomeScreenPreview() = CanzePreview(showWholeScreen = true) {
             status = HomeStatusState("64", 0.64f, "214", "91", "14.1", plugged = false),
             groups = homeGroups(ScreenCatalog.all),
             quick = ScreenCatalog.all.take(3),
-            news = "Now ZE50 enabled!",
             menuItems = emptyList(),
             onBluetoothClick = {},
             onGroup = {},

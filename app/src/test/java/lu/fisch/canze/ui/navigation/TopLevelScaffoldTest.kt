@@ -101,7 +101,6 @@ class TopLevelScaffoldTest {
                     status = HomeStatusState("64", 0.64f, "214", "91", "14.1", plugged = false),
                     groups = homeGroups(ScreenCatalog.all),
                     quick = ScreenCatalog.all.take(3),
-                    news = "Now ZE50 enabled!",
                     menuItems = emptyList(),
                     onBluetoothClick = {},
                     onGroup = {},

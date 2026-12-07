@@ -52,7 +52,6 @@ class ModernHomeScreenshotTest {
                 status = status,
                 groups = homeGroups(ScreenCatalog.all),
                 quick = quick,
-                news = "Now ZE50 enabled!",
                 menuItems = emptyList(),
                 onBluetoothClick = {},
                 onGroup = onGroup,

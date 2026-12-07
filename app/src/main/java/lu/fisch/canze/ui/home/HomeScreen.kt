@@ -17,22 +17,13 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.fromHtml
-import androidx.compose.ui.text.style.TextDecoration
 import lu.fisch.canze.domain.car.Car
-import lu.fisch.canze.domain.news.News
 import lu.fisch.canze.ui.components.CanzeButton
 import lu.fisch.canze.ui.components.ViewText
 import lu.fisch.canze.ui.theme.CanzeTheme
@@ -47,25 +38,21 @@ import lu.fisch.canze.ui.theme.preview.PreviewAll
 fun HomeScreen(
     pages: List<HomePage>,
     pagerState: PagerState,
-    news: News?,
     busyPage: Int?,
     onOpen: (HomeButton) -> Unit,
-    onLink: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     HorizontalPager(pagerState, modifier.fillMaxSize().background(CanzeTheme.colors.background), beyondViewportPageCount = 1) { index ->
-        HomePageContent(pages[index], if (pages[index].showNews) news else null, busy = busyPage == index, onOpen, onLink)
+        HomePageContent(pages[index], busy = busyPage == index, onOpen)
     }
 }
 
-/** One tab: the button grid (scrolling), the news line, the spinner, the hint bar. */
+/** One tab: the button grid (scrolling), the spinner, the hint bar. */
 @Composable
 fun HomePageContent(
     page: HomePage,
-    news: News?,
     busy: Boolean,
     onOpen: (HomeButton) -> Unit,
-    onLink: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val spacing = CanzeTheme.spacing
@@ -81,7 +68,6 @@ fun HomePageContent(
                         if (row.size == 1) Spacer(Modifier.weight(1f))
                     }
                 }
-                if (news != null) NewsLine(news, onLink)
             }
             if (busy) {
                 CircularProgressIndicator(
@@ -110,24 +96,6 @@ private fun MenuButton(button: HomeButton, onOpen: (HomeButton) -> Unit, modifie
     )
 }
 
-/** `textNews`: grey, full width, 10dp side and 5dp bottom padding; HTML news with links. */
-@Composable
-private fun NewsLine(news: News, onLink: (String) -> Unit, modifier: Modifier = Modifier) {
-    val colors = CanzeTheme.colors
-    val spacing = CanzeTheme.spacing
-    val lineModifier = modifier.fillMaxWidth().background(colors.button)
-        .padding(start = spacing.medium, end = spacing.medium, bottom = spacing.infoBarBottom)
-    if (news.isHtml) {
-        val linkStyle = TextLinkStyles(SpanStyle(color = colors.accent, textDecoration = TextDecoration.Underline))
-        val text = remember(news, linkStyle) {
-            AnnotatedString.fromHtml(news.text, linkStyle) { link -> (link as? LinkAnnotation.Url)?.let { onLink(it.url) } }
-        }
-        Text(text, lineModifier, color = colors.textSecondary, style = CanzeTheme.text.body)
-    } else {
-        ViewText(news.text, lineModifier)
-    }
-}
-
 /** The grey bar at the bottom of a tab: one centred text, 10dp side padding. */
 @Composable
 private fun HintBar(text: String, modifier: Modifier = Modifier) {
@@ -139,11 +107,11 @@ private fun HintBar(text: String, modifier: Modifier = Modifier) {
 @PreviewAll
 @Composable
 private fun HomeMainPagePreview() = CanzePreview(showWholeScreen = true) {
-    HomePageContent(HomeMenu.main(), News("Now ZE50 enabled!", isHtml = false), busy = false, onOpen = {}, onLink = {})
+    HomePageContent(HomeMenu.main(), busy = false, onOpen = {})
 }
 
 @PreviewAll
 @Composable
 private fun HomeTechnicalPagePreview() = CanzePreview(showWholeScreen = true) {
-    HomePageContent(HomeMenu.technical(Car.ZOE_R90), news = null, busy = true, onOpen = {}, onLink = {})
+    HomePageContent(HomeMenu.technical(Car.ZOE_R90), busy = true, onOpen = {})
 }
