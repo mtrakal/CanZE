@@ -31,7 +31,7 @@ Examples:
 - `2.1.0` locally → `20100000`
 - A suffix such as `-beta1` is ignored for the code.
 
-The largest possible code is 2147483647, so the major version can go up to 214.
+The largest possible code is 2147483647, so the major version can go up to 213.
 
 Google Play needs a higher code for each upload. Every workflow run has a new run number, so a
 second release of the same version gets a higher code. Only every 1000th run wraps around.
@@ -48,7 +48,7 @@ second release of the same version gets a higher code. Only every 1000th run wra
   keyPassword=...
   # optional:
   # storeFile=release.keystore
-  # keyAlias=canze_upload_key
+  # keyAlias=canze_upload_key (or alias=)
   ```
 
 - **On CI:** the same values come from the environment variables `CANZE_KEYSTORE_FILE`,

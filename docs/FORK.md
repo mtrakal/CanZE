@@ -90,6 +90,8 @@ for the new texts.
 - **App libraries:** Navigation 3, Lifecycle ViewModels, Kotlin coroutines and Flow, and
   DataStore.
 - **Car and dongles:** Android for Cars App Library, and usb-serial-for-android for USB dongles.
+- **Build:** Gradle Kotlin DSL with convention plugins in [build-logic](../build-logic/README.md), and
+  all versions in `gradle/libs.versions.toml`.
 
 ### Architecture
 

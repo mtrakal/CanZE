@@ -7,7 +7,7 @@ firebaseBom = "35.1.0"
 firebaseCrashlytics = "21.0.1"
 firebaseCrashlyticsGradle = "3.0.8"
 googleServices = "4.5.0"
-gradle = "9.5.1"
+agp = "9.5.1"
 gson = "2.15.0"
 junit = "4.13.2"
 legacySupportV4 = "1.0.0"
@@ -55,9 +55,11 @@ androidx-preference = { group = "androidx.preference", name = "preference", vers
 firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics", version.ref = "firebaseAnalytics" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics", version.ref = "firebaseCrashlytics" }
-firebase-crashlytics-gradle = { group = "com.google.firebase", name = "firebase-crashlytics-gradle", version.ref = "firebaseCrashlyticsGradle" }
-google-services = { group = "com.google.gms", name = "google-services", version.ref = "googleServices" }
-gradle = { group = "com.android.tools.build", name = "gradle", version.ref = "gradle" }
+# build-logic (convention plugins) compiles against these Gradle plugins
+android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "agp" }
+kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
+compose-gradlePlugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
+play-publisher-api = { group = "com.github.triplet.gradle", name = "android-publisher", version.ref = "playPublisher" }
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 toastcompat = { group = "me.drakeet.support", name = "toastcompat", version.ref = "toastcompat" }
@@ -96,6 +98,9 @@ roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", versi
 roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
 roborazzi-junit-rule = { group = "io.github.takahirom.roborazzi", name = "roborazzi-junit-rule", version.ref = "roborazzi" }
 [plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
+firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlyticsGradle" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }

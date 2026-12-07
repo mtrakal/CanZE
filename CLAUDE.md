@@ -27,6 +27,8 @@ The migration is planned in `docs/MIGRATION_PLAN.md`. When asked to do task `X.Y
   (`:app:ktlintGenerateBaseline`) after editing an old file.
 - Tests: Kotest `ShouldSpec` + MockK for new tests (JUnit Platform), JUnit 4 / Robolectric via the
   vintage engine. Every screen and component gets a `@PreviewAll` preview with `CanzePreview`.
+- Build: Kotlin DSL (`*.gradle.kts`), shared setup in the convention plugins in `build-logic/`
+  (`canze.android.*`, see `build-logic/README.md`); versions only in `gradle/libs.versions.toml`.
 - No product flavors (the fdroid flavor was removed): tasks are `…Debug` / `…Release`. Firebase (Crashlytics,
   Analytics) is active only with `app/google-services.json` (git-ignored); without it `classes/Crashlytics` is a no-op.
 - Versions and releases: `docs/RELEASE.md` (versionCode = MAJOR MM PP BBB from `-Pcanze.versionName`
