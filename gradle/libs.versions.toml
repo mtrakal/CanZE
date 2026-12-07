@@ -8,7 +8,6 @@ firebaseCrashlytics = "21.0.1"
 firebaseCrashlyticsGradle = "3.0.8"
 googleServices = "4.5.0"
 agp = "9.5.1"
-gson = "2.15.0"
 junit = "4.13.2"
 legacySupportV4 = "1.0.0"
 preference = "1.2.1"
@@ -60,7 +59,6 @@ android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", ver
 kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
 compose-gradlePlugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
 play-publisher-api = { group = "com.github.triplet.gradle", name = "android-publisher", version.ref = "playPublisher" }
-gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 toastcompat = { group = "me.drakeet.support", name = "toastcompat", version.ref = "toastcompat" }
 usb-serial-for1-android = { group = "com.github.mik3y", name = "usb-serial-for-android", version.ref = "usbSerialForAndroid" }
@@ -90,7 +88,7 @@ junit-platform-launcher = { group = "org.junit.platform", name = "junit-platform
 compose-rules-detekt = { group = "io.nlopez.compose.rules", name = "detekt", version.ref = "composeRules" }
 compose-rules-ktlint = { group = "io.nlopez.compose.rules", name = "ktlint", version.ref = "composeRules" }
 kotlinx-coroutines-test = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-test", version.ref = "coroutines" }
-kotlinx-serialization-core = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-core", version.ref = "serialization" }
+kotlinx-serialization-json = { group = "org.jetbrains.kotlinx", name = "kotlinx-serialization-json", version.ref = "serialization" }
 compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4" }
 compose-ui-test-manifest = { group = "androidx.compose.ui", name = "ui-test-manifest" }
 robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }

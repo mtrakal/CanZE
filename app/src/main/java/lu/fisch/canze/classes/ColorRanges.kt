@@ -21,8 +21,6 @@
 package lu.fisch.canze.classes
 
 import androidx.compose.ui.graphics.Color
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import lu.fisch.canze.widgets.WidgetColor
 
 /**
@@ -34,9 +32,7 @@ class ColorRanges {
     constructor()
 
     constructor(json: String?) {
-        val gson = Gson()
-        val tt = object : TypeToken<ArrayList<ColorRange?>?>() {}.type
-        colorRanges = gson.fromJson<ArrayList<ColorRange>>(json, tt)
+        if (json != null) colorRanges = ArrayList(WidgetJson.decodeFromString<List<ColorRange>>(json))
     }
 
     fun getColor(sid: String?, value: Double, defaultColor: Color): Color {
@@ -107,9 +103,6 @@ class ColorRanges {
         // AppLog.d("Spacings "+result.length);
         return result
     }
-
-    val json: String
-        get() = (Gson()).toJson(colorRanges.clone())
 
     fun add(colorRange: ColorRange?) {
         colorRanges.add(colorRange!!)

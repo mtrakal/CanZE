@@ -36,9 +36,9 @@ Disclaimer
 Used third party components licenses
 ------------------------------------
 
-    * Google/gson > Apache License, Version 2.0
-      Source:  https://github.com/google/gson
-      License: https://github.com/google/gson/blob/master/LICENSE
+    * Kotlin/kotlinx.serialization > Apache License, Version 2.0
+      Source:  https://github.com/Kotlin/kotlinx.serialization
+      License: https://github.com/Kotlin/kotlinx.serialization/blob/master/LICENSE.txt
 
 
 Icons & Images

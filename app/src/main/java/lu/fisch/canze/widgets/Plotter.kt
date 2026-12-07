@@ -20,8 +20,6 @@
 */
 package lu.fisch.canze.widgets
 
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.database.CanzeDataSource
@@ -119,24 +117,6 @@ open class Plotter : Drawable {
         }
     }
 
-    override fun dataToJson(): String {
-        val gson = Gson()
-        val data = ArrayList<ArrayList<Double?>?>()
-        data.add(values.clone() as ArrayList<Double?>)
-        // data.add((ArrayList<Double>) minValues.clone());
-        // data.add((ArrayList<Double>) maxValues.clone());
-        return gson.toJson(data)
-    }
-
-    override fun dataFromJson(json: String?) {
-        val gson = Gson()
-        val fooType = object : TypeToken<ArrayList<ArrayList<Double?>?>?>() {}.type
-
-        val data = gson.fromJson<ArrayList<ArrayList<Double?>>>(json, fooType)
-        values = data.get(0)
-        // minValues=data.get(1);
-        // maxValues=data.get(2);
-    } // unused and faulty anyway as the size of plotSids and values may now divert
     // public void setValues(ArrayList<Double> values)
     // {
     //    this.values     = values;

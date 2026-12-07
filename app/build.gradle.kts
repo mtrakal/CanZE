@@ -40,7 +40,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.datastore.preferences)
-    implementation(libs.kotlinx.serialization.core)
+    implementation(libs.kotlinx.serialization.json)
 
     // Compose (the BOM and the preview tooling come from canze.android.compose)
     implementation(libs.compose.ui)
@@ -59,7 +59,6 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.preference)
     implementation(libs.toastcompat)
-    implementation(libs.gson)
 
     // Firebase (active when app/google-services.json is present, canze.android.release)
     implementation(platform(libs.firebase.bom))

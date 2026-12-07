@@ -20,9 +20,6 @@
 */
 package lu.fisch.canze.classes
 
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
-
 /**
  * Created by robertfisch on 07.11.2015.
  */
@@ -32,9 +29,7 @@ class Options {
     constructor()
 
     constructor(json: String?) {
-        val gson = Gson()
-        val tt = object : TypeToken<HashMap<String?, String?>?>() {}.type
-        intervals = gson.fromJson<HashMap<String?, String?>>(json, tt)
+        if (json != null) intervals = HashMap(WidgetJson.decodeFromString<Map<String, String>>(json))
     }
 
     fun getOption(sid: String?): String? {
@@ -44,9 +39,6 @@ class Options {
             return null
         }
     }
-
-    val json: String
-        get() = (Gson()).toJson(intervals.clone())
 
     fun add(sid: String?, option: String?) {
         intervals.put(sid, option)

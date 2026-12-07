@@ -20,22 +20,12 @@
 */
 package lu.fisch.canze.classes
 
+import kotlinx.serialization.Serializable
+
 /**
  * Created by robertfisch on 26.10.2015.
  */
-class ColorRange {
-    var from: Int = 0
-    var to: Int = 0
-    var color: String? = null
-    var sid: String? = null
-
-    constructor()
-
-    constructor(from: Int, to: Int, color: String?) {
-        this.color = color
-        this.from = from
-        this.to = to
-    }
-
+@Serializable
+class ColorRange(var from: Int = 0, var to: Int = 0, var color: String? = null, var sid: String? = null) {
     fun isInside(value: Double): Boolean = (from <= value && value <= to)
 }

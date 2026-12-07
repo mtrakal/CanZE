@@ -20,8 +20,6 @@
 */
 package lu.fisch.canze.widgets
 
-import com.google.gson.Gson
-import com.google.gson.reflect.TypeToken
 import java.util.Calendar
 import java.util.Locale
 import lu.fisch.canze.actors.Field
@@ -121,19 +119,6 @@ class Timeplot : Drawable {
         super.onFieldUpdateEvent(field)
     }
 
-    override fun dataToJson(): String {
-        val gson = Gson()
-        return gson.toJson(values.clone())
-    }
-
-    override fun dataFromJson(json: String?) {
-        val gson = Gson()
-        val fooType = object : TypeToken<HashMap<String?, ArrayList<TimePoint?>?>?>() {
-        }.type
-
-        values = gson.fromJson<HashMap<String?, ArrayList<TimePoint?>?>>(json, fooType)
-    }
-
     override fun loadValuesFromDatabase() {
         super.loadValuesFromDatabase()
 
@@ -151,7 +136,7 @@ class Timeplot : Drawable {
         }
     }
 
-    // replaces the values and the list of SIDs (dataFromJson only replaces the values)
+    // replaces the values and the list of SIDs
     fun replaceValues(values: HashMap<String?, ArrayList<TimePoint?>?>) {
         sids.clear()
 

@@ -37,7 +37,7 @@ import lu.fisch.canze.ui.theme.WidgetPalette
  *
  * @author robertfisch
  */
-abstract class Drawable : FieldListener {
+open class Drawable : FieldListener {
     /* --------------------------------
      * Getters & setters
       \ ------------------------------ */
@@ -94,12 +94,6 @@ abstract class Drawable : FieldListener {
     open fun reset() {
         // empty
     }
-
-    /* --------------------------------
-     * Serialization
-     \ ------------------------------ */
-    abstract fun dataToJson(): String?
-    abstract fun dataFromJson(json: String?)
 
     open fun loadValuesFromDatabase() {
         // empty

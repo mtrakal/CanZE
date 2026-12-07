@@ -80,8 +80,4 @@ open class Tacho : Drawable {
     /* --------------------------------
      * Serialization
      \ ------------------------------ */
-    override fun dataToJson(): String? = ""
-
-    override fun dataFromJson(json: String?) {
-    }
 }
