@@ -147,6 +147,12 @@ Add these under Settings → Secrets and variables → Actions:
 
 ### Google Play, the first time
 
+The privacy policy for the store listing (and the Data safety form) is `site/termsofuse.html`.
+`.github/workflows/pages.yml` publishes `site/` to
+[mtrakal.github.io/CanZE/termsofuse.html](https://mtrakal.github.io/CanZE/termsofuse.html) on a
+push to `master` (Settings → Pages → Source: GitHub Actions). Update it when the app starts
+collecting other data.
+
 1. **App:** create the app with the application id `cz.mtrakal.canze` and turn on Play App
    Signing. `canze_upload_key` is then the upload key.
 2. **First upload:** Google Play accepts API uploads only after the first bundle was uploaded by

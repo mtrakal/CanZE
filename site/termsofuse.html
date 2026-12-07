@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CanZE – Privacy policy and terms of use</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      max-width: 46rem;
+      margin: 0 auto;
+      padding: 2rem 1.25rem 4rem;
+    }
+    h1 { font-size: 1.8rem; line-height: 1.2; }
+    h2 { font-size: 1.25rem; margin-top: 2rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; vertical-align: top; padding: .4rem .6rem; border-bottom: 1px solid #8884; }
+    .muted { opacity: .7; }
+  </style>
+</head>
+<body>
+<h1>CanZE: privacy policy and terms of use</h1>
+<p class="muted">Application id <code>cz.mtrakal.canze</code>. Last updated: 8 December 2026.</p>
+
+<p>
+  CanZE reads data from Renault ZOE, Twingo, Twizy and Dacia Spring electric cars through an OBD
+  dongle (ELM327 or CanSee) and shows it on your phone. This app is a fork of
+  <a href="https://github.com/fesch/CanZE">CanZE</a> by the CanZE Team, maintained by Matej Trakal.
+  Its source code is public at <a href="https://github.com/mtrakal/CanZE">github.com/mtrakal/CanZE</a>.
+</p>
+
+<h2>Summary</h2>
+<ul>
+  <li>No account, no sign-in and no ads.</li>
+  <li>Car data stays on your phone. It is not sent to us or anyone else.</li>
+  <li>The app sends anonymous usage statistics and crash reports to Google Firebase, so that we know
+    whether the app is used and can fix crashes.</li>
+  <li>We do not sell or share data for advertising.</li>
+</ul>
+
+<h2>Data that stays on your device</h2>
+<table>
+  <tr><th>Data</th><th>Why</th></tr>
+  <tr>
+    <td>Data read from the car (battery, charging, consumption, temperatures, diagnostic codes)</td>
+    <td>To show it in the app. If you turn on data logging, it is written to files in the
+      <code>Download/CanZE</code> folder of your phone. You decide what happens with those files.</td>
+  </tr>
+  <tr>
+    <td>Settings (car model, dongle address, display preferences)</td>
+    <td>To remember your choices. Stored in the app's private storage.</td>
+  </tr>
+  <tr>
+    <td>Location (GPS)</td>
+    <td>Only when you use a screen or data log that shows the GPS position next to the car data.
+      It is written only to your local log files. On older Android versions the location permission
+      is also required by the system to search for Bluetooth dongles.</td>
+  </tr>
+</table>
+<p>
+  The app talks to the dongle over Bluetooth, Bluetooth Low Energy, USB or Wi-Fi on your local
+  network. This traffic does not leave the phone and the dongle.
+</p>
+
+<h2>Data sent to Google Firebase</h2>
+<p>Release versions of the app use these Google services:</p>
+<ul>
+  <li><strong>Firebase Analytics:</strong> app opens, screens used, app version, device model,
+    Android version, approximate country and an app instance identifier. It does not include car
+    data or your precise location.</li>
+  <li><strong>Firebase Crashlytics:</strong> when the app crashes, the stack trace, app version,
+    device model, Android version and an installation identifier.</li>
+</ul>
+<p>
+  The data is processed by Google as described in
+  <a href="https://firebase.google.com/support/privacy">Privacy and Security in Firebase</a> and the
+  <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. Analytics data is kept
+  for the period set in the Firebase project (at most 14 months), crash reports for 90 days. The data is encrypted in transit.
+</p>
+<p>
+  You can stop all of it by uninstalling the app. To have data linked to your app instance deleted,
+  contact us (below) with the approximate date you used the app.
+</p>
+
+<h2>Children</h2>
+<p>The app is meant for car owners and is not directed at children under 13.</p>
+
+<h2>Terms of use</h2>
+<ul>
+  <li>CanZE is free software under the
+    <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License v3</a>.
+    It is provided <strong>without any warranty</strong>.</li>
+  <li>The values are read from the car's control units and may be wrong or incomplete. Do not rely
+    on them for safety decisions.</li>
+  <li>Do not operate the app while driving. Use the Android Auto screen only as your car and the law
+    allow.</li>
+  <li>Some functions send diagnostic requests to the car. You use them at your own risk. The authors
+    are not liable for any damage to the car, the dongle or the phone.</li>
+  <li>CanZE is not affiliated with or endorsed by Renault, Dacia or Google.</li>
+</ul>
+
+<h2>Changes</h2>
+<p>When this policy changes, the date at the top changes too. The history is in the
+  <a href="https://github.com/mtrakal/CanZE/commits/master/site/termsofuse.html">git repository</a>.</p>
+
+<h2>Contact</h2>
+<p>Questions and requests: <a href="https://github.com/mtrakal/CanZE/issues">github.com/mtrakal/CanZE/issues</a>.</p>
+</body>
+</html>
