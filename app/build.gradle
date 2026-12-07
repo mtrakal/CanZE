@@ -10,14 +10,22 @@ plugins {
     alias(libs.plugins.play.publisher)
 }
 apply plugin: 'com.android.application'
-//apply plugin: 'com.google.gms.google-services'
-//apply plugin: 'com.google.firebase.crashlytics'
+// Firebase (Crashlytics, Analytics) needs app/google-services.json: git-ignored, on CI from the
+// GOOGLE_SERVICES_JSON secret (docs/RELEASE.md). Without it the app builds with Firebase inactive.
+if (file('google-services.json').exists()) {
+    apply plugin: 'com.google.gms.google-services'
+    apply plugin: 'com.google.firebase.crashlytics'
+}
 
-// Version: 2.0.1 -> versionCode 20001 (major * 10000 + minor * 100 + patch, a suffix like -beta1 is
-// ignored). -Pcanze.versionCode overrides the code, for example for a second upload of the same version.
-def canzeVersionName = (project.findProperty('canze.versionName') ?: '2.0').toString().replaceFirst('^v', '')
+// Version: the name comes from -Pcanze.versionName (a GitHub release passes its tag), the code is
+// MAJOR MM PP BBB: 2 digits for the minor version, 2 for the patch and 3 for the build number
+// (-Pcanze.buildNumber, else GITHUB_RUN_NUMBER, else 0; modulo 1000 so it never reaches the patch).
+// 2.0.1 in run 1234 -> 2 00 01 234 = 20001234. A suffix like -beta1 is ignored for the code.
+def canzeVersionName = (project.findProperty('canze.versionName') ?: '2.0.0').toString().replaceFirst('^v', '')
 def versionParts = (canzeVersionName.split('-')[0].tokenize('.') + ['0', '0']).take(3).collect { it as int }
-def canzeVersionCode = (project.findProperty('canze.versionCode') ?: versionParts[0] * 10000 + versionParts[1] * 100 + versionParts[2]) as int
+def buildNumber = ((project.findProperty('canze.buildNumber') ?: System.getenv('GITHUB_RUN_NUMBER') ?: '0') as int) % 1000
+if (versionParts[1] > 99 || versionParts[2] > 99) throw new GradleException("Minor and patch must be below 100: $canzeVersionName")
+def canzeVersionCode = versionParts[0] * 10_000_000 + versionParts[1] * 100_000 + versionParts[2] * 1_000 + buildNumber
 
 def keystoreProperties = new Properties()
 def keystorePropertiesFile = rootProject.file('keystore.properties')
@@ -49,14 +57,13 @@ android {
     defaultConfig {
         applicationId "cz.mtrakal.canze"
         minSdkVersion 24
-        // a GitHub release passes its tag (-Pcanze.versionName=2.0.1); the code follows from the name
         versionName canzeVersionName
         versionCode canzeVersionCode
     }
     buildTypes {
         release {
             // R8 is opt-in until the release build has been checked on a device:
-            // ./gradlew :app:minifyFdroidReleaseWithR8 -Pcanze.minify=true
+            // ./gradlew :app:minifyReleaseWithR8 -Pcanze.minify=true
             minifyEnabled project.hasProperty('canze.minify')
             signingConfig signingConfigs.findByName('release')
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
@@ -65,15 +72,6 @@ android {
         //    minifyEnabled true
         //    proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         //}
-    }
-    flavorDimensions = ["edition"]
-    productFlavors {
-        playstore {
-            dimension "edition"
-        }
-        fdroid {
-            dimension "edition"
-        }
     }
     defaultConfig {
 
@@ -106,18 +104,13 @@ android {
     }
 }
 
-// Google Play upload (Gradle Play Publisher), playstore flavor only (docs/RELEASE.md).
-// ./gradlew :app:publishPlaystoreReleaseBundle uploads the signed bundle to the internal track as a draft.
+// Google Play upload (Gradle Play Publisher, docs/RELEASE.md).
+// ./gradlew :app:publishReleaseBundle uploads the signed bundle to the internal track as a draft.
 play {
     serviceAccountCredentials = rootProject.file(System.getenv('CANZE_PLAY_CREDENTIALS') ?: 'play-service-account.json')
     defaultToAppBundles = true
     track = 'internal'
     releaseStatus = com.github.triplet.gradle.androidpublisher.ReleaseStatus.DRAFT
-}
-android {
-    playConfigs {
-        register('fdroid') { enabled = false }
-    }
 }
 
 // JDK 21 compiles both Java and Kotlin, whatever JDK runs Gradle
@@ -142,7 +135,7 @@ detekt {
     parallel = true
 }
 
-// Coverage: ./gradlew :app:koverHtmlReportFdroidDebug
+// Coverage: ./gradlew :app:koverHtmlReportDebug
 kover {
     reports {
         filters {
@@ -199,12 +192,10 @@ dependencies {
     testImplementation libs.roborazzi.compose
     testImplementation libs.roborazzi.junit.rule
 
-    // BoM for the Firebase platform
-    playstoreImplementation platform(libs.firebase.bom)
-
-    // Dependencies for the desired Firebase products without specifying versions
-    playstoreImplementation libs.firebase.analytics
-    playstoreImplementation libs.firebase.crashlytics
+    // Firebase (active when app/google-services.json is present)
+    implementation platform(libs.firebase.bom)
+    implementation libs.firebase.analytics
+    implementation libs.firebase.crashlytics
 
     implementation fileTree(include: ['*.jar'], dir: 'libs')
     implementation libs.androidx.legacy.support.v4
@@ -213,9 +204,6 @@ dependencies {
     implementation libs.gson
     implementation libs.androidx.constraintlayout
     implementation libs.androidx.preference
-
-    implementation libs.firebase.crashlytics.ktx
-    implementation libs.firebase.analytics.ktx
 
     //implementation 'com.firebase:firebase-client-android:2.5.0'
 

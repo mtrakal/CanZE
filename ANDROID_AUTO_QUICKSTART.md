@@ -51,8 +51,8 @@ build-and-install.bat
 
 **Varianta C: Manuálně**
 ```cmd
-gradlew assembleFdroidDebug
-gradlew installFdroidDebug
+gradlew assembleDebug
+gradlew installDebug
 ```
 
 ### Krok 5: Testování
@@ -156,7 +156,7 @@ adb shell pm clear lu.fisch.canze
 
 # Přeinstalace
 adb uninstall lu.fisch.canze
-gradlew installFdroidDebug
+gradlew installDebug
 ```
 
 ## 📚 Dokumentace

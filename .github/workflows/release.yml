@@ -1,7 +1,7 @@
 name: Release
 
-# Publishing a GitHub release builds the signed fdroid APK and playstore bundle, attaches them to the
-# release and uploads the bundle to Google Play. Setup and secrets: docs/RELEASE.md.
+# Publishing a GitHub release builds the signed APK and App Bundle, attaches them to the release and
+# uploads the bundle to Google Play. The build number in the versionCode is the run number. Setup and secrets: docs/RELEASE.md.
 on:
   release:
     types: [published]
@@ -36,10 +36,11 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Keystore and Play credentials
+      - name: Keystore, Play and Firebase credentials
         env:
           KEYSTORE_BASE64: ${{ secrets.CANZE_KEYSTORE_BASE64 }}
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           echo "CANZE_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
           echo "CANZE_PLAY_CREDENTIALS=$RUNNER_TEMP/play-service-account.json" >> "$GITHUB_ENV"
@@ -51,28 +52,33 @@ jobs:
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$CANZE_KEYSTORE_FILE"
           if [ -n "$PLAY_JSON" ]; then printf '%s' "$PLAY_JSON" > "$CANZE_PLAY_CREDENTIALS"; fi
+          if [ -n "$GOOGLE_SERVICES_JSON" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+          else
+            echo "::warning::No GOOGLE_SERVICES_JSON secret: the release is built without Firebase"
+          fi
 
       - name: Unit tests
-        run: ./gradlew :app:testFdroidDebugUnitTest --console=plain
+        run: ./gradlew :app:testDebugUnitTest --console=plain
 
       - name: Build signed APK and bundle
         run: >
-          ./gradlew :app:assembleFdroidRelease :app:bundlePlaystoreRelease
+          ./gradlew :app:assembleRelease :app:bundleRelease
           -Pcanze.versionName="$VERSION" --console=plain
 
       - name: Upload to Google Play (internal track, draft)
         if: github.event_name == 'release' && env.HAS_PLAY_CREDENTIALS == 'true'
         run: >
-          ./gradlew :app:publishPlaystoreReleaseBundle
+          ./gradlew :app:publishReleaseBundle
           -Pcanze.versionName="$VERSION" --console=plain
 
       - name: Rename artifacts
         run: |
           name="CanZE-${VERSION#v}"
           mkdir -p dist
-          cp app/build/outputs/apk/fdroid/release/app-fdroid-release.apk "dist/$name.apk"
-          cp app/build/outputs/bundle/playstoreRelease/app-playstore-release.aab "dist/$name-playstore.aab"
-          cp app/build/outputs/mapping/playstoreRelease/mapping.txt "dist/$name-playstore-mapping.txt" 2>/dev/null || true
+          cp app/build/outputs/apk/release/app-release.apk "dist/$name.apk"
+          cp app/build/outputs/bundle/release/app-release.aab "dist/$name.aab"
+          cp app/build/outputs/mapping/release/mapping.txt "dist/$name-mapping.txt" 2>/dev/null || true
 
       - name: Attach to the GitHub release
         if: github.event_name == 'release'

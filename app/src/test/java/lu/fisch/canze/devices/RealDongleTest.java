@@ -17,7 +17,7 @@ import lu.fisch.canze.devices.transport.WifiTransport;
  * e.g. a WiFi dongle or a serial dongle exposed by tools/serial_tcp_bridge.py:
  * <pre>
  * python tools/serial_tcp_bridge.py COM6
- * ELM_ADDRESS=127.0.0.1:35001 ./gradlew :app:testFdroidDebugUnitTest --tests '*RealDongleTest'
+ * ELM_ADDRESS=127.0.0.1:35001 ./gradlew :app:testDebugUnitTest --tests '*RealDongleTest'
  * </pre>
  */
 public class RealDongleTest {

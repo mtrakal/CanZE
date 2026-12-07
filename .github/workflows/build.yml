@@ -19,7 +19,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Unit tests
-        run: ./gradlew :app:testFdroidDebugUnitTest --console=plain
+        run: ./gradlew :app:testDebugUnitTest --console=plain
 
       - name: Build debug APKs
-        run: ./gradlew :app:assembleFdroidDebug :app:assemblePlaystoreDebug --console=plain
+        run: ./gradlew :app:assembleDebug --console=plain

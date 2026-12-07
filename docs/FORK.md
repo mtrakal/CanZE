@@ -20,6 +20,7 @@ page covers only what is different.
 | Dongles | ELM327 (Bluetooth, USB, Wi-Fi), CanSee | Also Bluetooth Low Energy |
 | Android Auto | No | Yes (Car App Library) |
 | Tests | Few | Unit, Robolectric and screenshot tests |
+| Builds | `playstore` and `fdroid` flavors | One build, released from GitHub Actions ([RELEASE.md](RELEASE.md)) |
 | Application id | `lu.fisch.canze` | `cz.mtrakal.canze` (installs next to the original) |
 
 ## For users
@@ -112,18 +113,18 @@ These planning documents are in Czech.
 ### Commands
 
 ```shell
-# compile both flavors
-./gradlew :app:compileFdroidDebugJavaWithJavac :app:compilePlaystoreDebugJavaWithJavac
+# compile
+./gradlew :app:compileDebugKotlin
 
 # unit tests (Kotest, MockK, JUnit 4 / Robolectric)
-./gradlew :app:testFdroidDebugUnitTest
+./gradlew :app:testDebugUnitTest
 
 # code quality (ktlint, detekt, Compose rules)
-./gradlew :app:ktlintCheck :app:detektFdroidDebug :app:detektFdroidDebugUnitTest
+./gradlew :app:ktlintCheck :app:detektDebug :app:detektDebugUnitTest
 
 # screenshots of the Compose screens, without a device (Roborazzi)
-./gradlew :app:recordRoborazziFdroidDebug   # writes docs/screenshots/compose/*.png
-./gradlew :app:verifyRoborazziFdroidDebug   # compares against them
+./gradlew :app:recordRoborazziDebug   # writes docs/screenshots/compose/*.png
+./gradlew :app:verifyRoborazziDebug   # compares against them
 ```
 
 - **Tests:** new tests use Kotest `ShouldSpec` and MockK. Field decoding is pinned by
@@ -142,18 +143,11 @@ The scripts in `tools/` need Python 3:
 ```shell
 python tools/elm_probe.py COM6           # list the AT commands the dongle supports
 python tools/serial_tcp_bridge.py COM6   # expose the dongle on 127.0.0.1:35001 and log traffic
-ELM_ADDRESS=127.0.0.1:35001 ./gradlew :app:testFdroidDebugUnitTest --tests '*RealDongleTest'
+ELM_ADDRESS=127.0.0.1:35001 ./gradlew :app:testDebugUnitTest --tests '*RealDongleTest'
 ```
 
 - **Simulated dongle:** `tools/fake_elm_server.py` simulates an ELM327 over TCP.
 - **Without a car:** only the AT commands can be checked.
-
-### Flavors
-
-- `fdroid`: no Google services.
-- `playstore`: Firebase Analytics and Crashlytics.
-
-Code in `src/fdroid` and `src/playstore` exposes the same API.
 
 ## Not done yet
 

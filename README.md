@@ -57,14 +57,9 @@ original app.
 Requirements: JDK 21 and the Android SDK (compileSdk 37). The minimum Android version is 7.0 (API 24).
 
 ```shell
-./gradlew :app:assembleFdroidDebug
-adb install -r app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk
+./gradlew :app:assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
-
-There are two flavors:
-
-- `fdroid`: without any Google services.
-- `playstore`: with Firebase Analytics and Crashlytics.
 
 Tests, code quality checks and the developer tools are described in [docs/FORK.md](docs/FORK.md#development),
 signed release builds and the Google Play upload in [docs/RELEASE.md](docs/RELEASE.md).

@@ -31,7 +31,7 @@ potential-bugs:
   active: true
   # `!!` is banned (see CLAUDE.md, Kotlin notes): it turns a nullable into a crash site instead of
   # handled state. Existing occurrences are in the baseline, only new ones fail. The rule needs type
-  # resolution: it reports from `detektFdroidDebug` / `detektMain`, not from the plain `detekt` task.
+  # resolution: it reports from `detektDebug` / `detektMain`, not from the plain `detekt` task.
   UnsafeCallOnNullableType:
     active: true
 

@@ -8,27 +8,29 @@ The migration is planned in `docs/MIGRATION_PLAN.md`. When asked to do task `X.Y
 
 ## Commands
 
-- Compile: `./gradlew :app:compileFdroidDebugJavaWithJavac :app:compilePlaystoreDebugJavaWithJavac`
-- Unit tests: `./gradlew :app:testFdroidDebugUnitTest`
-  (results in `app/build/test-results/testFdroidDebugUnitTest/*.xml`)
-- Install on a phone: `./gradlew :app:assembleFdroidDebug`, then
-  `adb -s <serial> install -r app/build/outputs/apk/fdroid/debug/app-fdroid-debug.apk`
+- Compile: `./gradlew :app:compileDebugKotlin`
+- Unit tests: `./gradlew :app:testDebugUnitTest`
+  (results in `app/build/test-results/testDebugUnitTest/*.xml`)
+- Install on a phone: `./gradlew :app:assembleDebug`, then
+  `adb -s <serial> install -r app/build/outputs/apk/debug/app-debug.apk`
   (`adb devices -l`; an emulator may be attached too, so always pass `-s`)
 - Real dongle (no phone needed): `python tools/elm_probe.py COM6` lists supported AT commands;
   `python tools/serial_tcp_bridge.py COM6` + `ELM_ADDRESS=127.0.0.1:35001 ./gradlew
-  :app:testFdroidDebugUnitTest --tests '*RealDongleTest'` runs the real `ELM327` driver against it
+  :app:testDebugUnitTest --tests '*RealDongleTest'` runs the real `ELM327` driver against it
   (traffic is logged by the bridge). Without a car only AT commands can be checked.
-- Screenshots of Compose screens (Roborazzi, no device): `./gradlew :app:recordRoborazziFdroidDebug`
+- Screenshots of Compose screens (Roborazzi, no device): `./gradlew :app:recordRoborazziDebug`
   writes `docs/screenshots/compose/*.png`; compare with the View baselines in `docs/screenshots/xml`.
-- Code quality: `./gradlew :app:ktlintCheck :app:detektFdroidDebug :app:detektFdroidDebugUnitTest`
+- Code quality: `./gradlew :app:ktlintCheck :app:detektDebug :app:detektDebugUnitTest`
   (Compose rules included; legacy findings in the module baselines `app/config/ktlint/baseline.xml` and
   `app/detekt-baseline-<variant>.xml` (plugin default locations, keep them there), new code must be clean). `ktlintFormat` turns CRLF files into LF:
   restore their line endings afterwards. The ktlint baseline is per line number: regenerate it
   (`:app:ktlintGenerateBaseline`) after editing an old file.
 - Tests: Kotest `ShouldSpec` + MockK for new tests (JUnit Platform), JUnit 4 / Robolectric via the
   vintage engine. Every screen and component gets a `@PreviewAll` preview with `CanzePreview`.
-- Two flavors: `playstore` (Firebase) and `fdroid`. Code in `src/playstore` and `src/fdroid`
-  must expose the same API.
+- No product flavors (the fdroid flavor was removed): tasks are `…Debug` / `…Release`. Firebase (Crashlytics,
+  Analytics) is active only with `app/google-services.json` (git-ignored); without it `classes/Crashlytics` is a no-op.
+- Versions and releases: `docs/RELEASE.md` (versionCode = MAJOR MM PP BBB from `-Pcanze.versionName`
+  and the build number).
 
 ## Line endings (important)
 

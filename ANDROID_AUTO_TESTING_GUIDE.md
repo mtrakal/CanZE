@@ -38,10 +38,10 @@ desktop-head-unit.exe
 3. **Nainstalujte CanZE na telefon**:
    ```bash
    cd D:\Projects\github\CanZE
-   .\gradlew installFdroidDebug
+   .\gradlew installDebug
    
    # Nebo manuálně:
-   adb install app\build\outputs\apk\fdroid\debug\app-fdroid-debug.apk
+   adb install app\build\outputs\apk\debug\app-debug.apk
    ```
 
 4. **Spusťte DHU**:
@@ -80,10 +80,10 @@ Pro testování na Android Automotive OS (vestavěný systém v autě):
 emulator -avd Automotive_1024p_landscape_API_33
 
 # V jiném terminálu nainstalujte aplikaci
-.\gradlew installFdroidDebug
+.\gradlew installDebug
 
 # Nebo přímo:
-adb install app\build\outputs\apk\fdroid\debug\app-fdroid-debug.apk
+adb install app\build\outputs\apk\debug\app-debug.apk
 ```
 
 **⚠️ PROBLÉM**: Android Automotive OS emulátor NEpotřebuje propojení s telefonem, ale naše aplikace potřebuje připojení k vozidlu (Bluetooth/USB/Gateway). To je komplikace pro testování.
@@ -144,7 +144,7 @@ adb logcat | findstr "AndroidAuto\|CarApp"
 
 Před testováním ověřte:
 
-- [ ] ✅ Build je úspěšný (`.\gradlew assembleFdroidDebug`)
+- [ ] ✅ Build je úspěšný (`.\gradlew assembleDebug`)
 - [ ] ✅ Aplikace je nainstalována na telefonu
 - [ ] ✅ Android Auto je nainstalované na telefonu
 - [ ] ✅ Developer settings v Android Auto jsou povolené
@@ -225,7 +225,7 @@ adb shell settings get global development_settings_enabled
 
 ```bash
 # Instalace debug APK
-.\gradlew installFdroidDebug
+.\gradlew installDebug
 
 # Odinstalace
 adb uninstall lu.fisch.canze

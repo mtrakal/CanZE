@@ -5,7 +5,7 @@ Reference images for the Compose migration (phase 4): the new screens must look 
 ## `xml/` – the View-based screens before the migration
 
 Captured on 2026-11-06 on the `sdk_gphone64_x86_64` emulator (1080 × 2400, 420 dpi, font scale 1.0),
-fdroid debug build, car model **Dacia Spring** (so Battery, heatmaps, ClimaTech show the Spring
+debug build, car model **Dacia Spring** (so Battery, heatmaps, ClimaTech show the Spring
 layouts), WiFi ELM327 connected to `tools/fake_elm_server.py` (every CAN request answers `NO DATA`,
 so values are `NaN` / empty).
 

@@ -16,8 +16,8 @@ import lu.fisch.canze.ui.theme.CanzeTheme
  *
  * The images go to `docs/screenshots/compose/<name>.png`, next to the View baselines in
  * `docs/screenshots/xml` they have to match. Record them with
- * `./gradlew :app:recordRoborazziFdroidDebug`, check against the recorded ones with
- * `./gradlew :app:verifyRoborazziFdroidDebug`; a plain unit test run only renders.
+ * `./gradlew :app:recordRoborazziDebug`, check against the recorded ones with
+ * `./gradlew :app:verifyRoborazziDebug`; a plain unit test run only renders.
  *
  * Tests run in the geometry of the app window on the baseline emulator ([PHONE]): 1080 × 2400 px
  * at 420 dpi minus the status bar (132 px) and the navigation bar (126 px). A Compose image then

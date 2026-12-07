@@ -3,11 +3,9 @@ app = "1.7.0"
 appcompat = "1.8.0"
 constraintlayout = "2.2.2"
 firebaseAnalytics = "24.0.0"
-firebaseAnalyticsKtx = "22.5.0"
 firebaseBom = "35.1.0"
 firebaseCrashlytics = "21.0.1"
 firebaseCrashlyticsGradle = "3.0.8"
-firebaseCrashlyticsKtx = "19.4.4"
 googleServices = "4.5.0"
 gradle = "9.5.1"
 gson = "2.15.0"
@@ -55,11 +53,9 @@ androidx-constraintlayout = { group = "androidx.constraintlayout", name = "const
 androidx-legacy-support-v4 = { group = "androidx.legacy", name = "legacy-support-v4", version.ref = "legacySupportV4" }
 androidx-preference = { group = "androidx.preference", name = "preference", version.ref = "preference" }
 firebase-analytics = { group = "com.google.firebase", name = "firebase-analytics", version.ref = "firebaseAnalytics" }
-firebase-analytics-ktx = { group = "com.google.firebase", name = "firebase-analytics-ktx", version.ref = "firebaseAnalyticsKtx" }
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics", version.ref = "firebaseCrashlytics" }
 firebase-crashlytics-gradle = { group = "com.google.firebase", name = "firebase-crashlytics-gradle", version.ref = "firebaseCrashlyticsGradle" }
-firebase-crashlytics-ktx = { group = "com.google.firebase", name = "firebase-crashlytics-ktx", version.ref = "firebaseCrashlyticsKtx" }
 google-services = { group = "com.google.gms", name = "google-services", version.ref = "googleServices" }
 gradle = { group = "com.android.tools.build", name = "gradle", version.ref = "gradle" }
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }

@@ -23,14 +23,14 @@ function Build-And-Install {
 
     # Build
     Write-Host "1/2 Sestavování APK..." -ForegroundColor Yellow
-    .\gradlew assembleFdroidDebug
+    .\gradlew assembleDebug
 
     if ($LASTEXITCODE -eq 0) {
         Write-Host "✓ Build úspěšný!" -ForegroundColor Green
 
         # Install
         Write-Host "2/2 Instalace na zařízení..." -ForegroundColor Yellow
-        .\gradlew installFdroidDebug
+        .\gradlew installDebug
 
         if ($LASTEXITCODE -eq 0) {
             Write-Host "✓ Aplikace nainstalována!" -ForegroundColor Green
@@ -133,7 +133,7 @@ function Complete-Test {
 
     # 2. Build
     Write-Host "2/5 Build aplikace..." -ForegroundColor Yellow
-    .\gradlew assembleFdroidDebug
+    .\gradlew assembleDebug
     if ($LASTEXITCODE -ne 0) {
         Write-Host "✗ Build selhal!" -ForegroundColor Red
         Pause
@@ -143,7 +143,7 @@ function Complete-Test {
 
     # 3. Install
     Write-Host "3/5 Instalace..." -ForegroundColor Yellow
-    .\gradlew installFdroidDebug
+    .\gradlew installDebug
     if ($LASTEXITCODE -ne 0) {
         Write-Host "✗ Instalace selhala!" -ForegroundColor Red
         Pause

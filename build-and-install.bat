@@ -7,7 +7,7 @@ echo ========================================
 echo.
 
 echo [1/3] Building APK...
-call gradlew assembleFdroidDebug
+call gradlew assembleDebug
 
 if errorlevel 1 (
     echo.
@@ -18,7 +18,7 @@ if errorlevel 1 (
 
 echo.
 echo [2/3] Installing to device...
-call gradlew installFdroidDebug
+call gradlew installDebug
 
 if errorlevel 1 (
     echo.
