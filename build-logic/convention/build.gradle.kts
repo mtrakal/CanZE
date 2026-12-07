@@ -20,6 +20,7 @@ dependencies {
     compileOnly(libs.plugins.kover.toPluginMarker())
     compileOnly(libs.plugins.play.publisher.toPluginMarker())
     compileOnly(libs.play.publisher.api)
+    compileOnly(libs.plugins.firebase.appdistribution.toPluginMarker())
 }
 
 gradlePlugin {

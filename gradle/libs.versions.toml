@@ -7,6 +7,7 @@ firebaseBom = "35.1.0"
 firebaseCrashlytics = "21.0.1"
 firebaseCrashlyticsGradle = "3.0.8"
 googleServices = "4.5.0"
+firebaseAppDistribution = "5.3.1"
 agp = "9.5.1"
 junit = "4.13.2"
 legacySupportV4 = "1.0.0"
@@ -99,6 +100,7 @@ roborazzi-junit-rule = { group = "io.github.takahirom.roborazzi", name = "robora
 android-application = { id = "com.android.application", version.ref = "agp" }
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlyticsGradle" }
+firebase-appdistribution = { id = "com.google.firebase.appdistribution", version.ref = "firebaseAppDistribution" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }

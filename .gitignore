@@ -54,6 +54,8 @@ obj/
 *.keystore
 keystore.properties
 play-service-account.json
+firebase-service-account.json
+*-firebase-adminsdk-*.json
 
 compiler.xml
 .hotswan/

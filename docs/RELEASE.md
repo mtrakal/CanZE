@@ -4,7 +4,8 @@ A release is two files, both signed with the upload key:
 
 - an **APK**, for GitHub and sideloading;
 - an **App Bundle**, uploaded to Google Play with
-  [Gradle Play Publisher](https://github.com/Triple-T/gradle-play-publisher).
+  [Gradle Play Publisher](https://github.com/Triple-T/gradle-play-publisher), and to testers
+  with Firebase App Distribution.
 
 ## Version
 
@@ -93,6 +94,26 @@ Debug builds never start Firebase, even with the file: `app/src/debug/AndroidMan
 its init provider, and Crashlytics collection is on only in release builds (the manifest placeholder
 `crashlyticsCollectionEnabled`, set by `canze.android.release`).
 
+### App Distribution
+
+Release bundles go to testers through Firebase App Distribution. An App Bundle is distributed
+through the Google Play app linked to the Firebase project (Play generates the APKs), so the app
+must exist in Google Play and the link must be set up in the Firebase console.
+
+- **Service account:** in Google Cloud for the Firebase project, create a service account with the
+  role *Firebase App Distribution Admin* and a JSON key. Save it as `firebase-service-account.json`
+  in the project root (git-ignored), or point `CANZE_FIREBASE_CREDENTIALS` at it. Without it
+  `play-service-account.json` is used: the Firebase Admin SDK service account
+  (`firebase-adminsdk-…`) of a project linked to Google Play can do both uploads.
+- **Testers:** the group `testers` by default; change it with `-Pcanze.testerGroups=a,b`.
+- **Upload:**
+
+  ```shell
+  ./gradlew :app:bundleRelease :app:appDistributionUploadRelease -Pcanze.releaseNotesFile=notes.txt
+  ```
+
+The task exists only when `app/google-services.json` is present.
+
 ## Releasing from GitHub
 
 Raise the version in `AppVersion.kt` and push it first. Publishing a release on GitHub then runs
@@ -103,7 +124,9 @@ for 2.0.1, otherwise the workflow stops. The workflow:
 2. runs the unit tests;
 3. builds the signed APK and bundle;
 4. uploads the bundle to Google Play (internal track, draft);
-5. attaches `CanZE-<version>.apk`, `CanZE-<version>.aab` and the R8 mapping, if any, to
+5. uploads the bundle to Firebase App Distribution (group `testers`), with the release
+   description as release notes;
+6. attaches `CanZE-<version>.apk`, `CanZE-<version>.aab` and the R8 mapping, if any, to
    the release.
 
 You can also start the workflow by hand from the Actions tab. A manual run only builds: it keeps
@@ -120,6 +143,7 @@ Add these under Settings → Secrets and variables → Actions:
 | `CANZE_KEY_PASSWORD` | The key password. Leave it out if it is the same as the keystore password. |
 | `PLAY_SERVICE_ACCOUNT_JSON` | Optional: the content of the Google Play service account JSON key. Without it, the upload to Play is skipped. |
 | `GOOGLE_SERVICES_JSON` | The content of `app/google-services.json` from the Firebase console. Without it the release is built without Crashlytics and Analytics. |
+| `FIREBASE_SERVICE_ACCOUNT_JSON` | Optional: the content of the Firebase App Distribution service account JSON key. Without it `PLAY_SERVICE_ACCOUNT_JSON` is used; without both (or without `GOOGLE_SERVICES_JSON`), the upload to App Distribution is skipped. |
 
 ### Google Play, the first time
 

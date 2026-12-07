@@ -1,7 +1,7 @@
 name: Release
 
 # Publishing a GitHub release builds the signed APK and App Bundle, attaches them to the release and
-# uploads the bundle to Google Play. The build number in the versionCode is the run number. Setup and secrets: docs/RELEASE.md.
+# uploads the bundle to Google Play and Firebase App Distribution. The build number in the versionCode is the run number. Setup and secrets: docs/RELEASE.md.
 on:
   release:
     types: [published]
@@ -22,6 +22,7 @@ jobs:
       CANZE_KEYSTORE_PASSWORD: ${{ secrets.CANZE_KEYSTORE_PASSWORD }}
       CANZE_KEY_PASSWORD: ${{ secrets.CANZE_KEY_PASSWORD }}
       HAS_PLAY_CREDENTIALS: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
+      HAS_FIREBASE_CREDENTIALS: ${{ (secrets.FIREBASE_SERVICE_ACCOUNT_JSON != '' || secrets.PLAY_SERVICE_ACCOUNT_JSON != '') && secrets.GOOGLE_SERVICES_JSON != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -37,17 +38,24 @@ jobs:
           KEYSTORE_BASE64: ${{ secrets.CANZE_KEYSTORE_BASE64 }}
           PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+          FIREBASE_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          RELEASE_NOTES: ${{ github.event.release.body }}
         run: |
           echo "CANZE_KEYSTORE_FILE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"
           echo "CANZE_PLAY_CREDENTIALS=$RUNNER_TEMP/play-service-account.json" >> "$GITHUB_ENV"
           CANZE_KEYSTORE_FILE="$RUNNER_TEMP/release.keystore"
           CANZE_PLAY_CREDENTIALS="$RUNNER_TEMP/play-service-account.json"
+          echo "CANZE_FIREBASE_CREDENTIALS=$RUNNER_TEMP/firebase-service-account.json" >> "$GITHUB_ENV"
+          echo "CANZE_RELEASE_NOTES=$RUNNER_TEMP/release-notes.txt" >> "$GITHUB_ENV"
           if [ -z "$KEYSTORE_BASE64" ] || [ -z "$CANZE_KEYSTORE_PASSWORD" ]; then
             echo "::error::Secrets CANZE_KEYSTORE_BASE64 and CANZE_KEYSTORE_PASSWORD are required (docs/RELEASE.md)"
             exit 1
           fi
           echo "$KEYSTORE_BASE64" | base64 --decode > "$CANZE_KEYSTORE_FILE"
           if [ -n "$PLAY_JSON" ]; then printf '%s' "$PLAY_JSON" > "$CANZE_PLAY_CREDENTIALS"; fi
+          # App Distribution uses the Play service account unless it has its own
+          printf '%s' "${FIREBASE_JSON:-$PLAY_JSON}" > "$RUNNER_TEMP/firebase-service-account.json"
+          printf '%s' "$RELEASE_NOTES" > "$RUNNER_TEMP/release-notes.txt"
           if [ -n "$GOOGLE_SERVICES_JSON" ]; then
             printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
           else
@@ -76,6 +84,12 @@ jobs:
         if: github.event_name == 'release' && env.HAS_PLAY_CREDENTIALS == 'true'
         run: >
           ./gradlew :app:publishReleaseBundle --console=plain
+
+      - name: Upload to Firebase App Distribution (bundle, testers)
+        if: github.event_name == 'release' && env.HAS_FIREBASE_CREDENTIALS == 'true'
+        run: >
+          ./gradlew :app:appDistributionUploadRelease
+          -Pcanze.releaseNotesFile="$CANZE_RELEASE_NOTES" --console=plain
 
       - name: Rename artifacts
         run: |

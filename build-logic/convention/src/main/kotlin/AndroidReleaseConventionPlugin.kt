@@ -2,8 +2,10 @@ import canze.AppVersion
 import com.android.build.api.dsl.ApplicationExtension
 import com.github.triplet.gradle.androidpublisher.ReleaseStatus
 import com.github.triplet.gradle.play.PlayPublisherExtension
+import com.google.firebase.appdistribution.gradle.AppDistributionExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.plugins.ExtensionAware
 import org.gradle.kotlin.dsl.configure
 import java.util.Properties
 
@@ -16,7 +18,8 @@ import java.util.Properties
  * - the Google Play upload (Gradle Play Publisher): internal track, draft;
  * - Firebase (Crashlytics, Analytics) when `google-services.json` is present in the module, only in
  *   release builds: debug builds do not start Firebase (`src/debug/AndroidManifest.xml` removes its
- *   init provider) and do not collect crash reports.
+ *   init provider) and do not collect crash reports;
+ * - Firebase App Distribution of the release App Bundle to testers (`appDistributionUploadRelease`).
  */
 class AndroidReleaseConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -78,6 +81,30 @@ class AndroidReleaseConventionPlugin : Plugin<Project> {
         if (file("google-services.json").exists()) {
             pluginManager.apply("com.google.gms.google-services")
             pluginManager.apply("com.google.firebase.crashlytics")
+            configureAppDistribution()
+        }
+    }
+
+    /**
+     * The release App Bundle to the tester groups (`-Pcanze.testerGroups`, default `testers`). An AAB
+     * goes through the linked Google Play app; the service account needs the role "Firebase App
+     * Distribution Admin" (the Firebase Admin SDK account of the project has it, so without
+     * `firebase-service-account.json` the Play one is used). Release notes: `-Pcanze.releaseNotesFile`, else none.
+     */
+    private fun Project.configureAppDistribution() {
+        pluginManager.apply("com.google.firebase.appdistribution")
+        val credentials = providers.environmentVariable("CANZE_FIREBASE_CREDENTIALS").orNull
+            ?: "firebase-service-account.json".takeIf { rootProject.file(it).exists() }
+            ?: "play-service-account.json"
+        val groups = providers.gradleProperty("canze.testerGroups").getOrElse("testers")
+        val releaseNotes = providers.gradleProperty("canze.releaseNotesFile").orNull
+        extensions.configure<ApplicationExtension> {
+            (buildTypes.getByName("release") as ExtensionAware).extensions.configure<AppDistributionExtension> {
+                artifactType = "AAB"
+                serviceCredentialsFile = rootProject.file(credentials).path
+                this.groups = groups
+                releaseNotesFile = releaseNotes?.let { rootProject.file(it).path }
+            }
         }
     }
 
