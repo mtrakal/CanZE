@@ -89,6 +89,10 @@ Crashlytics and Analytics are active only when `app/google-services.json` is pre
 from the Firebase console for the app `cz.mtrakal.canze`. The file is git-ignored. Without it the
 Firebase plugins are not applied, and `Crashlytics` calls do nothing.
 
+Debug builds never start Firebase, even with the file: `app/src/debug/AndroidManifest.xml` removes
+its init provider, and Crashlytics collection is on only in release builds (the manifest placeholder
+`crashlyticsCollectionEnabled`, set by `canze.android.release`).
+
 ## Releasing from GitHub
 
 Raise the version in `AppVersion.kt` and push it first. Publishing a release on GitHub then runs

@@ -14,7 +14,9 @@ import java.util.Properties
  * - release signing with the upload key `release.keystore` (alias `canze_upload_key`), passwords from
  *   `keystore.properties` or the `CANZE_*` environment variables; without them the release is unsigned;
  * - the Google Play upload (Gradle Play Publisher): internal track, draft;
- * - Firebase (Crashlytics, Analytics) when `google-services.json` is present in the module.
+ * - Firebase (Crashlytics, Analytics) when `google-services.json` is present in the module, only in
+ *   release builds: debug builds do not start Firebase (`src/debug/AndroidManifest.xml` removes its
+ *   init provider) and do not collect crash reports.
  */
 class AndroidReleaseConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -23,10 +25,7 @@ class AndroidReleaseConventionPlugin : Plugin<Project> {
                 configureVersion()
                 configureSigning()
                 configurePlay()
-                if (file("google-services.json").exists()) {
-                    pluginManager.apply("com.google.gms.google-services")
-                    pluginManager.apply("com.google.firebase.crashlytics")
-                }
+                configureFirebase()
             }
         }
     }
@@ -67,6 +66,18 @@ class AndroidReleaseConventionPlugin : Plugin<Project> {
                 keyPassword = value("keyPassword", "CANZE_KEY_PASSWORD") ?: storePassword
             }
             buildTypes.getByName("release").signingConfig = release
+        }
+    }
+
+    private fun Project.configureFirebase() {
+        // read by firebase_crashlytics_collection_enabled in the app manifest
+        extensions.configure<ApplicationExtension> {
+            buildTypes.getByName("debug").manifestPlaceholders["crashlyticsCollectionEnabled"] = "false"
+            buildTypes.getByName("release").manifestPlaceholders["crashlyticsCollectionEnabled"] = "true"
+        }
+        if (file("google-services.json").exists()) {
+            pluginManager.apply("com.google.gms.google-services")
+            pluginManager.apply("com.google.firebase.crashlytics")
         }
     }
 
