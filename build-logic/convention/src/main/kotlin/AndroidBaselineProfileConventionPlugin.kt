@@ -3,7 +3,9 @@ import canze.libs
 import canze.library
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import org.gradle.kotlin.dsl.configure
+import com.android.build.gradle.api.AndroidSourceDirectorySet as LegacySourceDirectorySet
 
 /**
  * The app side of the baseline and startup profiles: the `:benchmarks` module (canze.android.benchmark)
@@ -25,10 +27,26 @@ class AndroidBaselineProfileConventionPlugin : Plugin<Project> {
                 dexLayoutOptimization = true
             }
             dependencies.add("implementation", libs.library("androidx-profileinstaller"))
-            // the plugin adds the build types benchmarkRelease and nonMinifiedRelease (copies of release)
-            // whose source sets ktlint cannot read; the release source set is checked anyway
-            tasks.matching { task -> PROFILE_BUILD_TYPES.any { task.name.contains(it) && task.name.startsWith("runKtlint") } }
-                .configureEach { enabled = false }
+            fixCopiedKotlinSources()
+        }
+    }
+
+    /**
+     * The plugin adds the build types benchmarkRelease and nonMinifiedRelease (copies of release) and
+     * copies the Kotlin source folders of `release` into them, turning the lazy folder AGP 9 has there
+     * into the path `provider(?)`: their compilation and ktlint fail on it. Puts the real folder in its
+     * place (this finalizeDsl runs after the plugin's own).
+     */
+    private fun Project.fixCopiedKotlinSources() {
+        extensions.configure<ApplicationAndroidComponentsExtension> {
+            finalizeDsl { android ->
+                PROFILE_BUILD_TYPES.forEach { buildType ->
+                    val sourceSet = android.sourceSets.findByName(buildType.replaceFirstChar(Char::lowercase)) ?: return@forEach
+                    val kotlin = sourceSet.kotlin as LegacySourceDirectorySet
+                    val dirs = kotlin.srcDirs.filterNot { it.name.startsWith("provider(") }
+                    kotlin.setSrcDirs(dirs + file("src/release/kotlin"))
+                }
+            }
         }
     }
 
