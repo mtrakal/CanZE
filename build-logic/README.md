@@ -11,6 +11,8 @@ the classpath with `apply false`. Versions are only in `gradle/libs.versions.tom
 | `canze.android.unit-test` | JUnit Platform (Kotest, MockK, JUnit 4 on the vintage engine), coroutines-test |
 | `canze.android.screenshot-test` | Robolectric and Roborazzi |
 | `canze.android.release` | Version name and code (`canze.AppVersion`), release signing, Gradle Play Publisher, Firebase when `google-services.json` is present |
+| `canze.android.baseline-profile` | The app side of the baseline and startup profiles (`:benchmarks`): DEX layout optimisation, profileinstaller |
+| `canze.android.benchmark` | The `:benchmarks` module: Macrobenchmark for `:app`, the managed device `pixel6Api34`, `-Pcanze.profileOnDevice` |
 | `canze.kover` | Kover coverage with the shared filters |
 
 Releases, the version code and signing are described in [docs/RELEASE.md](../docs/RELEASE.md).

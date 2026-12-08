@@ -19,3 +19,5 @@ dependencyResolutionManagement {
 
 rootProject.name = "CanZE"
 include(":app")
+// generates the baseline and startup profiles of :app and measures its startup (canze.android.benchmark)
+include(":benchmarks")

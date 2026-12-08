@@ -31,6 +31,9 @@ The migration is planned in `docs/MIGRATION_PLAN.md`. When asked to do task `X.Y
   (`canze.android.*`, see `build-logic/README.md`); versions only in `gradle/libs.versions.toml`.
 - No product flavors (the fdroid flavor was removed): tasks are `…Debug` / `…Release`. Firebase (Crashlytics,
   Analytics) is active only with `app/google-services.json` (git-ignored); without it `classes/Crashlytics` is a no-op.
+- Release builds use R8 (full mode, obfuscation, resource shrinking): code that uses reflection needs a
+  keep rule in `app/proguard-rules.pro`. Baseline and startup profiles: `./gradlew :app:generateBaselineProfile`
+  (module `:benchmarks`, see `docs/RELEASE.md`).
 - Versions and releases: `docs/RELEASE.md` (version in `build-logic/.../canze/AppVersion.kt`, versionCode = MAJOR MM PP BBB with
   the build number).
 

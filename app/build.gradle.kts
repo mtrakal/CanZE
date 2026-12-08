@@ -6,6 +6,7 @@ plugins {
     id("canze.android.unit-test")
     id("canze.android.screenshot-test")
     id("canze.android.release")
+    id("canze.android.baseline-profile")
     id("canze.kover")
     alias(libs.plugins.kotlin.serialization)
 }
@@ -21,9 +22,10 @@ android {
 
     buildTypes {
         release {
-            // R8 is opt-in until the release build has been checked on a device:
-            // ./gradlew :app:minifyReleaseWithR8 -Pcanze.minify=true
-            isMinifyEnabled = providers.gradleProperty("canze.minify").isPresent
+            // R8: shrinking, optimisation and obfuscation of the code (full mode), optimised resource
+            // shrinking; the mapping goes to Crashlytics and the GitHub release
+            isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
     }
@@ -72,4 +74,7 @@ dependencies {
     implementation(libs.androidx.app)
     implementation(libs.androidx.app.projected)
     testImplementation(libs.androidx.app.testing)
+
+    // the baseline and startup profiles (canze.android.baseline-profile)
+    baselineProfile(project(":benchmarks"))
 }

@@ -82,7 +82,29 @@ Other tracks are set on the command line:
 - `--track production` picks the track.
 - `--release-status completed` sends the release out right away instead of leaving a draft.
 
-R8 is still opt-in (`-Pcanze.minify=true`) until the minified build has been checked on a device.
+## R8 and the startup profiles
+
+The release build runs R8 in full mode: it shrinks, optimises and obfuscates the code and shrinks
+the resources (optimised resource shrinking, which needs `android.nonFinalResIds=true`). The keep
+rules for the code that uses reflection are in `app/proguard-rules.pro`. Crash reports are readable
+through the mapping file (`app/build/outputs/mapping/release/mapping.txt`), which the Crashlytics
+plugin uploads and the release workflow attaches.
+
+The baseline profile and the startup profile (DEX layout: the startup classes go to
+`classes.dex`) come from the `:benchmarks` module. Generate them after bigger changes and commit the
+result in `app/src/main/generated/baselineProfiles`:
+
+```shell
+./gradlew :app:generateBaselineProfile
+```
+
+This runs on a Gradle managed device (an AOSP Pixel 6 emulator, API 34, downloaded on the first
+run). `-Pcanze.profileOnDevice` uses the connected phone instead. The startup benchmark compares
+starts without and with the profile:
+
+```shell
+./gradlew :benchmarks:connectedBenchmarkReleaseAndroidTest
+```
 
 ## Firebase
 

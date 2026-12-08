@@ -21,6 +21,7 @@ dependencies {
     compileOnly(libs.plugins.play.publisher.toPluginMarker())
     compileOnly(libs.play.publisher.api)
     compileOnly(libs.plugins.firebase.appdistribution.toPluginMarker())
+    compileOnly(libs.baselineprofile.gradlePlugin)
 }
 
 gradlePlugin {
@@ -44,6 +45,14 @@ gradlePlugin {
         register("androidRelease") {
             id = "canze.android.release"
             implementationClass = "AndroidReleaseConventionPlugin"
+        }
+        register("androidBaselineProfile") {
+            id = "canze.android.baseline-profile"
+            implementationClass = "AndroidBaselineProfileConventionPlugin"
+        }
+        register("androidBenchmark") {
+            id = "canze.android.benchmark"
+            implementationClass = "AndroidBenchmarkConventionPlugin"
         }
         register("kover") {
             id = "canze.kover"
