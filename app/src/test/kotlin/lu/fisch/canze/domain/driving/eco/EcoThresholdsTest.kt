@@ -18,9 +18,9 @@ class EcoThresholdsTest :
         context("the dynamics scale with the default limits 15 / 40 kW") {
             val limits = EcoThresholds.DEFAULT
 
-            should("be blue (0) from 10 kW of regeneration on, the colour kept for charging") {
+            should("be blue (0) from 5 kW of regeneration on, the colour kept for charging") {
                 limits.dynamicsOf(-60.0) shouldBe 0f
-                limits.dynamicsOf(-10.0) shouldBe 0f
+                limits.dynamicsOf(-5.0) shouldBe 0f
                 limits.dynamicsOf(Double.NEGATIVE_INFINITY) shouldBe 0f
             }
 
@@ -40,7 +40,7 @@ class EcoThresholdsTest :
             }
 
             should("blend linearly between the stops") {
-                limits.dynamicsOf(-5.5) shouldBe (0.5f plusOrMinus 1e-6f)
+                limits.dynamicsOf(-3.0) shouldBe (0.5f plusOrMinus 1e-6f)
                 limits.dynamicsOf(21.25) shouldBe (1.5f plusOrMinus 1e-6f)
                 limits.dynamicsOf(50.0) shouldBe (3.5f plusOrMinus 1e-6f)
             }

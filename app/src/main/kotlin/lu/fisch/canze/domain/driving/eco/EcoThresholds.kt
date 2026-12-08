@@ -53,7 +53,7 @@ data class EcoThresholds(val ecoLimitKw: Int = 15, val highLimitKw: Int = 40) {
         const val ECO_LEVEL = 1f
 
         /** Fully blue on the scale of [dynamicsOf] from this much regeneration (kW) on. */
-        const val REGEN_BLUE_KW = 10.0
+        const val REGEN_BLUE_KW = 5.0
 
         /** Purple from this multiple of the HIGH limit on. */
         const val PURPLE_FACTOR = 1.5

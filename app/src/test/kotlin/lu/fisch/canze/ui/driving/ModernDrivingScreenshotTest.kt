@@ -82,7 +82,7 @@ class ModernDrivingScreenshotTest {
     fun dynamic() = shot("DrivingModern_dynamic", dynamicScheme = DynamicPreviewSchemes.of(false))
 
     @Test
-    fun regen() = shot("DrivingModern_regen", eco = DrivingEco(EcoState.REGEN, smoothedKw = -4.0, instantKw = -35.0, dynamics = 0.67f))
+    fun regen() = shot("DrivingModern_regen", eco = DrivingEco(EcoState.REGEN, smoothedKw = -4.0, instantKw = -35.0, dynamics = 0.25f))
 
     @Test
     fun high() = shot("DrivingModern_high", eco = DrivingEco(EcoState.HIGH, smoothedKw = 40.0, instantKw = 45.0, dynamics = 3f))
