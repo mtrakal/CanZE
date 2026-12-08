@@ -102,8 +102,8 @@ private val BLOB_PATHS = listOf(
 
 private const val COLOR_FADE_MS = 1200
 private const val NEIGHBOUR = 0.4f
-private const val SPEED_PER_LEVEL = 1f
-private const val BASE_PERIOD_S = 18f
+private const val SPEED_PER_LEVEL = 0.4f
+private const val BASE_PERIOD_S = 60f
 private const val TWO_PI = (2.0 * Math.PI).toFloat()
 private const val MILLIS_PER_SECOND = 1_000f
 private const val GLOW_START = 0.35f
