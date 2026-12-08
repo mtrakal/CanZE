@@ -136,6 +136,7 @@ class ModernDrivingScreenshotTest {
             odometer = 12_000.0,
             tripMeterB = 120.0,
             tripEnergyB = 18.0,
+            ecoMode = 1.0,
         )
     }
 }

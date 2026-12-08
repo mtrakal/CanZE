@@ -46,6 +46,14 @@ class DrivingViewModelTest :
                 state.trip shouldBe TripDisplay.NotYet
             }
 
+            should("show the ECO badge only while the ECO button of the car is on") {
+                state(DrivingValues(ecoMode = 1.0)).ecoMode shouldBe true
+                state(DrivingValues(ecoMode = 0.0)).ecoMode shouldBe false
+                state(DrivingValues(ecoMode = Double.NaN)).ecoMode shouldBe false
+                // cars without the field (Spring) never show it
+                state(DrivingValues()).ecoMode shouldBe false
+            }
+
             should("show NaN without data, as the baseline") {
                 val nan = Double.NaN
                 val state = state(DrivingValues(nan, nan, nan, nan, nan, nan, nan, nan, nan, nan, nan))

@@ -21,6 +21,8 @@ data class DrivingValues(
     val odometer: Double? = null,
     val tripMeterB: Double? = null,
     val tripEnergyB: Double? = null,
+    /** The ECO button of the car: 1 on (power and heating limited), 0 off; null for cars without the field. */
+    val ecoMode: Double? = null,
 )
 
 /**
@@ -35,7 +37,8 @@ class ObserveDrivingUseCase(private val obd: ObdRepository) {
         obd.observe(FAST_FIELDS, INTERVAL_FAST),
         obd.observe(BATTERY_FIELDS, INTERVAL_BATTERY),
         obd.observe(TRIP_FIELDS, INTERVAL_TRIP),
-    ) { fast, battery, trip ->
+        obd.observe(ECO_MODE_FIELDS, INTERVAL_ECO_MODE),
+    ) { fast, battery, trip, ecoMode ->
         DrivingValues(
             dcPowerOut = fast[DC_POWER_OUT],
             pedal = fast[PEDAL],
@@ -48,6 +51,7 @@ class ObserveDrivingUseCase(private val obd: ObdRepository) {
             odometer = trip[EVC_ODOMETER],
             tripMeterB = trip[TRIP_METER_B],
             tripEnergyB = trip[TRIP_ENERGY_B],
+            ecoMode = ecoMode[ECO_MODE],
         )
     }
 
@@ -85,10 +89,19 @@ class ObserveDrivingUseCase(private val obd: ObdRepository) {
         /** `Sid.TripEnergyB`. */
         const val TRIP_ENERGY_B = "7ec.6233dd.24"
 
+        /**
+         * The eco mode request of the EVC (Ph1 `223446`, Ph2 `2222BD`), set by the ECO button. Not in
+         * the Spring definitions.
+         */
+        const val ECO_MODE = "7ec.623446.31"
+
         /** Polling intervals of `DrivingActivity` (ms). */
         const val INTERVAL_FAST = 0
         const val INTERVAL_BATTERY = 7_200
         const val INTERVAL_TRIP = 6_000
+
+        /** The ECO badge follows the button within a couple of seconds. */
+        const val INTERVAL_ECO_MODE = 2_000
 
         val FAST_FIELDS = listOf(
             DC_POWER_OUT,
@@ -100,5 +113,6 @@ class ObserveDrivingUseCase(private val obd: ObdRepository) {
         )
         val BATTERY_FIELDS = listOf(SOC, RANGE_ESTIMATE)
         val TRIP_FIELDS = listOf(EVC_ODOMETER, TRIP_METER_B, TRIP_ENERGY_B)
+        val ECO_MODE_FIELDS = listOf(ECO_MODE)
     }
 }

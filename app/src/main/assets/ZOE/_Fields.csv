@@ -398,6 +398,7 @@
 ,7ec,24,39,.001953125,0,3,kW,223457,623457,ff,Mean pessimistic electrical consumption (worst possible consumption)
 ,7ec,24,47,0.001,0,3,kwh,2233dd,6233dd,ff,Trip energy consumed
 ,7ec,24,55,0.0001,0,2,km,2233de,6233de,ff,Trip distance
+,7ec,31,31,1,0,0,,223446,623446,ff,Eco mode request,0:Mode eco not requested;1:Mode eco requested
 ,7ec,24,39,1,32767,0,A,223484,623484,ff,Current measurement given by BCS Battery Current Sensor
 ,7ec,24,39,.001,0,3,V,223485,623485,ff,Voltage measurement given by BCS Battery Current Sensor
 #,7ec,31,31,1,0,0,,223498,623498,ff,Battery relay PTC n°1

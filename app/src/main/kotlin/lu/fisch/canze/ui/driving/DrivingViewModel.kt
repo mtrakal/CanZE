@@ -71,6 +71,8 @@ data class DrivingState(
     val stateOfChargeValue: Double? = null,
     /** The range estimate, whole, in the unit of the distances; "-" when the car gave none. The HUD mirror shows it. */
     val rangeEstimate: String = DASH,
+    /** The ECO button of the car is on (power and heating limited): the ECO badge under the speed. */
+    val ecoMode: Boolean = false,
     /** The "remaining distance" dialog is open. */
     val distanceDialog: Boolean = false,
 ) {
@@ -247,6 +249,9 @@ class DrivingViewModel(
         /** Per 100 km. */
         private const val PER_100 = 100.0
 
+        /** The eco mode field when the ECO button is on. */
+        private const val ECO_MODE_ON = 1.0
+
         /** `DrivingActivity.odo`: 0 until the odometer came. */
         private fun odometer(values: DrivingValues): Float = values.odometer?.toFloat() ?: 0f
 
@@ -284,6 +289,7 @@ class DrivingViewModel(
                 stateOfCharge = values.stateOfCharge?.let(::oneDecimal) ?: DrivingState.DASH,
                 stateOfChargeValue = values.stateOfCharge?.takeIf { it.isFinite() },
                 rangeEstimate = rangeText(values.rangeEstimate),
+                ecoMode = values.ecoMode == ECO_MODE_ON,
             )
         }
 

@@ -16,6 +16,7 @@ class ObserveDrivingUseCaseTest :
                         ObserveDrivingUseCase.SOC to 64.0,
                         ObserveDrivingUseCase.EVC_ODOMETER to 12345.0,
                         ObserveDrivingUseCase.TRIP_ENERGY_B to 3.2,
+                        ObserveDrivingUseCase.ECO_MODE to 1.0,
                     ),
                 )
             }
@@ -27,6 +28,7 @@ class ObserveDrivingUseCaseTest :
             values.stateOfCharge shouldBe 64.0
             values.odometer shouldBe 12345.0
             values.tripEnergyB shouldBe 3.2
+            values.ecoMode shouldBe 1.0
             // no value yet
             values.tripMeterB shouldBe null
         }
@@ -40,7 +42,8 @@ class ObserveDrivingUseCaseTest :
                 listOf("800.6109.24", "186.40", "800.610b.24", "800.610c.24", "1f8.16", "5d7.0"),
                 listOf("42e.0", "654.42"),
                 listOf("7ec.622006.24", "7ec.6233de.24", "7ec.6233dd.24"),
+                listOf("7ec.623446.31"),
             )
-            obd.intervals shouldBe listOf(0, 7_200, 6_000)
+            obd.intervals shouldBe listOf(0, 7_200, 6_000, 2_000)
         }
     })

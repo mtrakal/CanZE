@@ -181,7 +181,7 @@ private fun GaugeHeaderContent(state: DrivingState, eco: DrivingEco) {
                 )
             }
         }
-        PowerLine(eco.instantKw, eco.state)
+        PowerLine(eco.instantKw, eco.state, state.ecoMode)
     }
 }
 
@@ -328,6 +328,7 @@ private fun ModernDrivingScreenPreview() = CanzePreview(showWholeScreen = true) 
                     odometer = 12_000.0,
                     tripMeterB = 120.0,
                     tripEnergyB = 18.0,
+                    ecoMode = 1.0,
                 ),
                 destinationOdometer = 12_060f,
                 tripStart = TripStart(11_900f, 20f, 3f),

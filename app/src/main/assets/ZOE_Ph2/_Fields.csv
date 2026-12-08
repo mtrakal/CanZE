@@ -465,6 +465,7 @@
 7ec.623457.24,18daf1da,24,39,.001953125,0,3,kW,223457,623457,ff,Mean pessimistic electrical consumption (worst possible consumption)
 7ec.6233dd.24,18daf1da,24,47,0.001,0,0,kwh,2233dd,6233dd,ff,Trip energy consumed
 7ec.6233de.24,18daf1da,24,55,0.0001,0,0,km,2233de,6233de,ff,Trip distance
+7ec.623446.31,18daf1da,31,31,1,0,0,,2222bd,6222bd,ff,Eco mode request received on the CAN,0:No Eco mode requested;1:Eco mode requested
 7ec.623484.24,18daf1da,24,39,1,32767,0,A,999999,999999,ff,Current measurement given by BCS Battery Current Sensor
 7ec.6234.84.24,18daf1da,24,39,.001,0,0,V,999999,999999,ff,Voltage measurement given by BCS Battery Current Sensor
 ,18DAF1DA,24,39,50,0,0,W,223006,623006,ff,ComboEVSEMaximumPowerLimit

@@ -79,7 +79,7 @@ fun DrivingHudScreen(
                 // the flipped layer: everything but the toggle and, in normal mode, the title and the buttons
                 Box(Modifier.matchParentSize().graphicsLayer { scaleX = if (mirrored) MIRROR_FLIP else 1f }) {
                     HudGauge(state, eco, mirrored, scale)
-                    PowerLine(eco.instantKw, eco.state, Modifier.align(Alignment.TopCenter).offset(y = hudDp(POWER_LINE_TOP, scale)))
+                    PowerLine(eco.instantKw, eco.state, state.ecoMode, Modifier.align(Alignment.TopCenter).offset(y = hudDp(POWER_LINE_TOP, scale)))
                     if (mirrored) {
                         HudMirrorValues(state, scale)
                     } else {
@@ -348,6 +348,7 @@ private fun previewState(realSpeed: Double, dcPowerKw: Double): DrivingState = D
         odometer = 12_000.0,
         tripMeterB = 120.0,
         tripEnergyB = 18.0,
+        ecoMode = 1.0,
     ),
     destinationOdometer = PREVIEW_DESTINATION,
     tripStart = TripStart(PREVIEW_TRIP_ODOMETER, PREVIEW_TRIP_DISTANCE, PREVIEW_TRIP_ENERGY),

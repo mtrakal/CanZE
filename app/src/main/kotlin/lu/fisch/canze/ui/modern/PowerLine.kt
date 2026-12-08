@@ -28,13 +28,15 @@ import lu.fisch.canze.ui.theme.preview.CanzePreview
 import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /**
- * The line below the gauge: the eco chip and the instantaneous power. In [EcoState.REGEN] the
- * line also shows three chevrons and a battery icon in the eco colour.
+ * The line below the gauge: the ECO badge while the ECO button of the car is on ([ecoMode]), and
+ * the instantaneous power. In [EcoState.REGEN] the line also shows three chevrons and a battery
+ * icon in the eco colour.
  */
 @Composable
 fun PowerLine(
     powerKw: Double?,
     eco: EcoState,
+    ecoMode: Boolean,
     modifier: Modifier = Modifier,
     valueStyle: TextStyle = ModernTheme.type.valueLarge,
 ) {
@@ -43,12 +45,12 @@ fun PowerLine(
         modifier,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        EcoChip(eco)
+        if (ecoMode) EcoChip(EcoState.ECO)
         if (eco == EcoState.REGEN) {
-            Spacer(Modifier.width(8.dp))
+            if (ecoMode) Spacer(Modifier.width(8.dp))
             RegenGlyph(color = ecoColor)
         }
-        Spacer(Modifier.width(12.dp))
+        if (ecoMode || eco == EcoState.REGEN) Spacer(Modifier.width(12.dp))
         Text(
             text = formatPowerKw(powerKw),
             style = valueStyle.copy(color = MaterialTheme.colorScheme.onSurface, letterSpacing = VALUE_TRACKING),
@@ -113,29 +115,29 @@ private val VALUE_TRACKING = (-0.6).sp
 @PreviewAll
 @Composable
 private fun PowerLineEcoPreview() = CanzePreview(modifier = Modifier.padding(16.dp)) {
-    ModernTheme { PowerLine(9.6, EcoState.ECO) }
+    ModernTheme { PowerLine(9.6, EcoState.ECO, ecoMode = true) }
 }
 
 @PreviewAll
 @Composable
 private fun PowerLineRegenPreview() = CanzePreview(modifier = Modifier.padding(16.dp)) {
-    ModernTheme { PowerLine(-35.0, EcoState.REGEN) }
+    ModernTheme { PowerLine(-35.0, EcoState.REGEN, ecoMode = true) }
 }
 
 @PreviewAll
 @Composable
 private fun PowerLineNormalPreview() = CanzePreview(modifier = Modifier.padding(16.dp)) {
-    ModernTheme { PowerLine(28.4, EcoState.NORMAL) }
+    ModernTheme { PowerLine(28.4, EcoState.NORMAL, ecoMode = false) }
 }
 
 @PreviewAll
 @Composable
 private fun PowerLineHighPreview() = CanzePreview(modifier = Modifier.padding(16.dp)) {
-    ModernTheme { PowerLine(63.0, EcoState.HIGH) }
+    ModernTheme { PowerLine(63.0, EcoState.HIGH, ecoMode = false) }
 }
 
 @PreviewAll
 @Composable
 private fun PowerLineNeutralPreview() = CanzePreview(modifier = Modifier.padding(16.dp)) {
-    ModernTheme { PowerLine(null, EcoState.NEUTRAL) }
+    ModernTheme { PowerLine(null, EcoState.NEUTRAL, ecoMode = false) }
 }

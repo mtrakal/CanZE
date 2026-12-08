@@ -56,13 +56,13 @@ class PowerGaugeScreenshotTest {
                     GaugeCell(120.0, EcoState.HIGH)
                 }
                 Spacer(Modifier.height(8.dp))
-                PowerLine(9.6, EcoState.ECO)
-                PowerLine(-35.0, EcoState.REGEN)
-                PowerLine(31.0, EcoState.NORMAL)
-                PowerLine(63.0, EcoState.HIGH)
-                PowerLine(null, EcoState.NEUTRAL)
-                PowerLine(-100.0, EcoState.REGEN)
-                PowerLine(120.0, EcoState.HIGH)
+                PowerLine(9.6, EcoState.ECO, ecoMode = true)
+                PowerLine(-35.0, EcoState.REGEN, ecoMode = false)
+                PowerLine(31.0, EcoState.NORMAL, ecoMode = false)
+                PowerLine(63.0, EcoState.HIGH, ecoMode = false)
+                PowerLine(null, EcoState.NEUTRAL, ecoMode = false)
+                PowerLine(-100.0, EcoState.REGEN, ecoMode = false)
+                PowerLine(120.0, EcoState.HIGH, ecoMode = false)
             }
         }
 
@@ -80,7 +80,7 @@ class PowerGaugeScreenshotTest {
         var limitPx = 0
         compose.setContent {
             limitPx = with(LocalDensity.current) { 160.dp.roundToPx() }
-            ModernTheme(darkTheme = false) { PowerLine(-100.0, EcoState.REGEN) }
+            ModernTheme(darkTheme = false) { PowerLine(-100.0, EcoState.REGEN, ecoMode = false) }
         }
         val widthPx = compose.onNodeWithTag("powerLine").fetchSemanticsNode().size.width
         assertTrue("value width $widthPx px exceeds $limitPx px", widthPx <= limitPx)
