@@ -24,11 +24,6 @@
  */
 package lu.fisch.canze.actors
 
-import android.content.Context
-import android.location.Location
-import android.location.LocationListener
-import android.location.LocationManager
-import android.os.Bundle
 import java.io.BufferedReader
 import java.io.FileReader
 import java.io.IOException
@@ -46,7 +41,6 @@ import lu.fisch.canze.R
 import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.Crashlytics
-import lu.fisch.canze.classes.FieldLogger
 import lu.fisch.canze.classes.Sid
 import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.database.CanzeDataSource
@@ -66,8 +60,6 @@ private constructor() {
     private var runningUsage = 0.0
     private var realRangeReference = Double.NaN
     private var realRangeReference2 = Double.NaN
-    private var locationManager: LocationManager? = null
-    private var locationListener: LocationListener? = null
 
     private fun addVirtualFields() {
         addVirtualFieldUsage()
@@ -102,13 +94,6 @@ private constructor() {
             "6107" -> addVirtualFieldRealDelta()
             "6108" -> addVirtualFieldRealDeltaNoReset()
             "610d" -> addVirtualFieldPilotAmp()
-            "610e" -> addVirtualFieldGps()
-        }
-    }
-
-    fun selfPropel(id: String?, startStop: Boolean) {
-        when (id) {
-            "610e" -> virtualFieldPropelGps(startStop)
         }
     }
 
@@ -582,55 +567,6 @@ private constructor() {
                     privateField!!.getValue()
                 },
             )
-        }
-    }
-
-    private inner class MyLocationListener : LocationListener {
-        /*---------- Listener class to get coordinates ------------- */
-        // https://stackoverflow.com/questions/1513485/how-do-i-get-the-current-gps-location-programmatically-in-android
-        override fun onLocationChanged(loc: Location) {
-            val gpsField = getBySID("800.610e.24")
-            if (gpsField != null) {
-                gpsField.setValue(String.format(Locale.US, "%.6f/%.6f/%.1f", loc.latitude, loc.longitude, loc.altitude))
-                if (CanZeApplication.container.appState.fieldLogMode) FieldLogger.instance.log(gpsField.debugValue)
-            }
-        }
-
-        override fun onProviderDisabled(provider: String) {}
-
-        override fun onProviderEnabled(provider: String) {}
-
-        override fun onStatusChanged(provider: String?, status: Int, extras: Bundle?) {}
-    }
-
-    private fun addVirtualFieldGps() {
-        if (locationManager == null) {
-            locationManager = CanZeApplication.container.appContext?.getSystemService(Context.LOCATION_SERVICE) as LocationManager?
-            locationListener = MyLocationListener()
-        }
-        var gpsField = getBySID("800.610e.24")
-        if (gpsField == null) {
-            val frame = Frames.instance.getById(0x800) ?: return // frames not loaded yet
-            gpsField = Field("", frame, 24.toShort(), 31.toShort(), 1.0, 0, 0, "coord", "610e", 0xaff.toShort(), "GPS", "")
-            add(gpsField)
-        }
-    }
-
-    private fun virtualFieldPropelGps(startStop: Boolean) {
-        if (locationManager == null) return
-        // yes I know, this is the brute force approach...
-        try {
-            if (startStop) {
-                if (locationManager?.isProviderEnabled(LocationManager.GPS_PROVIDER) == true) {
-                    locationListener?.let { locationManager?.requestLocationUpdates(LocationManager.GPS_PROVIDER, 5000, 10f, it) }
-                } else {
-                    AppToast.toast(MessageLevel.ALWAYS, "Can't start location. Please switch on location services")
-                }
-            } else {
-                locationListener?.let { locationManager?.removeUpdates(it) }
-            }
-        } catch (e: SecurityException) {
-            AppToast.toast(MessageLevel.ALWAYS, "Can't start location. Please give CanZE location permission")
         }
     }
 

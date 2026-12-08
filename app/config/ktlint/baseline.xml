@@ -4,9 +4,9 @@
         <error line="216" column="5" source="standard:kdoc" />
     </file>
     <file name="src/main/java/lu/fisch/canze/actors/Fields.kt">
-        <error line="285" column="25" source="standard:property-naming" />
-        <error line="287" column="25" source="standard:property-naming" />
-        <error line="351" column="13" source="standard:property-naming" />
+        <error line="270" column="25" source="standard:property-naming" />
+        <error line="272" column="25" source="standard:property-naming" />
+        <error line="336" column="13" source="standard:property-naming" />
     </file>
     <file name="src/main/java/lu/fisch/canze/bluetooth/BluetoothManager.kt">
         <error line="67" column="9" source="standard:kdoc" />
