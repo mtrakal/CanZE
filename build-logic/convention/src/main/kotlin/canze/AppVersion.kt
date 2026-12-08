@@ -8,9 +8,9 @@ package canze
  * build number, taken modulo 1000 so it never reaches the patch: 2.0.1 in build 1234 -> 20001234.
  */
 object AppVersion {
-    const val MAJOR = 2
+    const val MAJOR = 0
     const val MINOR = 0
-    const val PATCH = 0
+    const val PATCH = 2
 
     const val NAME = "$MAJOR.$MINOR.$PATCH"
 
