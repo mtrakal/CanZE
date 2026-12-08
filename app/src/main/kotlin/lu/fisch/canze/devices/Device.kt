@@ -715,7 +715,7 @@ abstract class Device(
 
     abstract fun initDevice(toughness: Int): Boolean
 
-    protected abstract fun initDevice(toughness: Int, retries: Int): Boolean
+    internal abstract fun initDevice(toughness: Int, retries: Int): Boolean
 
     companion object {
         const val INTERVAL_ASAP: Int = 0 // follows frame rate
