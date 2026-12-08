@@ -42,6 +42,7 @@ import lu.fisch.canze.ui.components.OverflowMenu
 import lu.fisch.canze.ui.modern.MIN_TILE
 import lu.fisch.canze.ui.modern.TileGrid
 import lu.fisch.canze.ui.navigation.CatalogScreen
+import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.navigation.ScreenCatalog
 import lu.fisch.canze.ui.theme.modern.ModernShapeTokens
 import lu.fisch.canze.ui.theme.modern.ModernTheme
@@ -208,10 +209,24 @@ internal val HomeGroup.titleRes: Int
         HomeGroup.EXPERT -> R.string.home_group_expert
     }
 
-/** The groups with the catalog screens of [available], groups without any left out. */
+/**
+ * The groups with the catalog screens of [available], groups without any left out. The driving group
+ * also lists the driving HUD right after the driving screen ([DRIVING_HUD]; not a catalog screen, so
+ * it is neither a startup screen nor a custom button).
+ */
 fun homeGroups(available: List<CatalogScreen>): List<Pair<HomeGroup, List<CatalogScreen>>> = HomeGroup.entries.mapNotNull { group ->
-    group.screenKeys.mapNotNull { key -> available.firstOrNull { it.key == key } }.takeIf { it.isNotEmpty() }?.let { group to it }
+    group.screenKeys.flatMap { key ->
+        val screen = available.firstOrNull { it.key == key }
+        when {
+            screen == null -> emptyList()
+            key == ScreenCatalog.DRIVING -> listOf(screen, DRIVING_HUD)
+            else -> listOf(screen)
+        }
+    }.takeIf { it.isNotEmpty() }?.let { group to it }
 }
+
+/** The driving HUD as an entry of the driving group sheet; its key is never stored. */
+val DRIVING_HUD: CatalogScreen = CatalogScreen("driving_hud", Screen.DrivingHud, R.string.title_driving_hud, R.drawable.ic_flip_mirror)
 
 private val APP_BAR = 56.dp
 private val LOGO = 32.dp
