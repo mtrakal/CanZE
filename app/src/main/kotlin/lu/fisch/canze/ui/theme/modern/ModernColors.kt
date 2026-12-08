@@ -125,15 +125,16 @@ data class EcoColors(val regen: Color, val eco: Color, val normal: Color, val hi
 }
 
 /**
- * The colour scale of the driving header background, from calm to dynamic driving: green (eco),
- * blue, yellow, purple. Like the ZOE dashboard the header is always dark: these glow out of a
- * near-black base, the same in every theme, and stay dark enough for its light text.
+ * The colour scale of the driving header background: blue (regeneration, as the ZOE dashboard
+ * keeps blue for charging), green (eco), then yellow, red and purple for more and more dynamic
+ * driving. Like the ZOE dashboard the header is always dark: these glow out of a near-black base,
+ * the same in every theme, and stay dark enough for its light text.
  */
 @Immutable
-data class DynamicsColors(val green: Color, val blue: Color, val yellow: Color, val purple: Color, val neutral: Color, val base: Color) {
-    /** The colour at [dynamics] (0 green .. 3 purple, see `EcoThresholds.dynamicsOf`), blended between the stops. */
+data class DynamicsColors(val blue: Color, val green: Color, val yellow: Color, val red: Color, val purple: Color, val neutral: Color, val base: Color) {
+    /** The colour at [dynamics] (0 blue, 1 green .. 4 purple, see `EcoThresholds.dynamicsOf`), blended between the stops. */
     fun colorAt(dynamics: Float): Color {
-        val stops = listOf(green, blue, yellow, purple)
+        val stops = listOf(blue, green, yellow, red, purple)
         val position = dynamics.takeIf { it.isFinite() }?.coerceIn(0f, stops.lastIndex.toFloat()) ?: 0f
         val index = position.toInt().coerceAtMost(stops.lastIndex - 1)
         return lerp(stops[index], stops[index + 1], position - index)
@@ -141,9 +142,10 @@ data class DynamicsColors(val green: Color, val blue: Color, val yellow: Color, 
 
     companion object {
         val GLOW = DynamicsColors(
-            green = Color(0xFF0E8C34),
             blue = Color(0xFF1C5FD9),
+            green = Color(0xFF0E8C34),
             yellow = Color(0xFFB88A00),
+            red = Color(0xFFC4302B),
             purple = Color(0xFF7A35C9),
             neutral = Color(0xFF3A4448),
             base = Color(0xFF05090B),

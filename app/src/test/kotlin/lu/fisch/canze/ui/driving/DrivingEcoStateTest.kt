@@ -64,7 +64,7 @@ class DrivingEcoStateTest :
 
                     viewModel.eco.value.dynamics shouldBe null
                     feed(obd, 40.0, seconds = 30)
-                    (viewModel.eco.value.dynamics ?: Float.NaN).toDouble() shouldBe (2.0 plusOrMinus 0.01)
+                    (viewModel.eco.value.dynamics ?: Float.NaN).toDouble() shouldBe (3.0 plusOrMinus 0.01) // red at the high limit
 
                     advanceTimeBy(10 * ONE_SECOND_MS)
                     runCurrent()

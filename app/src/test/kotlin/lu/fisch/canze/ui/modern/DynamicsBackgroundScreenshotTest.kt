@@ -24,7 +24,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** The driving header background on the whole scale (green, blue, yellow, purple) and without data, light and dark. */
+/** The driving header background on the whole scale (blue, green, yellow, red, purple) and without data, light and dark. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = Application::class, sdk = [35], qualifiers = PHONE)
@@ -41,7 +41,7 @@ class DynamicsBackgroundScreenshotTest {
                         .padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    listOf(0f, 1f, 2f, 3f, null).forEach { dynamics ->
+                    listOf(0f, 1f, 2f, 3f, 4f, null).forEach { dynamics ->
                         DynamicsBackground(dynamics, Modifier.fillMaxWidth().height(96.dp)) {
                             Text(dynamics?.toString() ?: "-", style = ModernTheme.type.valueLarge, color = MaterialTheme.colorScheme.onSurface)
                         }

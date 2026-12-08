@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
@@ -33,9 +34,9 @@ import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /**
  * An animated vector background in the style of the ZOE dashboard, edge to edge: a near-black
- * base with the colour of [dynamics] (0 green .. 3 purple, see [EcoThresholds.dynamicsOf]) glowing
+ * base with the colour of [dynamics] (0 blue, 1 green .. 4 purple, see [EcoThresholds.dynamicsOf]) glowing
  * up from the bottom, as soft radial blobs drifting on Lissajous paths. The colour blends over a
- * second; more dynamic driving also moves the blobs faster. Null (no car data) glows a dim grey.
+ * second; driving further from green (harder regeneration or more power) also moves the blobs faster. Null (no car data) glows a dim grey.
  *
  * It is always dark, whatever the theme: [content] gets the dark modern colour scheme, so its
  * text is light. The clock is read only at draw time, so the animation never recomposes
@@ -50,9 +51,18 @@ fun DynamicsBackground(
     val palette = ModernTheme.dynamics
     val level = dynamics?.coerceIn(0f, EcoThresholds.DYNAMICS_MAX)
     val main by animateColorAsState(level?.let(palette::colorAt) ?: palette.neutral, tween(COLOR_FADE_MS), label = "dynamicsMain")
-    val warmer by animateColorAsState(level?.let { palette.colorAt(it + NEIGHBOUR) } ?: palette.neutral, tween(COLOR_FADE_MS), label = "dynamicsWarmer")
-    val calmer by animateColorAsState(level?.let { palette.colorAt(it - NEIGHBOUR) } ?: palette.neutral, tween(COLOR_FADE_MS), label = "dynamicsCalmer")
-    val speed = animateFloatAsState(1f + (level ?: 0f) * SPEED_PER_LEVEL, tween(COLOR_FADE_MS), label = "dynamicsSpeed")
+    val warmer by animateColorAsState(
+        level?.let { palette.colorAt(neighbour(it, NEIGHBOUR)) } ?: palette.neutral,
+        tween(COLOR_FADE_MS),
+        label = "dynamicsWarmer",
+    )
+    val calmer by animateColorAsState(
+        level?.let { palette.colorAt(neighbour(it, -NEIGHBOUR)) } ?: palette.neutral,
+        tween(COLOR_FADE_MS),
+        label = "dynamicsCalmer",
+    )
+    val distance = abs((level ?: EcoThresholds.ECO_LEVEL) - EcoThresholds.ECO_LEVEL)
+    val speed = animateFloatAsState(1f + distance * SPEED_PER_LEVEL, tween(COLOR_FADE_MS), label = "dynamicsSpeed")
     // the clock in radians: 2π per BASE_PERIOD_S times the current speed, read only at draw time
     val clock = remember { mutableFloatStateOf(0f) }
     LaunchedEffect(speed) {
@@ -90,6 +100,16 @@ fun DynamicsBackground(
     }
 }
 
+/**
+ * The level [delta] away from [level] for a neighbouring blob, on the same side of green: driving
+ * never tints a blob blue (blue is regeneration), regeneration never tints one yellow.
+ */
+private fun neighbour(level: Float, delta: Float): Float = if (level >= EcoThresholds.ECO_LEVEL) {
+    (level + delta).coerceAtLeast(EcoThresholds.ECO_LEVEL)
+} else {
+    (level + delta).coerceAtMost(EcoThresholds.ECO_LEVEL)
+}
+
 /** The Lissajous frequencies and phase of one blob. */
 private data class BlobPath(val freqX: Int, val freqY: Int, val phase: Float)
 
@@ -118,11 +138,11 @@ private const val BLOB_ALPHA = 0.85f
 
 @PreviewAll
 @Composable
-private fun DynamicsBackgroundEcoPreview() = CanzePreview { DynamicsBackgroundPreviewContent(0f) }
+private fun DynamicsBackgroundRegenPreview() = CanzePreview { DynamicsBackgroundPreviewContent(0f) }
 
 @PreviewAll
 @Composable
-private fun DynamicsBackgroundBluePreview() = CanzePreview { DynamicsBackgroundPreviewContent(1f) }
+private fun DynamicsBackgroundEcoPreview() = CanzePreview { DynamicsBackgroundPreviewContent(1f) }
 
 @PreviewAll
 @Composable
@@ -130,7 +150,11 @@ private fun DynamicsBackgroundYellowPreview() = CanzePreview { DynamicsBackgroun
 
 @PreviewAll
 @Composable
-private fun DynamicsBackgroundPurplePreview() = CanzePreview { DynamicsBackgroundPreviewContent(3f) }
+private fun DynamicsBackgroundRedPreview() = CanzePreview { DynamicsBackgroundPreviewContent(3f) }
+
+@PreviewAll
+@Composable
+private fun DynamicsBackgroundPurplePreview() = CanzePreview { DynamicsBackgroundPreviewContent(4f) }
 
 @PreviewAll
 @Composable

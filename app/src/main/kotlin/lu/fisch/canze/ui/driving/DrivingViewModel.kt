@@ -30,7 +30,7 @@ import lu.fisch.canze.ui.mvi.MviViewModel
  * The eco colour of the driving screens: [state] and [smoothedKw] from the [EcoTracker] (the disc),
  * [instantKw] the latest valid power (the ring); null when the car gave no usable value.
  * [dynamics] is the smoothed power on the colour scale of the header background
- * ([lu.fisch.canze.domain.driving.eco.EcoThresholds.dynamicsOf], 0 green .. 3 purple); null when NEUTRAL.
+ * ([lu.fisch.canze.domain.driving.eco.EcoThresholds.dynamicsOf], 0 blue (regeneration), 1 green .. 4 purple); null when NEUTRAL.
  */
 data class DrivingEco(val state: EcoState = EcoState.NEUTRAL, val smoothedKw: Double? = null, val instantKw: Double? = null, val dynamics: Float? = null)
 

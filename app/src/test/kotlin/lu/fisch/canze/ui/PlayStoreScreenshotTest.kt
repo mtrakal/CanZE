@@ -58,7 +58,7 @@ class PlayStoreScreenshotTest {
 
     private fun driving(name: String) = screen(name, R.string.title_activity_driving) {
         val state = DrivingViewModel.stateOf(drivingSample, destinationOdometer = 12_060f, tripStart = TripStart(11_900f, 20f, 3f), milesMode = false)
-        ModernDrivingScreen(state, DrivingEco(EcoState.ECO, smoothedKw = 11.0, instantKw = 12.0, dynamics = 0f), onIntent = {}, debugText = "")
+        ModernDrivingScreen(state, DrivingEco(EcoState.ECO, smoothedKw = 11.0, instantKw = 12.0, dynamics = 1f), onIntent = {}, debugText = "")
     }
 
     private fun battery(name: String) = screen(name, R.string.title_activity_battery) {

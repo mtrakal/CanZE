@@ -19,22 +19,27 @@ data class EcoThresholds(val ecoLimitKw: Int = 15, val highLimitKw: Int = 40) {
     }
 
     /**
-     * The driving dynamics of the smoothed power [kw] on the colour scale of the driving header:
-     * 0 (green) up to the ECO limit, regeneration included; 1 (blue) halfway to the HIGH limit;
-     * 2 (yellow) at the HIGH limit; 3 (purple) from [PURPLE_FACTOR] times the HIGH limit on. Linear
-     * between the stops, so the colour blends; the limits are read [coerced].
+     * The driving dynamics of the smoothed power [kw] on the colour scale of the driving header,
+     * blue being kept for charging the battery, as on the ZOE dashboard:
+     * 0 (blue) from [REGEN_BLUE_KW] of regeneration on; 1 (green, [ECO_LEVEL]) from [REGEN_ENTER_KW]
+     * up to the ECO limit; 2 (yellow) halfway to the HIGH limit; 3 (red) at the HIGH limit;
+     * 4 (purple) from [PURPLE_FACTOR] times the HIGH limit on. Linear between the stops, so the
+     * colour blends; the limits are read [coerced]. No value (NaN) is green.
      */
     fun dynamicsOf(kw: Double): Float {
         val limits = coerced()
         val green = limits.ecoLimitKw.toDouble()
-        val yellow = limits.highLimitKw.toDouble()
-        val blue = (green + yellow) / 2
-        val purple = yellow * PURPLE_FACTOR
+        val red = limits.highLimitKw.toDouble()
+        val yellow = (green + red) / 2
+        val purple = red * PURPLE_FACTOR
         val value = when {
-            kw.isNaN() || kw <= green -> 0.0
-            kw < blue -> (kw - green) / (blue - green)
-            kw < yellow -> 1 + (kw - blue) / (yellow - blue)
-            kw < purple -> 2 + (kw - yellow) / (purple - yellow)
+            kw.isNaN() -> ECO_LEVEL.toDouble()
+            kw <= -REGEN_BLUE_KW -> 0.0
+            kw < REGEN_ENTER_KW -> (kw + REGEN_BLUE_KW) / (REGEN_ENTER_KW + REGEN_BLUE_KW)
+            kw <= green -> ECO_LEVEL.toDouble()
+            kw < yellow -> 1 + (kw - green) / (yellow - green)
+            kw < red -> 2 + (kw - yellow) / (red - yellow)
+            kw < purple -> 3 + (kw - red) / (purple - red)
             else -> DYNAMICS_MAX.toDouble()
         }
         return value.toFloat()
@@ -42,7 +47,13 @@ data class EcoThresholds(val ecoLimitKw: Int = 15, val highLimitKw: Int = 40) {
 
     companion object {
         /** The top of [dynamicsOf]: purple. */
-        const val DYNAMICS_MAX = 3f
+        const val DYNAMICS_MAX = 4f
+
+        /** Green on the scale of [dynamicsOf]: no regeneration, up to the ECO limit. */
+        const val ECO_LEVEL = 1f
+
+        /** Fully blue on the scale of [dynamicsOf] from this much regeneration (kW) on. */
+        const val REGEN_BLUE_KW = 10.0
 
         /** Purple from this multiple of the HIGH limit on. */
         const val PURPLE_FACTOR = 1.5

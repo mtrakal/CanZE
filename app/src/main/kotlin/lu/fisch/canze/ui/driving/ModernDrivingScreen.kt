@@ -333,7 +333,7 @@ private fun ModernDrivingScreenPreview() = CanzePreview(showWholeScreen = true) 
                 tripStart = TripStart(11_900f, 20f, 3f),
                 milesMode = false,
             ),
-            eco = DrivingEco(EcoState.ECO, smoothedKw = 11.0, instantKw = 12.0, dynamics = 0f),
+            eco = DrivingEco(EcoState.ECO, smoothedKw = 11.0, instantKw = 12.0, dynamics = 1f),
             onIntent = {},
             debugText = "#Debug",
         )
