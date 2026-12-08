@@ -49,6 +49,8 @@ fun PowerGauge(
     ringAlpha: Float = POWER_ALPHA,
     /** Draws the eco disc (layer 2); false when the gauge sits on a [DynamicsBackground]. */
     showDisc: Boolean = true,
+    /** The ring around the power dot; null for the surface role, [Color.Transparent] for none (on a [DynamicsBackground]). */
+    dotOutline: Color? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -73,7 +75,14 @@ fun PowerGauge(
                 strokeWidth = strokeWidth.toPx(),
                 center = Offset(size.width / 2f, size.height / 2f),
             )
-            drawRing(geometry, powerKw, track = trackColor ?: scheme.outlineVariant, powerColor = powerColor, surface = scheme.surface, ringAlpha = ringAlpha)
+            drawRing(
+                geometry,
+                powerKw,
+                track = trackColor ?: scheme.outlineVariant,
+                powerColor = powerColor,
+                surface = dotOutline ?: scheme.surface,
+                ringAlpha = ringAlpha,
+            )
             if (showDisc && eco != EcoState.NEUTRAL) drawDisc(geometry, color = discColor)
         }
         content()

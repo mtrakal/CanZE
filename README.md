@@ -8,6 +8,11 @@ the on-board computer do not show. Examples are the state of charge and health o
 cell, charging details, consumption, temperatures, tyre pressures and trouble codes. The app
 connects through an ELM327 OBD-II dongle or a CanSee dongle.
 
+<a href="https://play.google.com/store/apps/details?id=cz.mtrakal.canze">
+  <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
+       height="80" alt="Get it on Google Play">
+</a>
+
 <p>
   <img src="docs/screenshots/compose/HomeModern_dark.png" width="200" alt="Home screen">
   <img src="docs/screenshots/compose/DrivingModern_dark.png" width="200" alt="Driving screen">

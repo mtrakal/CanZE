@@ -52,10 +52,9 @@ object ModernTheme {
         @Composable @ReadOnlyComposable get() =
             if (MaterialTheme.colorScheme.surface.luminance() < DARK_SURFACE_LUMINANCE) EcoColors.DARK else EcoColors.LIGHT
 
-    /** The colour scale of the driving header background, light or dark like [eco]. */
+    /** The colour scale of the driving header background, the same in every theme (the header is always dark). */
     val dynamics: DynamicsColors
-        @Composable @ReadOnlyComposable get() =
-            if (MaterialTheme.colorScheme.surface.luminance() < DARK_SURFACE_LUMINANCE) DynamicsColors.DARK else DynamicsColors.LIGHT
+        get() = DynamicsColors.GLOW
 
     /** Fixed data colours; the same in every theme. */
     val data: DataColors

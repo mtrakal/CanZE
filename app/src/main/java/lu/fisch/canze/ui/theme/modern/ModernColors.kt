@@ -126,10 +126,11 @@ data class EcoColors(val regen: Color, val eco: Color, val normal: Color, val hi
 
 /**
  * The colour scale of the driving header background, from calm to dynamic driving: green (eco),
- * blue, yellow, purple. Like [EcoColors] fixed in every theme, only light or dark differs.
+ * blue, yellow, purple. Like the ZOE dashboard the header is always dark: these glow out of a
+ * near-black base, the same in every theme, and stay dark enough for its light text.
  */
 @Immutable
-data class DynamicsColors(val green: Color, val blue: Color, val yellow: Color, val purple: Color) {
+data class DynamicsColors(val green: Color, val blue: Color, val yellow: Color, val purple: Color, val neutral: Color, val base: Color) {
     /** The colour at [dynamics] (0 green .. 3 purple, see `EcoThresholds.dynamicsOf`), blended between the stops. */
     fun colorAt(dynamics: Float): Color {
         val stops = listOf(green, blue, yellow, purple)
@@ -139,17 +140,13 @@ data class DynamicsColors(val green: Color, val blue: Color, val yellow: Color, 
     }
 
     companion object {
-        val DARK = DynamicsColors(
-            green = Color(0xFF2BD47D),
-            blue = Color(0xFF3D8BFF),
-            yellow = Color(0xFFFFC83D),
-            purple = Color(0xFFB45CFF),
-        )
-        val LIGHT = DynamicsColors(
-            green = Color(0xFF2EC874),
-            blue = Color(0xFF4A90FF),
-            yellow = Color(0xFFFFC21A),
-            purple = Color(0xFFA24DFF),
+        val GLOW = DynamicsColors(
+            green = Color(0xFF0E8C34),
+            blue = Color(0xFF1C5FD9),
+            yellow = Color(0xFFB88A00),
+            purple = Color(0xFF7A35C9),
+            neutral = Color(0xFF3A4448),
+            base = Color(0xFF05090B),
         )
     }
 }

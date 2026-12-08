@@ -15,6 +15,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -114,11 +115,8 @@ fun ModernDrivingMenu(onIntent: (DrivingIntent) -> Unit, onOpenHud: () -> Unit, 
  */
 @Composable
 fun ModernDrivingScreen(state: DrivingState, eco: DrivingEco, onIntent: (DrivingIntent) -> Unit, debugText: String, modifier: Modifier = Modifier) {
-    Column(
-        modifier
-            .fillMaxSize()
-            .padding(horizontal = ModernTheme.space.screenPadding, vertical = SCREEN_VERTICAL),
-    ) {
+    val sides = Modifier.padding(horizontal = ModernTheme.space.screenPadding)
+    Column(modifier.fillMaxSize().padding(bottom = SCREEN_VERTICAL)) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -126,15 +124,18 @@ fun ModernDrivingScreen(state: DrivingState, eco: DrivingEco, onIntent: (Driving
                 .verticalScroll(rememberScrollState())
                 .testTag(SCROLL_TAG),
         ) {
+            // edge to edge, right under the app bar; the cards keep the screen padding
             GaugeHeader(state, eco)
-            SectionTitle(stringResource(R.string.driving_section_now))
-            NowCards(state, onIntent)
-            SectionTitle(stringResource(R.string.driving_section_pedal))
-            PedalCards(state)
-            SectionTitle(stringResource(R.string.driving_section_trip))
-            TripCards(state, onIntent)
+            Column(sides) {
+                SectionTitle(stringResource(R.string.driving_section_now))
+                NowCards(state, onIntent)
+                SectionTitle(stringResource(R.string.driving_section_pedal))
+                PedalCards(state)
+                SectionTitle(stringResource(R.string.driving_section_trip))
+                TripCards(state, onIntent)
+            }
         }
-        DebugLine(debugText)
+        DebugLine(debugText, sides)
     }
     if (state.distanceDialog) {
         DistanceDialog(onIntent)
@@ -157,7 +158,14 @@ private fun GaugeHeaderContent(state: DrivingState, eco: DrivingEco) {
     val type = ModernTheme.type
     val scheme = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().padding(top = HEADER_TOP, bottom = HEADER_BOTTOM), horizontalAlignment = Alignment.CenterHorizontally) {
-        PowerGauge(powerKw = eco.instantKw, eco = eco.state, ringRadius = RING_RADIUS, strokeWidth = RING_STROKE, showDisc = false) {
+        PowerGauge(
+            powerKw = eco.instantKw,
+            eco = eco.state,
+            ringRadius = RING_RADIUS,
+            strokeWidth = RING_STROKE,
+            showDisc = false,
+            dotOutline = Color.Transparent,
+        ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     wholeSpeed(state),
@@ -290,8 +298,8 @@ private val RING_RADIUS = 86.dp
 private val RING_STROKE = 16.dp
 
 /** The space between the edge of the header background and the ring (top) or the eco chip (bottom). */
-private val HEADER_TOP = 4.dp
-private val HEADER_BOTTOM = 8.dp
+private val HEADER_TOP = 8.dp
+private val HEADER_BOTTOM = 12.dp
 
 /** The speed in the disc, sp. */
 private const val SPEED_SP = 64
