@@ -1,0 +1,34 @@
+CanZE ukáže, co si palubní deska vašeho elektromobilu Renault nechává pro sebe: stav nabití a zdraví baterie, napětí každého článku, podrobnosti nabíjení, spotřebu, teploty, tlaky v pneumatikách a chybové kódy.
+
+Aplikace čte data z auta přes OBD-II adaptér ELM327 (Bluetooth, Bluetooth Low Energy, USB nebo Wi-Fi) nebo adaptér CanSee zapojený do OBD zásuvky.
+
+PODPOROVANÉ VOZY
+• Renault ZOE Phase 1 (Q210, R240, Q90, R90/R110 se ZE22/ZE40)
+• Renault ZOE Phase 2 (ZE50)
+• Renault Twingo Electric
+• Renault Twizy
+• Dacia Spring
+
+CO UVIDÍTE
+• Baterie: skutečný a využitelný stav nabití, zdraví baterie, napětí článků jako teplotní mapa, teploty modulů
+• Nabíjení: nabíjecí výkon, dostupný výkon, grafy a historie nabíjení, technické podrobnosti nabíjení
+• Jízda: rychlost, výkon, okamžitá spotřeba a spotřeba za cestu, pedál a točivý moment, vzdálenost do cíle
+• Dojezd: odhad dojezdu podle auta i podle CanZE s ohledem na váš styl jízdy
+• Klimatizace, 12V baterie, brzdění, svodové proudy a tlaky v pneumatikách (včetně čtení a zápisu ID senzorů TPMS)
+• Diagnostika: chybové kódy (DTC), verze firmwaru a všechna surová data pro zvídavé
+
+VZHLED
+• Nový design Material 3 se světlým, tmavým a Material You motivem, nebo klasický vzhled původní aplikace
+• Obrazovka Jízda s barevným pozadím podle stylu jízdy: zelená pro eco, pak modrá, žlutá a fialová
+• HUD na šířku, lze zrcadlit pro odraz v čelním skle
+• Palubní deska pro Android Auto se stavem nabití, dojezdem, rychlostí a výkonem
+• Tablety, skládací telefony a klávesové zkratky
+• Demo režim, ve kterém si aplikaci prohlédnete i bez auta
+
+OPEN SOURCE
+Aplikace vychází z CanZE od CanZE Team (Bob Fisch, Jeroen Meijer a další přispěvatelé) a je přepsaná do Kotlinu a Jetpack Compose. Veškeré znalosti o autech pocházejí z jejich dlouholeté práce. Zdrojový kód je na GitHubu.
+
+UPOZORNĚNÍ
+• Potřebujete kompatibilní OBD-II adaptér; levné klony ELM327 se kvalitou liší.
+• Aplikace data převážně čte; výjimkou je několik jasně označených expertních funkcí (např. zápis ID senzorů pneumatik). Používáte ji na vlastní riziko a nikdy tak, aby vás rozptylovala při řízení.
+• CanZE není spojena se společnostmi Renault ani Dacia, ani jimi podporována. Renault, ZOE, Twingo, Twizy a Dacia Spring jsou ochranné známky svých vlastníků.

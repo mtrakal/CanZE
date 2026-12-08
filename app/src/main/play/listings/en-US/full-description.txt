@@ -1,0 +1,34 @@
+CanZE shows what the dashboard of your Renault electric car keeps to itself: the state of charge and health of the battery, the voltage of every cell, charging details, consumption, temperatures, tyre pressures and trouble codes.
+
+The app reads the data from the car through an ELM327 OBD-II dongle (Bluetooth, Bluetooth Low Energy, USB or Wi-Fi) or a CanSee dongle plugged into the OBD port.
+
+SUPPORTED CARS
+• Renault ZOE Phase 1 (Q210, R240, Q90, R90/R110 with ZE22/ZE40)
+• Renault ZOE Phase 2 (ZE50)
+• Renault Twingo Electric
+• Renault Twizy
+• Dacia Spring
+
+WHAT YOU CAN SEE
+• Battery: real and usable state of charge, state of health, cell voltages as a heatmap, module temperatures
+• Charging: charging power, available power, charging graphs and history, technical charging details
+• Driving: speed, power, instant and trip consumption, pedal and wheel torque, distance to destination
+• Range: range estimate by the car and by CanZE, with your driving style
+• Climate, 12 V battery, braking, leak currents and tyre pressures (also read and write the TPMS sensor ids)
+• Diagnostics: trouble codes (DTC), firmware versions and all raw data for the curious
+
+DESIGN
+• A new Material 3 design with light, dark and Material You themes, or the classic look of the original app
+• Driving screen with a colour background that follows your driving: green for eco, then blue, yellow and purple
+• Driving HUD in landscape, can be mirrored for a windscreen reflection
+• Android Auto dashboard with state of charge, range, speed and power
+• Tablets, foldables and keyboard shortcuts
+• Demo mode to look around without a car
+
+OPEN SOURCE
+This app is a fork of CanZE by the CanZE Team (Bob Fisch, Jeroen Meijer and contributors), rewritten in Kotlin and Jetpack Compose. All the car knowledge comes from their years of work. The source code is on GitHub.
+
+PLEASE NOTE
+• You need a compatible OBD-II dongle; cheap ELM327 clones vary in quality.
+• The app mostly reads data; the exceptions are a few clearly marked expert functions (such as writing the tyre sensor ids). Use it at your own risk and never while it distracts you from driving.
+• CanZE is not affiliated with, endorsed by or connected to Renault or Dacia. Renault, ZOE, Twingo, Twizy and Dacia Spring are trademarks of their owners.
