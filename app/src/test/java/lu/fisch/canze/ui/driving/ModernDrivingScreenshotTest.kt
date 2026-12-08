@@ -49,7 +49,7 @@ class ModernDrivingScreenshotTest {
         name: String,
         dark: Boolean = false,
         dynamicScheme: ColorScheme? = null,
-        eco: DrivingEco = DrivingEco(EcoState.ECO, smoothedKw = 11.0, instantKw = 12.0),
+        eco: DrivingEco = DrivingEco(EcoState.ECO, smoothedKw = 11.0, instantKw = 12.0, dynamics = 0f),
         miles: Boolean = false,
         fontScale: Float = 1f,
     ) = compose.screenshot(name, dark, dynamicScheme) {
@@ -83,10 +83,10 @@ class ModernDrivingScreenshotTest {
     fun dynamic() = shot("DrivingModern_dynamic", dynamicScheme = DynamicPreviewSchemes.of(false))
 
     @Test
-    fun regen() = shot("DrivingModern_regen", eco = DrivingEco(EcoState.REGEN, smoothedKw = -4.0, instantKw = -35.0))
+    fun regen() = shot("DrivingModern_regen", eco = DrivingEco(EcoState.REGEN, smoothedKw = -4.0, instantKw = -35.0, dynamics = 0f))
 
     @Test
-    fun high() = shot("DrivingModern_high", eco = DrivingEco(EcoState.HIGH, smoothedKw = 52.0, instantKw = 63.0))
+    fun high() = shot("DrivingModern_high", eco = DrivingEco(EcoState.HIGH, smoothedKw = 40.0, instantKw = 45.0, dynamics = 2f))
 
     @Test
     fun miles() = shot("DrivingModern_miles", miles = true)

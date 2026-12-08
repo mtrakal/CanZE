@@ -32,7 +32,8 @@ import lu.fisch.canze.ui.theme.preview.PreviewAll
 /**
  * Two-layer power gauge. Layer 1 is the open ring with the instantaneous power (the ring never
  * takes the eco colour). Layer 2 is the inner disc, tinted with the smoothed eco colour [eco] and
- * closed at the bottom by a straight chord. [content] (speed and unit) sits centred in the disc.
+ * closed at the bottom by a straight chord, drawn only with [showDisc] (the modern driving screen
+ * has a [DynamicsBackground] instead). [content] (speed and unit) sits centred in the disc.
  */
 @Composable
 fun PowerGauge(
@@ -46,6 +47,8 @@ fun PowerGauge(
     trackColor: Color? = null,
     /** The alpha of the power arc. */
     ringAlpha: Float = POWER_ALPHA,
+    /** Draws the eco disc (layer 2); false when the gauge sits on a [DynamicsBackground]. */
+    showDisc: Boolean = true,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
@@ -71,7 +74,7 @@ fun PowerGauge(
                 center = Offset(size.width / 2f, size.height / 2f),
             )
             drawRing(geometry, powerKw, track = trackColor ?: scheme.outlineVariant, powerColor = powerColor, surface = scheme.surface, ringAlpha = ringAlpha)
-            if (eco != EcoState.NEUTRAL) drawDisc(geometry, color = discColor)
+            if (showDisc && eco != EcoState.NEUTRAL) drawDisc(geometry, color = discColor)
         }
         content()
     }

@@ -56,6 +56,22 @@ class DrivingEcoStateTest :
                 }
             }
 
+            should("put the smoothed power on the dynamics scale, and drop it when the car goes silent") {
+                runTest(dispatcher) {
+                    val obd = FakeObdRepository()
+                    val viewModel = DrivingViewModel(ObserveDrivingUseCase(obd), FakeSettingsRepository(), false) { testScheduler.currentTime }
+                    backgroundScope.launch { viewModel.eco.collect {} }
+
+                    viewModel.eco.value.dynamics shouldBe null
+                    feed(obd, 40.0, seconds = 30)
+                    (viewModel.eco.value.dynamics ?: Float.NaN).toDouble() shouldBe (2.0 plusOrMinus 0.01)
+
+                    advanceTimeBy(10 * ONE_SECOND_MS)
+                    runCurrent()
+                    viewModel.eco.value.dynamics shouldBe null
+                }
+            }
+
             should("show the instant power at once and let the smoothed power follow over seconds") {
                 runTest(dispatcher) {
                     val obd = FakeObdRepository()

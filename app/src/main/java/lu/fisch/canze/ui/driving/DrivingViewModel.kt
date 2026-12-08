@@ -29,8 +29,10 @@ import lu.fisch.canze.ui.mvi.MviViewModel
 /**
  * The eco colour of the driving screens: [state] and [smoothedKw] from the [EcoTracker] (the disc),
  * [instantKw] the latest valid power (the ring); null when the car gave no usable value.
+ * [dynamics] is the smoothed power on the colour scale of the header background
+ * ([lu.fisch.canze.domain.driving.eco.EcoThresholds.dynamicsOf], 0 green .. 3 purple); null when NEUTRAL.
  */
-data class DrivingEco(val state: EcoState = EcoState.NEUTRAL, val smoothedKw: Double? = null, val instantKw: Double? = null)
+data class DrivingEco(val state: EcoState = EcoState.NEUTRAL, val smoothedKw: Double? = null, val instantKw: Double? = null, val dynamics: Float? = null)
 
 /** The trip lines of the driving screen. */
 sealed interface TripDisplay {
@@ -162,7 +164,13 @@ class DrivingViewModel(
                         tracker.tick(now)
                     }
                 }
-                DrivingEco(sample.state, sample.smoothedKw, instant.takeIf { sample.state != EcoState.NEUTRAL })
+                val live = sample.state != EcoState.NEUTRAL
+                DrivingEco(
+                    sample.state,
+                    sample.smoothedKw,
+                    instant.takeIf { live },
+                    sample.smoothedKw?.takeIf { live }?.let { tracker.thresholds.dynamicsOf(it) },
+                )
             },
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), DrivingEco())

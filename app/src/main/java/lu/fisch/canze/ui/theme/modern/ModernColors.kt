@@ -5,6 +5,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import lu.fisch.canze.domain.driving.eco.EcoState
 
 /**
@@ -120,6 +121,36 @@ data class EcoColors(val regen: Color, val eco: Color, val normal: Color, val hi
         )
 
         fun forDark(dark: Boolean): EcoColors = if (dark) DARK else LIGHT
+    }
+}
+
+/**
+ * The colour scale of the driving header background, from calm to dynamic driving: green (eco),
+ * blue, yellow, purple. Like [EcoColors] fixed in every theme, only light or dark differs.
+ */
+@Immutable
+data class DynamicsColors(val green: Color, val blue: Color, val yellow: Color, val purple: Color) {
+    /** The colour at [dynamics] (0 green .. 3 purple, see `EcoThresholds.dynamicsOf`), blended between the stops. */
+    fun colorAt(dynamics: Float): Color {
+        val stops = listOf(green, blue, yellow, purple)
+        val position = dynamics.takeIf { it.isFinite() }?.coerceIn(0f, stops.lastIndex.toFloat()) ?: 0f
+        val index = position.toInt().coerceAtMost(stops.lastIndex - 1)
+        return lerp(stops[index], stops[index + 1], position - index)
+    }
+
+    companion object {
+        val DARK = DynamicsColors(
+            green = Color(0xFF2BD47D),
+            blue = Color(0xFF3D8BFF),
+            yellow = Color(0xFFFFC83D),
+            purple = Color(0xFFB45CFF),
+        )
+        val LIGHT = DynamicsColors(
+            green = Color(0xFF2EC874),
+            blue = Color(0xFF4A90FF),
+            yellow = Color(0xFFFFC21A),
+            purple = Color(0xFFA24DFF),
+        )
     }
 }
 

@@ -36,6 +36,7 @@ import lu.fisch.canze.ui.components.DebugLine
 import lu.fisch.canze.ui.components.OverflowItem
 import lu.fisch.canze.ui.components.OverflowMenu
 import lu.fisch.canze.ui.components.rememberDebugText
+import lu.fisch.canze.ui.modern.DynamicsBackground
 import lu.fisch.canze.ui.modern.PowerGauge
 import lu.fisch.canze.ui.modern.PowerLine
 import lu.fisch.canze.ui.navigation.Screen
@@ -140,13 +141,23 @@ fun ModernDrivingScreen(state: DrivingState, eco: DrivingEco, onIntent: (Driving
     }
 }
 
-/** The ring (instant power) with the speed in the disc (smoothed eco colour), and the eco chip with the kW below it. */
+/**
+ * The ring (instant power) with the speed, and the eco chip with the kW below it, all on the
+ * [DynamicsBackground] coloured by the driving dynamics (smoothed power) instead of the eco disc.
+ */
 @Composable
 private fun GaugeHeader(state: DrivingState, eco: DrivingEco) {
+    DynamicsBackground(eco.dynamics, Modifier.fillMaxWidth()) {
+        GaugeHeaderContent(state, eco)
+    }
+}
+
+@Composable
+private fun GaugeHeaderContent(state: DrivingState, eco: DrivingEco) {
     val type = ModernTheme.type
     val scheme = MaterialTheme.colorScheme
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        PowerGauge(powerKw = eco.instantKw, eco = eco.state, ringRadius = RING_RADIUS, strokeWidth = RING_STROKE) {
+    Column(Modifier.fillMaxWidth().padding(top = HEADER_TOP, bottom = HEADER_BOTTOM), horizontalAlignment = Alignment.CenterHorizontally) {
+        PowerGauge(powerKw = eco.instantKw, eco = eco.state, ringRadius = RING_RADIUS, strokeWidth = RING_STROKE, showDisc = false) {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
                     wholeSpeed(state),
@@ -162,7 +173,6 @@ private fun GaugeHeader(state: DrivingState, eco: DrivingEco) {
                 )
             }
         }
-        Spacer(Modifier.height(GAUGE_LINE_GAP))
         PowerLine(eco.instantKw, eco.state)
     }
 }
@@ -279,8 +289,9 @@ private const val SCROLL_TAG = "drivingScroll"
 private val RING_RADIUS = 86.dp
 private val RING_STROKE = 16.dp
 
-/** Clear space between the ring ends and the eco chip line. */
-private val GAUGE_LINE_GAP = 8.dp
+/** The space between the edge of the header background and the ring (top) or the eco chip (bottom). */
+private val HEADER_TOP = 4.dp
+private val HEADER_BOTTOM = 8.dp
 
 /** The speed in the disc, sp. */
 private const val SPEED_SP = 64
@@ -314,7 +325,7 @@ private fun ModernDrivingScreenPreview() = CanzePreview(showWholeScreen = true) 
                 tripStart = TripStart(11_900f, 20f, 3f),
                 milesMode = false,
             ),
-            eco = DrivingEco(EcoState.ECO, smoothedKw = 11.0, instantKw = 12.0),
+            eco = DrivingEco(EcoState.ECO, smoothedKw = 11.0, instantKw = 12.0, dynamics = 0f),
             onIntent = {},
             debugText = "#Debug",
         )

@@ -1,6 +1,7 @@
 package lu.fisch.canze.domain.driving.eco
 
 import io.kotest.core.spec.style.ShouldSpec
+import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.shouldBe
 
 class EcoThresholdsTest :
@@ -12,6 +13,38 @@ class EcoThresholdsTest :
             EcoThresholds.HYSTERESIS_KW shouldBe 2.0
             EcoThresholds.REGEN_ENTER_KW shouldBe -1.0
             EcoThresholds.REGEN_LEAVE_KW shouldBe 1.0
+        }
+
+        context("the dynamics scale with the default limits 15 / 40 kW") {
+            val limits = EcoThresholds.DEFAULT
+
+            should("be green (0) for regeneration, NaN and up to the eco limit") {
+                limits.dynamicsOf(-60.0) shouldBe 0f
+                limits.dynamicsOf(Double.NaN) shouldBe 0f
+                limits.dynamicsOf(15.0) shouldBe 0f
+            }
+
+            should("hit blue halfway, yellow at the high limit and purple at 1.5 times the high limit") {
+                limits.dynamicsOf(27.5) shouldBe 1f
+                limits.dynamicsOf(40.0) shouldBe 2f
+                limits.dynamicsOf(60.0) shouldBe 3f
+                limits.dynamicsOf(250.0) shouldBe 3f
+                limits.dynamicsOf(Double.POSITIVE_INFINITY) shouldBe 3f
+            }
+
+            should("blend linearly between the stops") {
+                limits.dynamicsOf(21.25) shouldBe (0.5f plusOrMinus 1e-6f)
+                limits.dynamicsOf(50.0) shouldBe (2.5f plusOrMinus 1e-6f)
+            }
+
+            should("never go down when the power goes up") {
+                val values = (-20..120).map { limits.dynamicsOf(it.toDouble()) }
+                values.zipWithNext().all { (a, b) -> b >= a } shouldBe true
+            }
+        }
+
+        should("use the coerced limits for the dynamics") {
+            EcoThresholds(30, 20).dynamicsOf(35.0) shouldBe 2f
         }
 
         should("keep valid pairs unchanged") {
