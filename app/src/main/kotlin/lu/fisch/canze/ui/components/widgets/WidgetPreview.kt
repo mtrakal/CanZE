@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.actors.Frame
-import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.ui.components.DrawableCanvas
 import lu.fisch.canze.widgets.Drawable
 

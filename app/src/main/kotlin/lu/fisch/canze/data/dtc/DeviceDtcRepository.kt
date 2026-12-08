@@ -8,7 +8,6 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import lu.fisch.canze.actors.Ecu
 import lu.fisch.canze.devices.Device
-import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.dtc.DiagnosticEcu
 import lu.fisch.canze.domain.dtc.Dtc
 import lu.fisch.canze.domain.dtc.DtcClearResult

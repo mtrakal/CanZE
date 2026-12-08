@@ -1,6 +1,5 @@
 package lu.fisch.canze.ui.modern
 
-import androidx.compose.foundation.layout.ExperimentalGridApi
 import androidx.compose.foundation.layout.Grid
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,10 +20,8 @@ fun tileColumns(width: Dp, minTile: Dp, maxColumns: Int, gap: Dp = TILE_GAP): In
 
 /**
  * Tiles in rows of equal columns (plan 4, AD.4): two on a phone, more on a wider window, as many as
- * fit at least [minTile] wide, at most [maxColumns]. A row is as high as its highest tile. The
- * experimental `Grid` stays in here, callers need no opt-in.
+ * fit at least [minTile] wide, at most [maxColumns]. A row is as high as its highest tile.
  */
-@OptIn(ExperimentalGridApi::class)
 @Composable
 fun TileGrid(
     modifier: Modifier = Modifier,

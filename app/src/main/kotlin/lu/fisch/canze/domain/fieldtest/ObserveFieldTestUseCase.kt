@@ -2,7 +2,6 @@ package lu.fisch.canze.domain.fieldtest
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
-import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.obd.FieldCatalog
 import lu.fisch.canze.domain.obd.FieldInfo
 import lu.fisch.canze.domain.obd.ObdRepository

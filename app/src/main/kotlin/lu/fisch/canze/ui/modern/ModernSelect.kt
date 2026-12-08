@@ -6,11 +6,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.MenuAnchorType
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,7 +28,6 @@ import lu.fisch.canze.ui.theme.preview.CanzePreview
 import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /** A Material dropdown: [label] over the [selected] option, the [options] in a menu; [onSelect] gets the tapped index. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModernSelect(label: String, options: List<String>, selected: Int?, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     var expanded by rememberSaveable { mutableStateOf(false) }
@@ -36,7 +35,7 @@ fun ModernSelect(label: String, options: List<String>, selected: Int?, onSelect:
         OutlinedTextField(
             value = selected?.let { options.getOrNull(it) }.orEmpty(),
             onValueChange = {},
-            modifier = Modifier.fillMaxWidth().menuAnchor(MenuAnchorType.PrimaryNotEditable),
+            modifier = Modifier.fillMaxWidth().menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
             readOnly = true,
             singleLine = true,
             label = { Text(label) },

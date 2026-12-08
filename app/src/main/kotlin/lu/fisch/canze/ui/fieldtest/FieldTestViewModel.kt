@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
-import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.fieldtest.FieldTestValue
 import lu.fisch.canze.domain.fieldtest.ObserveFieldTestUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel

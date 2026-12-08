@@ -1,6 +1,5 @@
 package lu.fisch.canze.domain.settings
 
-import androidx.appcompat.app.AppCompatDelegate
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.shouldBe
 
@@ -21,10 +20,10 @@ class ThemeModeTest :
         }
 
         should("give the night mode of each mode, dynamic following the system") {
-            ThemeMode.SYSTEM.nightMode shouldBe AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-            ThemeMode.DYNAMIC.nightMode shouldBe AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-            ThemeMode.DARK.nightMode shouldBe AppCompatDelegate.MODE_NIGHT_YES
-            ThemeMode.LIGHT.nightMode shouldBe AppCompatDelegate.MODE_NIGHT_NO
+            ThemeMode.SYSTEM.forcedNight shouldBe null
+            ThemeMode.DYNAMIC.forcedNight shouldBe null
+            ThemeMode.DARK.forcedNight shouldBe true
+            ThemeMode.LIGHT.forcedNight shouldBe false
         }
 
         should("offer Material You from Android 12 only") {
@@ -39,9 +38,9 @@ class ThemeModeTest :
         }
 
         should("read the former displayTheme: a night mode or a boolean") {
-            ThemeMode.fromOldDisplayTheme(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM) shouldBe ThemeMode.SYSTEM
-            ThemeMode.fromOldDisplayTheme(AppCompatDelegate.MODE_NIGHT_NO) shouldBe ThemeMode.LIGHT
-            ThemeMode.fromOldDisplayTheme(AppCompatDelegate.MODE_NIGHT_YES) shouldBe ThemeMode.DARK
+            ThemeMode.fromOldDisplayTheme(ThemeMode.OLD_NIGHT_FOLLOW_SYSTEM) shouldBe ThemeMode.SYSTEM
+            ThemeMode.fromOldDisplayTheme(ThemeMode.OLD_NIGHT_NO) shouldBe ThemeMode.LIGHT
+            ThemeMode.fromOldDisplayTheme(ThemeMode.OLD_NIGHT_YES) shouldBe ThemeMode.DARK
             ThemeMode.fromOldDisplayTheme(true) shouldBe ThemeMode.DARK
             ThemeMode.fromOldDisplayTheme(false) shouldBe ThemeMode.SYSTEM
             ThemeMode.fromOldDisplayTheme(null) shouldBe ThemeMode.SYSTEM

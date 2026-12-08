@@ -1,6 +1,5 @@
 package lu.fisch.canze.domain.research
 
-import lu.fisch.canze.CanZeApplication
 
 /** A field of the user's `_Research.csv`. */
 data class ResearchField(

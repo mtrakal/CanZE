@@ -8,6 +8,9 @@ import org.gradle.kotlin.dsl.getByType
 /** SDK levels and the JVM version of the CanZE build. */
 object Android {
     const val COMPILE_SDK = 37
+
+    /** compileSdk 37.1: Compose 1.13 requires it (AAR metadata). */
+    const val COMPILE_SDK_MINOR = 1
     const val TARGET_SDK = 37
     const val MIN_SDK = 24
     const val JAVA_VERSION = 21

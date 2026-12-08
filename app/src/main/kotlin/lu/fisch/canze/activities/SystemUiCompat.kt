@@ -1,7 +1,7 @@
 package lu.fisch.canze.activities
 
+import android.app.Activity
 import android.content.res.Configuration
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -10,7 +10,7 @@ internal object SystemUiCompat {
     /**
      * Applies safe system bars with automatic light/dark status bar detection based on current theme.
      */
-    fun applySafeSystemBars(activity: AppCompatActivity) {
+    fun applySafeSystemBars(activity: Activity) {
         val isLightMode = isLightTheme(activity)
         applySafeSystemBars(activity, isLightMode)
     }
@@ -21,7 +21,7 @@ internal object SystemUiCompat {
      * @param activity Activity to apply insets to
      * @param isLight True for light status bar (dark icons), false for dark status bar (light icons)
      */
-    fun applySafeSystemBars(activity: AppCompatActivity, isLight: Boolean) {
+    fun applySafeSystemBars(activity: Activity, isLight: Boolean) {
         ViewCompat.setOnApplyWindowInsetsListener(activity.window.decorView) { v, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars()
@@ -45,7 +45,7 @@ internal object SystemUiCompat {
      * @param activity Activity to check theme for
      * @return True if light theme, false if dark theme
      */
-    private fun isLightTheme(activity: AppCompatActivity): Boolean {
+    private fun isLightTheme(activity: Activity): Boolean {
         val nightModeFlags = activity.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK
         return nightModeFlags == Configuration.UI_MODE_NIGHT_NO
     }

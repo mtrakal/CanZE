@@ -1,10 +1,10 @@
 package lu.fisch.canze.data.settings
 
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.datastore.preferences.core.Preferences
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.runBlocking
+import lu.fisch.canze.domain.settings.ThemeMode
 
 /** The former `displayTheme` number (or boolean) becomes the key of a theme, once. */
 class ThemeModeMigrationTest :
@@ -12,9 +12,9 @@ class ThemeModeMigrationTest :
         fun migrate(old: Map<String, Any>): Preferences = runBlocking { ThemeModeMigration().migrate(preferencesOf(old)) }
 
         should("keep the choice of the user") {
-            migrate(mapOf("displayTheme" to AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)).setting("displayThemeMode") shouldBe "system"
-            migrate(mapOf("displayTheme" to AppCompatDelegate.MODE_NIGHT_NO)).setting("displayThemeMode") shouldBe "light"
-            migrate(mapOf("displayTheme" to AppCompatDelegate.MODE_NIGHT_YES)).setting("displayThemeMode") shouldBe "dark"
+            migrate(mapOf("displayTheme" to ThemeMode.OLD_NIGHT_FOLLOW_SYSTEM)).setting("displayThemeMode") shouldBe "system"
+            migrate(mapOf("displayTheme" to ThemeMode.OLD_NIGHT_NO)).setting("displayThemeMode") shouldBe "light"
+            migrate(mapOf("displayTheme" to ThemeMode.OLD_NIGHT_YES)).setting("displayThemeMode") shouldBe "dark"
         }
 
         should("convert the boolean of very old versions") {

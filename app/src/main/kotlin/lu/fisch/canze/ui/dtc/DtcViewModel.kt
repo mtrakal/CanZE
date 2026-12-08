@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lu.fisch.canze.R
-import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.domain.dtc.DiagnosticEcu
 import lu.fisch.canze.domain.dtc.Dtc
 import lu.fisch.canze.domain.dtc.DtcClearResult

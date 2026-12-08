@@ -6,7 +6,6 @@ import java.util.Locale
 import lu.fisch.canze.AppContainer
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.domain.messages.MessageLevel
-import me.drakeet.support.toast.ToastCompat
 
 /**
  * Toasts for code without an Activity. A toast is shown only while a ComposeMainActivity is bound to the
@@ -37,7 +36,7 @@ object AppToast {
             // the application context comes from the container, so no null pointer can happen here
             val c: Context? = container.appContext
             if (c != null) {
-                ToastCompat.makeText(c, message, Toast.LENGTH_SHORT).show()
+                Toast.makeText(c, message, Toast.LENGTH_SHORT).show()
             }
         }
     }

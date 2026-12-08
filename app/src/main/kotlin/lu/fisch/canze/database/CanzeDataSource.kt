@@ -32,7 +32,6 @@ import kotlin.Throws
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.classes.TimePoint
-import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.FieldListener
 
 class CanzeDataSource private constructor(context: Context?) : FieldListener {

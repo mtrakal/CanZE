@@ -1,6 +1,5 @@
 package lu.fisch.canze.domain.obd
 
-import lu.fisch.canze.CanZeApplication
 
 /**
  * The poller of the configured dongle, for screens that stop it to send their own requests

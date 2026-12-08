@@ -55,13 +55,6 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.navigation3)
     implementation(libs.androidx.lifecycle.runtime.compose)
 
-    // Views of the classic style
-    implementation(libs.androidx.legacy.support.v4)
-    implementation(libs.androidx.appcompat)
-    implementation(libs.androidx.constraintlayout)
-    implementation(libs.androidx.preference)
-    implementation(libs.toastcompat)
-
     // Firebase (active when app/google-services.json is present, canze.android.release)
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)

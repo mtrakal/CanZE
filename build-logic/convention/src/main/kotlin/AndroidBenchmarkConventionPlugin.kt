@@ -28,6 +28,7 @@ class AndroidBenchmarkConventionPlugin : Plugin<Project> {
 
             extensions.configure<TestExtension> {
                 compileSdk = Android.COMPILE_SDK
+                compileSdkMinor = Android.COMPILE_SDK_MINOR
                 // Macrobenchmark and the baseline profile rule need Android 9 (API 28)
                 defaultConfig.minSdk = BENCHMARK_MIN_SDK
                 defaultConfig.targetSdk = Android.TARGET_SDK

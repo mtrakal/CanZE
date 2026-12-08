@@ -11,7 +11,6 @@ import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.classes.Intervals
 import lu.fisch.canze.classes.Options
 import lu.fisch.canze.domain.car.CarInfo
-import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.interfaces.DrawSurfaceInterface
 

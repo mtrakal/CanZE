@@ -1,6 +1,5 @@
 package lu.fisch.canze.data.settings
 
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.datastore.core.DataMigration
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
@@ -9,6 +8,7 @@ import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.settings.SettingKey
 import lu.fisch.canze.domain.settings.SettingKeys
+import lu.fisch.canze.domain.settings.ThemeMode
 
 /**
  * Moves the settings of very old app versions ("deviceName", "car", "optDebugLog", …) to today's
@@ -61,7 +61,7 @@ class OldSettingsMigration(private val logger: Logger) : DataMigration<Preferenc
                 "optAltFields" -> settings.putSetting(SettingKeys.useIsotpFields, oldValue.toBoolean())
                 "optFieldLog" -> settings.putSetting(SettingKeys.fieldLog, oldValue.toBoolean())
                 "optDataExport" -> settings.putSetting(SettingKeys.useSdCard, oldValue.toBoolean())
-                "optDark" -> settings.putSetting(OLD_THEME_KEY, oldValue.toIntOrNull() ?: AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+                "optDark" -> settings.putSetting(OLD_THEME_KEY, oldValue.toIntOrNull() ?: ThemeMode.OLD_NIGHT_FOLLOW_SYSTEM)
                 "disclaimer" -> settings.putSetting(SettingKeys.disclaimerSeen, oldValue.toBoolean())
                 "startMenu" -> settings.putSetting(SettingKey.Number(ScreenKeysMigration.OLD_STARTUP_MENU), oldValue.toIntOrNull() ?: 0)
                 else -> return false

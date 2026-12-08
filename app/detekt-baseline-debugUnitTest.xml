@@ -8,8 +8,14 @@
     <ID>InjectDispatcher:DeviceObdRepositoryBackgroundTest.kt:DeviceObdRepositoryBackgroundTest$Default</ID>
     <ID>InjectDispatcher:DeviceObdRepositoryTest.kt:DeviceObdRepositoryTest$Default</ID>
     <ID>InjectDispatcher:DeviceObdRepositoryTest.kt:DeviceObdRepositoryTest$Unconfined</ID>
+    <ID>StringShouldBeRawString:DtcViewModelTest.kt:DtcViewModelTest$viewModel.state.value.log shouldBe "Query " + EVC_HEADER + "&lt;message_NoEcuDefinition&gt;&lt;message_SendingInit&gt;&lt;message_StartTestSession&gt; (testerInit)\n" + "&lt;message_GetDtcs&gt;5902ff]\n" + "\n*** DTCc11787 (U1117) ***\nLost communication\nFlags:Test failed" + "&lt;message_UnexpectedResult&gt;7f1931]\n" + "&lt;message_GetDtcs&gt;5902bb]\n&lt;message_NoGetDtcsField&gt;"</ID>
+    <ID>StringShouldBeRawString:ElmTestViewModelTest.kt:ElmTestViewModelTest$text(DongleTestStep.DiagnosticsStarted) shouldBe "\n\nDongle diagnostics (raw answers):\n"</ID>
+    <ID>StringShouldBeRawString:ModernDtcScreenshotTest.kt:ModernDtcScreenshotTest$"\nQuery EVC (Electric Vehicle Controller)\n" + "Sending initialisation sequence\nReceived expected result\n\n" + "*** DTC 0A9464 (Battery charge too low) ***\n" + "Flags: Test failed, Confirmed DTC\n\n" + "*** DTC 0C1A00 (Charge plug lock) ***\n" + "Flags: Pending DTC\n"</ID>
+    <ID>StringShouldBeRawString:ModernToolScreensScreenshotTest.kt:ModernToolScreensScreenshotTest$"Query EVC (renault ID:7ec)\n7ec.622001.24,Battery temperature,24.0,°C\n7ec.622002.24,SOC,64.52,%\n"</ID>
+    <ID>StringShouldBeRawString:ModernToolScreensScreenshotTest.kt:ModernToolScreensScreenshotTest$"\nSending initialisation sequence\nReceived expected result\n==========\nATZ: ELM327 v1.5\nATE0: OK\n"</ID>
     <ID>TooManyFunctions:ConnectionManagerTest.kt:ConnectionManagerTest</ID>
     <ID>TooManyFunctions:DeviceObdRepositoryTest.kt:DeviceObdRepositoryTest</ID>
+    <ID>UseEmptyCounterpart:DtcViewModelTest.kt:DtcViewModelTest$listOf&lt;DtcProgress&gt;()</ID>
     <ID>VarCouldBeVal:DeviceDtcRepositoryTest.kt:DeviceDtcRepositoryTest$private var time = 0L</ID>
   </CurrentIssues>
 </SmellBaseline>

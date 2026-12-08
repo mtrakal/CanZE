@@ -3,7 +3,6 @@ package lu.fisch.canze.domain.alldata
 import java.util.Locale
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.ensureActive
-import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.obd.FrameId
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.obd.ObdResponse

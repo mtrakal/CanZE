@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Shader
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativePaint
 import lu.fisch.canze.ui.theme.ChartColors
 import lu.fisch.canze.ui.theme.WidgetPalette
 import lu.fisch.canze.widgets.Bar
@@ -92,7 +93,7 @@ internal fun DrawScope.fillPolygon(color: Color, points: List<Point>, shader: Sh
 private fun gradientPaint(shader: Shader, alpha: Float): Paint = Paint().apply {
     this.shader = shader
     this.alpha = alpha
-    asFrameworkPaint().isDither = false
+    nativePaint.isDither = false
 }
 
 /** A point in whole pixels. */

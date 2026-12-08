@@ -1,7 +1,5 @@
 package lu.fisch.canze.domain.settings
 
-import androidx.appcompat.app.AppCompatDelegate
-
 /**
  * The colour theme of the app (Settings > Theme), stored by its [key], never by a position.
  *
@@ -18,18 +16,26 @@ enum class ThemeMode(val key: String) {
     DYNAMIC("dynamic"),
     ;
 
-    /** The `AppCompatDelegate` night mode that gives the Compose theme its dark/light flag; dynamic follows the system. */
-    val nightMode: Int
+    /**
+     * The night mode the activity forces on its configuration, which gives the Compose theme its
+     * dark/light flag: true dark, false light, null as the system is ([SYSTEM], [DYNAMIC]).
+     */
+    val forcedNight: Boolean?
         get() = when (this) {
-            DARK -> AppCompatDelegate.MODE_NIGHT_YES
-            LIGHT -> AppCompatDelegate.MODE_NIGHT_NO
-            SYSTEM, DYNAMIC -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+            DARK -> true
+            LIGHT -> false
+            SYSTEM, DYNAMIC -> null
         }
 
     /** The colours come from the wallpaper on this Android version ([sdkInt]). */
     fun usesDynamicColor(sdkInt: Int): Boolean = this == DYNAMIC && sdkInt >= DYNAMIC_COLOR_MIN_SDK
 
     companion object {
+        /** The night modes the former `displayTheme` stored (`AppCompatDelegate.MODE_NIGHT_*`). */
+        const val OLD_NIGHT_FOLLOW_SYSTEM = -1
+        const val OLD_NIGHT_NO = 1
+        const val OLD_NIGHT_YES = 2
+
         /** Android 12: the first with `dynamicColorScheme`. */
         const val DYNAMIC_COLOR_MIN_SDK = 31
 
@@ -46,8 +52,8 @@ enum class ThemeMode(val key: String) {
          * versions) a boolean, true meaning dark.
          */
         fun fromOldDisplayTheme(stored: Any?): ThemeMode = when (stored) {
-            AppCompatDelegate.MODE_NIGHT_YES, true -> DARK
-            AppCompatDelegate.MODE_NIGHT_NO -> LIGHT
+            OLD_NIGHT_YES, true -> DARK
+            OLD_NIGHT_NO -> LIGHT
             else -> SYSTEM
         }
     }

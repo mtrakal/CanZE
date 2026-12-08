@@ -1,6 +1,5 @@
 package lu.fisch.canze.domain.firmware
 
-import lu.fisch.canze.domain.car.CarInfo
 
 /** An ECU whose software versions can be read. */
 data class FirmwareEcu(

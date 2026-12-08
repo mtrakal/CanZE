@@ -6,9 +6,9 @@ import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.Configuration
 import android.content.res.Resources.Theme
 import android.hardware.usb.UsbManager
-import android.os.Build
 import android.os.Bundle
 import android.os.Environment
 import android.os.Handler
@@ -20,10 +20,9 @@ import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.LinearLayout
 import android.widget.Toast
+import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -98,7 +97,7 @@ import lu.fisch.canze.widgets.WidgetHost
  */
 @Suppress("TooManyFunctions")
 class ComposeMainActivity :
-    AppCompatActivity(),
+    ComponentActivity(),
     WidgetHost,
     PollerHaltedHost,
     ActiveTheme,
@@ -151,8 +150,19 @@ class ComposeMainActivity :
     /** The screen style setting; [handleDarkMode] refreshes it with the theme (the settings save calls it). */
     private var uiStyle by mutableStateOf(UiStyle.DEFAULT)
 
+    /** The night mode of this activity's configuration: true dark, false light, null the system's ([attachBaseContext]). */
+    private var appliedNight: Boolean? = null
+
     override var localTheme: Theme? = null
         get() = field ?: theme // we can't do better than this
+
+    /** The theme setting forces dark or light on the configuration, so resources, dialogs and Compose all follow it. */
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(newBase)
+        val night = container.settingsRepository.themeMode.forcedNight
+        appliedNight = night
+        if (night != null) applyOverrideConfiguration(nightConfiguration(newBase.resources.configuration, night))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // always create an instance
@@ -530,14 +540,8 @@ class ComposeMainActivity :
         val mode = container.settingsRepository.themeMode
         themeMode = mode
         uiStyle = container.settingsRepository.uiStyle
-        val darkModeSetting = mode.nightMode
-        if (AppCompatDelegate.getDefaultNightMode() != darkModeSetting) {
-            AppCompatDelegate.setDefaultNightMode(darkModeSetting)
-            if (Build.VERSION.SDK_INT < DARK_MODE_NO_RECREATE_SDK) {
-                finish()
-                startActivity(Intent(this, ComposeMainActivity::class.java))
-            }
-        }
+        // the night mode is part of the configuration (attachBaseContext): a changed one needs a new activity
+        if (mode.forcedNight != appliedNight) recreate()
     }
 
     override val isExternalStorageWritable: Boolean
@@ -546,10 +550,15 @@ class ComposeMainActivity :
     companion object {
         private const val EXTRA_SCREEN = "screen"
         private const val CLEANUP_DELAY_MS = 60_000L
-        private const val DARK_MODE_NO_RECREATE_SDK = 28
 
         /** Opens [screen] on top of the main menu (the activity is `singleTask`: a running one gets it in `onNewIntent`). */
         fun intent(context: Context, screen: Screen): Intent =
             Intent(context, ComposeMainActivity::class.java).putExtra(EXTRA_SCREEN, Screens.id(screen))
     }
+}
+
+/** [base] with the night bits of `uiMode` set to [night], the rest of the configuration unset (unchanged). */
+private fun nightConfiguration(base: Configuration, night: Boolean): Configuration = Configuration().apply {
+    val nightBits = if (night) Configuration.UI_MODE_NIGHT_YES else Configuration.UI_MODE_NIGHT_NO
+    uiMode = (base.uiMode and Configuration.UI_MODE_NIGHT_MASK.inv()) or nightBits
 }

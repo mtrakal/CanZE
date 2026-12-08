@@ -1,6 +1,5 @@
 package lu.fisch.canze.domain.settings
 
-import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.messages.MessageLevel
 
 /**

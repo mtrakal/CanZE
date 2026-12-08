@@ -1,6 +1,5 @@
 package lu.fisch.canze.ui.components
 
-import android.content.Intent
 import android.content.res.Configuration
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable

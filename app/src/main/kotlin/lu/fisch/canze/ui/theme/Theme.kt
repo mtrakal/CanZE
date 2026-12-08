@@ -24,7 +24,7 @@ private val LocalCanzeDimens = staticCompositionLocalOf { CanzeDimens() }
  * `.dimens`) or from `MaterialTheme`, which is derived from the same tokens.
  *
  * [darkTheme] follows the system by default; the app setting (Settings > Theme) is applied
- * through `AppCompatDelegate.setDefaultNightMode`, which `isSystemInDarkTheme` reflects.
+ * through the night mode of the activity configuration (`ComposeMainActivity`), which `isSystemInDarkTheme` reflects.
  *
  * With a [dynamicScheme] (Material You) the Material roles are that scheme and the UI chrome tokens
  * are derived from it ([dynamicCanzeColors]); [darkTheme] then only picks the fixed parts

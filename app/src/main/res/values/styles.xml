@@ -1,22 +1,10 @@
 <resources>
 
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.AppCompat.DayNight">
-    <!-- <style name="AppTheme" parent="Theme.AppCompat.Light.DarkActionBar"> -->
+    <!-- Base application theme (platform Material: the screens are Compose, they draw their own app bar).
+         The night variant is in values-night; the theme setting forces it through the activity
+         configuration (ComposeMainActivity.attachBaseContext). -->
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar" />
 
-        <item name="android:actionBarStyle">@style/ActionBarStyle</item>
-    </style>
-
-    <style name="ActionBarStyle" parent="@android:style/Widget.Holo.Light.ActionButton">
-        <item name="android:minWidth">0dip</item>
-        <item name="android:paddingLeft">0dip</item>
-        <item name="android:paddingRight">160dip</item>
-    </style>
-
-    <!-- Compose screens draw their own app bar -->
-    <style name="AppTheme.NoActionBar">
-        <item name="windowActionBar">false</item>
-        <item name="windowNoTitle">true</item>
-    </style>
+    <style name="AppTheme.NoActionBar" />
 
 </resources>
