@@ -98,9 +98,11 @@ class AndroidReleaseConventionPlugin : Plugin<Project> {
             ?: "play-service-account.json"
         val groups = providers.gradleProperty("canze.testerGroups").getOrElse("testers")
         val releaseNotes = providers.gradleProperty("canze.releaseNotesFile").orNull
+        // AAB needs the app released in Google Play (a draft is not enough); APK goes to testers directly
+        val artifact = providers.gradleProperty("canze.distributionArtifact").getOrElse("AAB")
         extensions.configure<ApplicationExtension> {
             (buildTypes.getByName("release") as ExtensionAware).extensions.configure<AppDistributionExtension> {
-                artifactType = "AAB"
+                artifactType = artifact
                 serviceCredentialsFile = rootProject.file(credentials).path
                 this.groups = groups
                 releaseNotesFile = releaseNotes?.let { rootProject.file(it).path }

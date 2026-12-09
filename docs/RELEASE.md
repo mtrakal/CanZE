@@ -134,6 +134,13 @@ must exist in Google Play and the link must be set up in the Firebase console.
   ./gradlew :app:bundleRelease :app:appDistributionUploadRelease -Pcanze.releaseNotesFile=notes.txt
   ```
 
+Until a release is rolled out in Google Play (a draft is not enough), the AAB upload fails with
+"This app is not published in the Google Play console". Upload the APK instead:
+
+```shell
+./gradlew :app:assembleRelease :app:appDistributionUploadRelease -Pcanze.distributionArtifact=APK -Pcanze.releaseNotesFile=notes.txt
+```
+
 The task exists only when `app/google-services.json` is present.
 
 ## Releasing from GitHub
