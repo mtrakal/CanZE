@@ -928,6 +928,10 @@ class ELM327 @JvmOverloads constructor(
 
         if (hexData.isEmpty()) {
             return Message(frame, "-E-ISOTP rx data empty", true)
+        } else if (!answersRequest(frame.responseId, hexData)) {
+            // a late answer to an earlier request (seen: 223204 answered to a 222003 speed request,
+            // decoded as 327 km/h). Decoding it would show the value of another field.
+            return Message(frame, "-E-ISOTP rx answer to another request:" + hexData, true)
         } else {
             return Message(frame, hexData.lowercase(Locale.getDefault()), false)
         }
@@ -998,5 +1002,30 @@ class ELM327 @JvmOverloads constructor(
             }
             return true
         }
+
+        /**
+         * Whether [data] answers the request whose positive response starts with [responseId]. A
+         * negative response (`7f`) answers any request. Services 22 and 21 must echo their full
+         * identifier (`62xxxx`, `61xx`); for other services (e.g. `5902af`, where `af` is the
+         * availability mask of the ECU, not of the request) only the service byte is compared.
+         */
+        internal fun answersRequest(responseId: String?, data: String): Boolean {
+            val id = responseId?.trimControlChars()?.lowercase(Locale.ROOT).orEmpty()
+            val answer = data.lowercase(Locale.ROOT)
+            if (id.isEmpty() || answer.startsWith(NEGATIVE_RESPONSE)) return true
+            val significant = when {
+                id.startsWith(READ_DATA_BY_IDENTIFIER) -> READ_DATA_BY_IDENTIFIER_LENGTH
+                id.startsWith(READ_DATA_BY_LOCAL_ID) -> READ_DATA_BY_LOCAL_ID_LENGTH
+                else -> SERVICE_LENGTH
+            }
+            return answer.startsWith(id.take(significant))
+        }
+
+        private const val NEGATIVE_RESPONSE = "7f"
+        private const val READ_DATA_BY_IDENTIFIER = "62"
+        private const val READ_DATA_BY_IDENTIFIER_LENGTH = 6
+        private const val READ_DATA_BY_LOCAL_ID = "61"
+        private const val READ_DATA_BY_LOCAL_ID_LENGTH = 4
+        private const val SERVICE_LENGTH = 2
     }
 }

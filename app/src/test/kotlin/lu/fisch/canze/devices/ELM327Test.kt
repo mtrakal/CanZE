@@ -215,6 +215,34 @@ class ELM327Test {
         assertTrue(message.isError)
     }
 
+    @Test
+    fun lateAnswerToAnotherRequest_isAnError() {
+        val dongle = withAnswers(FakeElmDongle.cheapClone())
+        // speed request 222003 answered with the battery current of 223204 (seen in a car)
+        dongle.isoTpAnswers["03222003"] = arrayOf("056232047FE5AAAA")
+        val elm = initialised(dongle)
+
+        val message = elm.requestIsoTpFrame(Frame(0x7ec, 0, ecu, "622003", null))
+
+        assertTrue(message.isError)
+        assertFalse(message.isError7f)
+    }
+
+    @Test
+    fun answersRequest_comparesTheIdentifierOnlyWhereTheEcuEchoesIt() {
+        assertTrue(ELM327.answersRequest("622003", "6220030fa0"))
+        assertFalse(ELM327.answersRequest("622003", "6232047fe5"))
+        assertTrue(ELM327.answersRequest("6180", "618001020304"))
+        assertFalse(ELM327.answersRequest("6180", "618101020304"))
+        // DTC answers carry the availability mask of the ECU, not the one of the request
+        assertTrue(ELM327.answersRequest("5902ff", "5902af010203"))
+        assertFalse(ELM327.answersRequest("5902ff", "6220030fa0"))
+        // negative responses and frames without a response id
+        assertTrue(ELM327.answersRequest("622003", "7f2231"))
+        assertTrue(ELM327.answersRequest("", "0102"))
+        assertTrue(ELM327.answersRequest(null, "0102"))
+    }
+
     companion object {
         private lateinit var ecu: Ecu
 
