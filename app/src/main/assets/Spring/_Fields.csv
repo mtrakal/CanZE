@@ -420,6 +420,7 @@ lf8.40,7ec,24,39,10,32768,0,rpm,223045,623045,ff,($3045) Electrical Motor speed
 # CLIM
 764.6121.26,7ec,24,31,.1,40,0,°C,22352F,62352F,ff,IH_InCarTemp
 764.6143.86,7ec,31,31,1,0,0,,223446,623446,ff,IH_EcoModeRequest
+,7ec,31,31,1,0,0,,223446,623446,ff,Eco mode request,0:Mode eco not requested;1:Mode eco requested
 764.6143.110,763,24,31,1,40,0,°C,22200C,62200C,ff,External_Temperature.Temp
 #764.6143.134,7ec,24,39,.1,0,1,bar,223376,623376,ff,Measure of the freon pressure
 764.6143.134,7ec,24,39,.1,0,1,bar,223376,623376,ff,($3376) Measure of the freon pressure,,,

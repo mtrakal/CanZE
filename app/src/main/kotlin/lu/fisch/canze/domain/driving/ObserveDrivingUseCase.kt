@@ -90,8 +90,8 @@ class ObserveDrivingUseCase(private val obd: ObdRepository) {
         const val TRIP_ENERGY_B = "7ec.6233dd.24"
 
         /**
-         * The eco mode request of the EVC (Ph1 `223446`, Ph2 `2222BD`), set by the ECO button. Not in
-         * the Spring definitions.
+         * The eco mode request of the EVC (Ph1 and Spring `223446`, Ph2 `2222BD`), set by the ECO button.
+         * Every field file must define it (`_FieldsAlt.csv` is the one used with an ELM327 on a Ph1).
          */
         const val ECO_MODE = "7ec.623446.31"
 
