@@ -1,5 +1,6 @@
 package lu.fisch.canze.domain.charging
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import lu.fisch.canze.classes.Sid
@@ -11,6 +12,7 @@ import lu.fisch.canze.domain.obd.ObdRepository
  * it, null when the car does not have the field. End status and type are the raw numbers of
  * `list_ChargingHistEnd` / `list_ChargingHistTyp`.
  */
+@Immutable
 data class ChargingSession(
     /** Odometer at the session, km. */
     val odometer: Double? = null,
@@ -25,6 +27,7 @@ data class ChargingSession(
 )
 
 /** The charging history screen: the last [SESSIONS] sessions (newest first) and the totals. */
+@Immutable
 data class ChargingHistory(
     val sessions: List<ChargingSession> = List(SESSIONS) { ChargingSession() },
     /** Energy taken from the battery over its life, kWh. */

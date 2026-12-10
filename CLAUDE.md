@@ -25,6 +25,11 @@ The migration is planned in `docs/MIGRATION_PLAN.md`. When asked to do task `X.Y
   `app/detekt-baseline-<variant>.xml` (plugin default locations, keep them there), new code must be clean). `ktlintFormat` turns CRLF files into LF:
   restore their line endings afterwards. The ktlint baseline is per line number: regenerate it
   (`:app:ktlintGenerateBaseline`) after editing an old file.
+- Android lint: `./gradlew --no-daemon :app:lintDebug` (report `app/build/reports/lint-results-debug.sarif`). In a
+  daemon on Windows lint keeps `R.jar` open and the next build fails with "Couldn't delete ... R.jar".
+- Compose stability: `-Pcanze.composeReports=true` writes the Compose compiler reports to `app/build/compose-reports`
+  (on Windows the module name `CanZE:app` makes them NTFS streams of a file `CanZE`). UI states and models passed
+  to composables are `@Immutable` (read-only `val`s); plain `List` parameters rely on strong skipping.
 - Tests: Kotest `ShouldSpec` + MockK for new tests (JUnit Platform), JUnit 4 / Robolectric via the
   vintage engine. Every screen and component gets a `@PreviewAll` preview with `CanzePreview`.
 - Build: Kotlin DSL (`*.gradle.kts`), shared setup in the convention plugins in `build-logic/`

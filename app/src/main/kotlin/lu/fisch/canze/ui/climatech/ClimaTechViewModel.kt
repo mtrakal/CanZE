@@ -2,6 +2,7 @@ package lu.fisch.canze.ui.climatech
 
 import android.content.res.Resources
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.CoroutineDispatcher
@@ -33,9 +34,11 @@ import lu.fisch.canze.ui.mvi.MviViewModel
 private const val NO_VALUE = "-"
 
 /** One line of the table: label and value. */
+@Immutable
 data class ClimaRow(@StringRes val label: Int, val value: String = NO_VALUE)
 
 /** Everything the climate screen draws besides its time plots. */
+@Immutable
 data class ClimaTechState(
     val car: Car,
     val rows: List<ClimaRow> = ClimaTechViewModel.emptyRows(car),
@@ -45,6 +48,7 @@ data class ClimaTechState(
 )
 
 /** The lines of the modern plots of the last [ClimaTechViewModel.PLOT_WINDOW_MS], [nowMs] the newest time. */
+@Immutable
 data class ClimaPlots(
     val compressorPower: PlotPoints = emptyList(),
     val compressorState: PlotPoints = emptyList(),
@@ -84,6 +88,7 @@ data class ClimaPlots(
 }
 
 /** The status texts of the HVAC values (`R.array.list_*`, the Ph2 variants on a Ph2). */
+@Immutable
 data class ClimaStatusLists(val cooling: List<String>, val conditioning: List<String>, val climate: List<String>) {
     companion object {
         fun load(resources: Resources, car: Car): ClimaStatusLists {

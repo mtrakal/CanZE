@@ -37,8 +37,6 @@
 
     <string name="toast_BluetoothLost">Spojení Bluetooth ztraceno!</string>
     <string name="prompt_Disclaimer">Upozornění</string>
-    <string name="prompt_Accept">Ano, rozumím!</string>
-    <string name="prompt_Decline">Ne, nerozuměl jsem nic…</string>
     <string name="prompt_DisclaimerText"><![CDATA[<html>CanZE ("software") je poskytnuta v současné podobě. Software používáte na vlastní
                             riziko. Autoři neposkytují žádné záruky týkající se výkonu nebo vhodnosti pro konkrétní účel,
                             ani žádné další záruky, ať již vyjádřené nebo předpokládané. Žádná ústní ani písemná sdělení

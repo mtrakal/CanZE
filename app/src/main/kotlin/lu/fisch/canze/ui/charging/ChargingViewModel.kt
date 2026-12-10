@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.charging
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.CoroutineDispatcher
@@ -17,6 +18,7 @@ import lu.fisch.canze.ui.modern.withStored
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** Everything the charging screen draws; "-" until a value came. */
+@Immutable
 data class ChargingState(
     val availableChargingPower: String = DASH,
     val maxCharge: String = DASH,
@@ -44,6 +46,7 @@ data class ChargingState(
 }
 
 /** One point of the charging power plot: [timeMs] on the ViewModel clock, DC power in kW. */
+@Immutable
 data class PowerSample(val timeMs: Long, val kw: Double)
 
 /**

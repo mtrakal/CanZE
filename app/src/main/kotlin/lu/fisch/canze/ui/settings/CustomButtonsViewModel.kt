@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.settings
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,6 +53,7 @@ class SettingsCustomButtonsStore(private val settings: SettingsRepository) : Cus
     }
 }
 
+@Immutable
 data class CustomButtonsState(
     val all: List<String>,
     val selected: List<String>,

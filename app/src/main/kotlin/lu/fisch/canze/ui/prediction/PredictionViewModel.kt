@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.prediction
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +16,7 @@ import lu.fisch.canze.domain.prediction.Prediction
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** A line of the prediction table: duration (hh:mm), state of charge, range, DC power. */
+@Immutable
 data class PredictionTableRow(
     val time: String = PredictionState.DASH,
     val stateOfCharge: String = PredictionState.DASH,
@@ -23,6 +25,7 @@ data class PredictionTableRow(
 )
 
 /** Everything the prediction screen draws; the defaults are the layout's dashes. */
+@Immutable
 data class PredictionState(
     val rows: List<PredictionTableRow> = List(ROWS) { PredictionTableRow() },
     val batteryTemperature: String = DASH,

@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.tires
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -22,6 +23,7 @@ import lu.fisch.canze.domain.tires.Wheel
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** Everything the tires screen draws. */
+@Immutable
 data class TiresState(
     val status: TiresStatus = TiresStatus(),
     /** The sensor id edit fields, in [Wheel] order. */

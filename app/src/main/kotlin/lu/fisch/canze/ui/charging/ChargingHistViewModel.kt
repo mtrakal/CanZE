@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.charging
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.flow.SharingStarted
@@ -11,6 +12,7 @@ import lu.fisch.canze.domain.charging.ObserveChargingHistoryUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** One row of the history table: odometer, end status, type, end SOC, end temperature, duration. */
+@Immutable
 data class ChargingSessionTexts(
     val odometer: String = DASH,
     val endStatus: String = DASH,
@@ -21,6 +23,7 @@ data class ChargingSessionTexts(
 )
 
 /** Everything the charging history screen draws; "-" until a value came. */
+@Immutable
 data class ChargingHistState(
     val sessions: List<ChargingSessionTexts> = List(ChargingHistory.SESSIONS) { ChargingSessionTexts() },
     val totalKwh: String = DASH,

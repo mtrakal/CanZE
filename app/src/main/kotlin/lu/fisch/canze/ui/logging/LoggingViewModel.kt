@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.logging
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,6 +11,7 @@ import lu.fisch.canze.domain.fieldlogging.LoggedField
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** Everything the logging settings screen draws. */
+@Immutable
 data class LoggingState(
     /** The fields that can be added (spinner "Field"). */
     val fields: List<LoggableField> = emptyList(),

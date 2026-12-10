@@ -47,8 +47,6 @@
     <string name="toast_BluetoothLost">Bluetooth-Verbindung getrennt!</string>
     <string name="prompt_Disclaimer">Formeller Haftungsausschluss</string>
     
-    <string name="prompt_Accept">Ja! Ich habe das verstanden</string>
-    <string name="prompt_Decline">Nein! Ich habe kein Wort verstanden</string>
     <string name="prompt_DisclaimerText"><![CDATA[<html>CanZE („die Software“) wird im vorliegenden Zustand bereitgestellt. Die Nutzung der Software erfolgt auf eigenes Risiko. Die Autoren übernehmen keine Gewähr für Leistung oder Eignung für einen bestimmten Zweck und keine sonstigen Gewährleistungen, ob ausdrücklich oder stillschweigend. Mündliche oder schriftliche Mitteilungen oder Informationen der Autoren begründen keine Gewährleistung. Die Autoren haften unter keinen Umständen für direkte, indirekte, besondere, zufällige oder Folgeschäden, die aus der Nutzung, dem Missbrauch oder der Unmöglichkeit der Nutzung der Software entstehen, auch wenn die Autoren auf die Möglichkeit solcher Schäden hingewiesen wurden. Diese Ausschlüsse und Beschränkungen gelten unter Umständen nicht in allen Rechtsordnungen. Sie haben möglicherweise zusätzliche Rechte, und einige dieser Einschränkungen gelten für Sie nicht. Diese Software ist nur für wissenschaftliche Zwecke bestimmt.<br><br><b>Mit der Nutzung dieser Software greifen Sie in Ihr Fahrzeug ein, und zwar mit Hard- und Software außerhalb Ihrer Kontrolle, die von einem losen Team interessierter Amateure in diesem Bereich entwickelt wurde. Jedes Auto ist ein potenziell tödliches Gerät, und Sie könnten sich selbst oder andere verletzen oder töten, wenn Sie es benutzen oder wenn Sie auf die Anzeigen statt auf die Straße achten.</b></html>]]></string>
     
     

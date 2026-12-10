@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.alldata
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.CoroutineDispatcher
@@ -22,6 +23,7 @@ import lu.fisch.canze.domain.messages.UserMessages
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** Everything the "All data" screen draws. */
+@Immutable
 data class AllDataState(
     /** The ECU list of the spinner (mnemonics). */
     val ecus: List<String> = emptyList(),

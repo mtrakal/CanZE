@@ -1,10 +1,12 @@
 package lu.fisch.canze.domain.consumption
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import lu.fisch.canze.domain.obd.ObdRepository
 
 /** The torques and the instant consumption of the consumption screen. NaN while the car has not sent a value. */
+@Immutable
 data class ConsumptionValues(
     /** Wheel torque requested by the driver (accelerating), Nm. */
     val positiveTorque: Double,

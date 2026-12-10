@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.range
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.CoroutineDispatcher
@@ -23,6 +24,7 @@ import lu.fisch.canze.ui.mvi.MviViewModel
 private const val NO_VALUE = "-"
 
 /** Everything the range screen draws. */
+@Immutable
 data class RangeState(
     /** "Available range by car" ("-" before the first value). */
     val carRange: String = NO_VALUE,
@@ -38,6 +40,7 @@ data class RangeState(
 )
 
 /** The last values and the lines of the range plot, [nowMs] the newest time. */
+@Immutable
 data class RangeHistory(val values: RangeValues? = null, val range: PlotPoints = emptyList(), val energy: PlotPoints = emptyList(), val nowMs: Long = 0L) {
     /** These lines plus [values] at [now]. */
     fun next(values: RangeValues, now: Long) = RangeHistory(

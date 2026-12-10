@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.consumption
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import kotlin.math.max
 import kotlin.math.min
@@ -27,6 +28,7 @@ import lu.fisch.canze.ui.modern.withStored
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** The text right of "Instant Consumption". */
+@Immutable
 sealed interface InstantConsumptionText {
     /** Before the first value: the layout's "kWh/100km". */
     data object Initial : InstantConsumptionText
@@ -42,6 +44,7 @@ sealed interface InstantConsumptionText {
 }
 
 /** Everything the consumption screen draws besides its time plots. */
+@Immutable
 data class ConsumptionState(
     val car: Car,
     val milesMode: Boolean,
@@ -64,6 +67,7 @@ data class ConsumptionState(
 }
 
 /** The lines of the three modern plots of the last [ConsumptionViewModel.PLOT_WINDOW_MS], [nowMs] the newest time. */
+@Immutable
 data class ConsumptionPlots(
     val power: PlotPoints = emptyList(),
     val soc: PlotPoints = emptyList(),

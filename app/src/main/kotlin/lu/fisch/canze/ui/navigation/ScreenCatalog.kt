@@ -2,6 +2,7 @@ package lu.fisch.canze.ui.navigation
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
 import java.util.Locale
 import lu.fisch.canze.R
 import lu.fisch.canze.classes.AppStrings
@@ -11,6 +12,7 @@ import lu.fisch.canze.classes.AppStrings
  * settings and used by Android Auto: an explicit literal, never change it (not the class name, which
  * R8 or a refactoring may change).
  */
+@Immutable
 data class CatalogScreen(val key: String, val screen: Screen, @StringRes val title: Int, @DrawableRes val icon: Int) {
     /** The title as the menus show it: upper case, in the app language. */
     fun label(): String = AppStrings.getStringSingle(title).uppercase(Locale.getDefault())

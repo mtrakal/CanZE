@@ -1,6 +1,7 @@
 package lu.fisch.canze.ui.navigation
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
 import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 import lu.fisch.canze.R
@@ -10,6 +11,7 @@ import lu.fisch.canze.R
  * and a branch in `ScreenContent`.
  */
 @Serializable
+@Immutable
 sealed interface Screen : NavKey {
     /** App bar title (today's activity label). */
     @get:StringRes

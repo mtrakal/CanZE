@@ -1,6 +1,7 @@
 package lu.fisch.canze.ui.auxbatt
 
 import android.content.res.Resources
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.CoroutineDispatcher
@@ -23,6 +24,7 @@ import lu.fisch.canze.ui.mvi.MviViewModel
 private const val NO_VALUE = "-"
 
 /** Everything the 12 V battery screen draws besides its time plot: the texts of the table rows. */
+@Immutable
 data class AuxBattState(
     val voltage: String = NO_VALUE,
     val current: String = NO_VALUE,
@@ -39,6 +41,7 @@ data class AuxBattState(
 )
 
 /** The texts of the status values (`R.array.list_VehicleState*`, `list_AuxStatus`). */
+@Immutable
 data class AuxBattStatusLists(val vehicleState: List<String>, val auxStatus: List<String>) {
     companion object {
         /** A Ph2 and a Spring use the Ph2 vehicle states. */

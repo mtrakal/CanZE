@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.battery
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.CoroutineDispatcher
@@ -17,6 +18,7 @@ import lu.fisch.canze.ui.modern.withStored
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** Everything the battery screen draws. */
+@Immutable
 data class BatteryState(
     val car: Car,
     /** The serial line under the widgets ("Serial: …", the VIN on a Spring, "" before the first value). */
@@ -28,6 +30,7 @@ data class BatteryState(
 )
 
 /** One point of the state of charge plot: [timeMs] on the ViewModel clock, real and user SOC in % (NaN: not sent). */
+@Immutable
 data class SocSample(val timeMs: Long, val real: Double, val user: Double)
 
 sealed interface BatteryIntent {

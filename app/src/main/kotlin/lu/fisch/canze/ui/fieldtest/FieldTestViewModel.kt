@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.fieldtest
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.flow.SharingStarted
@@ -11,9 +12,11 @@ import lu.fisch.canze.domain.fieldtest.ObserveFieldTestUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** A field line: the text above the bar ("" before the first value) and the bar (of -2048…2048). */
+@Immutable
 data class FieldTestLine(val text: String = "", val progress: Int = 0)
 
 /** Everything the field test draws. */
+@Immutable
 data class FieldTestState(val lines: List<FieldTestLine> = List(ObserveFieldTestUseCase.FIELDS.size) { FieldTestLine() })
 
 /** The field test has no user actions. */

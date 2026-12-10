@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.firmware
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -18,6 +19,7 @@ import lu.fisch.canze.domain.firmware.VersionSlot
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** Everything the firmware screen (and the Twingo / Twizy test screens) draws. */
+@Immutable
 data class FirmwareState(
     val kind: FirmwareKind,
     /** The ECU lines, "EVC (Electric Vehicle Controller EVC)"; empty on the test screens. */

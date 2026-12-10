@@ -1,10 +1,12 @@
 package lu.fisch.canze.domain.charging
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import lu.fisch.canze.domain.obd.ObdRepository
 
 /** What the charging graphs show. A value is NaN while the car has not sent it yet. */
+@Immutable
 data class ChargingGraphValues(
     /** Current the charging station allows (pilot), A. */
     val pilotCurrent: Double,

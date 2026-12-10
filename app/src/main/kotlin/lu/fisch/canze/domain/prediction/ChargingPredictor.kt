@@ -1,5 +1,6 @@
 package lu.fisch.canze.domain.prediction
 
+import androidx.compose.runtime.Immutable
 import lu.fisch.canze.actors.Battery
 import lu.fisch.canze.domain.car.Car
 
@@ -22,6 +23,7 @@ enum class PredictionField(val sid: String, internal val bit: Int) {
 }
 
 /** One line of the prediction table: after [seconds] the battery is at [stateOfCharge] %. */
+@Immutable
 data class PredictionRow(
     val seconds: Int,
     val stateOfCharge: Int,
@@ -32,6 +34,7 @@ data class PredictionRow(
 )
 
 /** A run of the prediction with the values it was based on. */
+@Immutable
 data class Prediction(
     val batteryTemperature: Int,
     val stateOfCharge: Int,

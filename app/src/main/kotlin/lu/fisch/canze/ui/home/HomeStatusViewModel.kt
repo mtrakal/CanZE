@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.home
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.flow.SharingStarted
@@ -11,6 +12,7 @@ import lu.fisch.canze.domain.home.ObserveHomeStatusUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** The texts of the status card of the modern home screen; "-" without a value. */
+@Immutable
 data class HomeStatusState(
     val userSoc: String = DASH,
     /** The progress bar under the state of charge, 0 to 1. */

@@ -22,6 +22,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -190,6 +191,7 @@ private val CONNECTING_FRAMES = intArrayOf(
 private const val BLUETOOTH_FRAME_MS = 200L
 
 /** An item of the app bar's overflow menu; [icon] is drawn in front of the title (the modern menu). */
+@Immutable
 data class OverflowItem(val title: String, @param:DrawableRes val icon: Int? = null, val onClick: () -> Unit)
 
 /**

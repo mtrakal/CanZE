@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.leakcurrents
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -19,6 +20,7 @@ import lu.fisch.canze.ui.mvi.MviViewModel
  * Everything the leak currents screen draws. The classic screen has only widgets (they read their
  * fields themselves, 4.8); the modern one draws the lines of the last [LeakCurrentsViewModel.HISTORY_MS].
  */
+@Immutable
 data class LeakCurrentsState(
     val currents: LeakCurrents? = null,
     val dc: PlotPoints = emptyList(),

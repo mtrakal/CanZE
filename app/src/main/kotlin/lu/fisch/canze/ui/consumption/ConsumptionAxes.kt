@@ -1,9 +1,11 @@
 package lu.fisch.canze.ui.consumption
 
+import androidx.compose.runtime.Immutable
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.ui.modern.PlotAxis
 
 /** The axes of the three modern consumption plots: left and right of each. */
+@Immutable
 data class ConsumptionAxes(
     val power: PlotAxis,
     val soc: PlotAxis,

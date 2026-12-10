@@ -1,6 +1,9 @@
 package lu.fisch.canze.domain.battery
 
+import androidx.compose.runtime.Immutable
+
 /** What the battery screen shows. A value is NaN while the car has not sent it yet. */
+@Immutable
 data class BatteryStatus(
     /** State of health, %. */
     val stateOfHealth: Double,
@@ -17,6 +20,7 @@ data class BatteryStatus(
 )
 
 /** The battery serial number: a number on a ZOE, the VIN text on a Spring (its LBC has none). */
+@Immutable
 sealed interface BatterySerial {
     data class Number(val value: Long) : BatterySerial
 

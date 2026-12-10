@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.elmtest
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -18,6 +19,7 @@ import lu.fisch.canze.domain.elmtest.TestDongleUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** Everything the dongle test screen draws: its text. */
+@Immutable
 data class ElmTestState(val log: String = "")
 
 /** The screen has no actions. */

@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.summary
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.flow.SharingStarted
@@ -12,9 +13,11 @@ import lu.fisch.canze.domain.summary.SummaryLine
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** One row of the summary table: what it shows and the value text. */
+@Immutable
 data class SummaryRow(val item: SummaryItem, val value: String = SummaryState.DASH)
 
 /** Everything the summary screen draws. */
+@Immutable
 data class SummaryState(val rows: List<SummaryRow> = emptyList()) {
     companion object {
         const val DASH = "-"

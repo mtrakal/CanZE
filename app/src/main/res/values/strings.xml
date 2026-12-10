@@ -50,8 +50,6 @@
 
     <string name="toast_BluetoothLost">Bluetooth connection lost!</string>
     <string name="prompt_Disclaimer">Formal Disclaimer</string>
-    <string name="prompt_Accept">Yes, I got it!</string>
-    <string name="prompt_Decline">No, I didn\'t understand a word…</string>
     <string name="prompt_DisclaimerText"><![CDATA[<html>CanZE (“the software”) is provided as is. Use the software at your own
                             risk. The authors make no warranties as to performance or fitness for a particular purpose,
                             or any other warranties whether expressed or implied. No oral or written communication

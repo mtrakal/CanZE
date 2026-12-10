@@ -1,6 +1,7 @@
 package lu.fisch.canze.ui.speedcontrol
 
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -19,6 +20,7 @@ import lu.fisch.canze.domain.speedcontrol.SpeedcontrolEvent
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** The line under the log: a status message or the measurement details. */
+@Immutable
 sealed interface SpeedDetails {
     data class Text(val text: String) : SpeedDetails
 
@@ -26,6 +28,7 @@ sealed interface SpeedDetails {
 }
 
 /** Everything the average speed screen draws; the defaults are the layout's texts. */
+@Immutable
 data class SpeedcontrolState(
     val speed: String = DASH,
     /** The unit under the speed; null: the layout's "Tap anywhere to start". */
@@ -47,6 +50,7 @@ sealed interface SpeedcontrolIntent {
 sealed interface SpeedcontrolEffect
 
 /** The texts `SpeedcontrolActivity` took from the resources (units with their leading space, date format). */
+@Immutable
 data class SpeedcontrolTexts(val km: String, val mi: String, val kmh: String, val mih: String, val dateFormat: String)
 
 /**

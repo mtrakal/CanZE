@@ -1,10 +1,12 @@
 package lu.fisch.canze.domain.dash
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import lu.fisch.canze.domain.obd.ObdRepository
 
 /** What the dash shows. A value is NaN while the car has not sent it yet. */
+@Immutable
 data class DashValues(
     /** Wheel torque requested by the driver (accelerating), Nm. */
     val positiveTorque: Double,

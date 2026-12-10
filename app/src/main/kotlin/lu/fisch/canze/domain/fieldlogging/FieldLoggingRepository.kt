@@ -1,9 +1,12 @@
 package lu.fisch.canze.domain.fieldlogging
 
+import androidx.compose.runtime.Immutable
+
 /** A field that can be logged; [label] as the lists show it ("sid : name [unit]"). */
 data class LoggableField(val sid: String, val label: String)
 
 /** A field the data logger records every [intervalSeconds] seconds. */
+@Immutable
 data class LoggedField(val field: LoggableField, val intervalSeconds: Int)
 
 /** The fields the data logger records (stored in the settings, polled by the device). */

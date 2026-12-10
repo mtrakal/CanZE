@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.heatmap
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.flow.SharingStarted
@@ -13,9 +14,11 @@ import lu.fisch.canze.ui.mvi.MviViewModel
  * One heatmap cell: its [text] and how many colour ticks it is above (positive) or below the mean
  * ([delta], see `ButtonShades.heat`; 0 is the plain button colour). [underline]: the cell is balancing.
  */
+@Immutable
 data class HeatCell(val text: String = "", val delta: Int = 0, val underline: Boolean = false)
 
 /** Everything the temperature heatmap draws: 12 compartments, empty until the first values. */
+@Immutable
 data class HeatmapBatcompState(val cells: List<HeatCell> = List(ObserveCompartmentTemperaturesUseCase.COMPARTMENTS) { HeatCell() })
 
 /** The temperature heatmap has no user actions. */

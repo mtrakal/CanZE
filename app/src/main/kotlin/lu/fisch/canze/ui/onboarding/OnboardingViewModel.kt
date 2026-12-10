@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.onboarding
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,6 +15,7 @@ import lu.fisch.canze.ui.mvi.MviViewModel
  */
 enum class OnboardingStep { TERMS, CAR, PERMISSIONS, CONNECTION }
 
+@Immutable
 data class OnboardingState(
     val step: OnboardingStep = OnboardingStep.TERMS,
     /** The `CarInfo.CAR_*` value picked, null before a pick. */

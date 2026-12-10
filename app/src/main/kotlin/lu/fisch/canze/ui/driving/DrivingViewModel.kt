@@ -1,6 +1,7 @@
 package lu.fisch.canze.ui.driving
 
 import android.os.SystemClock
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.delay
@@ -32,9 +33,11 @@ import lu.fisch.canze.ui.mvi.MviViewModel
  * [dynamics] is the smoothed power on the colour scale of the header background
  * ([lu.fisch.canze.domain.driving.eco.EcoThresholds.dynamicsOf], 0 blue (regeneration), 1 green .. 4 purple); null when NEUTRAL.
  */
+@Immutable
 data class DrivingEco(val state: EcoState = EcoState.NEUTRAL, val smoothedKw: Double? = null, val instantKw: Double? = null, val dynamics: Float? = null)
 
 /** The trip lines of the driving screen. */
+@Immutable
 sealed interface TripDisplay {
     /** No trip meter value yet: the layout's "0", "-", "-". */
     data object NotYet : TripDisplay
@@ -49,6 +52,7 @@ sealed interface TripDisplay {
 }
 
 /** Everything the driving screen draws; the defaults are the layout before the first update. */
+@Immutable
 data class DrivingState(
     val milesMode: Boolean = false,
     /** Pedal position, of [PEDAL_MAX]. */

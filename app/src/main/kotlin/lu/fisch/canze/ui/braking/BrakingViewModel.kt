@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.braking
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.flow.SharingStarted
@@ -11,9 +12,11 @@ import lu.fisch.canze.domain.braking.ObserveBrakingUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** One torque bar of the braking screen: the bar and the number on it (null: the layout's "0 Nm"). */
+@Immutable
 data class TorqueBar(val progress: Int = 0, val text: String? = null)
 
 /** Everything the braking screen draws; the defaults are the layout's values before the first update. */
+@Immutable
 data class BrakingState(
     /** Driver torque request: friction + electrical. */
     val request: TorqueBar = TorqueBar(),

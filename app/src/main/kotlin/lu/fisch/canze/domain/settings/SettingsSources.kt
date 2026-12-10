@@ -1,9 +1,11 @@
 package lu.fisch.canze.domain.settings
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.Flow
 import lu.fisch.canze.domain.home.HomeTab
 
 /** One entry of a settings list: the text it shows and the value behind it. */
+@Immutable
 data class SettingChoice(val label: String, val value: String)
 
 enum class BluetoothState {

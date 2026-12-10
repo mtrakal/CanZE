@@ -1,10 +1,13 @@
 package lu.fisch.canze.domain.charging
 
+import androidx.compose.runtime.Immutable
+
 /**
  * What the technical charging screen shows. A value is NaN while the car has not sent it, null when
  * the screen does not poll it on this car (the screen then keeps its "-").
  * Lists, enum-like values (plug, states) are the raw numbers; the screen looks them up in its string lists.
  */
+@Immutable
 data class ChargingTechValues(
     val plugConnected: Double? = null,
     /** Pilot current, A. */

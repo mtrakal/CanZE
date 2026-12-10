@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.settings
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.Job
@@ -59,6 +60,7 @@ enum class SwitchSetting(val key: SettingKey.Flag) {
 }
 
 /** The dialog in front of the settings. */
+@Immutable
 sealed interface SettingsDialog {
     /** The entries of a list, the current one checked. */
     data class Choice(val setting: ChoiceSetting) : SettingsDialog
@@ -87,8 +89,10 @@ class SettingsAppInfo(
 )
 
 /** The BLE scan dialog: the dongles found so far (likely OBD dongles first). */
+@Immutable
 data class BleScanState(val dongles: List<SettingChoice> = emptyList(), val searching: Boolean = true)
 
+@Immutable
 data class SettingsState(
     val devices: List<SettingChoice> = emptyList(),
     /** The value of the chosen device entry; not stored (the name, address and type are). */

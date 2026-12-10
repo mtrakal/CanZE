@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -136,6 +137,7 @@ fun ModernConsumptionScreen(state: ConsumptionState, debugText: String, modifier
 }
 
 /** One line of a plot card with its legend label and axis. */
+@Immutable
 private class PlotLine(val label: String, val points: PlotPoints, val color: Color, val axis: PlotAxis)
 
 /** A card with [title], the plot of [left] (solid) and [right] (dashed, right axis) and the legend under it. */

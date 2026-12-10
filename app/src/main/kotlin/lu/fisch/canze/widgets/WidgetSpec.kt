@@ -1,5 +1,6 @@
 package lu.fisch.canze.widgets
 
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import java.util.Locale
 import lu.fisch.canze.CanZeApplication
@@ -19,6 +20,7 @@ import lu.fisch.canze.interfaces.DrawSurfaceInterface
  * can be built from code (Compose screens). Values are kept as the former XML strings: axis values
  * may hold per-car alternatives (`"0,16:20"`); colours are typed [Color]s, colour ranges hold hex text.
  */
+@Immutable
 data class WidgetSpec(
     /** Tacho, Kompass, Bar, BatteryBar, Plotter, Label, Timeplot or BarGraph. */
     val widget: String,

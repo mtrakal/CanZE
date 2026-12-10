@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.research
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -20,9 +21,11 @@ import lu.fisch.canze.domain.research.ResearchUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** One row of the research table: "name (unit)" and the value ("-" until the first update). */
+@Immutable
 data class ResearchRow(val label: String = "", val value: String = "")
 
 /** Everything the research screen draws: always the 20 rows of the layout, empty ones without a field. */
+@Immutable
 data class ResearchState(val rows: List<ResearchRow> = List(ResearchUseCase.SHOWN_FIELDS) { ResearchRow() })
 
 /** The research screen has no user actions. */

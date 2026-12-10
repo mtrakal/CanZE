@@ -15,6 +15,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,11 +48,13 @@ import lu.fisch.canze.ui.theme.preview.CanzePreview
 import lu.fisch.canze.ui.theme.preview.PreviewAll
 
 /** A way to connect, as the connection step lists it. */
+@Immutable
 data class ConnectionOption(val kind: Kind, val value: String, val name: String, val detail: String) {
     enum class Kind { BLUETOOTH, BLE, SEARCH_BLE, WIFI, USB, PAIR_NEW }
 }
 
 /** The settings' device list for the connection step: the dongles found first, then the other ways (no HTTP gateway, an expert setting). */
+@Immutable
 data class ConnectionOptions(val found: List<ConnectionOption>, val other: List<ConnectionOption>, val pairNew: ConnectionOption?) {
     companion object {
         fun of(devices: List<SettingChoice>): ConnectionOptions {

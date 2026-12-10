@@ -1,5 +1,6 @@
 package lu.fisch.canze.domain.heatmap
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
@@ -10,6 +11,7 @@ import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.obd.ObdRepository
 
 /** The cell voltages, V (NaN while the car has not sent one), and which cells are balancing. */
+@Immutable
 data class CellVoltages(val voltages: List<Double>, val balancing: List<Boolean>)
 
 /**

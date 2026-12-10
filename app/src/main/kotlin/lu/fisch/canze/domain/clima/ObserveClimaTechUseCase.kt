@@ -1,5 +1,6 @@
 package lu.fisch.canze.domain.clima
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
@@ -8,6 +9,7 @@ import lu.fisch.canze.domain.obd.FieldReading
 import lu.fisch.canze.domain.obd.ObdRepository
 
 /** What the climate screen shows. A value is NaN while the car has not sent it yet. */
+@Immutable
 sealed interface ClimaTechValues {
     /** ZOE, Twingo, Twizy: the HVAC values; the status values are indexes into the screen's lists. */
     data class Hvac(

@@ -39,8 +39,6 @@
 
     <string name="toast_BluetoothLost">A Bluetooth kapcsolat megszakadt!</string>
     <string name="prompt_Disclaimer">Hivatalos nyilatkozat</string>
-    <string name="prompt_Accept">Igen, megértettem!</string>
-    <string name="prompt_Decline">Nem, egy szót sem értek...</string>
     <string name="prompt_DisclaimerText"><![CDATA[<html>CanZE (“the software”) is provided as is. Use the software at your own
                             risk. The authors make no warranties as to performance or fitness for a particular purpose,
                             or any other warranties whether expressed or implied. No oral or written communication

@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.cansee
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -14,6 +15,7 @@ enum class CanSeeWifiMode(val label: String) {
 }
 
 /** Everything the CanSee settings screen draws. */
+@Immutable
 data class CanSeeState(
     val wifiMode: CanSeeWifiMode = CanSeeWifiMode.OFF,
     val ssid: String = "",

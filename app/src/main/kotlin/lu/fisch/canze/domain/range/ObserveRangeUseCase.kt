@@ -1,10 +1,12 @@
 package lu.fisch.canze.domain.range
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import lu.fisch.canze.domain.obd.ObdRepository
 
 /** What the range screen computes with. A value is NaN while the car has not sent it yet. */
+@Immutable
 data class RangeValues(
     /** Range the car estimates, km. */
     val rangeEstimate: Double,

@@ -1,10 +1,12 @@
 package lu.fisch.canze.domain.auxbatt
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import lu.fisch.canze.domain.obd.ObdRepository
 
 /** The 12 V battery values. A value is NaN while the car has not sent it yet. */
+@Immutable
 data class AuxBattValues(
     /** Voltage (V) and current (A) of the 12 V battery, DC-DC converter load (%). */
     val voltage: Double,

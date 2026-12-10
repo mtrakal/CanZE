@@ -1,5 +1,7 @@
 package lu.fisch.canze.domain.tires
 
+import androidx.compose.runtime.Immutable
+
 /** The wheels in the order the TPMS sensor ids are read and written (the BCM's order). */
 enum class Wheel { FRONT_LEFT, FRONT_RIGHT, REAR_RIGHT, REAR_LEFT }
 
@@ -7,6 +9,7 @@ enum class Wheel { FRONT_LEFT, FRONT_RIGHT, REAR_RIGHT, REAR_LEFT }
  * The tire values of the tires screen, each the last value received (null before the first one):
  * raw codes, the screen turns them into texts.
  */
+@Immutable
 data class TiresStatus(
     /** TPMS state: 0 no TPMS, 1 TPMS present (sensor ids can be read and written). */
     val tpmsState: Int? = null,

@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.heatmap
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlin.math.roundToLong
@@ -16,6 +17,7 @@ import lu.fisch.canze.domain.heatmap.ObserveCellVoltagesUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** Everything the voltage heatmap draws; the cells are empty and the summary "-" until the first values. */
+@Immutable
 data class HeatmapCellvoltageState(
     val car: Car,
     val cells: List<HeatCell> = List(ObserveBatteryUseCase.cellVoltageSids(car).size) { HeatCell() },
@@ -62,6 +64,7 @@ data class HeatmapCellvoltageState(
  * The card under the modern heatmap: cell [number] (from 1), [voltage] (V, as in the cell), the
  * [deviation] from the mean of all cells (signed mV), the [module] (row, from 1) and [balancing].
  */
+@Immutable
 data class CellDetail(val number: Int, val voltage: String, val deviation: String, val module: Int, val balancing: Boolean)
 
 /** What the user does on the voltage heatmap. */

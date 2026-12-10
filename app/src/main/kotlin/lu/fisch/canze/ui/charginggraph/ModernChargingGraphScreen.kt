@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -104,6 +105,7 @@ fun ModernChargingGraphScreen(plots: ChargingGraphPlots, debugText: String, modi
     }
 }
 
+@Immutable
 private class Line(val label: String, val points: PlotPoints, val color: Color, val axis: PlotAxis)
 
 @Composable

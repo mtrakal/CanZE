@@ -1,10 +1,12 @@
 package lu.fisch.canze.domain.leakcurrents
 
+import androidx.compose.runtime.Immutable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import lu.fisch.canze.domain.obd.ObdRepository
 
 /** The leak currents of the charger (BCB), mA. A value is NaN while the car has not sent it yet. */
+@Immutable
 data class LeakCurrents(val dc: Double, val lowFrequency: Double, val highFrequency: Double, val extraHighFrequency: Double)
 
 /**

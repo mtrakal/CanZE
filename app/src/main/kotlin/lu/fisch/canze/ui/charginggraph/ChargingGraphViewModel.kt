@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.charginggraph
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -19,9 +20,11 @@ import lu.fisch.canze.ui.mvi.MviViewModel
  * Everything the charging graphs screen draws: the classic widgets read their fields themselves
  * (4.8), the modern plots draw [plots].
  */
+@Immutable
 data class ChargingGraphState(val values: ChargingGraphValues? = null, val plots: ChargingGraphPlots = ChargingGraphPlots())
 
 /** The lines of the modern plots of the last [ChargingGraphViewModel.HISTORY_MS], [nowMs] the newest time. */
+@Immutable
 data class ChargingGraphPlots(
     val pilotCurrent: PlotPoints = emptyList(),
     val chargingPower: PlotPoints = emptyList(),

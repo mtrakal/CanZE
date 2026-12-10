@@ -2,6 +2,7 @@ package lu.fisch.canze.ui.home
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.runtime.Immutable
 import lu.fisch.canze.BuildConfig
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.car.Car
@@ -10,6 +11,7 @@ import lu.fisch.canze.ui.navigation.CustomTabSelection
 import lu.fisch.canze.ui.navigation.Screen
 
 /** A label from a string resource or a fixed text. */
+@Immutable
 sealed interface Label {
     data class Res(@StringRes val id: Int) : Label
 
@@ -19,9 +21,11 @@ sealed interface Label {
 /**
  * One button of the main menu. [screen] is the Compose screen it opens; an invisible button keeps its place in the grid, as `View.INVISIBLE` did.
  */
+@Immutable
 data class HomeButton(val label: Label, @DrawableRes val icon: Int, val screen: Screen?, val visible: Boolean = true)
 
 /** One tab of the main menu (was a fragment): two buttons per row, the hint bar at the bottom. */
+@Immutable
 data class HomePage(
     /** App bar icon while the tab is shown; null keeps the previous one (custom tab, as before). */
     @DrawableRes val icon: Int?,

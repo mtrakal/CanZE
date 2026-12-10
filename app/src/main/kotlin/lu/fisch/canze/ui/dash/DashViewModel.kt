@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.dash
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -10,6 +11,7 @@ import lu.fisch.canze.domain.dash.ObserveDashUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** Everything the dash draws besides its tachos (they read their fields themselves, 4.8). */
+@Immutable
 data class DashState(
     /** The braking torque bar (of `BRAKE_TORQUE_MAX`). */
     val brakeTorque: Int = 0,

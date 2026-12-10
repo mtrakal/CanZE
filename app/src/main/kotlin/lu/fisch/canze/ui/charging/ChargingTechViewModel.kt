@@ -1,6 +1,7 @@
 package lu.fisch.canze.ui.charging
 
 import android.content.res.Resources
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
 import kotlinx.coroutines.flow.SharingStarted
@@ -15,6 +16,7 @@ import lu.fisch.canze.domain.charging.ObserveChargingTechUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** The string lists (`R.array.list_*`) the technical charging screen shows states with. */
+@Immutable
 data class ChargingTechLists(
     val plugStatus: List<String> = emptyList(),
     val mainsCurrentType: List<String> = emptyList(),
@@ -51,6 +53,7 @@ data class ChargingTechLists(
 }
 
 /** The texts of the CCS station table (shown on a ZOE phase 2 only). */
+@Immutable
 data class EvseTexts(
     val status: String = DASH,
     val failureStatus: String = DASH,
@@ -69,6 +72,7 @@ data class EvseTexts(
 )
 
 /** Everything the technical charging screen draws; "-" until a value came. */
+@Immutable
 data class ChargingTechState(
     val car: Car,
     val plug: String = DASH,

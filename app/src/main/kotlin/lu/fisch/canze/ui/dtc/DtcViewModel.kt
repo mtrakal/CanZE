@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.dtc
 
+import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -23,6 +24,7 @@ import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** Everything the DTC screen draws. */
+@Immutable
 data class DtcState(
     /** The ECU list of the spinner (mnemonics). */
     val ecus: List<String> = emptyList(),
