@@ -106,13 +106,15 @@ fun CanzeNavigation(
             },
         )
     }
+    // a style switched in the settings moves the screens into or out of the bar scaffold: they keep their state
+    val movableDisplay = remember { movableContentOf { content: @Composable () -> Unit -> content() } }
     CompositionLocalProvider(LocalWidgetOpener provides openWidget) {
         if (modern) {
             // the bar is blocked in safe mode like back
             val selected = pages.selected.takeUnless { hud }
-            ModernTheme(themeMode) { TopLevelScaffold(selected, onSelect = { if (canNavigate()) pages.show(it) }, content = display) }
+            ModernTheme(themeMode) { TopLevelScaffold(selected, onSelect = { if (canNavigate()) pages.show(it) }) { movableDisplay(display) } }
         } else {
-            display()
+            movableDisplay(display)
         }
     }
 }

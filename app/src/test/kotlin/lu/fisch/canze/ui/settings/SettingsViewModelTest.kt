@@ -343,7 +343,6 @@ class SettingsViewModelTest :
                     val setup = Setup(mapOf("displayStartupScreen" to "charging_tech", "btDeviceChoice" to "x"))
 
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.CAR_MODEL, CarInfo.CAR_X10PH2.toString()))
-                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.THEME, "dynamic"))
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.TOAST_LEVEL, "1"))
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.STARTUP, "tab:technical"))
                     setup.settings[SettingKeys.carModel] shouldBe null
@@ -352,7 +351,6 @@ class SettingsViewModelTest :
 
                     setup.viewModel.effects.first() shouldBe SettingsEffect.Close(saved = true)
                     setup.settings[SettingKeys.carModel] shouldBe CarInfo.CAR_X10PH2.toInt()
-                    setup.settings[SettingKeys.themeMode] shouldBe "dynamic"
                     setup.settings[SettingKeys.toastLevel] shouldBe MessageLevel.DONGLE.value
                     setup.settings[SettingKeys.startupTab] shouldBe "technical"
                     setup.settings[SettingKeys.startupScreen] shouldBe null
@@ -360,20 +358,42 @@ class SettingsViewModelTest :
                 }
             }
 
-            should("store the picked UI style on Done, an unknown one changes nothing") {
+            should("store and apply a picked UI style at once, an unknown one changes nothing") {
                 runTest {
                     val setup = Setup()
 
                     setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.UI_STYLE, "nonsense"))
                     setup.state.uiStyle shouldBe UiStyle.MODERN
-
-                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.UI_STYLE, "classic"))
                     setup.settings[SettingKeys.uiStyle] shouldBe null
 
-                    setup.viewModel.onIntent(SettingsIntent.Done)
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.UI_STYLE, "classic"))
 
-                    setup.viewModel.effects.first() shouldBe SettingsEffect.Close(saved = true)
+                    setup.viewModel.effects.first() shouldBe SettingsEffect.ApplyAppearance
                     setup.settings[SettingKeys.uiStyle] shouldBe "classic"
+                }
+            }
+
+            should("store and apply a picked theme at once, with the lists picked before it") {
+                runTest {
+                    val setup = Setup()
+
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.CAR_MODEL, CarInfo.CAR_X10PH2.toString()))
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.THEME, "dynamic"))
+
+                    setup.viewModel.effects.first() shouldBe SettingsEffect.ApplyAppearance
+                    setup.settings[SettingKeys.themeMode] shouldBe "dynamic"
+                    // a new night mode recreates the activity: nothing picked so far is lost
+                    setup.settings[SettingKeys.carModel] shouldBe CarInfo.CAR_X10PH2.toInt()
+                }
+            }
+
+            should("not save or apply the theme it already has") {
+                runTest {
+                    val setup = Setup()
+
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.THEME, setup.state.theme.key))
+
+                    setup.settings[SettingKeys.themeMode] shouldBe null
                 }
             }
 

@@ -92,6 +92,8 @@ fun SettingsRoute(
                 SettingsEffect.OpenBluetoothSettings -> context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
 
                 SettingsEffect.OpenCustomButtons -> open(Screen.SettingsCustom)
+
+                SettingsEffect.ApplyAppearance -> CanZeApplication.container.darkModeHandler?.handleDarkMode()
             }
         }
     }

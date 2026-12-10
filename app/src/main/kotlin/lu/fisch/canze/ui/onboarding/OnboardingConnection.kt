@@ -126,7 +126,7 @@ internal fun OnboardingConnectionRoute(
 
                 SettingsEffect.OpenBluetoothSettings -> context.startActivity(Intent(Settings.ACTION_BLUETOOTH_SETTINGS))
 
-                SettingsEffect.OpenCustomButtons -> Unit
+                SettingsEffect.OpenCustomButtons, SettingsEffect.ApplyAppearance -> Unit
             }
         }
     }

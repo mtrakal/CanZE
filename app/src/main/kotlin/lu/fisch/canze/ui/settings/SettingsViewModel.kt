@@ -182,6 +182,9 @@ sealed interface SettingsEffect {
     data object OpenBluetoothSettings : SettingsEffect
 
     data object OpenCustomButtons : SettingsEffect
+
+    /** The theme or the screen style was picked (and saved): apply it now, the settings stay open. */
+    data object ApplyAppearance : SettingsEffect
 }
 
 /**
@@ -189,7 +192,8 @@ sealed interface SettingsEffect {
  * - at once: the switches, the device address and type (also the ones the device list sets when
  *   the screen opens), the name of a WiFi, BLE or USB dongle picked from the list;
  * - on [SettingsIntent.Done]: the device name (the label of the chosen entry) and the HTTP gateway,
- *   the car model, theme, toast level and startup screen (the lists without storage of their own).
+ *   the car model, toast level and startup screen (the lists without storage of their own);
+ * - a picked theme or style saves all of these at once, so it shows while the settings are open.
  */
 @Suppress("TooManyFunctions") // one function per setting, as the fragment
 class SettingsViewModel(
@@ -357,13 +361,25 @@ class SettingsViewModel(
         when (setting) {
             ChoiceSetting.DEVICE -> pickDevice(value)
             ChoiceSetting.CAR_MODEL -> value.toIntOrNull()?.let { car -> mutableState.update { it.copy(carModel = car) } }
-            ChoiceSetting.THEME -> ThemeMode.fromKey(value)?.let { theme -> mutableState.update { it.copy(theme = theme) } }
-            ChoiceSetting.UI_STYLE -> UiStyle.fromKey(value)?.let { style -> mutableState.update { it.copy(uiStyle = style) } }
+            ChoiceSetting.THEME -> ThemeMode.fromKey(value)?.let { theme -> applyAppearance { it.copy(theme = theme) } }
+            ChoiceSetting.UI_STYLE -> UiStyle.fromKey(value)?.let { style -> applyAppearance { it.copy(uiStyle = style) } }
             ChoiceSetting.TOAST_LEVEL -> MessageLevel.fromValue(value.toIntOrNull())?.let { level -> mutableState.update { it.copy(toastLevel = level) } }
             ChoiceSetting.STARTUP -> mutableState.update { it.copy(startup = value) }
             ChoiceSetting.ECO_LIMIT -> value.toIntOrNull()?.let { eco -> setEcoThresholds(eco, mutableState.value.highLimitKw) }
             ChoiceSetting.HIGH_LIMIT -> value.toIntOrNull()?.let { high -> setEcoThresholds(mutableState.value.ecoLimitKw, high) }
         }
+    }
+
+    /**
+     * The theme and the style show at once: everything picked so far is saved (a new night mode
+     * recreates the activity, a new style rebuilds the screens), then the activity applies it.
+     */
+    private fun applyAppearance(change: (SettingsState) -> SettingsState) {
+        val before = mutableState.value
+        mutableState.update(change)
+        if (mutableState.value == before) return
+        save()
+        sendEffect(SettingsEffect.ApplyAppearance)
     }
 
     /** Both limits at once; [EcoThresholds.coerced] keeps the eco limit below the high one. */
