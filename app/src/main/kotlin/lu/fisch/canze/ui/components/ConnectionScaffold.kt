@@ -36,6 +36,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
@@ -140,7 +141,12 @@ private fun CanzeAppBar(
 
 /** `animated_menu_item`: 24dp icon with 16dp padding, animated while connecting. */
 @Composable
-internal fun BluetoothStateIcon(connection: ConnectionState, onClick: () -> Unit) {
+internal fun BluetoothStateIcon(
+    connection: ConnectionState,
+    onClick: () -> Unit,
+    iconSize: Dp = CanzeTheme.dimens.appBarIconSize,
+    padding: Dp = CanzeTheme.dimens.appBarIconPadding,
+) {
     val frame = when (connection) {
         ConnectionState.DISCONNECTED -> R.drawable.bluetooth_none
 
@@ -160,13 +166,13 @@ internal fun BluetoothStateIcon(connection: ConnectionState, onClick: () -> Unit
     }
     IconTooltip(stringResource(R.string.menu_Bluetooth)) {
         Box(
-            Modifier.fillMaxHeight().clickable(role = Role.Button, onClick = onClick).padding(CanzeTheme.dimens.appBarIconPadding),
+            Modifier.fillMaxHeight().clickable(role = Role.Button, onClick = onClick).padding(padding),
             contentAlignment = Alignment.Center,
         ) {
             Image(
                 painterResource(frame),
                 contentDescription = stringResource(R.string.menu_Bluetooth),
-                modifier = Modifier.width(CanzeTheme.dimens.appBarIconSize).fillMaxHeight(),
+                modifier = Modifier.width(iconSize).fillMaxHeight(),
             )
         }
     }

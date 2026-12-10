@@ -101,7 +101,8 @@ fun DrivingHudScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         MirrorToggle(mirrored = false, onMirrorChange = onMirrorChange, diameter = hudDp(BUTTON, scale))
-                        BluetoothStateIcon(connection, onBluetoothClick)
+                        // scaled with the HUD: the app bar padding alone would leave no room for the icon
+                        BluetoothStateIcon(connection, onBluetoothClick, iconSize = hudDp(ICON, scale), padding = hudDp(ICON_PADDING, scale))
                     }
                 }
             }
@@ -307,6 +308,10 @@ private const val MIRROR_STROKE = 24f
 private const val POWER_LINE_TOP = 276f
 private const val EDGE = 8f
 private const val BUTTON = 48f
+
+/** The connection icon in a [BUTTON] high row: 24 high with 12 around it. */
+private const val ICON = 24f
+private const val ICON_PADDING = 12f
 private const val MIRROR_BUTTON = 56f
 private const val COLUMN_EDGE = 20f
 private const val COLUMN_TOP = 80f
