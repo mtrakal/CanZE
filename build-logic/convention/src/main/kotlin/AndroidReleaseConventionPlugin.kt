@@ -15,7 +15,7 @@ import java.util.Properties
  *   `GITHUB_RUN_NUMBER`, else 0); `./gradlew -q :app:printVersionName` prints the name;
  * - release signing with the upload key `release.keystore` (alias `canze_upload_key`), passwords from
  *   `keystore.properties` or the `CANZE_*` environment variables; without them the release is unsigned;
- * - the Google Play upload (Gradle Play Publisher): internal track, draft;
+ * - the Google Play upload (Gradle Play Publisher): internal track, rolled out (completed);
  * - Firebase (Crashlytics, Analytics) when `google-services.json` is present in the module, only in
  *   release builds: debug builds do not start Firebase (`src/debug/AndroidManifest.xml` removes its
  *   init provider) and do not collect crash reports;
@@ -117,7 +117,7 @@ class AndroidReleaseConventionPlugin : Plugin<Project> {
             serviceAccountCredentials.set(rootProject.file(credentials))
             defaultToAppBundles.set(true)
             track.set("internal")
-            releaseStatus.set(ReleaseStatus.DRAFT)
+            releaseStatus.set(ReleaseStatus.COMPLETED)
         }
     }
 }

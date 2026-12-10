@@ -80,7 +80,7 @@ jobs:
         run: >
           ./gradlew :app:assembleRelease :app:bundleRelease --console=plain
 
-      - name: Upload to Google Play (internal track, draft)
+      - name: Upload to Google Play (internal track, rolled out)
         if: github.event_name == 'release' && env.HAS_PLAY_CREDENTIALS == 'true'
         run: >
           ./gradlew :app:publishReleaseBundle --console=plain

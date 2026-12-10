@@ -76,11 +76,11 @@ To upload the bundle to Google Play from your machine, put the service account k
 ./gradlew :app:publishReleaseBundle -Pcanze.buildNumber=1
 ```
 
-The bundle goes to the **internal** track as a **draft**, and you roll it out in the Play Console.
-Other tracks are set on the command line:
+The bundle goes to the **internal** track and is rolled out to the internal testers right away
+(release status *completed*). Other tracks and statuses are set on the command line:
 
 - `--track production` picks the track.
-- `--release-status completed` sends the release out right away instead of leaving a draft.
+- `--release-status draft` leaves a draft to roll out in the Play Console (use it for production).
 
 ## R8 and the startup profiles
 
@@ -152,7 +152,7 @@ for 2.0.1, otherwise the workflow stops. The workflow:
 1. checks the tag against the version;
 2. runs the unit tests;
 3. builds the signed APK and bundle;
-4. uploads the bundle to Google Play (internal track, draft);
+4. uploads the bundle to Google Play (internal track, rolled out);
 5. uploads the bundle to Firebase App Distribution (group `testers`), with the release
    description as release notes;
 6. attaches `CanZE-<version>.apk`, `CanZE-<version>.aab` and the R8 mapping, if any, to
