@@ -1,12 +1,17 @@
-# old manual entries
-/.idea/workspace.xml
-/.idea/libraries
-/.idea/misc.xml
-/.idea/modules.xml
-/.idea/usage.statistics.xml
-/.idea/tasks.xml
-/.idea/assetWizardSettings.xml
-/.idea/caches/
+# Ignore Android Studio/IntelliJ IDEA project files
+# These files are specific to the development environment and can be recreated from the project settings
+*.iml
+.idea/*
+# Except for the copyright settings, which should be tracked
+!.idea/copyright
+# Keep the code styles configuration files
+!/.idea/codeStyles
+/.idea/codeStyles/*
+!/.idea/codeStyles/Project.xml
+!/.idea/codeStyles/codeStyleConfig.xml
+!/.idea/codeInsightSettings.xml
+
+
 /projectFilesBackup/
 gradle.xml
 /app/google-services.json
@@ -59,3 +64,4 @@ firebase-service-account.json
 
 compiler.xml
 .hotswan/
+.handoff/
