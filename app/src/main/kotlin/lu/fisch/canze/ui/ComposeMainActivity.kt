@@ -495,15 +495,18 @@ class ComposeMainActivity :
     }
 
     private fun homeMenuItems(): List<OverflowItem> = buildList {
-        add(OverflowItem(getString(R.string.menu_Main)) { viewModel.showTab(HomeTab.MAIN) })
-        add(OverflowItem(getString(R.string.menu_Technical)) { viewModel.showTab(HomeTab.TECHNICAL) })
-        add(OverflowItem(getString(R.string.menu_Experimental)) { viewModel.showTab(HomeTab.EXPERIMENTAL) })
-        add(OverflowItem(getString(R.string.menu_Custom)) { viewModel.showTab(HomeTab.CUSTOM) })
-        add(OverflowItem(getString(R.string.action_settings)) { openSettings() })
+        // the tabs exist in the classic style only; the modern home has groups
+        if (uiStyle != UiStyle.MODERN) {
+            add(OverflowItem(getString(R.string.menu_Main)) { viewModel.showTab(HomeTab.MAIN) })
+            add(OverflowItem(getString(R.string.menu_Technical)) { viewModel.showTab(HomeTab.TECHNICAL) })
+            add(OverflowItem(getString(R.string.menu_Experimental)) { viewModel.showTab(HomeTab.EXPERIMENTAL) })
+            add(OverflowItem(getString(R.string.menu_Custom)) { viewModel.showTab(HomeTab.CUSTOM) })
+        }
+        add(OverflowItem(getString(R.string.action_settings), R.drawable.ic_settings) { openSettings() })
         // Demo for Android auto, when we don't have real data from vehicle; force crash: debug builds only
         if (BuildConfig.DEBUG) {
-            add(OverflowItem(getString(if (viewModel.demoActive) R.string.menu_demo_stop else R.string.menu_demo)) { toggleDemo() })
-            add(OverflowItem("Force crash") { showForceCrash() })
+            add(OverflowItem(getString(if (viewModel.demoActive) R.string.menu_demo_stop else R.string.menu_demo), R.drawable.ic_play) { toggleDemo() })
+            add(OverflowItem("Force crash", R.drawable.ic_bug) { showForceCrash() })
         }
     }
 

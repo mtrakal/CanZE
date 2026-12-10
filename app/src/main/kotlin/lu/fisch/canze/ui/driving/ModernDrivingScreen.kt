@@ -103,7 +103,7 @@ fun ModernDrivingMenu(onIntent: (DrivingIntent) -> Unit, onOpenHud: () -> Unit, 
         listOf(
             OverflowItem(stringResource(R.string.label_DistToDest)) { onIntent(DrivingIntent.SetDistanceToDestination) },
             OverflowItem(stringResource(R.string.label_TripConsumption)) { onIntent(DrivingIntent.ResetTripConsumption) },
-            OverflowItem(stringResource(R.string.menu_driving_hud), onOpenHud),
+            OverflowItem(stringResource(R.string.menu_driving_hud), onClick = onOpenHud),
         ),
         modifier,
     )

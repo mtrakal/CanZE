@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
@@ -41,12 +40,10 @@ import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.settings.SettingChoice
 import lu.fisch.canze.domain.settings.ThemeMode
 import lu.fisch.canze.domain.settings.UiStyle
-import lu.fisch.canze.ui.components.LocalSettingRowColors
 import lu.fisch.canze.ui.components.SettingCategory
 import lu.fisch.canze.ui.components.SettingRow
 import lu.fisch.canze.ui.components.SettingSwitchRow
 import lu.fisch.canze.ui.components.SettingsScaffold
-import lu.fisch.canze.ui.components.modernSettingRowColors
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
@@ -110,8 +107,9 @@ fun SettingsRoute(
         appBarColor = if (modern) scheme.surface else CanzeTheme.colors.appBar,
         onAppBarColor = if (modern) scheme.onSurface else CanzeTheme.colors.onAppBar,
     ) {
-        // the modern style (inside ModernTheme) draws the same rows in the Material colours
-        CompositionLocalProvider(LocalSettingRowColors provides if (modern) modernSettingRowColors() else null) {
+        if (modern) {
+            ModernSettingsScreen(state, viewModel::onIntent)
+        } else {
             SettingsScreen(state, viewModel::onIntent)
         }
     }
@@ -251,7 +249,7 @@ private fun ThemeMode.labelRes(): Int = when (this) {
 /** The entries of each list. */
 @Composable
 @ReadOnlyComposable
-private fun settingsChoices(state: SettingsState): Map<ChoiceSetting, List<SettingChoice>> {
+internal fun settingsChoices(state: SettingsState): Map<ChoiceSetting, List<SettingChoice>> {
     val themes = ThemeMode.available(Build.VERSION.SDK_INT).map { SettingChoice(stringResource(it.labelRes()), it.key) }
     val uiStyles = listOf(
         SettingChoice(stringResource(R.string.label_UiStyleClassic), UiStyle.CLASSIC.key),

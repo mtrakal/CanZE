@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.components
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -182,8 +183,8 @@ private val CONNECTING_FRAMES = intArrayOf(
 
 private const val BLUETOOTH_FRAME_MS = 200L
 
-/** An item of the app bar's overflow menu. */
-data class OverflowItem(val title: String, val onClick: () -> Unit)
+/** An item of the app bar's overflow menu; [icon] is drawn in front of the title (the modern menu). */
+data class OverflowItem(val title: String, @param:DrawableRes val icon: Int? = null, val onClick: () -> Unit)
 
 /**
  * The overflow button of an activity menu with `showAsAction="never"` items, for the `actions` of
@@ -211,6 +212,7 @@ fun OverflowMenu(items: List<OverflowItem>, modifier: Modifier = Modifier, tint:
                 for (item in items) {
                     DropdownMenuItem(
                         text = { Text(item.title, style = CanzeTheme.text.settingTitle) },
+                        leadingIcon = item.icon?.let { icon -> { Icon(painterResource(icon), contentDescription = null) } },
                         onClick = {
                             expanded = false
                             item.onClick()

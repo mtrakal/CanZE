@@ -192,7 +192,7 @@ internal fun OnboardingConnectionStep(
 }
 
 @Composable
-private fun ConnectionRow(option: ConnectionOption, selected: Boolean, onPick: (ConnectionOption) -> Unit) {
+internal fun ConnectionRow(option: ConnectionOption, selected: Boolean, onPick: (ConnectionOption) -> Unit) {
     val (name, detail) = when (option.kind) {
         ConnectionOption.Kind.BLUETOOTH -> option.name to stringResource(R.string.onboarding_paired, option.detail)
         ConnectionOption.Kind.BLE -> option.name to stringResource(R.string.onboarding_ble, option.detail)
