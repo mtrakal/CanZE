@@ -129,6 +129,10 @@ class AppContainer(
     val bluetoothIconHandler: BluetoothIconHandler?
         get() = mainActivity
 
+    /** The next settings screen opens as the connection guide (the connection icon without a dongle); taken by that screen. */
+    @Volatile
+    var pendingConnectionGuide = false
+
     /** Runs [action] on the UI thread of the bound ComposeMainActivity; nothing happens without one or while it is finishing. */
     fun postToUi(action: () -> Unit) {
         val main = mainActivity ?: return

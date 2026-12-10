@@ -9,6 +9,7 @@ import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.messages.RecordingUserMessages
 import lu.fisch.canze.domain.settings.AppSettings
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -30,6 +31,17 @@ class DeviceFactoryTest {
         toastLevel = MessageLevel.DONGLE,
         car = 0,
     )
+
+    @Test
+    fun aDongleIsChosenWithAKnownTypeAndAnAddress() {
+        assertTrue(factory.isConfigured(settings("ELM327", "AA:BB:CC:DD:EE:FF")))
+        assertTrue(factory.isConfigured(settings("ELM327Ble", "BLE:AA:BB:CC:DD:EE:FF")))
+        assertTrue(factory.isConfigured(settings("Http")))
+        // opening the settings stores the type of the first entry, without an address
+        assertFalse(factory.isConfigured(settings("ELM327", "")))
+        assertFalse(factory.isConfigured(settings("ELM327", null)))
+        assertFalse(factory.isConfigured(settings("")))
+    }
 
     @Test
     fun theDeviceTypeSelectsTheDevice() {

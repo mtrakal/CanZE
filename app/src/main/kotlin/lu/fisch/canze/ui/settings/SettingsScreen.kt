@@ -117,7 +117,7 @@ fun SettingsRoute(
     }
 }
 
-private fun settingsViewModel(context: Context): SettingsViewModel {
+internal fun settingsViewModel(context: Context): SettingsViewModel {
     val container = CanZeApplication.container
     return SettingsViewModel(
         settings = container.settingsRepository,
@@ -126,6 +126,7 @@ private fun settingsViewModel(context: Context): SettingsViewModel {
         app = SettingsAppInfo(appVersionInfo(context), ::storageAvailable) { clearCachedData(context) },
         messages = container.messages,
         logger = container.logger,
+        connectionGuide = container.pendingConnectionGuide.also { container.pendingConnectionGuide = false },
     )
 }
 

@@ -1,0 +1,385 @@
+package lu.fisch.canze.ui.onboarding
+
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.fromHtml
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import lu.fisch.canze.CanZeApplication
+import lu.fisch.canze.R
+import lu.fisch.canze.domain.car.CarInfo
+import lu.fisch.canze.ui.main.AppPermissions
+import lu.fisch.canze.ui.theme.modern.ModernTheme
+import lu.fisch.canze.ui.theme.preview.CanzePreview
+import lu.fisch.canze.ui.theme.preview.PreviewAll
+
+/** The first start (design: canvas "CanZE redesign", row "First start"). [onDone] shows the home screen, [onCloseApp] leaves the app. */
+@Composable
+fun OnboardingRoute(
+    onDone: () -> Unit,
+    onCloseApp: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: OnboardingViewModel = LocalContext.current.applicationContext.let { context ->
+        viewModel {
+            OnboardingViewModel(CanZeApplication.container.settingsRepository) {
+                AppPermissions.hasBluetoothAccess(Build.VERSION.SDK_INT) {
+                    ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+                }
+            }
+        }
+    },
+) {
+    val context = LocalContext.current.applicationContext
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val done by rememberUpdatedState(onDone)
+    val closeApp by rememberUpdatedState(onCloseApp)
+    val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
+        viewModel.onIntent(OnboardingIntent.PermissionsResult(results.values.all { it }))
+    }
+    LaunchedEffect(viewModel) {
+        viewModel.effects.collect { effect ->
+            when (effect) {
+                OnboardingEffect.CloseApp -> closeApp()
+
+                OnboardingEffect.Done -> done()
+
+                OnboardingEffect.RequestBluetooth -> {
+                    val missing = AppPermissions.bluetoothToRequest(Build.VERSION.SDK_INT) {
+                        ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+                    }
+                    if (missing.isEmpty()) {
+                        viewModel.onIntent(OnboardingIntent.PermissionsResult(true))
+                    } else {
+                        permissions.launch(missing.toTypedArray())
+                    }
+                }
+            }
+        }
+    }
+    OnboardingScreen(state, viewModel::onIntent, modifier) { OnboardingConnectionRoute(viewModel::onIntent) }
+}
+
+/** The steps; [connection] is the last one (it needs the settings' ViewModel, see [OnboardingConnectionRoute]). */
+@Composable
+fun OnboardingScreen(
+    state: OnboardingState,
+    onIntent: (OnboardingIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    connection: @Composable () -> Unit,
+) {
+    BackHandler(enabled = state.step != OnboardingStep.TERMS) { onIntent(OnboardingIntent.Back) }
+    AnimatedContent(state.step, modifier.fillMaxSize(), label = "onboarding step") { step ->
+        when (step) {
+            OnboardingStep.TERMS -> TermsStep(onIntent)
+            OnboardingStep.CAR -> CarStep(state.car, onIntent)
+            OnboardingStep.PERMISSIONS -> PermissionsStep(state.bluetoothAllowed, onIntent)
+            OnboardingStep.CONNECTION -> connection()
+        }
+    }
+}
+
+@Composable
+private fun TermsStep(onIntent: (OnboardingIntent) -> Unit) {
+    var fullTerms by rememberSaveable { mutableStateOf(false) }
+    OnboardingStepLayout(
+        step = OnboardingStep.TERMS,
+        icon = null,
+        title = stringResource(R.string.onboarding_welcome_title),
+        text = stringResource(R.string.onboarding_welcome_text),
+        start = StepButton(stringResource(R.string.onboarding_decline), { onIntent(OnboardingIntent.Decline) }),
+        end = StepButton(stringResource(R.string.onboarding_accept), { onIntent(OnboardingIntent.Accept) }),
+    ) {
+        val scheme = MaterialTheme.colorScheme
+        Column(
+            Modifier.fillMaxWidth().clip(OnboardingDimens.card).background(scheme.surfaceContainer).padding(OnboardingDimens.cardPadding),
+            verticalArrangement = Arrangement.spacedBy(OnboardingDimens.cardGap),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(OnboardingDimens.cardGap)) {
+                Icon(painterResource(R.drawable.ic_shield), contentDescription = null, tint = scheme.primary)
+                Text(stringResource(R.string.onboarding_terms_title), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(stringResource(R.string.onboarding_terms_risk), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+            Text(stringResource(R.string.onboarding_terms_driving), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+            TextButton({ fullTerms = true }, Modifier.heightIn(min = OnboardingDimens.minTouch)) { Text(stringResource(R.string.onboarding_terms_full)) }
+        }
+    }
+    if (fullTerms) {
+        AlertDialog(
+            onDismissRequest = { fullTerms = false },
+            confirmButton = { TextButton({ fullTerms = false }) { Text(stringResource(android.R.string.ok)) } },
+            title = { Text(stringResource(R.string.prompt_Disclaimer)) },
+            text = {
+                Text(
+                    AnnotatedString.fromHtml(stringResource(R.string.prompt_DisclaimerText)),
+                    Modifier.verticalScroll(rememberScrollState()),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            },
+        )
+    }
+}
+
+/** A car of the list; [detail] is a model code, [detailRes] a translated text. */
+internal data class CarOption(val car: Int, val name: String, val detail: String = "", @param:StringRes val detailRes: Int = 0)
+
+/** The supported cars by group (Twingo and Twizy are not supported, so not offered). */
+internal val CAR_GROUPS: List<Pair<Int, List<CarOption>>> = listOf(
+    R.string.onboarding_group_zoe_ph2 to listOf(CarOption(CarInfo.CAR_X10PH2.toInt(), "ZOE R110 / R135", detailRes = R.string.onboarding_car_ze50)),
+    R.string.onboarding_group_zoe_ph1 to listOf(
+        CarOption(CarInfo.CAR_ZOE_R90.toInt(), "ZOE R90 / R110", "ZE40"),
+        CarOption(CarInfo.CAR_ZOE_Q90.toInt(), "ZOE Q90", "ZE40"),
+        CarOption(CarInfo.CAR_ZOE_R240.toInt(), "ZOE R240", "ZE22"),
+        CarOption(CarInfo.CAR_ZOE_Q210.toInt(), "ZOE Q210", "ZE22"),
+    ),
+    R.string.onboarding_group_dacia to listOf(CarOption(CarInfo.CAR_SPRING.toInt(), "Dacia Spring", detailRes = R.string.onboarding_car_spring)),
+)
+
+@Composable
+private fun CarStep(car: Int?, onIntent: (OnboardingIntent) -> Unit) {
+    OnboardingStepLayout(
+        step = OnboardingStep.CAR,
+        icon = R.drawable.ic_car,
+        title = stringResource(R.string.onboarding_car_title),
+        text = stringResource(R.string.onboarding_car_text),
+        start = StepButton(stringResource(R.string.onboarding_back), { onIntent(OnboardingIntent.Back) }),
+        end = StepButton(stringResource(R.string.onboarding_continue), { onIntent(OnboardingIntent.Next) }, enabled = car != null),
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(OnboardingDimens.rowGap)) {
+            CAR_GROUPS.forEach { (group, cars) ->
+                GroupLabel(stringResource(group))
+                cars.forEach { option ->
+                    val selected = option.car == car
+                    ChoiceRow(
+                        title = option.name,
+                        detail = if (option.detailRes != 0) stringResource(option.detailRes) else option.detail,
+                        selected = selected,
+                        onClick = { onIntent(OnboardingIntent.PickCar(option.car)) },
+                        leading = { RadioButton(selected = selected, onClick = null) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PermissionsStep(bluetoothAllowed: Boolean, onIntent: (OnboardingIntent) -> Unit) {
+    OnboardingStepLayout(
+        step = OnboardingStep.PERMISSIONS,
+        icon = R.drawable.ic_bluetooth,
+        title = stringResource(R.string.onboarding_permissions_title),
+        text = stringResource(R.string.onboarding_permissions_text),
+        start = StepButton(stringResource(R.string.onboarding_skip), { onIntent(OnboardingIntent.Skip) }).takeUnless { bluetoothAllowed },
+        end = StepButton(
+            stringResource(if (bluetoothAllowed) R.string.onboarding_continue else R.string.onboarding_allow),
+            { onIntent(OnboardingIntent.Next) },
+        ),
+        onBack = { onIntent(OnboardingIntent.Back) },
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(OnboardingDimens.cardGap)) {
+            PermissionCard(
+                painterResource(R.drawable.ic_bluetooth),
+                stringResource(R.string.onboarding_permission_nearby),
+                stringResource(R.string.onboarding_permission_nearby_text),
+                stringResource(if (bluetoothAllowed) R.string.onboarding_permission_allowed else R.string.onboarding_permission_not_allowed),
+                highlighted = bluetoothAllowed,
+            )
+            PermissionCard(
+                painterResource(R.drawable.ic_wifi),
+                stringResource(R.string.onboarding_permission_network),
+                stringResource(R.string.onboarding_permission_network_text),
+                stringResource(R.string.onboarding_permission_network_later),
+                highlighted = false,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PermissionCard(icon: Painter, title: String, text: String, status: String, highlighted: Boolean) {
+    val scheme = MaterialTheme.colorScheme
+    Row(
+        Modifier.fillMaxWidth().clip(OnboardingDimens.card).background(scheme.surfaceContainer).padding(OnboardingDimens.cardPadding),
+        horizontalArrangement = Arrangement.spacedBy(OnboardingDimens.cardPadding),
+    ) {
+        Box(Modifier.size(OnboardingDimens.badge).clip(CircleShape).background(scheme.secondaryContainer), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = scheme.onSecondaryContainer)
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(OnboardingDimens.textGap)) {
+            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(text, style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+            StatusChip(status, highlighted)
+        }
+    }
+}
+
+@Composable
+private fun StatusChip(text: String, highlighted: Boolean) {
+    val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(50)
+    Row(
+        (
+            if (highlighted) {
+                Modifier.clip(shape).background(scheme.primaryContainer)
+            } else {
+                Modifier.border(1.dp, scheme.outlineVariant, shape)
+            }
+            ).padding(horizontal = OnboardingDimens.chipPadding, vertical = OnboardingDimens.textGap),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(OnboardingDimens.textGap),
+    ) {
+        if (highlighted) {
+            Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(OnboardingDimens.chipIcon), tint = scheme.onPrimaryContainer)
+        }
+        Text(
+            text,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (highlighted) scheme.onPrimaryContainer else scheme.onSurfaceVariant,
+        )
+    }
+}
+
+/** A button of the bottom bar. */
+internal data class StepButton(val label: String, val onClick: () -> Unit, val enabled: Boolean = true)
+
+/** The frame of a step: progress, icon, title and text, [content], the bottom bar with [start] (text) and [end] (filled). */
+@Composable
+internal fun OnboardingStepLayout(
+    step: OnboardingStep,
+    @DrawableRes icon: Int?,
+    title: String,
+    text: String,
+    start: StepButton?,
+    end: StepButton,
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    content: @Composable () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme
+    val number = step.ordinal + 1
+    val count = OnboardingStep.entries.size
+    Column(modifier.fillMaxSize().background(scheme.surface).safeDrawingPadding()) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = OnboardingDimens.minTouch).padding(horizontal = OnboardingDimens.screenPadding),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(OnboardingDimens.cardGap),
+        ) {
+            LinearProgressIndicator(
+                progress = { number.toFloat() / count },
+                modifier = Modifier.weight(1f),
+                color = scheme.primary,
+                trackColor = scheme.surfaceContainerHighest,
+            )
+            Text(stringResource(R.string.onboarding_step, number, count), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+        }
+        Column(
+            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = OnboardingDimens.screenPadding),
+            verticalArrangement = Arrangement.spacedBy(OnboardingDimens.sectionGap),
+        ) {
+            Spacer(Modifier.size(OnboardingDimens.textGap))
+            if (icon == null) {
+                Box(Modifier.size(OnboardingDimens.logo).clip(OnboardingDimens.logoShape).background(scheme.primary), contentAlignment = Alignment.Center) {
+                    Text("Z", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = scheme.onPrimary)
+                }
+            } else {
+                Box(
+                    Modifier.size(OnboardingDimens.hero).clip(OnboardingDimens.heroShape).background(scheme.primaryContainer),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(painterResource(icon), contentDescription = null, tint = scheme.onPrimaryContainer)
+                }
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(OnboardingDimens.cardGap)) {
+                Text(title, style = MaterialTheme.typography.headlineMedium, color = scheme.onSurface)
+                Text(text, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
+            }
+            content()
+            Spacer(Modifier.size(OnboardingDimens.textGap))
+        }
+        Row(
+            Modifier.fillMaxWidth().padding(OnboardingDimens.screenPadding),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            when {
+                start != null -> TextButton(start.onClick, Modifier.heightIn(min = OnboardingDimens.minTouch), enabled = start.enabled) { Text(start.label) }
+                onBack != null -> TextButton(onBack, Modifier.heightIn(min = OnboardingDimens.minTouch)) { Text(stringResource(R.string.onboarding_back)) }
+            }
+            Spacer(Modifier.weight(1f))
+            Button(end.onClick, Modifier.heightIn(min = OnboardingDimens.minTouch), enabled = end.enabled) { Text(end.label) }
+        }
+    }
+}
+
+@PreviewAll
+@Composable
+private fun OnboardingTermsPreview() = CanzePreview(showWholeScreen = true) {
+    ModernTheme { OnboardingScreen(OnboardingState(OnboardingStep.TERMS), {}) {} }
+}
+
+@PreviewAll
+@Composable
+private fun OnboardingCarPreview() = CanzePreview(showWholeScreen = true) {
+    ModernTheme { OnboardingScreen(OnboardingState(OnboardingStep.CAR, car = CarInfo.CAR_X10PH2.toInt()), {}) {} }
+}
+
+@PreviewAll
+@Composable
+private fun OnboardingPermissionsPreview() = CanzePreview(showWholeScreen = true) {
+    ModernTheme { OnboardingScreen(OnboardingState(OnboardingStep.PERMISSIONS, bluetoothAllowed = true), {}) {} }
+}
+
+@PreviewAll
+@Composable
+private fun OnboardingPermissionsMissingPreview() = CanzePreview(showWholeScreen = true) {
+    ModernTheme { OnboardingScreen(OnboardingState(OnboardingStep.PERMISSIONS), {}) {} }
+}

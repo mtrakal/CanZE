@@ -48,6 +48,17 @@ class DeviceFactory(
         }
     }
 
+    /**
+     * A dongle has been chosen: a known type with an address. Opening the settings stores the type
+     * of the first list entry without an address, which is not a choice yet (the HTTP gateway has
+     * its URL elsewhere).
+     */
+    fun isConfigured(settings: AppSettings): Boolean = when (kindOf(settings)) {
+        Kind.NONE -> false
+        Kind.HTTP -> true
+        else -> !settings.deviceAddress.isNullOrBlank()
+    }
+
     /** A new device, null when no (known) device type is configured. */
     fun create(settings: AppSettings): Device? {
         val address = settings.deviceAddress

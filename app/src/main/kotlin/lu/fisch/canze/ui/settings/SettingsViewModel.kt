@@ -200,6 +200,7 @@ class SettingsViewModel(
     private val messages: UserMessages,
     private val logger: Logger,
     private val scanDurationMs: Long = BLE_SCAN_DURATION_MS,
+    connectionGuide: Boolean = false,
 ) : MviViewModel<SettingsState, SettingsIntent, SettingsEffect>() {
 
     private val mutableState = MutableStateFlow(SettingsState(versionInfo = app.versionInfo))
@@ -207,10 +208,19 @@ class SettingsViewModel(
 
     private var scan: Job? = null
 
+    /**
+     * The settings opened as a guide (the connection icon without a dongle): the connection list
+     * opens at once, picking a dongle saves and closes the screen. Dismissing the list ends it.
+     */
+    private var guide = connectionGuide
+
     init {
         loadDeviceSettings()
         loadOtherSettings()
+        if (connectionGuide) openChoice(ChoiceSetting.DEVICE)
     }
+
+    private fun openChoice(setting: ChoiceSetting) = mutableState.update { it.copy(dialog = SettingsDialog.Choice(setting)) }
 
     private fun loadDeviceSettings() {
         when (dongles.bluetoothState()) {
@@ -291,7 +301,10 @@ class SettingsViewModel(
         when (intent) {
             is SettingsIntent.OpenDialog -> mutableState.update { it.copy(dialog = intent.dialog) }
 
-            SettingsIntent.DismissDialog -> closeDialog()
+            SettingsIntent.DismissDialog -> {
+                guide = false
+                closeDialog()
+            }
 
             is SettingsIntent.Pick -> pick(intent.setting, intent.value)
 
@@ -303,7 +316,11 @@ class SettingsViewModel(
 
             is SettingsIntent.PickBleDongle -> pickBleDongle(intent.index)
 
-            SettingsIntent.CancelBleScan -> stopBleScan()
+            SettingsIntent.CancelBleScan -> {
+                stopBleScan()
+                // back to the connection list to pick another way
+                if (guide) openChoice(ChoiceSetting.DEVICE)
+            }
 
             SettingsIntent.BluetoothRequestDone -> mutableState.update { it.copy(devices = deviceChoices()) }
 
@@ -317,10 +334,7 @@ class SettingsViewModel(
 
             SettingsIntent.ConfigureCustomButtons -> sendEffect(SettingsEffect.OpenCustomButtons)
 
-            SettingsIntent.Done -> {
-                save()
-                sendEffect(SettingsEffect.Close(saved = true))
-            }
+            SettingsIntent.Done -> saveAndClose()
 
             SettingsIntent.Cancel -> sendEffect(SettingsEffect.Close(saved = false))
         }
@@ -328,6 +342,16 @@ class SettingsViewModel(
 
     private fun closeDialog() = mutableState.update { it.copy(dialog = null) }
 
+    private fun saveAndClose() {
+        guide = false
+        save()
+        sendEffect(SettingsEffect.Close(saved = true))
+    }
+
+    /** The guide ends with a picked dongle. */
+    private fun guideAfterDevice() {
+        if (guide) saveAndClose()
+    }
     private fun pick(setting: ChoiceSetting, value: String) {
         closeDialog()
         when (setting) {
@@ -360,6 +384,7 @@ class SettingsViewModel(
                 val label = mutableState.value.devices.firstOrNull { it.value == value }?.label ?: return
                 applyDevice(label, value, userSelection = true)
                 mutableState.update { it.copy(device = value) }
+                guideAfterDevice()
             }
         }
     }
@@ -504,6 +529,7 @@ class SettingsViewModel(
         stopBleScan()
         applyDevice(dongle.label, dongle.value, userSelection = true)
         mutableState.update { it.copy(devices = deviceChoices(), device = dongle.value) }
+        guideAfterDevice()
     }
 
     private fun clearCache() {

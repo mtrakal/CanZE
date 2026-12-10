@@ -64,7 +64,7 @@ class SettingsViewModelTest :
             every { menuOf("bogus") } returns null
         }
 
-        class Setup(stored: Map<String, Any> = emptyMap(), val dongles: DongleFinder = dongles(), storage: Boolean = true) {
+        class Setup(stored: Map<String, Any> = emptyMap(), val dongles: DongleFinder = dongles(), storage: Boolean = true, guide: Boolean = false) {
             val settings: DataStoreSettingsRepository = inMemorySettings(stored)
             val messages = mockk<UserMessages>(relaxed = true)
             var cleared = 0
@@ -75,6 +75,7 @@ class SettingsViewModelTest :
                 app = SettingsAppInfo("Version:1.68", storageAvailable = { storage }, clearCachedData = { cleared++ }),
                 messages = messages,
                 logger = NoOpLogger,
+                connectionGuide = guide,
             )
             val state get() = viewModel.state.value
         }
@@ -467,6 +468,52 @@ class SettingsViewModelTest :
 
                     setup.viewModel.effects.first() shouldBe SettingsEffect.OpenCustomButtons
                 }
+            }
+        }
+
+        context("the guide") {
+            should("save and close when a dongle is picked") {
+                runTest {
+                    val setup = Setup(guide = true)
+                    setup.state.dialog shouldBe SettingsDialog.Choice(ChoiceSetting.DEVICE)
+
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.DEVICE, paired.value))
+
+                    setup.viewModel.effects.first() shouldBe SettingsEffect.Close(saved = true)
+                    setup.settings[SettingKeys.deviceName] shouldBe paired.label
+                    setup.settings[SettingKeys.deviceAddress] shouldBe paired.value
+                }
+            }
+
+            should("save and close when a scanned BLE dongle is picked, and list the ways again when the scan is cancelled") {
+                runTest {
+                    val results = MutableSharedFlow<BleDongle>()
+                    val setup = Setup(dongles = dongles().also { every { it.scanBle() } returns results }, guide = true)
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.DEVICE, SettingsViewModel.VALUE_SCAN_BLE))
+                    setup.viewModel.onIntent(SettingsIntent.CancelBleScan)
+                    setup.state.dialog shouldBe SettingsDialog.Choice(ChoiceSetting.DEVICE)
+
+                    setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.DEVICE, SettingsViewModel.VALUE_SCAN_BLE))
+                    results.emit(BleDongle("Vgate", "AA:BB"))
+                    setup.viewModel.onIntent(SettingsIntent.PickBleDongle(0))
+
+                    setup.viewModel.effects.first() shouldBe SettingsEffect.Close(saved = true)
+                    setup.settings[SettingKeys.deviceType] shouldBe "ELM327Ble"
+                }
+            }
+
+            should("end when the list is dismissed: the settings stay open as usual") {
+                val setup = Setup(guide = true)
+
+                setup.viewModel.onIntent(SettingsIntent.DismissDialog)
+                setup.viewModel.onIntent(SettingsIntent.Pick(ChoiceSetting.DEVICE, paired.value))
+
+                setup.state.dialog shouldBe null
+                setup.state.device shouldBe paired.value
+            }
+
+            should("not open a list without a guide") {
+                Setup().state.dialog shouldBe null
             }
         }
     })

@@ -12,7 +12,7 @@ import lu.fisch.canze.ui.home.HomeIcons
 /**
  * State of the main menu that survives a recreation of the activity (dark mode change, rotation):
  * the shown tab and its icon, the spinner, a rebuild trigger, and the flags that
- * make the start-up work (disclaimer, startup screen) run once.
+ * make the start-up work (onboarding, startup screen) run once.
  */
 class MainViewModel : ViewModel() {
     var tab by mutableStateOf(HomeTab.MAIN)
@@ -30,7 +30,11 @@ class MainViewModel : ViewModel() {
     /** The demo mode is on (the menu shows "Stop demo"). */
     var demoActive by mutableStateOf(false)
 
-    var disclaimerShown = false
+    /** The first start shows the onboarding (terms, car, permissions, connection) instead of the menu. */
+    var onboarding by mutableStateOf(false)
+
+    /** [onboarding] was decided for this process. */
+    var onboardingChecked = false
     var startupHandled = false
 
     fun showTab(tab: HomeTab) {

@@ -67,7 +67,6 @@ import lu.fisch.canze.ui.main.BluetoothIconActions
 import lu.fisch.canze.ui.main.BluetoothLossReceiver
 import lu.fisch.canze.ui.main.BluetoothSetup
 import lu.fisch.canze.ui.main.DebugConsoleHolder
-import lu.fisch.canze.ui.main.DisclaimerDialog
 import lu.fisch.canze.ui.main.MainViewModel
 import lu.fisch.canze.ui.main.PermissionController
 import lu.fisch.canze.ui.main.enableBluetoothIntent
@@ -80,7 +79,10 @@ import lu.fisch.canze.ui.navigation.ShortcutAction
 import lu.fisch.canze.ui.navigation.StyledEntry
 import lu.fisch.canze.ui.navigation.shortcutAction
 import lu.fisch.canze.ui.navigation.shortcutGroups
+import lu.fisch.canze.ui.onboarding.OnboardingRoute
+import lu.fisch.canze.ui.onboarding.OnboardingViewModel
 import lu.fisch.canze.ui.theme.CanzeTheme
+import lu.fisch.canze.ui.theme.modern.ModernTheme
 import lu.fisch.canze.widgets.WidgetHost
 
 /**
@@ -178,38 +180,11 @@ class ComposeMainActivity :
             AppMessages.messages.collect { showUserMessage(it) }
         }
 
-        setContent {
-            CanzeTheme(themeMode) {
-                CanzeNavigation(
-                    start = Screen.Home,
-                    canNavigate = { SafeDriving.isSafe }, // no navigation while driving in safe mode
-                    onExit = { finish() },
-                    onExitHint = { AppToast.toast(MessageLevel.ALWAYS, R.string.toast_BackAgainToExit) },
-                    onBluetoothClick = { iconActions.onBluetoothIconClick() },
-                    navigator = navigator,
-                    uiStyle = uiStyle,
-                    themeMode = themeMode,
-                    home = {
-                        val classic: @Composable () -> Unit = {
-                            HomeRoute(
-                                viewModel,
-                                menuItems = homeMenuItems(),
-                                onBluetoothClick = { iconActions.onBluetoothIconClick() },
-                                onOpen = ::openHomeButton,
-                            )
-                        }
-                        StyledEntry(uiStyle, themeMode, classic) {
-                            ModernHomeRoute(
-                                viewModel,
-                                menuItems = homeMenuItems(),
-                                onBluetoothClick = { iconActions.onBluetoothIconClick() },
-                                onOpen = ::openHomeScreen,
-                            )
-                        }
-                    },
-                )
-            }
+        if (!viewModel.onboardingChecked) {
+            viewModel.onboardingChecked = true
+            viewModel.onboarding = OnboardingViewModel.needed(container.settingsRepository)
         }
+        showContent()
         SystemUiCompat.applySafeSystemBars(this)
         if (savedInstanceState == null) openRequestedScreen(intent)
 
@@ -266,6 +241,8 @@ class ComposeMainActivity :
     override fun onStart() {
         super.onStart()
         bluetoothSetup.configureDirectConnectionListener()
+        // the onboarding asks for the permissions on its own step
+        if (viewModel.onboarding) return
         permissions.check()
         if (permissions.hasBluetoothAccess()) bluetoothSetup.configureBluetoothManager()
     }
@@ -322,11 +299,9 @@ class ComposeMainActivity :
             Thread { reloadBluetooth() }.start()
         }
 
+        // the first start shows the onboarding instead of the menu; the startup screen waits for it
+        if (viewModel.onboarding) return
         val settings = container.settingsRepository
-        if (!viewModel.disclaimerShown && !settings.disclaimerSeen) {
-            viewModel.disclaimerShown = true
-            DisclaimerDialog.show(this, settings)
-        }
 
         // do we need to start another default screen (but leave the menu in the stack)? Once per start.
         if (!viewModel.startupHandled) {
@@ -431,7 +406,65 @@ class ComposeMainActivity :
         openScreen(screen)
     }
 
-    private fun openSettings() {
+    /** The onboarding on the first start, else the screens. */
+    private fun showContent() = setContent {
+        if (viewModel.onboarding) {
+            ModernTheme(themeMode) { OnboardingRoute(onDone = ::finishOnboarding, onCloseApp = ::finishAndRemoveTask) }
+            return@setContent
+        }
+        CanzeTheme(themeMode) {
+            CanzeNavigation(
+                start = Screen.Home,
+                canNavigate = { SafeDriving.isSafe }, // no navigation while driving in safe mode
+                onExit = { finish() },
+                onExitHint = { AppToast.toast(MessageLevel.ALWAYS, R.string.toast_BackAgainToExit) },
+                onBluetoothClick = { onConnectionIconClick() },
+                navigator = navigator,
+                uiStyle = uiStyle,
+                themeMode = themeMode,
+                home = {
+                    val classic: @Composable () -> Unit = {
+                        HomeRoute(
+                            viewModel,
+                            menuItems = homeMenuItems(),
+                            onBluetoothClick = { onConnectionIconClick() },
+                            onOpen = ::openHomeButton,
+                        )
+                    }
+                    StyledEntry(uiStyle, themeMode, classic) {
+                        ModernHomeRoute(
+                            viewModel,
+                            menuItems = homeMenuItems(),
+                            onBluetoothClick = { onConnectionIconClick() },
+                            onOpen = ::openHomeScreen,
+                        )
+                    }
+                },
+            )
+        }
+    }
+
+    /** The first start is done: load the car and the dongle, set Bluetooth up and show the home screen. */
+    private fun finishOnboarding() {
+        viewModel.onboarding = false
+        settingsLoader.load()
+        viewModel.rebuildMenu()
+        permissions.check() // a WiFi dongle needs the local network permission
+        if (permissions.hasBluetoothAccess()) bluetoothSetup.configureBluetoothManager()
+        if (resumed) homeResume()
+    }
+
+    /** The connection icon without a dongle chosen asks for one; with one it (re)connects. */
+    private fun onConnectionIconClick() {
+        val chosen = container.appState.demoMode || container.deviceFactory.isConfigured(container.settingsRepository.load())
+        if (chosen) {
+            iconActions.onBluetoothIconClick()
+        } else {
+            runOnUiThread { openSettings(connectionGuide = true) }
+        }
+    }
+
+    private fun openSettings(connectionGuide: Boolean = false) {
         if (!SafeDriving.isSafe) return
         // display the spinner
         viewModel.busy = true
@@ -446,13 +479,17 @@ class ComposeMainActivity :
             }
             // load the screen
             permissions.check()
-            if (!permissions.hasBluetoothAccess()) {
+            // the guide lists USB, WiFi and the BLE scan without the permission (the request is on screen)
+            if (!connectionGuide && !permissions.hasBluetoothAccess()) {
                 AppToast.toast(
                     MessageLevel.ALWAYS,
                     "Can't open settings without having the permission to use bluetooth. Sorry!",
                 )
             } else {
-                runOnUiThread { navigator.open(Screen.Settings) }
+                runOnUiThread {
+                    container.pendingConnectionGuide = connectionGuide
+                    navigator.open(Screen.Settings)
+                }
             }
         }.start()
     }
@@ -530,7 +567,7 @@ class ComposeMainActivity :
 
     // ----- the services bound to the AppContainer -----
 
-    override fun onBluetoothIconClick() = iconActions.onBluetoothIconClick()
+    override fun onBluetoothIconClick() = onConnectionIconClick()
 
     override fun reloadSettings() {
         runOnUiThread { settingsLoader.load() }
