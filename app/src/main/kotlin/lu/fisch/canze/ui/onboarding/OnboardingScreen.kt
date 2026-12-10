@@ -31,6 +31,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -308,54 +309,60 @@ internal fun OnboardingStepLayout(
     val scheme = MaterialTheme.colorScheme
     val number = step.ordinal + 1
     val count = OnboardingStep.entries.size
-    Column(modifier.fillMaxSize().background(scheme.surface).safeDrawingPadding()) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = OnboardingDimens.minTouch).padding(horizontal = OnboardingDimens.screenPadding),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(OnboardingDimens.cardGap),
-        ) {
-            LinearProgressIndicator(
-                progress = { number.toFloat() / count },
-                modifier = Modifier.weight(1f),
-                color = scheme.primary,
-                trackColor = scheme.surfaceContainerHighest,
-            )
-            Text(stringResource(R.string.onboarding_step, number, count), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
-        }
-        Column(
-            Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = OnboardingDimens.screenPadding),
-            verticalArrangement = Arrangement.spacedBy(OnboardingDimens.sectionGap),
-        ) {
-            Spacer(Modifier.size(OnboardingDimens.textGap))
-            if (icon == null) {
-                Box(Modifier.size(OnboardingDimens.logo).clip(OnboardingDimens.logoShape).background(scheme.primary), contentAlignment = Alignment.Center) {
-                    Text("Z", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = scheme.onPrimary)
+    // the Surface sets the content colour: texts without a colour of their own are onSurface (dark theme too)
+    Surface(modifier.fillMaxSize(), color = scheme.surface, contentColor = scheme.onSurface) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding()) {
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = OnboardingDimens.minTouch).padding(horizontal = OnboardingDimens.screenPadding),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(OnboardingDimens.cardGap),
+            ) {
+                LinearProgressIndicator(
+                    progress = { number.toFloat() / count },
+                    modifier = Modifier.weight(1f),
+                    color = scheme.primary,
+                    trackColor = scheme.surfaceContainerHighest,
+                )
+                Text(stringResource(R.string.onboarding_step, number, count), style = MaterialTheme.typography.labelMedium, color = scheme.onSurfaceVariant)
+            }
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = OnboardingDimens.screenPadding),
+                verticalArrangement = Arrangement.spacedBy(OnboardingDimens.sectionGap),
+            ) {
+                Spacer(Modifier.size(OnboardingDimens.textGap))
+                if (icon == null) {
+                    Box(Modifier.size(OnboardingDimens.logo).clip(OnboardingDimens.logoShape).background(scheme.primary), contentAlignment = Alignment.Center) {
+                        Text("Z", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = scheme.onPrimary)
+                    }
+                } else {
+                    Box(
+                        Modifier.size(OnboardingDimens.hero).clip(OnboardingDimens.heroShape).background(scheme.primaryContainer),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(painterResource(icon), contentDescription = null, tint = scheme.onPrimaryContainer)
+                    }
                 }
-            } else {
-                Box(
-                    Modifier.size(OnboardingDimens.hero).clip(OnboardingDimens.heroShape).background(scheme.primaryContainer),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(painterResource(icon), contentDescription = null, tint = scheme.onPrimaryContainer)
+                Column(verticalArrangement = Arrangement.spacedBy(OnboardingDimens.cardGap)) {
+                    Text(title, style = MaterialTheme.typography.headlineMedium, color = scheme.onSurface)
+                    Text(text, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
                 }
+                content()
+                Spacer(Modifier.size(OnboardingDimens.textGap))
             }
-            Column(verticalArrangement = Arrangement.spacedBy(OnboardingDimens.cardGap)) {
-                Text(title, style = MaterialTheme.typography.headlineMedium, color = scheme.onSurface)
-                Text(text, style = MaterialTheme.typography.bodyLarge, color = scheme.onSurfaceVariant)
+            Row(
+                Modifier.fillMaxWidth().padding(OnboardingDimens.screenPadding),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                when {
+                    start != null -> TextButton(start.onClick, Modifier.heightIn(min = OnboardingDimens.minTouch), enabled = start.enabled) {
+                        Text(start.label)
+                    }
+
+                    onBack != null -> TextButton(onBack, Modifier.heightIn(min = OnboardingDimens.minTouch)) { Text(stringResource(R.string.onboarding_back)) }
+                }
+                Spacer(Modifier.weight(1f))
+                Button(end.onClick, Modifier.heightIn(min = OnboardingDimens.minTouch), enabled = end.enabled) { Text(end.label) }
             }
-            content()
-            Spacer(Modifier.size(OnboardingDimens.textGap))
-        }
-        Row(
-            Modifier.fillMaxWidth().padding(OnboardingDimens.screenPadding),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            when {
-                start != null -> TextButton(start.onClick, Modifier.heightIn(min = OnboardingDimens.minTouch), enabled = start.enabled) { Text(start.label) }
-                onBack != null -> TextButton(onBack, Modifier.heightIn(min = OnboardingDimens.minTouch)) { Text(stringResource(R.string.onboarding_back)) }
-            }
-            Spacer(Modifier.weight(1f))
-            Button(end.onClick, Modifier.heightIn(min = OnboardingDimens.minTouch), enabled = end.enabled) { Text(end.label) }
         }
     }
 }
