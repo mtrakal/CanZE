@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_ServiceReports">Servisní reporty</string>
+    <string name="reports_intro">Jednorázové kontroly baterie, 12V systému a nájezdu. Pouze čtou, v autě se nic nemění. Zapnuté zapalování.</string>
+    <string name="reports_not_for_car">Pouze pro ZOE fáze 1 (Q210, R240, Q90, R90/R110).</string>
+    <string name="reports_run">Načíst</string>
+    <string name="reports_running">Načítám…</string>
+    <string name="reports_copy">Kopírovat report</string>
+
+    <string name="reports_battery_title">Stav HV baterie</string>
+    <string name="reports_battery_text">SOH, napětí všech článků a jejich rozptyl, balancování a celoživotní počítadla. Hodí se při koupi či prodeji ojetiny nebo pro reklamaci.</string>
+    <string name="reports_soh">Stav baterie (SOH)</string>
+    <string name="reports_real_soc">Skutečné SOC</string>
+    <string name="reports_pack_voltage">Napětí baterie</string>
+    <string name="reports_cells_read">Načtené články</string>
+    <string name="reports_cell_min_max">Článek min / max</string>
+    <string name="reports_cell_spread">Rozptyl článků</string>
+    <string name="reports_balancing">Právě balancované články</string>
+    <string name="reports_max_charge_power">Max. nabíjecí výkon</string>
+    <string name="reports_avg_temperature">Průměrná teplota baterie</string>
+    <string name="reports_battery_km">Nájezd baterie</string>
+    <string name="reports_lifetime_kwh">Odebraná energie (celkem)</string>
+    <string name="reports_charges">Plná / částečná nabití</string>
+    <string name="reports_serial">Sériové číslo baterie</string>
+    <string name="reports_soh_good">dobrý</string>
+    <string name="reports_soh_fair">ucházející, běžné stárnutí</string>
+    <string name="reports_soh_degraded">výrazně degradovaná</string>
+    <string name="reports_spread_excellent">výborně vyvážené</string>
+    <string name="reports_spread_acceptable">přijatelné</string>
+    <string name="reports_spread_high">vysoký: slabý článek nebo čeká balancování</string>
+
+    <string name="reports_aux_title">12V baterie a DC-DC</string>
+    <string name="reports_aux_text">Unavená 12V baterie je nejčastější porucha ZOE. Nejlépe načíst dvakrát: jednou probuzené auto bez READY, jednou v READY.</string>
+    <string name="reports_aux_voltage">Napětí 12V baterie</string>
+    <string name="reports_dcdc_voltage">Výstupní napětí DC-DC</string>
+    <string name="reports_dcdc_current">Výstupní proud DC-DC</string>
+    <string name="reports_dcdc_load">Zatížení DC-DC</string>
+    <string name="reports_voltage_setpoint">Požadované napětí 14 V</string>
+    <string name="reports_aux_charging">DC-DC dobíjí, se zapnutým zapalováním normální</string>
+    <string name="reports_aux_resting">klidové napětí v pořádku (DC-DC neaktivní?)</string>
+    <string name="reports_aux_low">NÍZKÉ: 12V baterii brzy dobijte nebo vyměňte</string>
+    <string name="reports_aux_critical">KRITICKÉ: auto se nemusí probudit</string>
+
+    <string name="reports_odometer_title">Kontrola tachometru</string>
+    <string name="reports_odometer_text">Porovná nájezd v EVC (rozhodující), v přístrojové desce a v řídicí jednotce baterie. Tachometr lze opravit jen nahoru na hodnotu EVC.</string>
+    <string name="reports_evc_km">Skutečný nájezd (EVC)</string>
+    <string name="reports_cluster_km">Tachometr přístrojové desky</string>
+    <string name="reports_difference">Rozdíl</string>
+    <string name="reports_unit">Jednotka vzdálenosti přístrojovky</string>
+    <string name="reports_unit_km">km</string>
+    <string name="reports_unit_miles">míle</string>
+    <string name="reports_before_abs_to_cluster">Tachometr před synchronizací ABS → přístrojovka</string>
+    <string name="reports_before_cluster_to_abs">Tachometr před synchronizací přístrojovka → ABS</string>
+    <string name="reports_odometer_agree">EVC a přístrojovka souhlasí. Pokud displej přesto ukazuje nesmysl, zkontrolujte nastavení jednotky.</string>
+    <string name="reports_odometer_miles_as_km">Přístrojovka ≈ EVC × 1,61: počítá míle jako kilometry.</string>
+    <string name="reports_odometer_km_as_miles">Přístrojovka ≈ EVC × 0,62: počítá kilometry jako míle.</string>
+    <string name="reports_odometer_higher">Přístrojovka ukazuje víc než EVC, typicky použitá přístrojovka z jiného auta. Snížit to nelze.</string>
+    <string name="reports_odometer_lower">Přístrojovka ukazuje méně než EVC; servis ji může nastavit nahoru na hodnotu EVC.</string>
+</resources>

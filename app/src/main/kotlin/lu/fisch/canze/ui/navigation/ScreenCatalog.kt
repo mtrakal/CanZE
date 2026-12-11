@@ -46,6 +46,7 @@ object ScreenCatalog {
     const val RESEARCH: String = "research"
     const val FIELD_TEST: String = "field_test"
     const val EXPERT_MODE: String = "expert_mode"
+    const val SERVICE_REPORTS: String = "service_reports"
 
     /** Every screen, in the order of the former ids. */
     val all: List<CatalogScreen> = listOf(
@@ -77,10 +78,11 @@ object ScreenCatalog {
 
     /**
      * Screens of debug builds only, on the modern home screen (not startup screens, not on the custom tab):
-     * the expert mode reads and writes ECU configuration, not ready for everyone yet.
+     * the expert mode (reads and writes ECU configuration) and the service reports, not ready for everyone yet.
      */
     val debugOnly: List<CatalogScreen> = listOfNotNull(
         CatalogScreen(EXPERT_MODE, Screen.Expert, R.string.button_ExpertMode, R.drawable.button_test).takeIf { BuildConfig.DEBUG },
+        CatalogScreen(SERVICE_REPORTS, Screen.ServiceReports, R.string.button_ServiceReports, R.drawable.button_test).takeIf { BuildConfig.DEBUG },
     )
 
     /** The keys of the main tab, in the startup menu order. */

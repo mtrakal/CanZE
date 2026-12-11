@@ -73,6 +73,7 @@ import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.domain.prediction.ObservePredictionUseCase
 import lu.fisch.canze.domain.range.ObserveRangeUseCase
 import lu.fisch.canze.domain.range.RangeLossStore
+import lu.fisch.canze.domain.reports.ServiceReportsUseCase
 import lu.fisch.canze.domain.research.ResearchUseCase
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.domain.speedcontrol.ObserveSpeedcontrolUseCase
@@ -303,6 +304,7 @@ class AppContainer(
     }
 
     val expertConfigUseCase: ExpertConfigUseCase by lazy { ExpertConfigUseCase(obdRepository, expertBackups) }
+    val serviceReportsUseCase: ServiceReportsUseCase by lazy { ServiceReportsUseCase(obdRepository) }
 
     val observeBraking: ObserveBrakingUseCase by lazy { ObserveBrakingUseCase(obdRepository) }
 

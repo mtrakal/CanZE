@@ -11,8 +11,8 @@ class HomeGroupTest :
             val keys = HomeGroup.entries.flatMap { it.screenKeys }
 
             keys shouldContainExactlyInAnyOrder (ScreenCatalog.all + ScreenCatalog.debugOnly).map { it.key }
-            // the expert mode only in debug builds (as the unit tests)
-            keys.size shouldBe 25
+            // the expert mode and the service reports only in debug builds (as the unit tests)
+            keys.size shouldBe 26
         }
 
         should("keep the tile order and open single screens directly") {

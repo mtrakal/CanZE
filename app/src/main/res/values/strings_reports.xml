@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Service reports: debug builds only for now. Translate these before they become public. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="button_ServiceReports">Service reports</string>
+    <string name="reports_intro">One-shot checks of the battery, the 12 V system and the mileage. They only read, nothing in the car is changed. Ignition on.</string>
+    <string name="reports_not_for_car">Only for a ZOE phase 1 (Q210, R240, Q90, R90/R110).</string>
+    <string name="reports_run">Read</string>
+    <string name="reports_running">Reading…</string>
+    <string name="reports_copy">Copy report</string>
+    <string name="reports_no_value" translatable="false">—</string>
+
+    <string name="reports_battery_title">HV battery health</string>
+    <string name="reports_battery_text">SOH, all cell voltages with their spread, balancing and lifetime counters. Useful when buying or selling a used car or for a warranty claim.</string>
+    <string name="reports_soh">State of health (SOH)</string>
+    <string name="reports_real_soc">Real SOC</string>
+    <string name="reports_pack_voltage">Pack voltage</string>
+    <string name="reports_cells_read">Cells read</string>
+    <string name="reports_cell_min_max">Cell min / max</string>
+    <string name="reports_cell_spread">Cell spread</string>
+    <string name="reports_balancing">Cells balancing now</string>
+    <string name="reports_max_charge_power">Max charge power</string>
+    <string name="reports_avg_temperature">Average battery temperature</string>
+    <string name="reports_battery_km">Battery distance</string>
+    <string name="reports_lifetime_kwh">Energy delivered (lifetime)</string>
+    <string name="reports_charges">Full / partial charges</string>
+    <string name="reports_serial">Battery serial</string>
+    <string name="reports_soh_good">good</string>
+    <string name="reports_soh_fair">fair, normal ageing</string>
+    <string name="reports_soh_degraded">significantly degraded</string>
+    <string name="reports_spread_excellent">excellent balance</string>
+    <string name="reports_spread_acceptable">acceptable</string>
+    <string name="reports_spread_high">high: a weak cell or balancing pending</string>
+
+    <string name="reports_aux_title">12 V battery and DC-DC</string>
+    <string name="reports_aux_text">A tired 12 V battery is the most common ZOE breakdown. Best read twice: once awake but not ready, once in READY.</string>
+    <string name="reports_aux_voltage">12 V battery voltage</string>
+    <string name="reports_dcdc_voltage">DC-DC output voltage</string>
+    <string name="reports_dcdc_current">DC-DC output current</string>
+    <string name="reports_dcdc_load">DC-DC load</string>
+    <string name="reports_voltage_setpoint">14 V voltage setpoint</string>
+    <string name="reports_aux_charging">DC-DC charging, normal with ignition on</string>
+    <string name="reports_aux_resting">resting voltage OK (DC-DC not active?)</string>
+    <string name="reports_aux_low">LOW: charge or replace the 12 V battery soon</string>
+    <string name="reports_aux_critical">CRITICAL: the car may not wake up</string>
+
+    <string name="reports_odometer_title">Odometer check</string>
+    <string name="reports_odometer_text">Compares the mileage of the EVC (authoritative), the instrument cluster and the battery controller. An odometer may only be corrected up to the EVC value.</string>
+    <string name="reports_evc_km">True mileage (EVC)</string>
+    <string name="reports_cluster_km">Cluster odometer</string>
+    <string name="reports_difference">Difference</string>
+    <string name="reports_unit">Cluster distance unit</string>
+    <string name="reports_unit_km">km</string>
+    <string name="reports_unit_miles">miles</string>
+    <string name="reports_before_abs_to_cluster">Odometer before ABS → cluster resync</string>
+    <string name="reports_before_cluster_to_abs">Odometer before cluster → ABS resync</string>
+    <string name="reports_odometer_agree">EVC and cluster agree. If the display still looks wrong, check the unit setting.</string>
+    <string name="reports_odometer_miles_as_km">Cluster ≈ EVC × 1.61: the cluster counts miles as kilometres.</string>
+    <string name="reports_odometer_km_as_miles">Cluster ≈ EVC × 0.62: the cluster counts kilometres as miles.</string>
+    <string name="reports_odometer_higher">The cluster shows more than the EVC, typical of a used cluster from another car. It cannot be lowered.</string>
+    <string name="reports_odometer_lower">The cluster shows less than the EVC; a dealer can set it up to the EVC value.</string>
+</resources>

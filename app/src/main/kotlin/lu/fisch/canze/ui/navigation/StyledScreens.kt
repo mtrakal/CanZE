@@ -47,6 +47,7 @@ import lu.fisch.canze.ui.prediction.ModernPredictionRoute
 import lu.fisch.canze.ui.prediction.PredictionRoute
 import lu.fisch.canze.ui.range.ModernRangeRoute
 import lu.fisch.canze.ui.range.RangeRoute
+import lu.fisch.canze.ui.reports.ServiceReportsRoute
 import lu.fisch.canze.ui.research.ModernResearchRoute
 import lu.fisch.canze.ui.research.ResearchRoute
 import lu.fisch.canze.ui.settings.CustomButtonsRoute
@@ -93,6 +94,8 @@ internal fun StyledScreen(
         screen == Screen.SettingsCustom -> StyledEntry(uiStyle, themeMode, { CustomButtonsRoute(onBack) }) { CustomButtonsRoute(onBack, modern = true) }
 
         screen == Screen.Expert -> ModernTheme(themeMode) { ExpertRoute(onBack, onBluetoothClick) }
+
+        screen == Screen.ServiceReports -> ModernTheme(themeMode) { ServiceReportsRoute(onBack, onBluetoothClick) }
 
         screen == Screen.CanSee -> StyledEntry(uiStyle, themeMode, { CanSeeRoute(onClose = onBack) }) { ModernCanSeeRoute(onClose = onBack) }
     }

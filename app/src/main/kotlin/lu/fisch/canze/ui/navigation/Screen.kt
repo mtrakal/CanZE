@@ -77,6 +77,10 @@ sealed interface Screen : NavKey {
         override val title: Int get() = R.string.button_ExpertMode
     }
 
+    data object ServiceReports : Screen {
+        override val title: Int get() = R.string.button_ServiceReports
+    }
+
     /** The design tokens; a debug screen to check the theme. */
     @Serializable
     data object ThemeTokens : Screen {
@@ -233,6 +237,7 @@ object Screens {
         Screen.Research,
         Screen.Tires,
         Screen.Expert,
+        Screen.ServiceReports,
         Screen.Braking,
         Screen.Driving,
         Screen.DrivingHud,

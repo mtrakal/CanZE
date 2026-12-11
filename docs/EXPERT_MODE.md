@@ -55,17 +55,18 @@ Neither function has been tried on a car yet (status: tests against a simulated 
 [zoeweb](https://github.com/pjpetrov/zoeweb) (GPL-3.0, a browser port of CanZE) has more
 procedures for the ZOE Ph1 / ZE40. Candidates for CanZE, with what each needs:
 
-Read-only:
-- HV battery health report: SOH, the 96 cells with spread, balancing, lifetime kWh/km, serial.
-  Report to copy.
-- 12 V battery and DC-DC check with plain verdicts.
-- Charging system quick check: DTCs of BCB-OBC, EVC and LBC after a failed charge. The guarded
-  clear of all three is a write.
-- Odometer check: EVC, cluster and battery counters, km/miles setting.
-- TPMS reference pressures the cluster has learned.
-- ECU identification report: software and versions of every ECU, to copy.
-- TCU / SIM inspection: APN, server URLs.
-- Maintenance / service reminder.
+Read-only (screen "Service reports", `ui/reports/`, debug builds only):
+- Done: HV battery health (SOH, the 96 cells with spread, balancing, lifetime kWh/km, charges,
+  serial), 12 V battery and DC-DC check, odometer check (EVC, cluster, battery counters, km/miles
+  setting). Each report can be copied as text. `ServiceReportsUseCase` requests every frame directly
+  from its ECU and decodes it with `RawField` (bits as in the field CSV files): the global `Fields`
+  hold `_Fields.csv` only, the EVC and TDB values of the reports are in `EVC_Fields.csv` /
+  `TDB_Fields.csv`. ZOE Ph1 only.
+- Already elsewhere in CanZE: ECU software versions (Firmware screen), DTCs (DTC screen), TPMS
+  (Tires screen).
+- Open: charging system quick check (DTCs of BCB-OBC, EVC and LBC in one go; the guarded clear of
+  all three is a write), TCU / SIM inspection (APN, server URLs), maintenance / service reminder
+  (cluster DIDs `0201` interval, `0202` remaining; the reset is a write).
 
 Writes (expert functions):
 - Water pump counter reset (DTC 0463 "Check electric system"): four EVC counters `3349`, `334A`,
@@ -85,7 +86,7 @@ Tools:
 ## Before release
 
 - Try every function on a car, with backups and restore.
-- Translate `strings_expert.xml` into all languages and remove `tools:ignore="MissingTranslation"`.
+- Translate `strings_expert.xml` and `strings_reports.xml` into all languages and remove `tools:ignore="MissingTranslation"`.
 - Decide whether the writes need an extra step: typing the ECU name, or a car in READY with the
   parking brake on.
 - Show the button for all builds: remove the `BuildConfig.DEBUG` checks in `HomeMenu.experimental`
