@@ -14,6 +14,8 @@ import lu.fisch.canze.domain.reports.AuxReport
 import lu.fisch.canze.domain.reports.BatteryReport
 import lu.fisch.canze.domain.reports.ChargingCheckReport
 import lu.fisch.canze.domain.reports.ChargingCheckUseCase
+import lu.fisch.canze.domain.reports.ClusterTest
+import lu.fisch.canze.domain.reports.ClusterTestUseCase
 import lu.fisch.canze.domain.reports.OdometerReport
 import lu.fisch.canze.domain.reports.ServiceReportsUseCase
 import lu.fisch.canze.domain.reports.TcuInspectionUseCase
@@ -21,7 +23,7 @@ import lu.fisch.canze.domain.reports.TcuReport
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** The read-only service reports. */
-enum class ReportKind { BATTERY, AUX, ODOMETER, CHARGING, TCU }
+enum class ReportKind { BATTERY, AUX, ODOMETER, CHARGING, TCU, CLUSTER_TEST }
 
 /** The restart of the TCU: asked for (waiting for the confirmation), done, or refused. */
 @Immutable
@@ -45,6 +47,9 @@ data class ServiceReportsState(
     val charging: ChargingCheckReport? = null,
     val tcu: TcuReport? = null,
     val tcuRestart: TcuRestart? = null,
+    /** The cluster self-test running now. */
+    val clusterTest: ClusterTest? = null,
+    val clusterTestFailure: String? = null,
 )
 
 sealed interface ServiceReportsIntent {
@@ -56,6 +61,11 @@ sealed interface ServiceReportsIntent {
     data object ConfirmRestart : ServiceReportsIntent
 
     data object CancelRestart : ServiceReportsIntent
+
+    /** Starts a cluster self-test (stopping the one running). */
+    data class StartTest(val test: ClusterTest) : ServiceReportsIntent
+
+    data object StopTest : ServiceReportsIntent
 }
 
 sealed interface ServiceReportsEffect
@@ -64,6 +74,7 @@ class ServiceReportsViewModel(
     private val reports: ServiceReportsUseCase,
     private val charging: ChargingCheckUseCase,
     private val tcu: TcuInspectionUseCase,
+    private val clusterTests: ClusterTestUseCase,
     car: Car,
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : MviViewModel<ServiceReportsState, ServiceReportsIntent, ServiceReportsEffect>() {
@@ -77,6 +88,24 @@ class ServiceReportsViewModel(
             ServiceReportsIntent.RestartTcu -> if (state.value.supported) mutableState.update { it.copy(tcuRestart = TcuRestart.Asking) }
             ServiceReportsIntent.CancelRestart -> mutableState.update { it.copy(tcuRestart = null) }
             ServiceReportsIntent.ConfirmRestart -> restart()
+            is ServiceReportsIntent.StartTest -> test(intent.test)
+            ServiceReportsIntent.StopTest -> test(null)
+        }
+    }
+
+    /** Stops the running self-test, then starts [next] (none: just stop). */
+    private fun test(next: ClusterTest?) {
+        val current = mutableState.value
+        if (!current.supported || current.running != null) return
+        mutableState.update { it.copy(running = ReportKind.CLUSTER_TEST, clusterTestFailure = null) }
+        viewModelScope.launch(io) {
+            try {
+                current.clusterTest?.let { clusterTests.stop(it) }
+                val failure = next?.let { clusterTests.start(it) }
+                mutableState.update { it.copy(clusterTest = next.takeIf { failure == null }, clusterTestFailure = failure) }
+            } finally {
+                mutableState.update { it.copy(running = null) }
+            }
         }
     }
 
@@ -107,6 +136,7 @@ class ServiceReportsViewModel(
                     ReportKind.ODOMETER -> reports.odometer().let { report -> mutableState.update { it.copy(odometer = report) } }
                     ReportKind.CHARGING -> charging.check().let { report -> mutableState.update { it.copy(charging = report) } }
                     ReportKind.TCU -> tcu.inspect().let { report -> mutableState.update { it.copy(tcu = report) } }
+                    ReportKind.CLUSTER_TEST -> Unit
                 }
             } finally {
                 mutableState.update { it.copy(running = null) }

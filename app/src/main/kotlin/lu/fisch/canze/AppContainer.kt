@@ -75,6 +75,7 @@ import lu.fisch.canze.domain.prediction.ObservePredictionUseCase
 import lu.fisch.canze.domain.range.ObserveRangeUseCase
 import lu.fisch.canze.domain.range.RangeLossStore
 import lu.fisch.canze.domain.reports.ChargingCheckUseCase
+import lu.fisch.canze.domain.reports.ClusterTestUseCase
 import lu.fisch.canze.domain.reports.ServiceReportsUseCase
 import lu.fisch.canze.domain.reports.TcuInspectionUseCase
 import lu.fisch.canze.domain.research.ResearchUseCase
@@ -310,6 +311,7 @@ class AppContainer(
     val serviceReportsUseCase: ServiceReportsUseCase by lazy { ServiceReportsUseCase(obdRepository) }
     val chargingCheckUseCase: ChargingCheckUseCase by lazy { ChargingCheckUseCase(dtcRepository) }
     val tcuInspectionUseCase: TcuInspectionUseCase by lazy { TcuInspectionUseCase(DdtRequestUseCase(obdRepository)) }
+    val clusterTestUseCase: ClusterTestUseCase by lazy { ClusterTestUseCase(DdtRequestUseCase(obdRepository)) }
 
     val observeBraking: ObserveBrakingUseCase by lazy { ObserveBrakingUseCase(obdRepository) }
 

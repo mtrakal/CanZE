@@ -16,6 +16,8 @@ import lu.fisch.canze.domain.obd.FakeObdRepository
 import lu.fisch.canze.domain.obd.FrameId
 import lu.fisch.canze.domain.obd.ObdResponse
 import lu.fisch.canze.domain.reports.ChargingCheckUseCase
+import lu.fisch.canze.domain.reports.ClusterTest
+import lu.fisch.canze.domain.reports.ClusterTestUseCase
 import lu.fisch.canze.domain.reports.FakeDtcRepository
 import lu.fisch.canze.domain.reports.ServiceReportsUseCase
 import lu.fisch.canze.domain.reports.TcuInspectionUseCase
@@ -32,6 +34,7 @@ class ServiceReportsViewModelTest :
             ServiceReportsUseCase(obd),
             ChargingCheckUseCase(FakeDtcRepository()),
             TcuInspectionUseCase(DdtRequestUseCase(obd)),
+            ClusterTestUseCase(DdtRequestUseCase(obd)),
             car,
             dispatcher,
         )
@@ -70,6 +73,23 @@ class ServiceReportsViewModelTest :
 
             obd.requests.last() shouldBe FrameId(0x7da, "5101")
             viewModel.state.value.tcuRestart shouldBe TcuRestart.Done
+        }
+
+        should("stop the running cluster test before the next one") {
+            val obd = FakeObdRepository()
+            obd.answers[FrameId(0x763, "50c0")] = ObdResponse.Data("50c0")
+            obd.answers[FrameId(0x763, "70012001")] = ObdResponse.Data("700100")
+            obd.answers[FrameId(0x763, "700111")] = ObdResponse.Data("7001")
+            val viewModel = viewModel(obd)
+
+            viewModel.onIntent(ServiceReportsIntent.StartTest(ClusterTest.LAMPS))
+            viewModel.state.value.clusterTest shouldBe ClusterTest.LAMPS
+
+            viewModel.onIntent(ServiceReportsIntent.StartTest(ClusterTest.BUZZER))
+
+            obd.requests.drop(2).first() shouldBe FrameId(0x763, "700111")
+            viewModel.state.value.clusterTest.shouldBeNull()
+            viewModel.state.value.clusterTestFailure.shouldNotBeNull()
         }
 
         should("read nothing for another car") {

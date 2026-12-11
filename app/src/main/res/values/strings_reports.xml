@@ -92,4 +92,12 @@
     <string name="reports_tcu_restart_no">No</string>
     <string name="reports_tcu_restarted">The TCU is restarting.</string>
     <string name="reports_tcu_restart_failed">Restart refused: %1$s</string>
+
+    <string name="reports_cluster_test_title">Cluster test</string>
+    <string name="reports_cluster_test_text">Switches all warning lamps on, sounds the buzzer or shows a test pattern, to find a dead lamp or pixel. Nothing is stored. Press Stop when done.</string>
+    <string name="reports_cluster_test_lamps">Lamps</string>
+    <string name="reports_cluster_test_buzzer">Buzzer</string>
+    <string name="reports_cluster_test_display">Display</string>
+    <string name="reports_cluster_test_stop">Stop</string>
+    <string name="reports_cluster_test_failed">The cluster refused: %1$s</string>
 </resources>

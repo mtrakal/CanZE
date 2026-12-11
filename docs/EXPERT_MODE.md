@@ -111,7 +111,10 @@ Writes (expert functions, they use the DDT engine):
   safety related).
 - Several records in one card (all cluster settings together) needs `ExpertFunction` to hold more
   than one DID: backups per DID, one review for all writes.
-- Cluster self-test: lamps, buzzer, display.
+- Done: cluster self-test on the Service reports screen (`ClusterTestUseCase`, `TdB_X10_V1.12`
+  "Commande 01/03/04"): all warning lamps on (`30012001`), buzzer (`30032000`), display test pattern
+  (`30042007`); Stop releases the output (`30xx11`). Starting another test stops the running one.
+  Nothing is stored in the cluster, so there is no confirmation or backup.
 
 Tools:
 - Pro console: session control, DID browser (`22`), guarded `2E`, routine control (`31`), raw

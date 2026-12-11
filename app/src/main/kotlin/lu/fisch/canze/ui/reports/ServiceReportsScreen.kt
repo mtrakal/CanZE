@@ -52,6 +52,7 @@ fun ServiceReportsRoute(
             container.serviceReportsUseCase,
             container.chargingCheckUseCase,
             container.tcuInspectionUseCase,
+            container.clusterTestUseCase,
             container.currentCar(),
             io = container.io,
         )
@@ -107,6 +108,7 @@ fun ServiceReportsScreen(state: ServiceReportsState, onIntent: (ServiceReportsIn
                 Text(stringResource(R.string.reports_tcu_restart))
             }
         }
+        ClusterTestCard(state, onIntent)
         ReportCard(
             ReportKind.ODOMETER,
             R.string.reports_odometer_title,

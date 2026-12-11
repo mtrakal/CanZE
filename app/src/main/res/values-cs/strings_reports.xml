@@ -92,4 +92,12 @@
     <string name="reports_tcu_restart_no">Ne</string>
     <string name="reports_tcu_restarted">TCU se restartuje.</string>
     <string name="reports_tcu_restart_failed">Restart odmítnut: %1$s</string>
+
+    <string name="reports_cluster_test_title">Test přístrojovky</string>
+    <string name="reports_cluster_test_text">Rozsvítí všechny kontrolky, pustí bzučák nebo ukáže testovací obrazec, aby šla najít vadná kontrolka či pixel. Nic se neukládá. Na konci stiskněte Stop.</string>
+    <string name="reports_cluster_test_lamps">Kontrolky</string>
+    <string name="reports_cluster_test_buzzer">Bzučák</string>
+    <string name="reports_cluster_test_display">Displej</string>
+    <string name="reports_cluster_test_stop">Stop</string>
+    <string name="reports_cluster_test_failed">Přístrojovka odmítla: %1$s</string>
 </resources>
