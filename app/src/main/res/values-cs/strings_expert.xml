@@ -102,4 +102,10 @@
     <string name="expert_field_service_km">Zbývá km</string>
     <string name="expert_field_service_days">Zbývá dní</string>
     <string name="expert_preset_service_reset">Vynulovat po servisu</string>
+    <string name="expert_group_water_pump">Počítadla vodní pumpy</string>
+    <string name="expert_group_water_pump_text">Doba běhu elektrické vodní pumpy na nízké, střední a vysoké otáčky (EVC). Po překročení limitu EVC zapíše chybu 0463 „Zkontrolujte elektrický systém“. Nulujte je jen po výměně pumpy, pak smažte chyby EVC na obrazovce DTC.</string>
+    <string name="expert_fn_water_pump_low">Nízké otáčky</string>
+    <string name="expert_fn_water_pump_middle">Střední otáčky</string>
+    <string name="expert_fn_water_pump_high">Vysoké otáčky</string>
+    <string name="expert_preset_water_pump_reset">Vynulovat</string>
 </resources>

@@ -28,10 +28,11 @@ class ExpertFunctionsTest :
                 val problems = function.presets.flatMap { preset ->
                     preset.values.mapNotNull { (key, value) ->
                         val field = function.fields.firstOrNull { it.key == key }
+                        // a number (no options) takes any value
                         when {
                             field == null -> "${preset.key}: unknown $key"
                             !field.writable -> "${preset.key}: $key is not writable"
-                            field.options.none { it.value == value } -> "${preset.key}: $key has no value $value"
+                            field.options.isNotEmpty() && field.options.none { it.value == value } -> "${preset.key}: $key has no value $value"
                             else -> null
                         }
                     }
@@ -53,6 +54,18 @@ class ExpertFunctionsTest :
             val preset = function.presets.single()
             val record = function.fields.filter { it.key in preset.values }.fold(listOf(0x00)) { r, f -> f.bits.write(r, preset.values.getValue(f.key)) }
             record shouldBe listOf(0xc4)
+        }
+
+        should("place the water pump counters as EVC_3180_RH1_900_V2.1 (32 bits at firstbyte 4)") {
+            listOf(ExpertFunctions.WATER_PUMP_LOW to "3349", ExpertFunctions.WATER_PUMP_MIDDLE to "334a", ExpertFunctions.WATER_PUMP_HIGH to "334b")
+                .forEach { (function, did) ->
+                    function.ecu shouldBe ExpertFunctions.EVC
+                    function.did shouldBe did
+                    function.length shouldBe 4
+                    function.fields.single().bits shouldBe ConfigBits(0, 0, 32)
+                }
+            ConfigBits(0, 0, 32).read(listOf(0xff, 0xff, 0xff, 0xfe)) shouldBe -2
+            ConfigBits(0, 0, 32).write(listOf(0x12, 0x34, 0x56, 0x78), 0) shouldBe listOf(0, 0, 0, 0)
         }
 
         should("read the cluster settings as TdB_X10_V1.12 (DID 01xx, firstbyte 4, 8 bits, values of its lists)") {

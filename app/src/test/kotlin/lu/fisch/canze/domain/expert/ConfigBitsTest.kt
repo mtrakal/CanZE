@@ -34,7 +34,7 @@ class ConfigBitsTest :
 
         should("refuse bits it can't hold or a record too short") {
             shouldThrow<IllegalArgumentException> { ConfigBits(0, 8, 1) }
-            shouldThrow<IllegalArgumentException> { ConfigBits(0, 0, 32) }
+            shouldThrow<IllegalArgumentException> { ConfigBits(0, 0, 33) }
             shouldThrow<IllegalArgumentException> { ConfigBits(1, 0, 8).read(listOf(0x00)) }
         }
     })

@@ -148,6 +148,27 @@ object ExpertFunctions {
         presets = listOf(ExpertPreset("service_reset", fromDid = "0201")),
     )
 
+    /** The vehicle controller of a ZOE phase 1 (EVC, `EVC_3180_RH1_900_V2.1`). */
+    val EVC = EcuAddress("EVC", toId = 0x7e4, fromId = 0x7ec)
+
+    /**
+     * A running time counter of the electric water pump (WEP, 32 bits signed). The EVC logs DTC 0463
+     * ("check electric system") when they pass its limit; after a pump replacement they go back to 0.
+     */
+    private fun waterPump(key: String, did: String) = ExpertFunction(
+        key = key,
+        ecu = EVC,
+        did = did,
+        length = WATER_PUMP_BYTES,
+        fields = listOf(ExpertField(key, ConfigBits(0, 0, WATER_PUMP_BYTES * Byte.SIZE_BITS), emptyList(), writable = true)),
+        presets = listOf(ExpertPreset(WATER_PUMP_RESET, mapOf(key to 0))),
+        group = WATER_PUMP_GROUP,
+    )
+
+    val WATER_PUMP_LOW = waterPump("water_pump_low", "3349")
+    val WATER_PUMP_MIDDLE = waterPump("water_pump_middle", "334a")
+    val WATER_PUMP_HIGH = waterPump("water_pump_high", "334b")
+
     /** Every function, in the order of the screen. */
     val all: List<ExpertFunction> = listOf(
         TCU_SERVICES,
@@ -164,6 +185,9 @@ object ExpertFunctions {
         CLUSTER_CRUISE,
         CLUSTER_PARK_ASSIST,
         SERVICE_REMINDER,
+        WATER_PUMP_LOW,
+        WATER_PUMP_MIDDLE,
+        WATER_PUMP_HIGH,
     )
 
     fun find(key: String): ExpertFunction? = all.firstOrNull { it.key == key }
@@ -175,6 +199,9 @@ object ExpertFunctions {
     const val CLUSTER_GROUP = "cluster"
     private const val VALUE_16 = 16
     private const val SERVICE_BITS = 16
+    private const val WATER_PUMP_BYTES = 4
+    const val WATER_PUMP_GROUP = "water_pump"
+    const val WATER_PUMP_RESET = "water_pump_reset"
     private const val DEACTIVATED = 1
     private const val ACTIVATED = 2
 

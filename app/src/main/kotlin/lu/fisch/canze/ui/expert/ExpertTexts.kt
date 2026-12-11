@@ -42,7 +42,10 @@ private val DANGER_TEXTS = mapOf(
 )
 
 /** The texts of the function groups ([lu.fisch.canze.domain.expert.ExpertFunction.group]). */
-internal val GROUP_TEXTS = mapOf(ExpertFunctions.CLUSTER_GROUP to R.string.expert_group_cluster_text)
+internal val GROUP_TEXTS = mapOf(
+    ExpertFunctions.CLUSTER_GROUP to R.string.expert_group_cluster_text,
+    ExpertFunctions.WATER_PUMP_GROUP to R.string.expert_group_water_pump_text,
+)
 
 private val LABELS: Map<String, Int> = mapOf(
     "tcu_services" to R.string.expert_fn_tcu_services,
@@ -84,6 +87,11 @@ private val LABELS: Map<String, Int> = mapOf(
     "service_km" to R.string.expert_field_service_km,
     "service_days" to R.string.expert_field_service_days,
     "service_reset" to R.string.expert_preset_service_reset,
+    "water_pump" to R.string.expert_group_water_pump,
+    "water_pump_low" to R.string.expert_fn_water_pump_low,
+    "water_pump_middle" to R.string.expert_fn_water_pump_middle,
+    "water_pump_high" to R.string.expert_fn_water_pump_high,
+    "water_pump_reset" to R.string.expert_preset_water_pump_reset,
     "cluster_clock" to R.string.expert_fn_cluster_clock,
     "cluster_outside_temperature" to R.string.expert_fn_cluster_outside_temperature,
     "cluster_distance_unit" to R.string.expert_fn_cluster_distance_unit,

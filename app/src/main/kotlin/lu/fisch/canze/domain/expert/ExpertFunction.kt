@@ -10,7 +10,7 @@ import lu.fisch.canze.domain.obd.EcuAddress
 /**
  * A value in a data identifier record, as the DDT definitions place a setting: it starts in [byte]
  * (index in the record, after the `62xxxx` echo), [offset] bits from the most significant bit
- * (DDT4All "bitoffset", big endian), [count] bits wide (also across bytes, up to 31).
+ * (DDT4All "bitoffset", big endian), [count] bits wide (also across bytes, up to 32; 32 bits read as a signed Int).
  * Read and written with the [DdtCodec] of the DDT engine.
  */
 @Immutable
@@ -30,7 +30,7 @@ data class ConfigBits(val byte: Int, val offset: Int, val count: Int) {
 
     private companion object {
         const val DATA = "value"
-        const val MAX_BITS = 31
+        const val MAX_BITS = 32
     }
 }
 

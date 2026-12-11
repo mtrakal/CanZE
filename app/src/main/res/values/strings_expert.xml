@@ -128,4 +128,10 @@
     <string name="expert_field_service_km">Remaining km</string>
     <string name="expert_field_service_days">Remaining days</string>
     <string name="expert_preset_service_reset">Reset after service</string>
+    <string name="expert_group_water_pump">Water pump counters</string>
+    <string name="expert_group_water_pump_text">Running time of the electric water pump at low, middle and high speed (EVC). Past their limit the EVC logs DTC 0463 "Check electric system". Reset them only after the pump was replaced, then clear the DTCs of the EVC on the DTC screen.</string>
+    <string name="expert_fn_water_pump_low">Low speed</string>
+    <string name="expert_fn_water_pump_middle">Middle speed</string>
+    <string name="expert_fn_water_pump_high">High speed</string>
+    <string name="expert_preset_water_pump_reset">Reset to 0</string>
 </resources>
