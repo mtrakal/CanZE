@@ -60,7 +60,7 @@ fun ModernHomeRoute(
     val status by statusViewModel.state.collectAsStateWithLifecycle()
     val connection by container.connectionManager.state.collectAsStateWithLifecycle()
     val car = container.appState.car
-    val groups = homeGroups(ScreenCatalog.all.filter { it.key != ScreenCatalog.TIRES || carFromCode(car) != Car.ZOE_PH2 })
+    val groups = homeGroups((ScreenCatalog.all + ScreenCatalog.debugOnly).filter { it.key != ScreenCatalog.TIRES || carFromCode(car) != Car.ZOE_PH2 })
     var openGroup by rememberSaveable { mutableStateOf<String?>(null) }
     ModernHomeScreen(
         carName = SettingsViewModel.CAR_MODELS.firstOrNull { it.value == car.toString() }?.label.orEmpty(),

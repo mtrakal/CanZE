@@ -20,6 +20,7 @@ import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.data.dtc.DeviceDtcRepository
 import lu.fisch.canze.data.dump.DumpFile
 import lu.fisch.canze.data.elmtest.DeviceDongleTestPort
+import lu.fisch.canze.data.expert.FileExpertBackups
 import lu.fisch.canze.data.firmware.AssetFirmwareDefinitions
 import lu.fisch.canze.data.firmware.CsvFirmwareDump
 import lu.fisch.canze.data.obd.AssetFrameDefinitions
@@ -52,6 +53,8 @@ import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.dump.DumpWriter
 import lu.fisch.canze.domain.elmtest.DongleTestPort
+import lu.fisch.canze.domain.expert.ExpertBackups
+import lu.fisch.canze.domain.expert.ExpertConfigUseCase
 import lu.fisch.canze.domain.fieldtest.ObserveFieldTestUseCase
 import lu.fisch.canze.domain.firmware.FirmwareUseCase
 import lu.fisch.canze.domain.heatmap.ObserveCellVoltagesUseCase
@@ -293,6 +296,13 @@ class AppContainer(
         bcmFromId = { ecus.getByMnemonic("BCM")?.fromId ?: 0 },
         logger = logger,
     )
+
+    /** The backups of the expert mode writes, in the app's files (the temp folder without a context: tests). */
+    val expertBackups: ExpertBackups by lazy {
+        FileExpertBackups(File(appContext?.filesDir ?: File(System.getProperty("java.io.tmpdir").orEmpty()), "expert_backups.json"), logger)
+    }
+
+    val expertConfigUseCase: ExpertConfigUseCase by lazy { ExpertConfigUseCase(obdRepository, expertBackups) }
 
     val observeBraking: ObserveBrakingUseCase by lazy { ObserveBrakingUseCase(obdRepository) }
 

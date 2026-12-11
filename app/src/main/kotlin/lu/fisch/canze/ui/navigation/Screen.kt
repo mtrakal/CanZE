@@ -71,6 +71,12 @@ sealed interface Screen : NavKey {
         override val title: Int get() = R.string.title_activity_tires
     }
 
+    /** Reading and writing ECU configuration (debug builds only for now). */
+    @Serializable
+    data object Expert : Screen {
+        override val title: Int get() = R.string.button_ExpertMode
+    }
+
     /** The design tokens; a debug screen to check the theme. */
     @Serializable
     data object ThemeTokens : Screen {
@@ -226,6 +232,7 @@ object Screens {
         Screen.TwizyTest,
         Screen.Research,
         Screen.Tires,
+        Screen.Expert,
         Screen.Braking,
         Screen.Driving,
         Screen.DrivingHud,

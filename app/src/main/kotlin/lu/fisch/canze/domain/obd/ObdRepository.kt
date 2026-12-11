@@ -48,6 +48,12 @@ interface ObdRepository {
      */
     suspend fun request(frame: FrameId, pausePoller: Boolean = true, updateFields: Boolean = false): ObdResponse
 
+    /**
+     * As [request] for the ECU at [ecu], also one the car definitions do not know. [responseId] is the
+     * positive answer the request is built from, as in [FrameId] (`626c6f` sends `226c6f`).
+     */
+    suspend fun request(ecu: EcuAddress, responseId: String): ObdResponse = request(FrameId(ecu.fromId, responseId))
+
     companion object {
         /** Poll a field as often as its frame is sent (same as `Device.INTERVAL_ASAP`). */
         const val INTERVAL_FRAME_RATE: Int = 0

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.withContext
+import lu.fisch.canze.actors.Ecu
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.actors.Fields
@@ -20,6 +21,7 @@ import lu.fisch.canze.actors.VirtualField
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
+import lu.fisch.canze.domain.obd.EcuAddress
 import lu.fisch.canze.domain.obd.FieldReading
 import lu.fisch.canze.domain.obd.FrameId
 import lu.fisch.canze.domain.obd.ObdRepository
@@ -119,18 +121,31 @@ class DeviceObdRepository(
             val poller = device() ?: return@withContext ObdResponse.Error("no device")
             val target = findFrame(frame)
                 ?: return@withContext ObdResponse.Error("unknown frame " + Integer.toHexString(frame.canId) + "." + frame.responseId)
-            val message = if (pausePoller) poller.injectRequest(target) else poller.requestFrame(target)
-            when {
-                message == null -> ObdResponse.Error("no answer")
+            send(poller, target, pausePoller, updateFields)
+        }
 
-                message.isError -> ObdResponse.Error(message.getError().orEmpty())
+    override suspend fun request(ecu: EcuAddress, responseId: String): ObdResponse =
+        withContext(io) {
+            val poller = device() ?: return@withContext ObdResponse.Error("no device")
+            // the ECU of the car definitions on that address, else one only for this request
+            val sending = Ecus.instance.getByFromId(ecu.fromId)?.takeIf { it.toId == ecu.toId }
+                ?: Ecu(ecu.name, 0, "", ecu.fromId, ecu.toId, ecu.name, "", "", ecu.startDiag, false)
+            send(poller, Frame(ecu.fromId, 0, sending, responseId, null), pausePoller = true, updateFields = false)
+        }
 
-                else -> {
-                    if (updateFields) message.onMessageCompleteEvent()
-                    ObdResponse.Data(message.getData())
-                }
+    private fun send(poller: Device, target: Frame, pausePoller: Boolean, updateFields: Boolean): ObdResponse {
+        val message = if (pausePoller) poller.injectRequest(target) else poller.requestFrame(target)
+        return when {
+            message == null -> ObdResponse.Error("no answer")
+
+            message.isError -> ObdResponse.Error(message.getError().orEmpty())
+
+            else -> {
+                if (updateFields) message.onMessageCompleteEvent()
+                ObdResponse.Data(message.getData())
             }
         }
+    }
 
     // Field keeps its listeners in a plain list: flows collected on different threads must not
     // add or remove at the same time, hence one lock for the listeners and the counts

@@ -1,0 +1,129 @@
+package lu.fisch.canze.ui.expert
+
+import io.kotest.core.spec.style.ShouldSpec
+import io.kotest.matchers.collections.shouldBeEmpty
+import io.kotest.matchers.nulls.shouldBeNull
+import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.expert.ExpertConfigUseCase
+import lu.fisch.canze.domain.expert.ExpertFunctions
+import lu.fisch.canze.domain.expert.FakeEcu
+import lu.fisch.canze.domain.expert.MemoryExpertBackups
+
+/** Read, pick, confirm and write; the cards and backups as the state shows them. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class ExpertViewModelTest :
+    ShouldSpec({
+        val dispatcher = UnconfinedTestDispatcher()
+        beforeTest { Dispatchers.setMain(dispatcher) }
+        afterTest { Dispatchers.resetMain() }
+
+        val rlink = ExpertFunctions.R_LINK_PROJECTION
+        val key = rlink.key
+
+        class Fixture(car: Car = Car.ZOE_R90) {
+            val ecu = FakeEcu(rlink.ecu, mapOf(rlink.did to "24"))
+            val backups = MemoryExpertBackups()
+            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, car, listOf(rlink), dispatcher)
+
+            fun card() = viewModel.state.value.cards.single()
+        }
+
+        should("mark the functions not checked for the car") {
+            Fixture(Car.ZOE_PH2).card().supported shouldBe false
+            Fixture().card().supported shouldBe true
+        }
+
+        should("read the record") {
+            val f = Fixture()
+
+            f.viewModel.onIntent(ExpertIntent.Read(key))
+
+            f.card().record shouldBe listOf(0x24)
+            f.card().status shouldBe ExpertStatus.Read
+            f.card().value(rlink.fields.first { it.key == ExpertFunctions.ANDROID_AUTO }) shouldBe 0
+        }
+
+        should("write the picked values only after the confirmation, keeping a backup") {
+            val f = Fixture()
+            f.viewModel.onIntent(ExpertIntent.Read(key))
+            f.viewModel.onIntent(ExpertIntent.Pick(key, ExpertFunctions.ANDROID_AUTO, 1))
+
+            f.viewModel.onIntent(ExpertIntent.Write(key))
+            f.viewModel.state.value.pending shouldBe PendingWrite.Function(key)
+            f.ecu.records[rlink.did] shouldBe "24"
+
+            f.viewModel.onIntent(ExpertIntent.Confirm)
+            f.ecu.records[rlink.did] shouldBe "64"
+            f.card().status shouldBe ExpertStatus.Written
+            f.card().edits shouldBe emptyMap()
+            f.viewModel.state.value.pending.shouldBeNull()
+            f.viewModel.state.value.backups.single().before shouldBe "24"
+        }
+
+        should("write nothing when cancelled") {
+            val f = Fixture()
+            f.viewModel.onIntent(ExpertIntent.Read(key))
+            f.viewModel.onIntent(ExpertIntent.Preset(key, "android_auto_on"))
+            f.viewModel.onIntent(ExpertIntent.Write(key))
+
+            f.viewModel.onIntent(ExpertIntent.Cancel)
+
+            f.ecu.records[rlink.did] shouldBe "24"
+            f.card().changes.keys shouldBe setOf("siri", ExpertFunctions.ANDROID_AUTO, ExpertFunctions.MIRRORLINK)
+            f.backups.entries.shouldBeEmpty()
+        }
+
+        should("not ask to write before a read or without changes") {
+            val f = Fixture()
+            f.viewModel.onIntent(ExpertIntent.Pick(key, ExpertFunctions.ANDROID_AUTO, 1))
+            f.viewModel.onIntent(ExpertIntent.Write(key))
+            f.viewModel.state.value.pending.shouldBeNull()
+
+            f.viewModel.onIntent(ExpertIntent.Read(key))
+            f.viewModel.onIntent(ExpertIntent.Write(key))
+            f.viewModel.state.value.pending.shouldBeNull()
+        }
+
+        should("ignore picks of settings that are not writable") {
+            val tcu = ExpertFunctions.TCU_SERVICES
+            val ecu = FakeEcu(tcu.ecu, mapOf(tcu.did to "0000000000"))
+            val backups = MemoryExpertBackups()
+            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, Car.ZOE_R90, listOf(tcu), dispatcher)
+
+            viewModel.onIntent(ExpertIntent.Pick(tcu.key, "remote_hvac", 2))
+
+            viewModel.state.value.cards.single().edits shouldBe emptyMap()
+        }
+
+        should("restore a backup after the confirmation and show the record of the card") {
+            val f = Fixture()
+            f.viewModel.onIntent(ExpertIntent.Read(key))
+            f.viewModel.onIntent(ExpertIntent.Pick(key, ExpertFunctions.ANDROID_AUTO, 1))
+            f.viewModel.onIntent(ExpertIntent.Write(key))
+            f.viewModel.onIntent(ExpertIntent.Confirm)
+
+            f.viewModel.onIntent(ExpertIntent.Restore(f.viewModel.state.value.backups.single()))
+            f.viewModel.onIntent(ExpertIntent.Confirm)
+
+            f.ecu.records[rlink.did] shouldBe "24"
+            f.viewModel.state.value.backupStatus shouldBe ExpertStatus.Restored
+            f.card().record shouldBe listOf(0x24)
+            f.viewModel.state.value.backups.single().restored shouldBe true
+        }
+
+        should("show a failure on the card") {
+            val f = Fixture()
+            f.ecu.refuse["626c1c"] = "7f2231"
+
+            f.viewModel.onIntent(ExpertIntent.Read(key))
+
+            f.card().status.shouldBeInstanceOf<ExpertStatus.Failed>()
+        }
+    })

@@ -1,0 +1,212 @@
+package lu.fisch.canze.ui.expert
+
+import androidx.compose.runtime.Immutable
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.expert.ExpertBackup
+import lu.fisch.canze.domain.expert.ExpertBackups
+import lu.fisch.canze.domain.expert.ExpertConfigUseCase
+import lu.fisch.canze.domain.expert.ExpertField
+import lu.fisch.canze.domain.expert.ExpertFunction
+import lu.fisch.canze.domain.expert.ExpertFunctions
+import lu.fisch.canze.domain.expert.ExpertResult
+import lu.fisch.canze.ui.mvi.MviViewModel
+
+/** What the last action of a card (or of the backups) did. */
+@Immutable
+sealed interface ExpertStatus {
+    data object Idle : ExpertStatus
+
+    data object Busy : ExpertStatus
+
+    data object Read : ExpertStatus
+
+    data object Written : ExpertStatus
+
+    /** The record already had the values: nothing was written. */
+    data object Unchanged : ExpertStatus
+
+    data object Restored : ExpertStatus
+
+    data class Failed(val reason: String) : ExpertStatus
+}
+
+/** One function of the expert mode: its record as last read (null before) and the values picked since. */
+@Immutable
+data class ExpertCard(
+    val function: ExpertFunction,
+    /** The function was checked for the car of the settings. */
+    val supported: Boolean,
+    val record: List<Int>? = null,
+    val edits: Map<String, Int> = emptyMap(),
+    val status: ExpertStatus = ExpertStatus.Idle,
+) {
+    /** The value of [field] as read, null before the first read. */
+    fun current(field: ExpertField): Int? = record?.let(field.bits::read)
+
+    /** The value shown: the picked one, else the one read. */
+    fun value(field: ExpertField): Int? = edits[field.key] ?: current(field)
+
+    /** The picked values that differ from the record. */
+    val changes: Map<String, Int>
+        get() = function.fields.filter { it.key in edits && edits[it.key] != current(it) }.associate { it.key to edits.getValue(it.key) }
+}
+
+/** A write waiting for the user's confirmation. */
+@Immutable
+sealed interface PendingWrite {
+    data class Function(val key: String) : PendingWrite
+
+    data class Restore(val backup: ExpertBackup) : PendingWrite
+}
+
+@Immutable
+data class ExpertState(
+    val cards: List<ExpertCard> = emptyList(),
+    val backups: List<ExpertBackup> = emptyList(),
+    val backupStatus: ExpertStatus = ExpertStatus.Idle,
+    val pending: PendingWrite? = null,
+) {
+    /** Something is being read or written: the buttons wait. */
+    val busy: Boolean get() = backupStatus == ExpertStatus.Busy || cards.any { it.status == ExpertStatus.Busy }
+}
+
+sealed interface ExpertIntent {
+    data class Read(val function: String) : ExpertIntent
+
+    data class Pick(val function: String, val field: String, val value: Int) : ExpertIntent
+
+    data class Preset(val function: String, val preset: String) : ExpertIntent
+
+    /** Asks to write the picked values (confirmed with [Confirm]). */
+    data class Write(val function: String) : ExpertIntent
+
+    /** Asks to write a backup back (confirmed with [Confirm]). */
+    data class Restore(val backup: ExpertBackup) : ExpertIntent
+
+    data object Confirm : ExpertIntent
+
+    data object Cancel : ExpertIntent
+}
+
+/** The expert mode has no one-off effects; every outcome is in the state. */
+sealed interface ExpertEffect
+
+/**
+ * The expert mode: reads and writes the records of [ExpertFunctions] through [config] on [io].
+ * Every write and restore waits for a confirmation; one action runs at a time.
+ */
+class ExpertViewModel(
+    private val config: ExpertConfigUseCase,
+    private val backups: ExpertBackups,
+    car: Car,
+    functions: List<ExpertFunction> = ExpertFunctions.all,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+) : MviViewModel<ExpertState, ExpertIntent, ExpertEffect>() {
+
+    private val mutableState = MutableStateFlow(ExpertState(cards = functions.map { ExpertCard(it, supported = car in it.cars) }))
+    override val state: StateFlow<ExpertState> = mutableState.asStateFlow()
+
+    init {
+        viewModelScope.launch(io) { refreshBackups() }
+    }
+
+    override fun onIntent(intent: ExpertIntent) {
+        val busy = mutableState.value.busy
+        when (intent) {
+            is ExpertIntent.Read -> if (!busy) run(intent.function) { config.read(it.function) }
+
+            is ExpertIntent.Pick -> card(intent.function) { card ->
+                val writable = card.function.fields.any { it.key == intent.field && it.writable }
+                if (writable) card.copy(edits = card.edits + (intent.field to intent.value)) else card
+            }
+
+            is ExpertIntent.Preset -> card(intent.function) { card ->
+                val values = card.function.presets.firstOrNull { it.key == intent.preset }?.values.orEmpty()
+                card.copy(edits = card.edits + values)
+            }
+
+            is ExpertIntent.Write -> {
+                val card = find(intent.function)
+                if (!busy && card?.record != null &&
+                    card.changes.isNotEmpty()
+                ) {
+                    mutableState.update { it.copy(pending = PendingWrite.Function(intent.function)) }
+                }
+            }
+
+            is ExpertIntent.Restore -> if (!busy) mutableState.update { it.copy(pending = PendingWrite.Restore(intent.backup)) }
+
+            ExpertIntent.Confirm -> confirm()
+
+            ExpertIntent.Cancel -> mutableState.update { it.copy(pending = null) }
+        }
+    }
+
+    private fun confirm() {
+        val pending = mutableState.value.pending ?: return
+        mutableState.update { it.copy(pending = null) }
+        when (pending) {
+            is PendingWrite.Function -> {
+                val changes = find(pending.key)?.changes.orEmpty()
+                run(pending.key) { config.write(it.function, changes) }
+            }
+
+            is PendingWrite.Restore -> restore(pending.backup)
+        }
+    }
+
+    /** Runs [action] for the card of [key] and shows its outcome there. */
+    private fun run(key: String, action: suspend (ExpertCard) -> ExpertResult) {
+        val card = find(key) ?: return
+        val writing = card.changes.isNotEmpty()
+        card(key) { it.copy(status = ExpertStatus.Busy) }
+        viewModelScope.launch(io) {
+            val result = action(card)
+            card(key) {
+                when (result) {
+                    is ExpertResult.Failed -> it.copy(status = ExpertStatus.Failed(result.reason))
+                    is ExpertResult.Done -> it.copy(record = result.record, edits = emptyMap(), status = doneStatus(it, writing, result.record))
+                }
+            }
+            refreshBackups()
+        }
+    }
+
+    private fun doneStatus(card: ExpertCard, writing: Boolean, record: List<Int>) = when {
+        !writing -> ExpertStatus.Read
+        record == card.record -> ExpertStatus.Unchanged
+        else -> ExpertStatus.Written
+    }
+
+    private fun restore(backup: ExpertBackup) {
+        mutableState.update { it.copy(backupStatus = ExpertStatus.Busy) }
+        viewModelScope.launch(io) {
+            val result = config.restore(backup)
+            mutableState.update {
+                it.copy(backupStatus = if (result is ExpertResult.Failed) ExpertStatus.Failed(result.reason) else ExpertStatus.Restored)
+            }
+            // the card of the function shows the record as it is now
+            if (result is ExpertResult.Done) card(backup.function) { it.copy(record = result.record, edits = emptyMap()) }
+            refreshBackups()
+        }
+    }
+
+    private fun refreshBackups() {
+        val list = backups.list()
+        mutableState.update { it.copy(backups = list) }
+    }
+
+    private fun find(key: String): ExpertCard? = mutableState.value.cards.firstOrNull { it.function.key == key }
+
+    private fun card(key: String, change: (ExpertCard) -> ExpertCard) {
+        mutableState.update { state -> state.copy(cards = state.cards.map { if (it.function.key == key) change(it) else it }) }
+    }
+}

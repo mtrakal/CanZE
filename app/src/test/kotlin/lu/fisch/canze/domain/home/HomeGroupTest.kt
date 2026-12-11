@@ -10,8 +10,9 @@ class HomeGroupTest :
         should("put every catalog key in exactly one group") {
             val keys = HomeGroup.entries.flatMap { it.screenKeys }
 
-            keys shouldContainExactlyInAnyOrder ScreenCatalog.all.map { it.key }
-            keys.size shouldBe 24
+            keys shouldContainExactlyInAnyOrder (ScreenCatalog.all + ScreenCatalog.debugOnly).map { it.key }
+            // the expert mode only in debug builds (as the unit tests)
+            keys.size shouldBe 25
         }
 
         should("keep the tile order and open single screens directly") {

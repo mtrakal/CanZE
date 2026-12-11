@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Expert mode: debug builds only for now. Translate these before it becomes public. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="button_ExpertMode">Expert mode</string>
+    <string name="expert_warning">Writes change the configuration of the car\'s control units. Every write first keeps the current record as a backup and is read back afterwards. Only with the car parked, ignition on, a charged 12 V battery. You alone are responsible for what you write.</string>
+    <string name="expert_read">Read</string>
+    <string name="expert_write">Write</string>
+    <string name="expert_restore">Restore</string>
+    <string name="expert_backups">Backups</string>
+    <string name="expert_no_backups">Nothing written yet.</string>
+    <string name="expert_restored">restored</string>
+    <string name="expert_ecu" translatable="false">%1$s · %2$s → %3$s · DID %4$s</string>
+    <string name="expert_cable_multimedia">Needs the multimedia CAN cable: dongle pin 6 to car pin 13, dongle pin 14 to car pin 12.</string>
+    <string name="expert_not_for_car">Checked for a ZOE phase 1 only: not available for the car in the settings.</string>
+    <string name="expert_not_read">Read the record first.</string>
+    <string name="expert_status_busy">Working…</string>
+    <string name="expert_status_read">Read.</string>
+    <string name="expert_status_written">Written and verified.</string>
+    <string name="expert_status_unchanged">The record already had these values.</string>
+    <string name="expert_status_restored">Backup written back and verified.</string>
+    <string name="expert_status_failed">Failed: %1$s</string>
+    <string name="expert_confirm_title">Write to the %1$s?</string>
+    <string name="expert_confirm_change" translatable="false">%1$s: %2$s → %3$s</string>
+    <string name="expert_confirm_record">Record %1$s → %2$s. The current record is kept as a backup.</string>
+    <string name="expert_confirm_restore">Write the record %1$s back over %2$s?</string>
+    <string name="expert_cancel">Cancel</string>
+    <string name="expert_fn_tcu_services">TCU: connected services</string>
+    <string name="expert_fn_tcu_services_text">The services the telematics unit (DCM) offers, as in DDT4All \"SERVICES/PROBE\". Only the charge inhibition can be changed.</string>
+    <string name="expert_fn_rlink_projection">R-Link: phone projection (Android Auto)</string>
+    <string name="expert_fn_rlink_projection_text">Android Auto, Siri, assistant and MirrorLink of the R-Link (R-Link software 5.x or newer). Restart the R-Link afterwards: press Home 5 times, then connect the phone by USB.</string>
+    <string name="expert_danger_charge_inhibition">Activated, the TCU may block charging (battery rental not paid). Keep it deactivated.</string>
+    <string name="expert_preset_charge_inhibition_off">Charge inhibition off</string>
+    <string name="expert_preset_android_auto_on">Enable Android Auto</string>
+    <string name="expert_option_unavailable">unavailable</string>
+    <string name="expert_option_deactivated">deactivated</string>
+    <string name="expert_option_activated">activated</string>
+    <string name="expert_option_not_used">not used</string>
+    <string name="expert_option_not_present">not present</string>
+    <string name="expert_option_present">present</string>
+    <string name="expert_field_charging_history">Charging history</string>
+    <string name="expert_field_battery_charging">Battery charging status</string>
+    <string name="expert_field_charge_spot_booking">Charge spot short term booking</string>
+    <string name="expert_field_charge_spot_finder">Charge spot finder (3 points)</string>
+    <string name="expert_field_plug_in_missing">Plug in missing</string>
+    <string name="expert_field_remote_hvac">Remote HVAC control</string>
+    <string name="expert_field_charging_scheduler">Charging scheduler</string>
+    <string name="expert_field_remote_charging">Charging start/stop by remote</string>
+    <string name="expert_field_charge_spot_finder_upgrade">Charge spot finder upgrade (3 to 24 spots)</string>
+    <string name="expert_field_charge_inhibition">GBA: charge inhibition (battery rental)</string>
+    <string name="expert_field_battery_history">GBA: battery usage and charge history</string>
+    <string name="expert_field_low_battery_alert">Low battery alert on the phone</string>
+    <string name="expert_field_internet_widget">Internet widget store</string>
+    <string name="expert_field_fleet_probe">Fleet probe service</string>
+    <string name="expert_field_charge_spot_compatibility">Charge spot availability and compatibility</string>
+    <string name="expert_field_private_charge_spot">Private charge spots over the air</string>
+    <string name="expert_field_live_services">TomTom LIVE services</string>
+    <string name="expert_field_eco_scoring">Eco scoring challenge</string>
+    <string name="expert_field_siri">Siri (iPhone)</string>
+    <string name="expert_field_android_auto">Android Auto</string>
+    <string name="expert_field_mirrorlink">MirrorLink</string>
+    <string name="expert_field_mw_band">MW radio band</string>
+    <string name="expert_field_lw_band">LW radio band</string>
+    <string name="expert_field_assistant">Voice assistant of other phones</string>
+</resources>

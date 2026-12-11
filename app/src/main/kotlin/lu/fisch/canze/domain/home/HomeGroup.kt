@@ -13,7 +13,7 @@ enum class HomeGroup(val key: String, val screenKeys: List<String>) {
     CLIMATE("climate", listOf("climate")),
     TIRES("tires", listOf("tires")),
     DIAGNOSTICS("diagnostics", listOf("dtc_readout", "firmware", "elm_testing")),
-    EXPERT("expert", listOf("all_data", "dash", "research", "field_test")),
+    EXPERT("expert", listOf("all_data", "dash", "research", "field_test", "expert_mode")),
     ;
 
     /** One screen: the tile opens it without a list. */

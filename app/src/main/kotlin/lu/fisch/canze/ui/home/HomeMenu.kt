@@ -75,7 +75,7 @@ object HomeMenu {
         ),
     )
 
-    /** The field test only in non-release builds; the sixth place stays empty. */
+    /** The field test only in non-release builds, the expert mode only in debug builds. */
     fun experimental(branch: String = BuildConfig.BRANCH) = HomePage(
         icon = R.drawable.fragment_experimental,
         buttons = listOf(
@@ -84,7 +84,7 @@ object HomeMenu {
             HomeButton(Label.Text("Field test"), R.drawable.button_test, Screen.FieldTest, visible = branch != "master"),
             HomeButton(Label.Text("T III Ph2 test"), R.drawable.button_test, Screen.TwingoTest),
             HomeButton(Label.Text("Tw test"), R.drawable.button_test, Screen.TwizyTest),
-            HomeButton(Label.Text(""), R.drawable.button_test, null, visible = false),
+            button(R.string.button_ExpertMode, R.drawable.button_test, Screen.Expert, visible = BuildConfig.DEBUG),
         ),
         hint = R.string.help_Experimental,
     )

@@ -42,6 +42,8 @@ The migration is planned in `docs/MIGRATION_PLAN.md`. When asked to do task `X.Y
 - Versions and releases: `docs/RELEASE.md` (version in `build-logic/.../canze/AppVersion.kt`, versionCode = MAJOR MM PP BBB with
   the build number).
 
+- Expert mode (ECU configuration writes, debug builds only): `docs/EXPERT_MODE.md` (how to add a function, backlog).
+
 ## Line endings (important)
 
 The repo mixes CRLF and LF files and `core.autocrlf=input` is set. Keep each file's existing

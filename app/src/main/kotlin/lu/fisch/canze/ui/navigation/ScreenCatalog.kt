@@ -4,6 +4,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import java.util.Locale
+import lu.fisch.canze.BuildConfig
 import lu.fisch.canze.R
 import lu.fisch.canze.classes.AppStrings
 
@@ -44,6 +45,7 @@ object ScreenCatalog {
     const val DASH: String = "dash"
     const val RESEARCH: String = "research"
     const val FIELD_TEST: String = "field_test"
+    const val EXPERT_MODE: String = "expert_mode"
 
     /** Every screen, in the order of the former ids. */
     val all: List<CatalogScreen> = listOf(
@@ -71,6 +73,14 @@ object ScreenCatalog {
         CatalogScreen(DASH, Screen.Dash, R.string.button_Dash, R.drawable.button_dash),
         CatalogScreen(RESEARCH, Screen.Research, R.string.button_Research, R.drawable.button_microscope),
         CatalogScreen(FIELD_TEST, Screen.FieldTest, R.string.button_FieldTest, R.drawable.button_test),
+    )
+
+    /**
+     * Screens of debug builds only, on the modern home screen (not startup screens, not on the custom tab):
+     * the expert mode reads and writes ECU configuration, not ready for everyone yet.
+     */
+    val debugOnly: List<CatalogScreen> = listOfNotNull(
+        CatalogScreen(EXPERT_MODE, Screen.Expert, R.string.button_ExpertMode, R.drawable.button_test).takeIf { BuildConfig.DEBUG },
     )
 
     /** The keys of the main tab, in the startup menu order. */

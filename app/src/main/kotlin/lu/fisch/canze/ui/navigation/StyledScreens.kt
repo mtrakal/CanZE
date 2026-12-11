@@ -30,6 +30,7 @@ import lu.fisch.canze.ui.dtc.DtcRoute
 import lu.fisch.canze.ui.dtc.ModernDtcRoute
 import lu.fisch.canze.ui.elmtest.ElmTestRoute
 import lu.fisch.canze.ui.elmtest.ModernElmTestRoute
+import lu.fisch.canze.ui.expert.ExpertRoute
 import lu.fisch.canze.ui.fieldtest.FieldTestRoute
 import lu.fisch.canze.ui.fieldtest.ModernFieldTestRoute
 import lu.fisch.canze.ui.firmware.FirmwareRoute
@@ -54,6 +55,7 @@ import lu.fisch.canze.ui.speedcontrol.ModernSpeedcontrolRoute
 import lu.fisch.canze.ui.speedcontrol.SpeedcontrolRoute
 import lu.fisch.canze.ui.summary.ModernSummaryRoute
 import lu.fisch.canze.ui.summary.SummaryRoute
+import lu.fisch.canze.ui.theme.modern.ModernTheme
 import lu.fisch.canze.ui.tires.ModernTiresRoute
 import lu.fisch.canze.ui.tires.TiresRoute
 
@@ -89,6 +91,8 @@ internal fun StyledScreen(
         screen == Screen.Settings -> StyledEntry(uiStyle, themeMode, { SettingsRoute(onBack, onOpen) }) { SettingsRoute(onBack, onOpen, modern = true) }
 
         screen == Screen.SettingsCustom -> StyledEntry(uiStyle, themeMode, { CustomButtonsRoute(onBack) }) { CustomButtonsRoute(onBack, modern = true) }
+
+        screen == Screen.Expert -> ModernTheme(themeMode) { ExpertRoute(onBack, onBluetoothClick) }
 
         screen == Screen.CanSee -> StyledEntry(uiStyle, themeMode, { CanSeeRoute(onClose = onBack) }) { ModernCanSeeRoute(onClose = onBack) }
     }
