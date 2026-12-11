@@ -20,7 +20,13 @@
     <string name="expert_confirm_title">Zapsat do %1$s?</string>
     <string name="expert_confirm_record">Záznam %1$s → %2$s. Aktuální záznam se uloží jako záloha.</string>
     <string name="expert_confirm_restore">Zapsat záznam %1$s zpět přes %2$s?</string>
-    <string name="expert_cancel">Zrušit</string>
+    <string name="expert_confirm_yes">Ano, zapsat</string>
+    <string name="expert_confirm_no">Ne</string>
+    <string name="expert_review_title">Zapsáno. Je vše v pořádku?</string>
+    <string name="expert_review_text">Nová hodnota je zapsaná a ověřená zpětným čtením. Teď zkontrolujte auto (displej, změněnou funkci). Pokud něco nefunguje, obnovte zálohu.</string>
+    <string name="expert_review_record">Záznam nyní %1$s, záloha %2$s.</string>
+    <string name="expert_review_keep">Vše OK</string>
+    <string name="expert_review_revert">Obnovit zálohu</string>
     <string name="expert_fn_tcu_services">TCU: připojené služby</string>
     <string name="expert_fn_tcu_services_text">Služby telematické jednotky (DCM), jako v DDT4All „SERVICES/PROBE“. Měnit jde jen blokování nabíjení.</string>
     <string name="expert_fn_rlink_projection">R-Link: zrcadlení telefonu (Android Auto)</string>

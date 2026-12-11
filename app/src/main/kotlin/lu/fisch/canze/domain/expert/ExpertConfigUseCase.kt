@@ -4,10 +4,12 @@ import java.util.Locale
 import lu.fisch.canze.domain.obd.EcuAddress
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.obd.ObdResponse
+import lu.fisch.canze.domain.obd.Uds
 
 /** The outcome of a step of the expert mode: the record (bytes) read or written, or why not. */
 sealed interface ExpertResult {
-    data class Done(val record: List<Int>) : ExpertResult
+    /** [backup]: what a write kept before it changed the record, null for reads and restores. */
+    data class Done(val record: List<Int>, val backup: ExpertBackup? = null) : ExpertResult
 
     data class Failed(val reason: String) : ExpertResult
 }
@@ -51,18 +53,20 @@ class ExpertConfigUseCase(private val obd: ObdRepository, private val backups: E
             .filter { it.writable && it.key in values }
             .fold(before) { record, field -> field.bits.write(record, values.getValue(field.key)) }
         if (after == before) return ExpertResult.Done(before)
-        backups.add(
-            ExpertBackup(
-                id = now().toString(Character.MAX_RADIX) + function.key,
-                timeMs = now(),
-                function = function.key,
-                ecu = function.ecu,
-                did = function.did,
-                before = hex(before),
-                after = hex(after),
-            ),
+        val backup = ExpertBackup(
+            id = now().toString(Character.MAX_RADIX) + function.key,
+            timeMs = now(),
+            function = function.key,
+            ecu = function.ecu,
+            did = function.did,
+            before = hex(before),
+            after = hex(after),
         )
-        return writeAndVerify(function.ecu, function.did, after)
+        backups.add(backup)
+        return when (val written = writeAndVerify(function.ecu, function.did, after)) {
+            is ExpertResult.Done -> written.copy(backup = backup)
+            is ExpertResult.Failed -> written
+        }
     }
 
     private suspend fun writeAndVerify(ecu: EcuAddress, did: String, record: List<Int>): ExpertResult {
@@ -96,7 +100,7 @@ class ExpertConfigUseCase(private val obd: ObdRepository, private val backups: E
         is ObdResponse.Data -> {
             val hex = answer.hex.lowercase(Locale.ROOT)
             when {
-                hex.startsWith(NEGATIVE) -> negative(hex)
+                hex.startsWith(Uds.NEGATIVE) -> negative(hex)
                 !hex.startsWith(expected.lowercase(Locale.ROOT)) -> "unexpected answer $hex"
                 else -> null
             }
@@ -106,34 +110,11 @@ class ExpertConfigUseCase(private val obd: ObdRepository, private val backups: E
     companion object {
         private const val READ_ANSWER = "62"
         private const val WRITE_ANSWER = "6e"
-        private const val NEGATIVE = "7f"
-        private const val HEX = 16
-        private const val NRC_START = 4
-        private const val NRC_END = 6
+        fun negative(hex: String): String = Uds.negative(hex)
 
-        /** UDS negative response codes (ISO 14229-1) the expert mode may meet. */
-        private val NRC = mapOf(
-            "10" to "general reject",
-            "11" to "service not supported",
-            "12" to "sub-function not supported",
-            "13" to "wrong message length",
-            "22" to "conditions not correct",
-            "31" to "request out of range",
-            "33" to "security access denied",
-            "72" to "general programming failure",
-            "7e" to "not supported in this session",
-            "7f" to "service not supported in this session",
-        )
-
-        fun negative(hex: String): String {
-            val code = hex.substring(NRC_START.coerceAtMost(hex.length), NRC_END.coerceAtMost(hex.length))
-            return "refused ($hex${NRC[code]?.let { ": $it" }.orEmpty()})"
-        }
-
-        fun hex(record: List<Int>): String = record.joinToString("") { "%02x".format(Locale.ROOT, it) }
+        fun hex(record: List<Int>): String = Uds.hex(record)
 
         /** The bytes of [hex], null if it is not hex (or of odd length). */
-        fun bytes(hex: String): List<Int>? =
-            if (hex.length % 2 != 0) null else hex.chunked(2).map { it.toIntOrNull(HEX) ?: return null }
+        fun bytes(hex: String): List<Int>? = Uds.bytes(hex)
     }
 }

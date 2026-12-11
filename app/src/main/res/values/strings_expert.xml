@@ -23,7 +23,13 @@
     <string name="expert_confirm_change" translatable="false">%1$s: %2$s → %3$s</string>
     <string name="expert_confirm_record">Record %1$s → %2$s. The current record is kept as a backup.</string>
     <string name="expert_confirm_restore">Write the record %1$s back over %2$s?</string>
-    <string name="expert_cancel">Cancel</string>
+    <string name="expert_confirm_yes">Yes, write</string>
+    <string name="expert_confirm_no">No</string>
+    <string name="expert_review_title">Written. Is everything OK?</string>
+    <string name="expert_review_text">The new value is written and was read back. Check the car now (display, the changed function). If something is wrong, write the backup back.</string>
+    <string name="expert_review_record">Record now %1$s, backup %2$s.</string>
+    <string name="expert_review_keep">Everything OK</string>
+    <string name="expert_review_revert">Restore the backup</string>
     <string name="expert_fn_tcu_services">TCU: connected services</string>
     <string name="expert_fn_tcu_services_text">The services the telematics unit (DCM) offers, as in DDT4All \"SERVICES/PROBE\". Only the charge inhibition can be changed.</string>
     <string name="expert_fn_rlink_projection">R-Link: phone projection (Android Auto)</string>

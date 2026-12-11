@@ -25,7 +25,16 @@ class ConfigBitsTest :
             ConfigBits(0, 6, 2).write(listOf(0x00), 0xff) shouldBe listOf(0x03)
         }
 
-        should("refuse bits outside of the byte") {
-            shouldThrow<IllegalArgumentException> { ConfigBits(0, 7, 2) }
+        should("read and write values across bytes (a 16 bit counter)") {
+            val bits = ConfigBits(byte = 1, offset = 0, count = 16)
+            bits.read(listOf(0x00, 0x3a, 0x98, 0xff)) shouldBe 15_000
+            bits.write(listOf(0x00, 0x00, 0x00, 0xff), 15_000) shouldBe listOf(0x00, 0x3a, 0x98, 0xff)
+            ConfigBits(0, 7, 2).read(listOf(0x01, 0x80)) shouldBe 3
+        }
+
+        should("refuse bits it can't hold or a record too short") {
+            shouldThrow<IllegalArgumentException> { ConfigBits(0, 8, 1) }
+            shouldThrow<IllegalArgumentException> { ConfigBits(0, 0, 32) }
+            shouldThrow<IllegalArgumentException> { ConfigBits(1, 0, 8).read(listOf(0x00)) }
         }
     })

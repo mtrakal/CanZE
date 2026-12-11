@@ -67,6 +67,36 @@ class ExpertViewModelTest :
             f.viewModel.state.value.backups.single().before shouldBe "24"
         }
 
+        should("ask after a write whether to keep it, and write the backup back on request") {
+            val f = Fixture()
+            f.viewModel.onIntent(ExpertIntent.Read(key))
+            f.viewModel.onIntent(ExpertIntent.Pick(key, ExpertFunctions.ANDROID_AUTO, 1))
+            f.viewModel.onIntent(ExpertIntent.Write(key))
+            f.viewModel.onIntent(ExpertIntent.Confirm)
+            f.viewModel.state.value.review?.before shouldBe "24"
+
+            f.viewModel.onIntent(ExpertIntent.Revert)
+
+            f.viewModel.state.value.review.shouldBeNull()
+            f.ecu.records[rlink.did] shouldBe "24"
+            f.viewModel.state.value.backupStatus shouldBe ExpertStatus.Restored
+            f.card().record shouldBe listOf(0x24)
+        }
+
+        should("keep the write when the user says everything is fine") {
+            val f = Fixture()
+            f.viewModel.onIntent(ExpertIntent.Read(key))
+            f.viewModel.onIntent(ExpertIntent.Pick(key, ExpertFunctions.ANDROID_AUTO, 1))
+            f.viewModel.onIntent(ExpertIntent.Write(key))
+            f.viewModel.onIntent(ExpertIntent.Confirm)
+
+            f.viewModel.onIntent(ExpertIntent.Keep)
+
+            f.viewModel.state.value.review.shouldBeNull()
+            f.ecu.records[rlink.did] shouldBe "64"
+            f.viewModel.state.value.backups.single().restored shouldBe false
+        }
+
         should("write nothing when cancelled") {
             val f = Fixture()
             f.viewModel.onIntent(ExpertIntent.Read(key))
@@ -108,6 +138,7 @@ class ExpertViewModelTest :
             f.viewModel.onIntent(ExpertIntent.Pick(key, ExpertFunctions.ANDROID_AUTO, 1))
             f.viewModel.onIntent(ExpertIntent.Write(key))
             f.viewModel.onIntent(ExpertIntent.Confirm)
+            f.viewModel.onIntent(ExpertIntent.Keep)
 
             f.viewModel.onIntent(ExpertIntent.Restore(f.viewModel.state.value.backups.single()))
             f.viewModel.onIntent(ExpertIntent.Confirm)

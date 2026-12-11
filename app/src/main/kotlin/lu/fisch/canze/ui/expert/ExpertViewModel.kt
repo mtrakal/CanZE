@@ -73,6 +73,8 @@ data class ExpertState(
     val backups: List<ExpertBackup> = emptyList(),
     val backupStatus: ExpertStatus = ExpertStatus.Idle,
     val pending: PendingWrite? = null,
+    /** A write just went through: the user says whether the car is fine or the backup goes back. */
+    val review: ExpertBackup? = null,
 ) {
     /** Something is being read or written: the buttons wait. */
     val busy: Boolean get() = backupStatus == ExpertStatus.Busy || cards.any { it.status == ExpertStatus.Busy }
@@ -94,6 +96,12 @@ sealed interface ExpertIntent {
     data object Confirm : ExpertIntent
 
     data object Cancel : ExpertIntent
+
+    /** After a write: everything works, keep it. */
+    data object Keep : ExpertIntent
+
+    /** After a write: something is wrong, write the backup back at once. */
+    data object Revert : ExpertIntent
 }
 
 /** The expert mode has no one-off effects; every outcome is in the state. */
@@ -101,7 +109,8 @@ sealed interface ExpertEffect
 
 /**
  * The expert mode: reads and writes the records of [ExpertFunctions] through [config] on [io].
- * Every write and restore waits for a confirmation; one action runs at a time.
+ * Every write and restore waits for a confirmation; after a write the user is asked whether to keep
+ * it or to write the backup back. One action runs at a time.
  */
 class ExpertViewModel(
     private val config: ExpertConfigUseCase,
@@ -147,6 +156,14 @@ class ExpertViewModel(
             ExpertIntent.Confirm -> confirm()
 
             ExpertIntent.Cancel -> mutableState.update { it.copy(pending = null) }
+
+            ExpertIntent.Keep -> mutableState.update { it.copy(review = null) }
+
+            ExpertIntent.Revert -> {
+                val backup = mutableState.value.review
+                mutableState.update { it.copy(review = null) }
+                if (backup != null && !busy) restore(backup)
+            }
         }
     }
 
@@ -176,6 +193,7 @@ class ExpertViewModel(
                     is ExpertResult.Done -> it.copy(record = result.record, edits = emptyMap(), status = doneStatus(it, writing, result.record))
                 }
             }
+            if (result is ExpertResult.Done && result.backup != null) mutableState.update { it.copy(review = result.backup) }
             refreshBackups()
         }
     }

@@ -12,20 +12,41 @@ with `BuildConfig.DEBUG`. Before it goes public, see "Before release" below.
   Presets set several values at once; a `dangerous` value warns before it is written.
 - `ConfigBits` counts bits as DDT4All does for big-endian ECUs: `byte` is the index in the record
   after the `62xxxx` echo (DDT4All `firstbyte - 4`), and `offset` counts from the most significant
-  bit (DDT4All `bitoffset`).
-- `ExpertConfigUseCase` writes a value in five steps:
-  1. Start the session.
-  2. Read the record.
-  3. Store the record in `ExpertBackups`.
-  4. Write the new record.
-  5. Read it back. A write the ECU did not keep is reported.
-- Restoring a backup writes the old record back the same way.
+  bit (DDT4All `bitoffset`). It reads and writes with the `DdtCodec` of the DDT engine (below), also
+  values across bytes (up to 31 bits).
+- A write, as the user sees it:
+  1. A dialog shows the changes (old → new, warnings) and the records: "Yes, write" / "No".
+  2. `ExpertConfigUseCase` starts the session, reads the record, stores it in `ExpertBackups`,
+     writes the new record and reads it back. A write the ECU did not keep is reported.
+  3. A second dialog asks whether everything works: "Everything OK" keeps the write, "Restore the
+     backup" writes the old record back at once. It only closes with one of the two buttons.
+- Restoring a backup from the list writes the old record back the same way, after a confirmation.
 - `ObdRepository.request(EcuAddress, responseId)` also reaches ECUs the CSV definitions do not
   address (the R-Link on the multimedia CAN).
 - Backups: `FileExpertBackups`, JSON in the app's files (`expert_backups.json`). It survives
   updates, not an uninstall.
 - UI: `ui/expert/ExpertScreen.kt`, always in the modern look. `ExpertTexts.kt` maps every key to a
   string (`res/values*/strings_expert.xml`). `ExpertTextsTest` fails for a key without a text.
+
+## DDT engine
+
+`domain/ddt/` reads the ECU definitions of DDT4All (JSON, one file per ECU and software version in
+`ecu.zip`) and talks to the ECU with them:
+
+- `Ddt.kt`: `DdtEcu` (address, byte order, requests, data by name), `DdtRequest` (sent template,
+  reply, minimum length, the data items it sends and receives, `manual` for writes and routines),
+  `DdtItem` (`firstbyte` from 1, `bitoffset`, byte order), `DdtData` (bits, scaling, sign, text,
+  value list) and the decoded `DdtValue`.
+- `DdtCodec`: the bit layout and value coding of DDT4All's `ecu_data.py`. Big endian counts
+  `bitoffset` from the highest bit; little endian shifts from the lowest bit and swaps the bytes.
+  Scaled values are `(raw * step + offset) / divideby`, unscaled ones their list entry (else hex).
+- `DdtRequestUseCase`: builds a request from its template and values, sends it
+  (`Uds.requestKey`), checks the answer (negative, foreign, too short) and decodes it.
+- `data/ddt/DdtJsonParser`: the DDT4All JSON. Checked against the real definitions of the ZOE Ph1
+  cluster (`TdB_X10_V1.12`), TCU, R-Link (`MFD_v5.4`) and LBC.
+
+The DDT4All database itself (400 MB, Renault data) is not part of the app. Functions keep their
+positions in code, taken from it; a screen that loads definitions the user imports is open.
 
 ### Adding a function
 
@@ -68,7 +89,7 @@ Read-only (screen "Service reports", `ui/reports/`, debug builds only):
   all three is a write), TCU / SIM inspection (APN, server URLs), maintenance / service reminder
   (cluster DIDs `0201` interval, `0202` remaining; the reset is a write).
 
-Writes (expert functions):
+Writes (expert functions, they use the DDT engine):
 - Water pump counter reset (DTC 0463 "Check electric system"): four EVC counters `3349`, `334A`,
   `334B`, `3531` set to zero, then the DTC cleared.
 - Cluster preferences (TDB "Config Generale"): 12/24 h clock, outside temperature, km/miles,

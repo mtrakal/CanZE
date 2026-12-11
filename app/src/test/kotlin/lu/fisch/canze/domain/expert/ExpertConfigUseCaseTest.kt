@@ -51,9 +51,9 @@ class ExpertConfigUseCaseTest :
 
                 val result = f.useCase.write(tcu, mapOf(ExpertFunctions.CHARGE_INHIBITION to 1))
 
-                result shouldBe ExpertResult.Done(listOf(0x55, 0x00, 0x10, 0x00, 0x00))
-                f.ecu.requests shouldBe listOf("50c0", "626c6f", "6e6c6f5500100000", "626c6f")
                 val backup = f.backups.entries.single()
+                result shouldBe ExpertResult.Done(listOf(0x55, 0x00, 0x10, 0x00, 0x00), backup)
+                f.ecu.requests shouldBe listOf("50c0", "626c6f", "6e6c6f5500100000", "626c6f")
                 backup.before shouldBe "5500200000"
                 backup.after shouldBe "5500100000"
                 backup.ecu shouldBe tcu.ecu

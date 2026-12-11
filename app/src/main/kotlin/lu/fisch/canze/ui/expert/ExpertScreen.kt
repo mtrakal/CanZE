@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +23,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.text.DateFormat
@@ -92,6 +90,7 @@ fun ExpertScreen(state: ExpertState, onIntent: (ExpertIntent) -> Unit, modifier:
         BackupList(state, onIntent)
     }
     state.pending?.let { ConfirmDialog(it, state, onIntent) }
+    state.review?.let { ReviewDialog(it, onIntent) }
 }
 
 @Composable
@@ -208,56 +207,6 @@ private fun StatusText(status: ExpertStatus) {
         is ExpertStatus.Failed -> stringResource(R.string.expert_status_failed, status.reason)
     }
     Text(text, style = ModernTheme.type.label, color = if (status is ExpertStatus.Failed) scheme.error else scheme.primary)
-}
-
-/** The changes (old → new, warnings of dangerous values) and the records, or the backup to restore. */
-@Composable
-private fun ConfirmDialog(pending: PendingWrite, state: ExpertState, onIntent: (ExpertIntent) -> Unit) {
-    val text: @Composable () -> Unit
-    val ecuName: String
-    when (pending) {
-        is PendingWrite.Function -> {
-            val card = state.cards.first { it.function.key == pending.key }
-            val record = card.record.orEmpty()
-            val after = card.function.fields.filter { it.key in card.changes }.fold(record) { r, f -> f.bits.write(r, card.changes.getValue(f.key)) }
-            ecuName = card.function.ecu.name
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    for (field in card.function.fields.filter { it.key in card.changes }) {
-                        val old = field.options.firstOrNull { it.value == card.current(field) }
-                        val new = field.options.first { it.value == card.changes[field.key] }
-                        Text(
-                            stringResource(
-                                R.string.expert_confirm_change,
-                                stringResource(label(field.key)),
-                                old?.let {
-                                    optionText(it)
-                                }.orEmpty(),
-                                optionText(new),
-                            ),
-                        )
-                        if (new.dangerous) Text(stringResource(dangerText(field.key)), color = MaterialTheme.colorScheme.error)
-                    }
-                    Text(
-                        stringResource(R.string.expert_confirm_record, ExpertConfigUseCase.hex(record), ExpertConfigUseCase.hex(after)),
-                        fontFamily = FontFamily.Monospace,
-                    )
-                }
-            }
-        }
-
-        is PendingWrite.Restore -> {
-            ecuName = pending.backup.ecu.name
-            text = { Text(stringResource(R.string.expert_confirm_restore, pending.backup.before, pending.backup.after), fontFamily = FontFamily.Monospace) }
-        }
-    }
-    AlertDialog(
-        onDismissRequest = { onIntent(ExpertIntent.Cancel) },
-        confirmButton = { TextButton({ onIntent(ExpertIntent.Confirm) }) { Text(stringResource(R.string.expert_write)) } },
-        dismissButton = { TextButton({ onIntent(ExpertIntent.Cancel) }) { Text(stringResource(R.string.expert_cancel)) } },
-        title = { Text(stringResource(R.string.expert_confirm_title, ecuName)) },
-        text = text,
-    )
 }
 
 private fun previewState(): ExpertState {

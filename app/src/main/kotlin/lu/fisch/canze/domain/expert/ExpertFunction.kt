@@ -2,28 +2,36 @@ package lu.fisch.canze.domain.expert
 
 import androidx.compose.runtime.Immutable
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.ddt.DdtCodec
+import lu.fisch.canze.domain.ddt.DdtData
+import lu.fisch.canze.domain.ddt.DdtItem
 import lu.fisch.canze.domain.obd.EcuAddress
 
 /**
- * Bits of one byte of a data identifier record, as the DDT definitions place a setting: [byte] is
- * the index in the record (after the `62xxxx` echo), [offset] counts from the most significant bit
- * (DDT4All "bitoffset", big endian) and [count] bits wide.
+ * A value in a data identifier record, as the DDT definitions place a setting: it starts in [byte]
+ * (index in the record, after the `62xxxx` echo), [offset] bits from the most significant bit
+ * (DDT4All "bitoffset", big endian), [count] bits wide (also across bytes, up to 31).
+ * Read and written with the [DdtCodec] of the DDT engine.
  */
 @Immutable
 data class ConfigBits(val byte: Int, val offset: Int, val count: Int) {
     init {
-        require(offset >= 0 && count >= 1 && offset + count <= Byte.SIZE_BITS) { "bits outside of the byte" }
+        require(byte >= 0 && offset in 0 until Byte.SIZE_BITS && count in 1..MAX_BITS) { "bits outside of the record" }
     }
 
-    private val shift: Int get() = Byte.SIZE_BITS - offset - count
-    private val mask: Int get() = ((1 shl count) - 1) shl shift
+    private val item: DdtItem get() = DdtItem(DATA, firstByte = byte + 1, bitOffset = offset)
+    private val data: DdtData get() = DdtData(DATA, bits = count)
 
-    /** The value of these bits in [record]. */
-    fun read(record: List<Int>): Int = (record[byte] and mask) shr shift
+    /** The value of these bits in [record]; the record must hold them. */
+    fun read(record: List<Int>): Int = requireNotNull(DdtCodec.raw(record, item, data)) { "record too short" }.toInt()
 
     /** [record] with these bits set to [value], the other bits unchanged. */
-    fun write(record: List<Int>, value: Int): List<Int> =
-        record.toMutableList().also { it[byte] = (it[byte] and mask.inv()) or ((value shl shift) and mask) }
+    fun write(record: List<Int>, value: Int): List<Int> = requireNotNull(DdtCodec.put(record, item, data, value.toLong())) { "record too short" }
+
+    private companion object {
+        const val DATA = "value"
+        const val MAX_BITS = 31
+    }
 }
 
 /** One value a setting can have; [dangerous] values need a warning before they are written. */
