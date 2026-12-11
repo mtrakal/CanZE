@@ -64,4 +64,37 @@
     <string name="expert_field_mw_band">Rádio SV</string>
     <string name="expert_field_lw_band">Rádio DV</string>
     <string name="expert_field_assistant">Hlasový asistent ostatních telefonů</string>
+
+    <string name="expert_group_cluster">Přístrojová deska</string>
+    <string name="expert_group_cluster_text">Nastavení přístrojovky ZOE fáze 1, každé jeden bajt. Změna se projeví po vypnutí a zapnutí zapalování. Hodnota, kterou přístrojovka nezná, může zapsat chybu konfigurace; obnovení zálohy odstraní příčinu.</string>
+    <string name="expert_danger_cluster_tpms">Bez TPMS auto nevaruje před nízkým nebo ztraceným tlakem v pneumatikách.</string>
+    <string name="expert_fn_cluster_clock">Hodiny</string>
+    <string name="expert_fn_cluster_outside_temperature">Venkovní teplota</string>
+    <string name="expert_fn_cluster_distance_unit">Jednotka vzdálenosti</string>
+    <string name="expert_fn_cluster_pressure_unit">Jednotka tlaku v pneumatikách</string>
+    <string name="expert_fn_cluster_language">Jazyk</string>
+    <string name="expert_fn_cluster_blinker_sound">Zvuk blinkrů</string>
+    <string name="expert_fn_cluster_overspeed">Varování před rychlostí</string>
+    <string name="expert_fn_cluster_rear_wiper">Zadní stěrač při couvání</string>
+    <string name="expert_fn_cluster_tpms">Hlídání tlaku v pneumatikách (TPMS)</string>
+    <string name="expert_fn_cluster_cruise">Tempomat / omezovač rychlosti</string>
+    <string name="expert_fn_cluster_park_assist">Parkovací senzory</string>
+    <string name="expert_option_clock_off">Vypnuto</string>
+    <string name="expert_option_clock_12h">12 hodin</string>
+    <string name="expert_option_clock_24h">24 hodin</string>
+    <string name="expert_option_unit_km">km</string>
+    <string name="expert_option_unit_miles">míle</string>
+    <string name="expert_option_unit_bar">bar</string>
+    <string name="expert_option_unit_psi">PSI</string>
+    <string name="expert_option_sound_standard">Standardní</string>
+    <string name="expert_option_sound_tuned">Upravený</string>
+    <string name="expert_option_tpms_off">Bez (žádná varování)</string>
+    <string name="expert_option_tpms_no_reset">Ano, bez resetu</string>
+    <string name="expert_option_tpms_reset">Ano, s resetem</string>
+    <string name="expert_option_none">Žádný</string>
+    <string name="expert_option_cruise_limiter">Tempomat a omezovač</string>
+    <string name="expert_option_acc_limiter">Adaptivní tempomat a omezovač</string>
+    <string name="expert_option_limiter">Jen omezovač</string>
+    <string name="expert_option_park_front_rear">Vpředu i vzadu</string>
+    <string name="expert_option_park_rear">Jen vzadu</string>
 </resources>

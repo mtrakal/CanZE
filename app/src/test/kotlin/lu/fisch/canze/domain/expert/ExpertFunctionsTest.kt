@@ -54,4 +54,29 @@ class ExpertFunctionsTest :
             val record = function.fields.filter { it.key in preset.values }.fold(listOf(0x00)) { r, f -> f.bits.write(r, preset.values.getValue(f.key)) }
             record shouldBe listOf(0xc4)
         }
+
+        should("read the cluster settings as TdB_X10_V1.12 (DID 01xx, firstbyte 4, 8 bits, values of its lists)") {
+            val expected = mapOf(
+                ExpertFunctions.CLUSTER_CLOCK to ("0121" to listOf(0, 16, 32)),
+                ExpertFunctions.CLUSTER_OUTSIDE_TEMPERATURE to ("0122" to listOf(0, 16)),
+                ExpertFunctions.CLUSTER_DISTANCE_UNIT to ("0104" to listOf(0, 16)),
+                ExpertFunctions.CLUSTER_PRESSURE_UNIT to ("0107" to listOf(0, 16)),
+                ExpertFunctions.CLUSTER_BLINKER_SOUND to ("0116" to listOf(0, 16)),
+                ExpertFunctions.CLUSTER_OVERSPEED to ("010f" to listOf(0, 16)),
+                ExpertFunctions.CLUSTER_REAR_WIPER to ("0119" to listOf(0, 16)),
+                ExpertFunctions.CLUSTER_TPMS to ("010e" to listOf(0, 16, 32)),
+                ExpertFunctions.CLUSTER_CRUISE to ("0108" to listOf(0, 16, 32, 48)),
+                ExpertFunctions.CLUSTER_PARK_ASSIST to ("010d" to listOf(0, 16, 32)),
+            )
+            for ((function, definition) in expected) {
+                function.ecu shouldBe ExpertFunctions.CLUSTER
+                function.did shouldBe definition.first
+                function.length shouldBe 1
+                function.fields.single().bits shouldBe ConfigBits(0, 0, 8)
+                function.fields.single().options.map { it.value } shouldBe definition.second
+            }
+            ExpertFunctions.CLUSTER_LANGUAGE.fields.single().options.size shouldBe 23
+            ExpertFunctions.CLUSTER_LANGUAGE.fields.single().options.first { it.key == "language_cs" }.value shouldBe 153
+            ExpertFunctions.CLUSTER_TPMS.fields.single().options.filter { it.dangerous }.map { it.key } shouldBe listOf("tpms_off")
+        }
     })

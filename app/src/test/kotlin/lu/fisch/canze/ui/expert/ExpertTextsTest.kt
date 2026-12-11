@@ -13,6 +13,8 @@ class ExpertTextsTest :
                     function.presets.map { it.key }
             }
             keys.distinct().filterNot { hasLabel(it) }.shouldBeEmpty()
-            ExpertFunctions.all.filterNot { it.key in FUNCTION_TEXTS }.shouldBeEmpty()
+            // a function has its own text, or its group has one
+            ExpertFunctions.all.filterNot { it.key in FUNCTION_TEXTS || it.group in GROUP_TEXTS }.shouldBeEmpty()
+            ExpertFunctions.all.mapNotNull { it.group }.filterNot { hasLabel(it) }.shouldBeEmpty()
         }
     })

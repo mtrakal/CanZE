@@ -64,12 +64,16 @@ positions in code, taken from it; a screen that loads definitions the user impor
 |---|---|---|---|
 | TCU connected services. Only the GBA charge inhibition is writable; activating it warns, because the TCU may then block charging. | TCU (DCM) 7CA→7DA | 6C6F, 5 bytes | `TCU_GEN2_V3.2`, DDT4All screen SERVICES/PROBE |
 | R-Link phone projection: Android Auto, Siri, assistant, MirrorLink, MW/LW. Preset "C4". | R-Link (MFD) 747→767, multimedia CAN | 6C1C, 1 byte | `MFD_v5.x` "ECU Configuration ADAS", [zoeweb](https://github.com/pjpetrov/zoeweb) |
+| Cluster (group "Instrument cluster", one function per byte): clock, outside temperature, km/miles, bar/PSI, language, indicator sound, overspeed warning, rear wiper on reverse, TPMS (off warns), cruise control/limiter, parking sensors. | Cluster (TDB) 743→763 | 0121, 0122, 0104, 0107, 0101, 0116, 010F, 0119, 010E, 0108, 010D; 1 byte each | `TdB_X10_V1.12` "Config Generale_*" |
 
 The R-Link needs the rewired cable: dongle pin 6 to car pin 13, dongle pin 14 to car pin 12.
 R-Link software 4.x has no Android Auto bit. After a write, restart the R-Link with Home pressed
 5 times.
 
-Neither function has been tried on a car yet (status: tests against a simulated ECU only).
+A function may name a `group`: the screen shows the group's heading and text once above its
+functions (the cluster settings have no text of their own).
+
+None of the functions has been tried on a car yet (status: tests against a simulated ECU only).
 
 ## Backlog (ideas from zoeweb)
 
@@ -92,10 +96,11 @@ Read-only (screen "Service reports", `ui/reports/`, debug builds only):
 Writes (expert functions, they use the DDT engine):
 - Water pump counter reset (DTC 0463 "Check electric system"): four EVC counters `3349`, `334A`,
   `334B`, `3531` set to zero, then the DTC cleared.
-- Cluster preferences (TDB "Config Generale"): 12/24 h clock, outside temperature, km/miles,
-  bar/PSI, language, indicator sound, overspeed warning, rear wiper on reverse.
-- Cluster feature flags: TPMS on/off (winter wheels), cruise control/limiter, park assist and
-  others.
+- Done: cluster preferences and feature flags (see Functions). Not taken: TCU, climate, ALS,
+  navigation, heated seats and seat belt buzzer flags (they describe the car's equipment, or are
+  safety related).
+- Several records in one card (all cluster settings together) needs `ExpertFunction` to hold more
+  than one DID: backups per DID, one review for all writes.
 - Cluster self-test: lamps, buzzer, display.
 
 Tools:

@@ -83,14 +83,79 @@ object ExpertFunctions {
         presets = listOf(ExpertPreset("android_auto_on", mapOf("siri" to 1, ANDROID_AUTO to 1, MIRRORLINK to 0, "assistant" to 1))),
     )
 
+    /** The instrument cluster of a ZOE phase 1 (TDB, `TdB_X10_V1.12`). */
+    val CLUSTER = EcuAddress("TDB", toId = 0x743, fromId = 0x763)
+
+    private val CLUSTER_PRESENCE = listOf(ExpertOption(0, "not_present"), ExpertOption(VALUE_16, "present"))
+
+    /**
+     * A "Config Generale" byte of the cluster: DID 01xx, one byte, the values steps of 16. A wrong
+     * value may log a configuration fault on the cluster, written back it is gone.
+     */
+    private fun cluster(key: String, did: String, options: List<ExpertOption>) = ExpertFunction(
+        key = key,
+        ecu = CLUSTER,
+        did = did,
+        length = 1,
+        fields = listOf(ExpertField(key, ConfigBits(0, 0, Byte.SIZE_BITS), options, writable = true)),
+        group = CLUSTER_GROUP,
+    )
+
+    private fun options(vararg keys: String) = keys.mapIndexed { i, key -> ExpertOption(i * VALUE_16, key) }
+
+    val CLUSTER_CLOCK = cluster("cluster_clock", "0121", options("clock_off", "clock_12h", "clock_24h"))
+    val CLUSTER_OUTSIDE_TEMPERATURE = cluster("cluster_outside_temperature", "0122", CLUSTER_PRESENCE)
+    val CLUSTER_DISTANCE_UNIT = cluster("cluster_distance_unit", "0104", options("unit_km", "unit_miles"))
+    val CLUSTER_PRESSURE_UNIT = cluster("cluster_pressure_unit", "0107", options("unit_bar", "unit_psi"))
+
+    /** The cluster languages of `TdB_X10` ("Config Generale_Langue"); 145 on, the values are no longer steps of 16. */
+    val CLUSTER_LANGUAGE = cluster(
+        "cluster_language",
+        "0101",
+        listOf(
+            0 to "fr", 16 to "en", 32 to "it", 48 to "de", 64 to "es", 80 to "nl", 96 to "pt", 112 to "tr", 128 to "pl",
+            145 to "sv", 146 to "fi", 147 to "bg", 148 to "sl", 149 to "el", 150 to "ro", 151 to "hu", 152 to "sk",
+            153 to "cs", 154 to "da", 155 to "et", 156 to "lv", 157 to "lt", 158 to "hr",
+        ).map { (value, language) -> ExpertOption(value, "language_$language") },
+    )
+    val CLUSTER_BLINKER_SOUND = cluster("cluster_blinker_sound", "0116", options("sound_standard", "sound_tuned"))
+    val CLUSTER_OVERSPEED = cluster("cluster_overspeed", "010f", CLUSTER_PRESENCE)
+    val CLUSTER_REAR_WIPER = cluster("cluster_rear_wiper", "0119", CLUSTER_PRESENCE)
+
+    /** Without TPMS the cluster no longer warns of low tyre pressure (winter wheels without sensors). */
+    val CLUSTER_TPMS = cluster(
+        CLUSTER_TPMS_KEY,
+        "010e",
+        options("tpms_off", "tpms_no_reset", "tpms_reset").map { if (it.value == 0) it.copy(dangerous = true) else it },
+    )
+    val CLUSTER_CRUISE = cluster("cluster_cruise", "0108", options("none", "cruise_limiter", "acc_limiter", "limiter"))
+    val CLUSTER_PARK_ASSIST = cluster("cluster_park_assist", "010d", options("none", "park_front_rear", "park_rear"))
+
     /** Every function, in the order of the screen. */
-    val all: List<ExpertFunction> = listOf(TCU_SERVICES, R_LINK_PROJECTION)
+    val all: List<ExpertFunction> = listOf(
+        TCU_SERVICES,
+        R_LINK_PROJECTION,
+        CLUSTER_CLOCK,
+        CLUSTER_OUTSIDE_TEMPERATURE,
+        CLUSTER_DISTANCE_UNIT,
+        CLUSTER_PRESSURE_UNIT,
+        CLUSTER_LANGUAGE,
+        CLUSTER_BLINKER_SOUND,
+        CLUSTER_OVERSPEED,
+        CLUSTER_REAR_WIPER,
+        CLUSTER_TPMS,
+        CLUSTER_CRUISE,
+        CLUSTER_PARK_ASSIST,
+    )
 
     fun find(key: String): ExpertFunction? = all.firstOrNull { it.key == key }
 
     const val CHARGE_INHIBITION = "charge_inhibition"
     const val ANDROID_AUTO = "android_auto"
     const val MIRRORLINK = "mirrorlink"
+    const val CLUSTER_TPMS_KEY = "cluster_tpms"
+    const val CLUSTER_GROUP = "cluster"
+    private const val VALUE_16 = 16
     private const val DEACTIVATED = 1
     private const val ACTIVATED = 2
 

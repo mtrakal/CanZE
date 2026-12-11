@@ -73,4 +73,6 @@ data class ExpertFunction(
     val presets: List<ExpertPreset> = emptyList(),
     /** The cars the ECU definitions were checked for. */
     val cars: Set<Car> = Car.entries.filter { it.isZoePh1 }.toSet(),
+    /** Functions of one group (one setting each, say) share a heading and text on the screen. */
+    val group: String? = null,
 )

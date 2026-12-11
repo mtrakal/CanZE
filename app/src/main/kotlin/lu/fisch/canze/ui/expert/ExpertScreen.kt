@@ -86,7 +86,11 @@ fun ExpertScreen(state: ExpertState, onIntent: (ExpertIntent) -> Unit, modifier:
             style = ModernTheme.type.body,
             color = scheme.onErrorContainer,
         )
-        for (card in state.cards) FunctionCard(card, enabled = !state.busy, onIntent)
+        state.cards.forEachIndexed { i, card ->
+            val group = card.function.group
+            if (group != null && group != state.cards.getOrNull(i - 1)?.function?.group) GroupHeading(group)
+            FunctionCard(card, enabled = !state.busy, onIntent)
+        }
         BackupList(state, onIntent)
     }
     state.pending?.let { ConfirmDialog(it, state, onIntent) }
@@ -104,7 +108,7 @@ private fun FunctionCard(card: ExpertCard, enabled: Boolean, onIntent: (ExpertIn
         verticalArrangement = Arrangement.spacedBy(ModernTheme.space.xs),
     ) {
         Text(stringResource(label(key)), style = type.title, color = scheme.onSurface)
-        Text(stringResource(FUNCTION_TEXTS.getValue(key)), style = type.body, color = scheme.onSurfaceVariant)
+        FUNCTION_TEXTS[key]?.let { Text(stringResource(it), style = type.body, color = scheme.onSurfaceVariant) }
         Text(
             stringResource(R.string.expert_ecu, function.ecu.name, hexId(function.ecu.toId), hexId(function.ecu.fromId), function.did.uppercase(Locale.ROOT)),
             style = type.label,
@@ -124,6 +128,15 @@ private fun FunctionCard(card: ExpertCard, enabled: Boolean, onIntent: (ExpertIn
             Button({ onIntent(ExpertIntent.Write(key)) }, enabled = canEdit && card.changes.isNotEmpty()) { Text(stringResource(R.string.expert_write)) }
         }
         StatusText(card.status)
+    }
+}
+
+/** The heading and text shared by the functions of a group. */
+@Composable
+private fun GroupHeading(group: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(ModernTheme.space.xs)) {
+        Text(stringResource(label(group)), style = ModernTheme.type.title, color = MaterialTheme.colorScheme.primary)
+        GROUP_TEXTS[group]?.let { Text(stringResource(it), style = ModernTheme.type.body, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 

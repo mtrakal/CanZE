@@ -42,6 +42,8 @@ class ExpertScreenshotTest {
         cards = listOf(
             ExpertCard(tcu, supported = true, record = ExpertConfigUseCase.bytes("5500100000"), status = ExpertStatus.Read),
             ExpertCard(rlink, supported = true, record = ExpertConfigUseCase.bytes("24"), edits = mapOf(ExpertFunctions.ANDROID_AUTO to 1)),
+            ExpertCard(ExpertFunctions.CLUSTER_DISTANCE_UNIT, supported = true, record = ExpertConfigUseCase.bytes("00"), status = ExpertStatus.Read),
+            ExpertCard(ExpertFunctions.CLUSTER_LANGUAGE, supported = true, record = ExpertConfigUseCase.bytes("99")),
         ),
         backups = listOf(ExpertBackup("1", 0L, rlink.key, rlink.ecu, rlink.did, before = "24", after = "c4", restored = true)),
     )

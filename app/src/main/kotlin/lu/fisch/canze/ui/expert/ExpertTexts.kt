@@ -27,7 +27,13 @@ internal val FUNCTION_TEXTS = mapOf(
     ExpertFunctions.R_LINK_PROJECTION.key to R.string.expert_fn_rlink_projection_text,
 )
 
-private val DANGER_TEXTS = mapOf(ExpertFunctions.CHARGE_INHIBITION to R.string.expert_danger_charge_inhibition)
+private val DANGER_TEXTS = mapOf(
+    ExpertFunctions.CHARGE_INHIBITION to R.string.expert_danger_charge_inhibition,
+    ExpertFunctions.CLUSTER_TPMS_KEY to R.string.expert_danger_cluster_tpms,
+)
+
+/** The texts of the function groups ([lu.fisch.canze.domain.expert.ExpertFunction.group]). */
+internal val GROUP_TEXTS = mapOf(ExpertFunctions.CLUSTER_GROUP to R.string.expert_group_cluster_text)
 
 private val LABELS: Map<String, Int> = mapOf(
     "tcu_services" to R.string.expert_fn_tcu_services,
@@ -64,6 +70,59 @@ private val LABELS: Map<String, Int> = mapOf(
     "mw_band" to R.string.expert_field_mw_band,
     "lw_band" to R.string.expert_field_lw_band,
     "assistant" to R.string.expert_field_assistant,
+    "cluster" to R.string.expert_group_cluster,
+    "cluster_clock" to R.string.expert_fn_cluster_clock,
+    "cluster_outside_temperature" to R.string.expert_fn_cluster_outside_temperature,
+    "cluster_distance_unit" to R.string.expert_fn_cluster_distance_unit,
+    "cluster_pressure_unit" to R.string.expert_fn_cluster_pressure_unit,
+    "cluster_language" to R.string.expert_fn_cluster_language,
+    "cluster_blinker_sound" to R.string.expert_fn_cluster_blinker_sound,
+    "cluster_overspeed" to R.string.expert_fn_cluster_overspeed,
+    "cluster_rear_wiper" to R.string.expert_fn_cluster_rear_wiper,
+    "cluster_tpms" to R.string.expert_fn_cluster_tpms,
+    "cluster_cruise" to R.string.expert_fn_cluster_cruise,
+    "cluster_park_assist" to R.string.expert_fn_cluster_park_assist,
+    "clock_off" to R.string.expert_option_clock_off,
+    "clock_12h" to R.string.expert_option_clock_12h,
+    "clock_24h" to R.string.expert_option_clock_24h,
+    "unit_km" to R.string.expert_option_unit_km,
+    "unit_miles" to R.string.expert_option_unit_miles,
+    "unit_bar" to R.string.expert_option_unit_bar,
+    "unit_psi" to R.string.expert_option_unit_psi,
+    "sound_standard" to R.string.expert_option_sound_standard,
+    "sound_tuned" to R.string.expert_option_sound_tuned,
+    "tpms_off" to R.string.expert_option_tpms_off,
+    "tpms_no_reset" to R.string.expert_option_tpms_no_reset,
+    "tpms_reset" to R.string.expert_option_tpms_reset,
+    "none" to R.string.expert_option_none,
+    "cruise_limiter" to R.string.expert_option_cruise_limiter,
+    "acc_limiter" to R.string.expert_option_acc_limiter,
+    "limiter" to R.string.expert_option_limiter,
+    "park_front_rear" to R.string.expert_option_park_front_rear,
+    "park_rear" to R.string.expert_option_park_rear,
+    "language_fr" to R.string.expert_language_fr,
+    "language_en" to R.string.expert_language_en,
+    "language_it" to R.string.expert_language_it,
+    "language_de" to R.string.expert_language_de,
+    "language_es" to R.string.expert_language_es,
+    "language_nl" to R.string.expert_language_nl,
+    "language_pt" to R.string.expert_language_pt,
+    "language_tr" to R.string.expert_language_tr,
+    "language_pl" to R.string.expert_language_pl,
+    "language_sv" to R.string.expert_language_sv,
+    "language_fi" to R.string.expert_language_fi,
+    "language_bg" to R.string.expert_language_bg,
+    "language_sl" to R.string.expert_language_sl,
+    "language_el" to R.string.expert_language_el,
+    "language_ro" to R.string.expert_language_ro,
+    "language_hu" to R.string.expert_language_hu,
+    "language_sk" to R.string.expert_language_sk,
+    "language_cs" to R.string.expert_language_cs,
+    "language_da" to R.string.expert_language_da,
+    "language_et" to R.string.expert_language_et,
+    "language_lv" to R.string.expert_language_lv,
+    "language_lt" to R.string.expert_language_lt,
+    "language_hr" to R.string.expert_language_hr,
 )
 
 /** Every key of the functions has a text (checked by the tests). */
