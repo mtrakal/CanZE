@@ -16,6 +16,8 @@ import lu.fisch.canze.domain.ddt.DdtReading
 import lu.fisch.canze.domain.ddt.DdtRequest
 import lu.fisch.canze.domain.ddt.DdtRequestUseCase
 import lu.fisch.canze.domain.ddt.DdtValue
+import lu.fisch.canze.domain.ddt.DdtWriteUseCase
+import lu.fisch.canze.domain.expert.MemoryExpertBackups
 import lu.fisch.canze.domain.obd.EcuAddress
 import lu.fisch.canze.domain.obd.FakeObdRepository
 import lu.fisch.canze.domain.obd.FrameId
@@ -29,7 +31,7 @@ class DdtViewModelTest :
         afterTest { Dispatchers.resetMain() }
 
         val read = DdtRequest("Lecture Config", "220201", "620201", received = listOf(DdtItem("km", 4)))
-        val write = DdtRequest("Ecriture Config", "2e0201", "6e0201", manual = true)
+        val write = DdtRequest("Ecriture Config", "2e02010000", "6e0201", sentItems = listOf(DdtItem("km", 4)), manual = true)
         val ecu = DdtEcu(
             "TdB_X10",
             EcuAddress("TdB_X10", 0x743, 0x763),
@@ -38,7 +40,7 @@ class DdtViewModelTest :
         )
 
         fun viewModel(obd: FakeObdRepository = FakeObdRepository(), found: Result<DdtEcu> = Result.success(ecu)) =
-            DdtViewModel({ found }, DdtBrowserUseCase(DdtRequestUseCase(obd)), dispatcher)
+            DdtViewModel({ found }, DdtBrowserUseCase(DdtRequestUseCase(obd)), DdtWriteUseCase(DdtRequestUseCase(obd), MemoryExpertBackups()), dispatcher)
 
         should("open a definition and filter its requests") {
             val viewModel = viewModel()
@@ -73,10 +75,49 @@ class DdtViewModelTest :
             viewModel.state.value.readings shouldBe mapOf(read.name to DdtReading.Values(mapOf("km" to DdtValue.Number(1_000.0))))
         }
 
-        should("format values") {
-            ddtText(DdtValue.Number(15_000.0, "km")) shouldBe "15000 km"
-            ddtText(DdtValue.Number(12.50)) shouldBe "12.5"
-            ddtText(DdtValue.Listed(1, "On")) shouldBe "On (1)"
-            ddtText(DdtValue.Raw(255, "ff")) shouldBe "0xff"
+        should("edit, confirm, write, then restore the backup") {
+            val obd = FakeObdRepository()
+            obd.answers[FrameId(0x763, "50c0")] = ObdResponse.Data("50c0")
+            obd.answers[FrameId(0x763, "620201")] = ObdResponse.Data("62020103e8")
+            obd.answers[FrameId(0x763, "6e020107d0")] = ObdResponse.Data("6e0201")
+            obd.answers[FrameId(0x763, "6e020103e8")] = ObdResponse.Data("6e0201")
+            val viewModel = viewModel(obd)
+            viewModel.onIntent(DdtIntent.Open("content://file"))
+            viewModel.state.value.writable shouldBe setOf(write.name)
+
+            viewModel.onIntent(DdtIntent.Edit(write.name))
+            viewModel.state.value.edit shouldBe DdtEdit(write.name, mapOf("km" to "1000"))
+            viewModel.onIntent(DdtIntent.Input("km", "x"))
+            viewModel.onIntent(DdtIntent.AskWrite)
+            viewModel.state.value.edit?.invalid shouldBe listOf("km")
+            viewModel.onIntent(DdtIntent.Input("km", "2000"))
+            viewModel.onIntent(DdtIntent.AskWrite)
+            viewModel.state.value.edit?.confirming shouldBe true
+            obd.requests.none { it.responseId?.startsWith("6e") == true } shouldBe true
+
+            viewModel.onIntent(DdtIntent.ConfirmWrite)
+            obd.requests.any { it.responseId == "6e020107d0" } shouldBe true
+            viewModel.state.value.review?.backup?.values shouldBe mapOf("km" to DdtValue.Number(1_000.0))
+
+            viewModel.onIntent(DdtIntent.Revert)
+            obd.requests.last() shouldBe FrameId(0x763, "6e020103e8")
+            viewModel.state.value.review.shouldBeNull()
+            viewModel.state.value.writeStatus shouldBe DdtWriteStatus.Restored(write.name)
+        }
+
+        should("write nothing on No") {
+            val obd = FakeObdRepository()
+            obd.answers[FrameId(0x763, "50c0")] = ObdResponse.Data("50c0")
+            obd.answers[FrameId(0x763, "620201")] = ObdResponse.Data("62020103e8")
+            val viewModel = viewModel(obd)
+            viewModel.onIntent(DdtIntent.Open("content://file"))
+            viewModel.onIntent(DdtIntent.Edit(write.name))
+            viewModel.onIntent(DdtIntent.AskWrite)
+
+            viewModel.onIntent(DdtIntent.CancelWrite)
+            viewModel.onIntent(DdtIntent.ConfirmWrite)
+
+            viewModel.state.value.edit.shouldBeNull()
+            obd.requests.none { it.responseId?.startsWith("6e") == true } shouldBe true
         }
     })

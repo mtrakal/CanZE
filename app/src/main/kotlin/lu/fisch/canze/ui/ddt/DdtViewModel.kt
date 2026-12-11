@@ -10,17 +10,54 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import lu.fisch.canze.domain.ddt.DdtBackup
 import lu.fisch.canze.domain.ddt.DdtBrowserUseCase
 import lu.fisch.canze.domain.ddt.DdtDefinitions
 import lu.fisch.canze.domain.ddt.DdtEcu
 import lu.fisch.canze.domain.ddt.DdtReading
 import lu.fisch.canze.domain.ddt.DdtRequest
+import lu.fisch.canze.domain.ddt.DdtValue
+import lu.fisch.canze.domain.ddt.DdtWriteResult
+import lu.fisch.canze.domain.ddt.DdtWriteUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel
+
+/**
+ * The values of a write being edited: [inputs] by data name as typed, [before] as read when the
+ * editor opened; [confirming] once the user asked to write, [invalid] the data whose input is no value.
+ */
+@Immutable
+data class DdtEdit(
+    val request: String,
+    val inputs: Map<String, String>,
+    val before: Map<String, String> = inputs,
+    val confirming: Boolean = false,
+    val invalid: List<String> = emptyList(),
+)
+
+/** A write that was done: the values before it ([backup]) and as read back ([after]), waiting for "OK" or "restore". */
+@Immutable
+data class DdtReview(val backup: DdtBackup, val after: Map<String, DdtValue>)
+
+/** What became of the last write of [request]. */
+@Immutable
+sealed interface DdtWriteStatus {
+    val request: String
+
+    data class Failed(override val request: String, val reason: String) : DdtWriteStatus
+
+    data class Kept(override val request: String) : DdtWriteStatus
+
+    data class Restored(override val request: String) : DdtWriteStatus
+
+    data class RestoreFailed(override val request: String, val reason: String) : DdtWriteStatus
+}
 
 @Immutable
 data class DdtState(
     /** The ECU definition the user opened, null before. */
     val ecu: DdtEcu? = null,
+    /** The requests of [ecu] that can write (a write of data with a read request for its backup). */
+    val writable: Set<String> = emptySet(),
     val loading: Boolean = false,
     val loadFailure: String? = null,
     /** Shows the requests whose name contains this text (any case). */
@@ -29,6 +66,9 @@ data class DdtState(
     val running: String? = null,
     /** The last answer of each request sent, by request name. */
     val readings: Map<String, DdtReading> = emptyMap(),
+    val edit: DdtEdit? = null,
+    val review: DdtReview? = null,
+    val writeStatus: DdtWriteStatus? = null,
 ) {
     val requests: List<DdtRequest>
         get() = ecu?.requests.orEmpty().filter { it.name.lowercase(Locale.ROOT).contains(filter.trim().lowercase(Locale.ROOT)) }
@@ -42,13 +82,37 @@ sealed interface DdtIntent {
 
     /** Sends the read request [name] of the open ECU. */
     data class Read(val name: String) : DdtIntent
+
+    /** Reads the current values of the write [name] and opens them for editing. */
+    data class Edit(val name: String) : DdtIntent
+
+    data class Input(val data: String, val text: String) : DdtIntent
+
+    /** The user wants to write the edited values: asks for the confirmation. */
+    data object AskWrite : DdtIntent
+
+    /** "Yes, write": backs the values up and writes. */
+    data object ConfirmWrite : DdtIntent
+
+    /** "No" or closing the editor: nothing is written. */
+    data object CancelWrite : DdtIntent
+
+    /** After a write: everything is OK. */
+    data object Keep : DdtIntent
+
+    /** After a write: write the backup back. */
+    data object Revert : DdtIntent
 }
 
 sealed interface DdtEffect
 
-/** The ECU definitions the user imports (DDT4All JSON): their read requests, sent on demand. */
-class DdtViewModel(private val definitions: DdtDefinitions, private val browser: DdtBrowserUseCase, private val io: CoroutineDispatcher = Dispatchers.IO) :
-    MviViewModel<DdtState, DdtIntent, DdtEffect>() {
+/** The ECU definitions the user imports (DDT4All JSON): read requests on demand, writes with confirmation, backup and review. */
+class DdtViewModel(
+    private val definitions: DdtDefinitions,
+    private val browser: DdtBrowserUseCase,
+    private val writer: DdtWriteUseCase,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+) : MviViewModel<DdtState, DdtIntent, DdtEffect>() {
 
     private val mutableState = MutableStateFlow(DdtState())
     override val state: StateFlow<DdtState> = mutableState.asStateFlow()
@@ -57,7 +121,14 @@ class DdtViewModel(private val definitions: DdtDefinitions, private val browser:
         when (intent) {
             is DdtIntent.Open -> open(intent.location)
             is DdtIntent.Filter -> mutableState.update { it.copy(filter = intent.text) }
-            is DdtIntent.Read -> read(intent.name)
+            is DdtIntent.Read -> mutableState.value.ecu?.request(intent.name)?.let { request -> send(request.name) { ecu -> read(ecu, request) } }
+            is DdtIntent.Edit -> edit(intent.name)
+            is DdtIntent.Input -> mutableState.update { it.copy(edit = it.edit?.let { e -> e.copy(inputs = e.inputs + (intent.data to intent.text)) }) }
+            DdtIntent.AskWrite -> askWrite()
+            DdtIntent.ConfirmWrite -> confirmWrite()
+            DdtIntent.CancelWrite -> mutableState.update { it.copy(edit = null) }
+            DdtIntent.Keep -> mutableState.update { it.copy(review = null, writeStatus = it.review?.let { r -> DdtWriteStatus.Kept(r.backup.request) }) }
+            DdtIntent.Revert -> revert()
         }
     }
 
@@ -66,25 +137,87 @@ class DdtViewModel(private val definitions: DdtDefinitions, private val browser:
         mutableState.update { it.copy(loading = true, loadFailure = null) }
         viewModelScope.launch(io) {
             definitions.open(location).fold(
-                onSuccess = { ecu -> mutableState.update { DdtState(ecu = ecu) } },
+                onSuccess = { ecu ->
+                    val writable = ecu.requests.filter { writer.backupRequest(ecu, it) != null }.map { it.name }.toSet()
+                    mutableState.update { DdtState(ecu = ecu, writable = writable) }
+                },
                 onFailure = { e -> mutableState.update { it.copy(loading = false, loadFailure = e.message ?: e.javaClass.simpleName) } },
             )
         }
     }
 
-    private fun read(name: String) {
+    /** Runs [block] for the request [name] on the dongle, one request at a time. */
+    private fun send(name: String, block: suspend (DdtEcu) -> Unit) {
         val current = mutableState.value
-        val ecu = current.ecu ?: return
-        val request = ecu.request(name)
-        if (request == null || current.running != null) return
+        val ecu = current.ecu
+        if (ecu == null || current.running != null) return
         mutableState.update { it.copy(running = name) }
         viewModelScope.launch(io) {
             try {
-                val reading = browser.read(ecu, request)
-                mutableState.update { it.copy(readings = it.readings + (name to reading)) }
+                block(ecu)
             } finally {
                 mutableState.update { it.copy(running = null) }
             }
+        }
+    }
+
+    private suspend fun read(ecu: DdtEcu, request: DdtRequest): DdtReading {
+        val reading = browser.read(ecu, request)
+        mutableState.update { it.copy(readings = it.readings + (request.name to reading)) }
+        return reading
+    }
+
+    private fun edit(name: String) {
+        val ecu = mutableState.value.ecu
+        val request = ecu?.request(name)
+        val reader = if (ecu != null && request != null) writer.backupRequest(ecu, request) else null
+        if (ecu == null || request == null || reader == null) return
+        send(name) { _ ->
+            val names = request.sentItems.map { item -> item.data }
+            when (val reading = read(ecu, reader)) {
+                is DdtReading.Failed -> mutableState.update { it.copy(writeStatus = DdtWriteStatus.Failed(name, "backup: ${reading.reason}")) }
+
+                is DdtReading.Values -> {
+                    val inputs = reading.values.filterKeys { it in names }.mapValues { (_, value) -> inputText(value) }
+                    mutableState.update { it.copy(edit = DdtEdit(name, inputs), writeStatus = null) }
+                }
+            }
+        }
+    }
+
+    private fun askWrite() {
+        val current = mutableState.value
+        val edit = current.edit ?: return
+        val ecu = current.ecu ?: return
+        val invalid = edit.inputs.filter { (data, text) -> ecu.data[data]?.let { inputValue(it, text) } == null }.keys.toList()
+        mutableState.update { it.copy(edit = edit.copy(confirming = invalid.isEmpty(), invalid = invalid)) }
+    }
+
+    private fun confirmWrite() {
+        val current = mutableState.value
+        val edit = current.edit?.takeIf { it.confirming }
+        val ecu = current.ecu
+        val request = edit?.let { ecu?.request(it.request) }
+        if (edit == null || ecu == null || request == null) return
+        val values = edit.inputs.mapNotNull { (data, text) -> ecu.data[data]?.let { inputValue(it, text) }?.let { data to it } }.toMap()
+        mutableState.update { it.copy(edit = null) }
+        send(request.name) { _ ->
+            when (val result = writer.write(ecu, request, values)) {
+                is DdtWriteResult.Failed -> mutableState.update { it.copy(writeStatus = DdtWriteStatus.Failed(request.name, result.reason)) }
+                is DdtWriteResult.Done -> mutableState.update { it.copy(review = DdtReview(result.backup, result.after)) }
+            }
+        }
+    }
+
+    private fun revert() {
+        val current = mutableState.value
+        val review = current.review ?: return
+        val request = current.ecu?.request(review.backup.request) ?: return
+        mutableState.update { it.copy(review = null) }
+        send(request.name) { ecu ->
+            val failure = writer.restore(ecu, request, review.backup)
+            val status = failure?.let { DdtWriteStatus.RestoreFailed(request.name, it) } ?: DdtWriteStatus.Restored(request.name)
+            mutableState.update { it.copy(writeStatus = status) }
         }
     }
 }

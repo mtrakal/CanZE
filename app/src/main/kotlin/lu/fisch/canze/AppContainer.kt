@@ -53,6 +53,7 @@ import lu.fisch.canze.domain.dash.ObserveDashUseCase
 import lu.fisch.canze.domain.ddt.DdtBrowserUseCase
 import lu.fisch.canze.domain.ddt.DdtDefinitions
 import lu.fisch.canze.domain.ddt.DdtRequestUseCase
+import lu.fisch.canze.domain.ddt.DdtWriteUseCase
 import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.dump.DumpWriter
@@ -317,6 +318,12 @@ class AppContainer(
     val clusterTestUseCase: ClusterTestUseCase by lazy { ClusterTestUseCase(DdtRequestUseCase(obdRepository)) }
     val ddtDefinitions: DdtDefinitions by lazy { FileDdtDefinitions(appContext?.contentResolver) }
     val ddtBrowserUseCase: DdtBrowserUseCase by lazy { DdtBrowserUseCase(DdtRequestUseCase(obdRepository)) }
+
+    /** The backups of the writes from imported DDT definitions, apart from the expert ones (they restore by DID). */
+    val ddtWriteUseCase: DdtWriteUseCase by lazy {
+        val dir = appContext?.filesDir ?: File(System.getProperty("java.io.tmpdir").orEmpty())
+        DdtWriteUseCase(DdtRequestUseCase(obdRepository), FileExpertBackups(File(dir, "ddt_backups.json"), logger))
+    }
 
     val observeBraking: ObserveBrakingUseCase by lazy { ObserveBrakingUseCase(obdRepository) }
 

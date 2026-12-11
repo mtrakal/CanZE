@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,7 +46,7 @@ fun DdtRoute(
     modifier: Modifier = Modifier,
     viewModel: DdtViewModel = viewModel {
         val container = CanZeApplication.container
-        DdtViewModel(container.ddtDefinitions, container.ddtBrowserUseCase, container.io)
+        DdtViewModel(container.ddtDefinitions, container.ddtBrowserUseCase, container.ddtWriteUseCase, container.io)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -94,9 +95,23 @@ fun DdtScreen(state: DdtState, onIntent: (DdtIntent) -> Unit, onPick: () -> Unit
                 )
             }
             items(state.requests, key = { it.name }) { request ->
-                RequestCard(request, state.readings[request.name], state.running, onIntent)
+                val status = state.writeStatus?.takeIf { it.request == request.name }
+                RequestCard(request, request.name in state.writable, state.readings[request.name], status, state.running, onIntent)
             }
         }
+    }
+    DdtDialogs(state, onIntent)
+}
+
+@Composable
+private fun DdtDialogs(state: DdtState, onIntent: (DdtIntent) -> Unit) {
+    val ecu = state.ecu ?: return
+    val edit = state.edit
+    val review = state.review
+    when {
+        review != null -> ReviewDialog(review, onIntent)
+        edit?.confirming == true -> ConfirmDialog(ecu, edit, onIntent)
+        edit != null -> EditDialog(ecu, edit, onIntent)
     }
 }
 
@@ -114,7 +129,14 @@ private fun EcuHeading(ecu: DdtEcu) {
 }
 
 @Composable
-private fun RequestCard(request: DdtRequest, reading: DdtReading?, running: String?, onIntent: (DdtIntent) -> Unit) {
+private fun RequestCard(
+    request: DdtRequest,
+    writable: Boolean,
+    reading: DdtReading?,
+    status: DdtWriteStatus?,
+    running: String?,
+    onIntent: (DdtIntent) -> Unit,
+) {
     val scheme = MaterialTheme.colorScheme
     Column(
         Modifier.fillMaxWidth().background(scheme.surfaceContainer, ModernShapeTokens.card).padding(ModernTheme.space.m),
@@ -129,10 +151,15 @@ private fun RequestCard(request: DdtRequest, reading: DdtReading?, running: Stri
                 FilledTonalButton({ onIntent(DdtIntent.Read(request.name)) }, enabled = running == null) {
                     Text(stringResource(if (running == request.name) R.string.ddt_reading else R.string.ddt_read))
                 }
+            } else if (writable) {
+                OutlinedButton({ onIntent(DdtIntent.Edit(request.name)) }, enabled = running == null) {
+                    Text(stringResource(if (running == request.name) R.string.ddt_reading else R.string.ddt_edit))
+                }
             } else {
                 Text(stringResource(R.string.ddt_not_sent), style = ModernTheme.type.label, color = scheme.onSurfaceVariant)
             }
         }
+        status?.let { WriteStatus(it) }
         when (reading) {
             null -> Unit
 
@@ -145,12 +172,16 @@ private fun RequestCard(request: DdtRequest, reading: DdtReading?, running: Stri
     }
 }
 
-/** A decoded value as text: numbers without trailing zeros, list entries with their raw value. */
-fun ddtText(value: DdtValue): String = when (value) {
-    is DdtValue.Number -> value.value.toBigDecimal().stripTrailingZeros().toPlainString().let { if (value.unit.isEmpty()) it else "$it ${value.unit}" }
-    is DdtValue.Listed -> "${value.text} (${value.raw})"
-    is DdtValue.Text -> value.text
-    is DdtValue.Raw -> "0x${value.hex}"
+@Composable
+private fun WriteStatus(status: DdtWriteStatus) {
+    val scheme = MaterialTheme.colorScheme
+    val (text, color) = when (status) {
+        is DdtWriteStatus.Failed -> stringResource(R.string.ddt_status_failed, status.reason) to scheme.error
+        is DdtWriteStatus.Kept -> stringResource(R.string.ddt_status_kept) to scheme.primary
+        is DdtWriteStatus.Restored -> stringResource(R.string.ddt_status_restored) to scheme.primary
+        is DdtWriteStatus.RestoreFailed -> stringResource(R.string.ddt_status_restore_failed, status.reason) to scheme.error
+    }
+    Text(text, style = ModernTheme.type.label, color = color)
 }
 
 @PreviewAll

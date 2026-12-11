@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="button_Ddt">DDT definitions</string>
-    <string name="ddt_intro">Open the definition of one ECU (a JSON file from the ecu.zip of DDT4All, unzipped). CanZE ships none: their licence does not allow it. Requests that read can be sent; commands and writes are only listed.</string>
+    <string name="ddt_intro">Open the definition of one ECU (a JSON file from the ecu.zip of DDT4All, unzipped). CanZE ships none: their licence does not allow it. Requests that read can be sent. Writes of data that have a read request for their backup can be written after a confirmation; other commands are only listed.</string>
     <string name="ddt_open">Open a definition…</string>
     <string name="ddt_open_failed">Can\'t open the file: %1$s</string>
     <string name="ddt_ecu">CAN %1$s · requests: %2$d, of them read: %3$d</string>
@@ -10,4 +10,14 @@
     <string name="ddt_reading">Reading…</string>
     <string name="ddt_not_sent">not sent</string>
     <string name="ddt_failed">No answer: %1$s</string>
+    <string name="ddt_edit">Write…</string>
+    <string name="ddt_edit_text">The current values are filled in. Change what you need; the rest is written as it is.</string>
+    <string name="ddt_write">Write…</string>
+    <string name="ddt_cancel">Cancel</string>
+    <string name="ddt_invalid">Not a valid value</string>
+    <string name="ddt_confirm_text">The current values are read and kept as a backup (also on the phone) before the write.</string>
+    <string name="ddt_status_failed">Not written: %1$s</string>
+    <string name="ddt_status_kept">Written.</string>
+    <string name="ddt_status_restored">The backup was written back.</string>
+    <string name="ddt_status_restore_failed">The backup could not be written back: %1$s</string>
 </resources>

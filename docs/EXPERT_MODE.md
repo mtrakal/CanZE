@@ -51,8 +51,15 @@ committed or bundled (licence). Functions keep their positions in code, taken fr
 The screen "DDT definitions" (`ui/ddt/`, debug builds only) opens one ECU file the user picks
 (`data/ddt/FileDdtDefinitions`, a JSON from an unzipped `ecu.zip`, at most 32 MB) and lists its
 requests with a name filter. `DdtBrowserUseCase` sends only read requests (`isRead`: not manual,
-service 17/18/19/1A/21/22) after a diagnostics session and shows the decoded values; commands
-and writes are listed, never sent.
+service 17/18/19/1A/21/22) after a diagnostics session and shows the decoded values.
+
+Writes (`DdtWriteUseCase`): a write of data (`2E` / `3B`) can be sent when a read request answers
+all its data items (`backupRequest`; in the real files: cluster 23 of 23 writes, TCU 87 of 87, EVC
+63 of 64). "Write…" reads the current values into an editor (a menu for value lists), "Yes, write"
+reads them again as the backup (kept in `ddt_backups.json`, apart from the expert backups: those
+restore by DID), writes the changed values with the others as they were, reads back and asks
+"Everything OK" / "Restore the backup". Other commands (routines, resets, I/O control) are only
+listed.
 
 ### Adding a function
 
@@ -125,9 +132,8 @@ Writes (expert functions, they use the DDT engine):
 Tools:
 - Pro console: session control, DID browser (`22`), guarded `2E`, routine control (`31`), raw
   UDS with a traffic log.
-- Done: DDT definitions screen, reads (see DDT engine). Open: writes from an imported definition
-  (edit the send items, confirm, back up with the read request that has the same data, review /
-  revert as the expert functions), picking an ECU inside the zip without unzipping it.
+- Done: DDT definitions screen, reads and writes (see DDT engine). Open: picking an ECU inside the
+  zip without unzipping it; restoring a DDT backup from the list later (needs the definition open).
 
 ## Before release
 

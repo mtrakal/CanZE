@@ -41,8 +41,14 @@ class DdtScreenshotTest {
         ecu = DdtEcu(
             "TdB_X10_V1.12",
             EcuAddress("TDB", 0x743, 0x763),
-            requests = listOf(service, language, DdtRequest("Ecriture Config Entretien", "2e0201000000", "6e0201", manual = true)),
+            requests = listOf(
+                service,
+                language,
+                DdtRequest("Ecriture Config Entretien", "2e0201000000", "6e0201", manual = true),
+                DdtRequest("Reset", "1101", "5101"),
+            ),
         ),
+        writable = setOf("Ecriture Config Entretien"),
         readings = mapOf(
             service.name to DdtReading.Values(mapOf("Intervalle km" to DdtValue.Number(15_000.0, "km"), "Intervalle jours" to DdtValue.Number(365.0, "j"))),
             language.name to DdtReading.Failed("7f2231 request out of range"),

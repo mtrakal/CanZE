@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="button_Ddt">Definice DDT</string>
-    <string name="ddt_intro">Otevřete definici jedné řídicí jednotky (soubor JSON z rozbaleného ecu.zip z DDT4All). CanZE žádné nepřibaluje, licence to nedovoluje. Čtecí požadavky lze odeslat, příkazy a zápisy se jen zobrazí.</string>
+    <string name="ddt_intro">Otevřete definici jedné řídicí jednotky (soubor JSON z rozbaleného ecu.zip z DDT4All). CanZE žádné nepřibaluje, licence to nedovoluje. Čtecí požadavky lze odeslat. Zápisy dat, ke kterým existuje čtecí požadavek pro zálohu, lze po potvrzení zapsat; ostatní příkazy se jen zobrazí.</string>
     <string name="ddt_open">Otevřít definici…</string>
     <string name="ddt_open_failed">Soubor nejde otevřít: %1$s</string>
     <string name="ddt_ecu">CAN %1$s · požadavky: %2$d, z toho čtecí: %3$d</string>
@@ -10,4 +10,14 @@
     <string name="ddt_reading">Čtu…</string>
     <string name="ddt_not_sent">neodesílá se</string>
     <string name="ddt_failed">Bez odpovědi: %1$s</string>
+    <string name="ddt_edit">Zapsat…</string>
+    <string name="ddt_edit_text">Aktuální hodnoty jsou předvyplněné. Změňte, co potřebujete, ostatní se zapíše beze změny.</string>
+    <string name="ddt_write">Zapsat…</string>
+    <string name="ddt_cancel">Zrušit</string>
+    <string name="ddt_invalid">Neplatná hodnota</string>
+    <string name="ddt_confirm_text">Před zápisem se aktuální hodnoty přečtou a uloží jako záloha (i v telefonu).</string>
+    <string name="ddt_status_failed">Nezapsáno: %1$s</string>
+    <string name="ddt_status_kept">Zapsáno.</string>
+    <string name="ddt_status_restored">Záloha byla zapsána zpět.</string>
+    <string name="ddt_status_restore_failed">Zálohu se nepodařilo zapsat zpět: %1$s</string>
 </resources>
