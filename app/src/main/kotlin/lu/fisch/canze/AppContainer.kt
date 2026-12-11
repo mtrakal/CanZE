@@ -49,6 +49,7 @@ import lu.fisch.canze.domain.clima.ObserveClimaTechUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionPlotsUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionUseCase
 import lu.fisch.canze.domain.dash.ObserveDashUseCase
+import lu.fisch.canze.domain.ddt.DdtRequestUseCase
 import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.dump.DumpWriter
@@ -75,6 +76,7 @@ import lu.fisch.canze.domain.range.ObserveRangeUseCase
 import lu.fisch.canze.domain.range.RangeLossStore
 import lu.fisch.canze.domain.reports.ChargingCheckUseCase
 import lu.fisch.canze.domain.reports.ServiceReportsUseCase
+import lu.fisch.canze.domain.reports.TcuInspectionUseCase
 import lu.fisch.canze.domain.research.ResearchUseCase
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.domain.speedcontrol.ObserveSpeedcontrolUseCase
@@ -307,6 +309,7 @@ class AppContainer(
     val expertConfigUseCase: ExpertConfigUseCase by lazy { ExpertConfigUseCase(obdRepository, expertBackups) }
     val serviceReportsUseCase: ServiceReportsUseCase by lazy { ServiceReportsUseCase(obdRepository) }
     val chargingCheckUseCase: ChargingCheckUseCase by lazy { ChargingCheckUseCase(dtcRepository) }
+    val tcuInspectionUseCase: TcuInspectionUseCase by lazy { TcuInspectionUseCase(DdtRequestUseCase(obdRepository)) }
 
     val observeBraking: ObserveBrakingUseCase by lazy { ObserveBrakingUseCase(obdRepository) }
 

@@ -12,10 +12,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,7 +48,13 @@ fun ServiceReportsRoute(
     modifier: Modifier = Modifier,
     viewModel: ServiceReportsViewModel = viewModel {
         val container = CanZeApplication.container
-        ServiceReportsViewModel(container.serviceReportsUseCase, container.chargingCheckUseCase, container.currentCar(), io = container.io)
+        ServiceReportsViewModel(
+            container.serviceReportsUseCase,
+            container.chargingCheckUseCase,
+            container.tcuInspectionUseCase,
+            container.currentCar(),
+            io = container.io,
+        )
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -94,6 +102,11 @@ fun ServiceReportsScreen(state: ServiceReportsState, onIntent: (ServiceReportsIn
             state,
             onIntent,
         )
+        ReportCard(ReportKind.TCU, R.string.reports_tcu_title, R.string.reports_tcu_text, state.tcu?.let { tcuRows(it) }, state, onIntent) {
+            OutlinedButton({ onIntent(ServiceReportsIntent.RestartTcu) }, enabled = state.supported && state.running == null) {
+                Text(stringResource(R.string.reports_tcu_restart))
+            }
+        }
         ReportCard(
             ReportKind.ODOMETER,
             R.string.reports_odometer_title,
@@ -101,6 +114,15 @@ fun ServiceReportsScreen(state: ServiceReportsState, onIntent: (ServiceReportsIn
             state.odometer?.let { odometerRows(it) },
             state,
             onIntent,
+        )
+    }
+    if (state.tcuRestart == TcuRestart.Asking) {
+        AlertDialog(
+            onDismissRequest = { onIntent(ServiceReportsIntent.CancelRestart) },
+            confirmButton = { TextButton({ onIntent(ServiceReportsIntent.ConfirmRestart) }) { Text(stringResource(R.string.reports_tcu_restart_yes)) } },
+            dismissButton = { TextButton({ onIntent(ServiceReportsIntent.CancelRestart) }) { Text(stringResource(R.string.reports_tcu_restart_no)) } },
+            title = { Text(stringResource(R.string.reports_tcu_restart_title)) },
+            text = { Text(stringResource(R.string.reports_tcu_restart_text)) },
         )
     }
 }
@@ -113,6 +135,7 @@ private fun ReportCard(
     rows: List<ReportRow>?,
     state: ServiceReportsState,
     onIntent: (ServiceReportsIntent) -> Unit,
+    actions: @Composable () -> Unit = {},
 ) {
     val scheme = MaterialTheme.colorScheme
     val type = ModernTheme.type
@@ -137,7 +160,9 @@ private fun ReportCard(
                     scope.launch { clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(titleText, report))) }
                 }) { Text(stringResource(R.string.reports_copy)) }
             }
+            actions()
         }
+        if (kind == ReportKind.TCU) RestartStatus(state.tcuRestart)
     }
 }
 
@@ -192,3 +217,14 @@ private const val PREVIEW_CELLS = 96
 private const val PREVIEW_CELL_V = 4.012
 private const val PREVIEW_STEPS = 5
 private const val PREVIEW_STEP_V = 0.004
+
+/** What the restart of the TCU did. */
+@Composable
+private fun RestartStatus(restart: TcuRestart?) {
+    val scheme = MaterialTheme.colorScheme
+    when (restart) {
+        TcuRestart.Done -> Text(stringResource(R.string.reports_tcu_restarted), style = ModernTheme.type.label, color = scheme.primary)
+        is TcuRestart.Failed -> Text(stringResource(R.string.reports_tcu_restart_failed, restart.reason), style = ModernTheme.type.label, color = scheme.error)
+        TcuRestart.Asking, null -> Unit
+    }
+}

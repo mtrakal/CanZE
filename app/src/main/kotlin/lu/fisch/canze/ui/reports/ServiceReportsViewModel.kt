@@ -16,10 +16,22 @@ import lu.fisch.canze.domain.reports.ChargingCheckReport
 import lu.fisch.canze.domain.reports.ChargingCheckUseCase
 import lu.fisch.canze.domain.reports.OdometerReport
 import lu.fisch.canze.domain.reports.ServiceReportsUseCase
+import lu.fisch.canze.domain.reports.TcuInspectionUseCase
+import lu.fisch.canze.domain.reports.TcuReport
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** The read-only service reports. */
-enum class ReportKind { BATTERY, AUX, ODOMETER, CHARGING }
+enum class ReportKind { BATTERY, AUX, ODOMETER, CHARGING, TCU }
+
+/** The restart of the TCU: asked for (waiting for the confirmation), done, or refused. */
+@Immutable
+sealed interface TcuRestart {
+    data object Asking : TcuRestart
+
+    data object Done : TcuRestart
+
+    data class Failed(val reason: String) : TcuRestart
+}
 
 @Immutable
 data class ServiceReportsState(
@@ -31,10 +43,19 @@ data class ServiceReportsState(
     val aux: AuxReport? = null,
     val odometer: OdometerReport? = null,
     val charging: ChargingCheckReport? = null,
+    val tcu: TcuReport? = null,
+    val tcuRestart: TcuRestart? = null,
 )
 
 sealed interface ServiceReportsIntent {
     data class Run(val kind: ReportKind) : ServiceReportsIntent
+
+    /** Asks to restart the TCU (confirmed with [ConfirmRestart]). */
+    data object RestartTcu : ServiceReportsIntent
+
+    data object ConfirmRestart : ServiceReportsIntent
+
+    data object CancelRestart : ServiceReportsIntent
 }
 
 sealed interface ServiceReportsEffect
@@ -42,6 +63,7 @@ sealed interface ServiceReportsEffect
 class ServiceReportsViewModel(
     private val reports: ServiceReportsUseCase,
     private val charging: ChargingCheckUseCase,
+    private val tcu: TcuInspectionUseCase,
     car: Car,
     private val io: CoroutineDispatcher = Dispatchers.IO,
 ) : MviViewModel<ServiceReportsState, ServiceReportsIntent, ServiceReportsEffect>() {
@@ -52,6 +74,23 @@ class ServiceReportsViewModel(
     override fun onIntent(intent: ServiceReportsIntent) {
         when (intent) {
             is ServiceReportsIntent.Run -> run(intent.kind)
+            ServiceReportsIntent.RestartTcu -> if (state.value.supported) mutableState.update { it.copy(tcuRestart = TcuRestart.Asking) }
+            ServiceReportsIntent.CancelRestart -> mutableState.update { it.copy(tcuRestart = null) }
+            ServiceReportsIntent.ConfirmRestart -> restart()
+        }
+    }
+
+    private fun restart() {
+        val current = mutableState.value
+        if (current.tcuRestart != TcuRestart.Asking || current.running != null) return
+        mutableState.update { it.copy(tcuRestart = null, running = ReportKind.TCU) }
+        viewModelScope.launch(io) {
+            try {
+                val failure = tcu.reboot()
+                mutableState.update { it.copy(tcuRestart = failure?.let(TcuRestart::Failed) ?: TcuRestart.Done) }
+            } finally {
+                mutableState.update { it.copy(running = null) }
+            }
         }
     }
 
@@ -67,6 +106,7 @@ class ServiceReportsViewModel(
                     ReportKind.AUX -> reports.aux().let { report -> mutableState.update { it.copy(aux = report) } }
                     ReportKind.ODOMETER -> reports.odometer().let { report -> mutableState.update { it.copy(odometer = report) } }
                     ReportKind.CHARGING -> charging.check().let { report -> mutableState.update { it.copy(charging = report) } }
+                    ReportKind.TCU -> tcu.inspect().let { report -> mutableState.update { it.copy(tcu = report) } }
                 }
             } finally {
                 mutableState.update { it.copy(running = null) }

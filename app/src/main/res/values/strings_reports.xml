@@ -69,4 +69,27 @@
         <item quantity="one">%d fault</item>
         <item quantity="other">%d faults</item>
     </plurals>
+
+    <string name="reports_tcu_title">TCU / SIM</string>
+    <string name="reports_tcu_text">Identity, SIM and backend settings of the telematics unit. It sleeps often: put the car in READY and read again if it does not answer. Renault has shut down the backend of the ZOE phase 1.</string>
+    <string name="reports_tcu_vin">VIN</string>
+    <string name="reports_tcu_software">Software</string>
+    <string name="reports_tcu_software_version">Software version</string>
+    <string name="reports_tcu_hardware">Hardware</string>
+    <string name="reports_tcu_imei">IMEI</string>
+    <string name="reports_tcu_phone">SIM phone number</string>
+    <string name="reports_tcu_network">Network</string>
+    <string name="reports_tcu_registered">Registered to the network</string>
+    <string name="reports_tcu_apn">APN</string>
+    <string name="reports_tcu_sms_center">SMS centre</string>
+    <string name="reports_tcu_backend_url">Backend URL</string>
+    <string name="reports_tcu_ip">IP address</string>
+    <string name="reports_tcu_wifi">WiFi network name</string>
+    <string name="reports_tcu_restart">Restart TCU</string>
+    <string name="reports_tcu_restart_title">Restart the TCU?</string>
+    <string name="reports_tcu_restart_text">The telematics modem restarts (ECU reset). Nothing is stored; it is the fix for a TCU that stopped talking to the network. Give it a minute to register again. Car in READY.</string>
+    <string name="reports_tcu_restart_yes">Yes, restart</string>
+    <string name="reports_tcu_restart_no">No</string>
+    <string name="reports_tcu_restarted">The TCU is restarting.</string>
+    <string name="reports_tcu_restart_failed">Restart refused: %1$s</string>
 </resources>

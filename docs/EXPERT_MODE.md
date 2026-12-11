@@ -97,7 +97,10 @@ Read-only (screen "Service reports", `ui/reports/`, debug builds only):
 - Done: charging system check (`ChargingCheckUseCase`): the active DTCs of BCB-OBC, EVC and LBC in
   one diagnostics session. Clearing them stays on the DTC screen.
 - Done as an expert function: maintenance / service reminder (see Functions).
-- Open: TCU / SIM inspection (APN, server URLs).
+- Done: TCU / SIM inspection (`TcuInspectionUseCase`, the first user of the DDT engine: a subset of
+  `TCU_GEN2_V3.2` in code): VIN, software, IMEI, SIM number, network, APN, SMS centre, backend
+  URL, IP, WiFi name. "Restart TCU" (ECU reset `1101`, after a confirmation) is the fix for a TCU
+  that stopped talking to the network. The APN user and password are not read.
 
 Writes (expert functions, they use the DDT engine):
 - Done: water pump counter reset (see Functions). Not taken: `3531` (V_Timer_DrivWEP_ON), which zoeweb

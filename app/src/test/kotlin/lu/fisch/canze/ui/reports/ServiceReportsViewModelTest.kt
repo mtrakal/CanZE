@@ -11,12 +11,14 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.ddt.DdtRequestUseCase
 import lu.fisch.canze.domain.obd.FakeObdRepository
 import lu.fisch.canze.domain.obd.FrameId
 import lu.fisch.canze.domain.obd.ObdResponse
 import lu.fisch.canze.domain.reports.ChargingCheckUseCase
 import lu.fisch.canze.domain.reports.FakeDtcRepository
 import lu.fisch.canze.domain.reports.ServiceReportsUseCase
+import lu.fisch.canze.domain.reports.TcuInspectionUseCase
 
 /** A report is read on request, for a ZOE phase 1 only. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -26,10 +28,18 @@ class ServiceReportsViewModelTest :
         beforeTest { Dispatchers.setMain(dispatcher) }
         afterTest { Dispatchers.resetMain() }
 
+        fun viewModel(obd: FakeObdRepository, car: Car = Car.ZOE_R90) = ServiceReportsViewModel(
+            ServiceReportsUseCase(obd),
+            ChargingCheckUseCase(FakeDtcRepository()),
+            TcuInspectionUseCase(DdtRequestUseCase(obd)),
+            car,
+            dispatcher,
+        )
+
         should("read the 12 V report") {
             val obd = FakeObdRepository()
             obd.answers[FrameId(0x7ec, "622005")] = ObdResponse.Data("6220050514")
-            val viewModel = ServiceReportsViewModel(ServiceReportsUseCase(obd), ChargingCheckUseCase(FakeDtcRepository()), Car.ZOE_R90, dispatcher)
+            val viewModel = viewModel(obd)
 
             viewModel.onIntent(ServiceReportsIntent.Run(ReportKind.AUX))
 
@@ -40,17 +50,31 @@ class ServiceReportsViewModelTest :
         }
 
         should("check the charging chain") {
-            val reports = ServiceReportsUseCase(FakeObdRepository())
-            val viewModel = ServiceReportsViewModel(reports, ChargingCheckUseCase(FakeDtcRepository()), Car.ZOE_R90, dispatcher)
+            val viewModel = viewModel(FakeObdRepository())
 
             viewModel.onIntent(ServiceReportsIntent.Run(ReportKind.CHARGING))
 
             viewModel.state.value.charging.shouldNotBeNull().clean shouldBe true
         }
 
+        should("restart the TCU only after the confirmation") {
+            val obd = FakeObdRepository()
+            obd.answers[FrameId(0x7da, "5101")] = ObdResponse.Data("5101")
+            val viewModel = viewModel(obd)
+
+            viewModel.onIntent(ServiceReportsIntent.RestartTcu)
+            viewModel.state.value.tcuRestart shouldBe TcuRestart.Asking
+            obd.requests.shouldBeEmpty()
+
+            viewModel.onIntent(ServiceReportsIntent.ConfirmRestart)
+
+            obd.requests.last() shouldBe FrameId(0x7da, "5101")
+            viewModel.state.value.tcuRestart shouldBe TcuRestart.Done
+        }
+
         should("read nothing for another car") {
             val obd = FakeObdRepository()
-            val viewModel = ServiceReportsViewModel(ServiceReportsUseCase(obd), ChargingCheckUseCase(FakeDtcRepository()), Car.ZOE_PH2, dispatcher)
+            val viewModel = viewModel(obd, Car.ZOE_PH2)
 
             viewModel.state.value.supported shouldBe false
             viewModel.onIntent(ServiceReportsIntent.Run(ReportKind.BATTERY))

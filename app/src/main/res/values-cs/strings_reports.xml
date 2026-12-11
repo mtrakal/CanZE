@@ -69,4 +69,27 @@
         <item quantity="many">%d chyby</item>
         <item quantity="other">%d chyb</item>
     </plurals>
+
+    <string name="reports_tcu_title">TCU / SIM</string>
+    <string name="reports_tcu_text">Identita, SIM a nastavení serverů telematické jednotky. Často spí: když neodpovídá, dejte auto do READY a načtěte znovu. Renault servery ZOE fáze 1 vypnul.</string>
+    <string name="reports_tcu_vin">VIN</string>
+    <string name="reports_tcu_software">Software</string>
+    <string name="reports_tcu_software_version">Verze softwaru</string>
+    <string name="reports_tcu_hardware">Hardware</string>
+    <string name="reports_tcu_imei">IMEI</string>
+    <string name="reports_tcu_phone">Telefonní číslo SIM</string>
+    <string name="reports_tcu_network">Síť</string>
+    <string name="reports_tcu_registered">Přihlášeno do sítě</string>
+    <string name="reports_tcu_apn">APN</string>
+    <string name="reports_tcu_sms_center">SMS centrum</string>
+    <string name="reports_tcu_backend_url">URL serveru</string>
+    <string name="reports_tcu_ip">IP adresa</string>
+    <string name="reports_tcu_wifi">Název WiFi sítě</string>
+    <string name="reports_tcu_restart">Restartovat TCU</string>
+    <string name="reports_tcu_restart_title">Restartovat TCU?</string>
+    <string name="reports_tcu_restart_text">Telematický modem se restartuje (reset jednotky). Nic se neukládá; pomáhá, když TCU přestane komunikovat se sítí. Nechte mu minutu na přihlášení. Auto v READY.</string>
+    <string name="reports_tcu_restart_yes">Ano, restartovat</string>
+    <string name="reports_tcu_restart_no">Ne</string>
+    <string name="reports_tcu_restarted">TCU se restartuje.</string>
+    <string name="reports_tcu_restart_failed">Restart odmítnut: %1$s</string>
 </resources>
