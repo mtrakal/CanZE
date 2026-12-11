@@ -14,6 +14,8 @@ import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.obd.FakeObdRepository
 import lu.fisch.canze.domain.obd.FrameId
 import lu.fisch.canze.domain.obd.ObdResponse
+import lu.fisch.canze.domain.reports.ChargingCheckUseCase
+import lu.fisch.canze.domain.reports.FakeDtcRepository
 import lu.fisch.canze.domain.reports.ServiceReportsUseCase
 
 /** A report is read on request, for a ZOE phase 1 only. */
@@ -27,7 +29,7 @@ class ServiceReportsViewModelTest :
         should("read the 12 V report") {
             val obd = FakeObdRepository()
             obd.answers[FrameId(0x7ec, "622005")] = ObdResponse.Data("6220050514")
-            val viewModel = ServiceReportsViewModel(ServiceReportsUseCase(obd), Car.ZOE_R90, dispatcher)
+            val viewModel = ServiceReportsViewModel(ServiceReportsUseCase(obd), ChargingCheckUseCase(FakeDtcRepository()), Car.ZOE_R90, dispatcher)
 
             viewModel.onIntent(ServiceReportsIntent.Run(ReportKind.AUX))
 
@@ -37,9 +39,18 @@ class ServiceReportsViewModelTest :
             state.battery.shouldBeNull()
         }
 
+        should("check the charging chain") {
+            val reports = ServiceReportsUseCase(FakeObdRepository())
+            val viewModel = ServiceReportsViewModel(reports, ChargingCheckUseCase(FakeDtcRepository()), Car.ZOE_R90, dispatcher)
+
+            viewModel.onIntent(ServiceReportsIntent.Run(ReportKind.CHARGING))
+
+            viewModel.state.value.charging.shouldNotBeNull().clean shouldBe true
+        }
+
         should("read nothing for another car") {
             val obd = FakeObdRepository()
-            val viewModel = ServiceReportsViewModel(ServiceReportsUseCase(obd), Car.ZOE_PH2, dispatcher)
+            val viewModel = ServiceReportsViewModel(ServiceReportsUseCase(obd), ChargingCheckUseCase(FakeDtcRepository()), Car.ZOE_PH2, dispatcher)
 
             viewModel.state.value.supported shouldBe false
             viewModel.onIntent(ServiceReportsIntent.Run(ReportKind.BATTERY))

@@ -56,4 +56,17 @@
     <string name="reports_odometer_km_as_miles">Přístrojovka ≈ EVC × 0,62: počítá kilometry jako míle.</string>
     <string name="reports_odometer_higher">Přístrojovka ukazuje víc než EVC, typicky použitá přístrojovka z jiného auta. Snížit to nelze.</string>
     <string name="reports_odometer_lower">Přístrojovka ukazuje méně než EVC; servis ji může nastavit nahoru na hodnotu EVC.</string>
+
+    <string name="reports_charging_title">Kontrola nabíjení</string>
+    <string name="reports_charging_text">Aktivní chybové kódy nabíječe (BCB-OBC), řídicí jednotky (EVC) a baterie (LBC) po nepovedeném nabíjení. Neproběhlé testy se nepočítají. Kódy si poznamenejte a smažte na obrazovce DTC.</string>
+    <string name="reports_charging_ok">bez chyby</string>
+    <string name="reports_charging_no_answer">bez odpovědi</string>
+    <string name="reports_charging_summary">Řetězec nabíjení</string>
+    <string name="reports_charging_clean">čistý</string>
+    <plurals name="reports_charging_faults">
+        <item quantity="one">%d chyba</item>
+        <item quantity="few">%d chyby</item>
+        <item quantity="many">%d chyby</item>
+        <item quantity="other">%d chyb</item>
+    </plurals>
 </resources>

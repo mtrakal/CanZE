@@ -3,12 +3,14 @@ package lu.fisch.canze.ui.reports
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import java.util.Locale
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.reports.AuxReport
 import lu.fisch.canze.domain.reports.AuxVerdict
 import lu.fisch.canze.domain.reports.BatteryReport
+import lu.fisch.canze.domain.reports.ChargingCheckReport
 import lu.fisch.canze.domain.reports.OdometerReport
 import lu.fisch.canze.domain.reports.OdometerVerdict
 import lu.fisch.canze.domain.reports.SohVerdict
@@ -100,6 +102,29 @@ internal fun odometerRows(report: OdometerReport): List<ReportRow> {
         ReportRow(stringResource(R.string.reports_before_abs_to_cluster), number(report.beforeAbsToClusterKm, 0, "km", none)),
         ReportRow(stringResource(R.string.reports_before_cluster_to_abs), number(report.beforeClusterToAbsKm, 0, "km", none)),
     )
+}
+
+@Composable
+internal fun chargingRows(report: ChargingCheckReport): List<ReportRow> {
+    val summary = if (report.clean) {
+        stringResource(R.string.reports_charging_clean)
+    } else {
+        pluralStringResource(R.plurals.reports_charging_faults, report.faults, report.faults)
+    }
+    return report.ecus.map { ecu ->
+        val failure = ecu.failure
+        when {
+            failure != null -> ReportRow(ecu.mnemonic, stringResource(R.string.reports_charging_no_answer), failure)
+
+            ecu.dtcs.isEmpty() -> ReportRow(ecu.mnemonic, stringResource(R.string.reports_charging_ok))
+
+            else -> ReportRow(
+                ecu.mnemonic,
+                pluralStringResource(R.plurals.reports_charging_faults, ecu.dtcs.size, ecu.dtcs.size),
+                ecu.dtcs.joinToString("\n") { "${it.displayCode} ${it.description}" },
+            )
+        }
+    } + ReportRow(stringResource(R.string.reports_charging_summary), summary)
 }
 
 @Composable

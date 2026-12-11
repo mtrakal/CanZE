@@ -12,12 +12,14 @@ import kotlinx.coroutines.launch
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.reports.AuxReport
 import lu.fisch.canze.domain.reports.BatteryReport
+import lu.fisch.canze.domain.reports.ChargingCheckReport
+import lu.fisch.canze.domain.reports.ChargingCheckUseCase
 import lu.fisch.canze.domain.reports.OdometerReport
 import lu.fisch.canze.domain.reports.ServiceReportsUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /** The read-only service reports. */
-enum class ReportKind { BATTERY, AUX, ODOMETER }
+enum class ReportKind { BATTERY, AUX, ODOMETER, CHARGING }
 
 @Immutable
 data class ServiceReportsState(
@@ -28,6 +30,7 @@ data class ServiceReportsState(
     val battery: BatteryReport? = null,
     val aux: AuxReport? = null,
     val odometer: OdometerReport? = null,
+    val charging: ChargingCheckReport? = null,
 )
 
 sealed interface ServiceReportsIntent {
@@ -36,8 +39,12 @@ sealed interface ServiceReportsIntent {
 
 sealed interface ServiceReportsEffect
 
-class ServiceReportsViewModel(private val reports: ServiceReportsUseCase, car: Car, private val io: CoroutineDispatcher = Dispatchers.IO) :
-    MviViewModel<ServiceReportsState, ServiceReportsIntent, ServiceReportsEffect>() {
+class ServiceReportsViewModel(
+    private val reports: ServiceReportsUseCase,
+    private val charging: ChargingCheckUseCase,
+    car: Car,
+    private val io: CoroutineDispatcher = Dispatchers.IO,
+) : MviViewModel<ServiceReportsState, ServiceReportsIntent, ServiceReportsEffect>() {
 
     private val mutableState = MutableStateFlow(ServiceReportsState(supported = car.isZoePh1))
     override val state: StateFlow<ServiceReportsState> = mutableState.asStateFlow()
@@ -59,6 +66,7 @@ class ServiceReportsViewModel(private val reports: ServiceReportsUseCase, car: C
                     ReportKind.BATTERY -> reports.battery().let { report -> mutableState.update { it.copy(battery = report) } }
                     ReportKind.AUX -> reports.aux().let { report -> mutableState.update { it.copy(aux = report) } }
                     ReportKind.ODOMETER -> reports.odometer().let { report -> mutableState.update { it.copy(odometer = report) } }
+                    ReportKind.CHARGING -> charging.check().let { report -> mutableState.update { it.copy(charging = report) } }
                 }
             } finally {
                 mutableState.update { it.copy(running = null) }

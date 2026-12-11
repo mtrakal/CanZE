@@ -46,7 +46,7 @@ fun ServiceReportsRoute(
     modifier: Modifier = Modifier,
     viewModel: ServiceReportsViewModel = viewModel {
         val container = CanZeApplication.container
-        ServiceReportsViewModel(container.serviceReportsUseCase, container.currentCar(), io = container.io)
+        ServiceReportsViewModel(container.serviceReportsUseCase, container.chargingCheckUseCase, container.currentCar(), io = container.io)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -86,6 +86,14 @@ fun ServiceReportsScreen(state: ServiceReportsState, onIntent: (ServiceReportsIn
             onIntent,
         )
         ReportCard(ReportKind.AUX, R.string.reports_aux_title, R.string.reports_aux_text, state.aux?.let { auxRows(it) }, state, onIntent)
+        ReportCard(
+            ReportKind.CHARGING,
+            R.string.reports_charging_title,
+            R.string.reports_charging_text,
+            state.charging?.let { chargingRows(it) },
+            state,
+            onIntent,
+        )
         ReportCard(
             ReportKind.ODOMETER,
             R.string.reports_odometer_title,

@@ -89,8 +89,9 @@ Read-only (screen "Service reports", `ui/reports/`, debug builds only):
   `TDB_Fields.csv`. ZOE Ph1 only.
 - Already elsewhere in CanZE: ECU software versions (Firmware screen), DTCs (DTC screen), TPMS
   (Tires screen).
-- Open: charging system quick check (DTCs of BCB-OBC, EVC and LBC in one go; the guarded clear of
-  all three is a write), TCU / SIM inspection (APN, server URLs), maintenance / service reminder
+- Done: charging system check (`ChargingCheckUseCase`): the active DTCs of BCB-OBC, EVC and LBC in
+  one diagnostics session. Clearing them stays on the DTC screen.
+- Open: TCU / SIM inspection (APN, server URLs), maintenance / service reminder
   (cluster DIDs `0201` interval, `0202` remaining; the reset is a write).
 
 Writes (expert functions, they use the DDT engine):

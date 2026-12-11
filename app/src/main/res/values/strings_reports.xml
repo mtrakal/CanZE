@@ -58,4 +58,15 @@
     <string name="reports_odometer_km_as_miles">Cluster ≈ EVC × 0.62: the cluster counts kilometres as miles.</string>
     <string name="reports_odometer_higher">The cluster shows more than the EVC, typical of a used cluster from another car. It cannot be lowered.</string>
     <string name="reports_odometer_lower">The cluster shows less than the EVC; a dealer can set it up to the EVC value.</string>
+
+    <string name="reports_charging_title">Charging system check</string>
+    <string name="reports_charging_text">Active trouble codes of the charger (BCB-OBC), the vehicle controller (EVC) and the battery (LBC) after a failed charge. Tests not run yet are left out. Clear the codes on the DTC screen once they are noted.</string>
+    <string name="reports_charging_ok">no fault</string>
+    <string name="reports_charging_no_answer">no answer</string>
+    <string name="reports_charging_summary">Charging chain</string>
+    <string name="reports_charging_clean">clean</string>
+    <plurals name="reports_charging_faults">
+        <item quantity="one">%d fault</item>
+        <item quantity="other">%d faults</item>
+    </plurals>
 </resources>
