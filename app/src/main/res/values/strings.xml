@@ -934,7 +934,7 @@
     <string name="eco_state_high">High</string>
     <string name="eco_state_neutral">-</string>
     <string name="gauge_power_description">Battery power %1$s, %2$s</string>
-    <string name="onboarding_step">%1$d / %2$d</string>
+    <string name="onboarding_step" translatable="false">%1$d / %2$d</string>
     <string name="onboarding_welcome_title">Welcome to CanZE</string>
     <string name="onboarding_welcome_text">Live data from your Renault ZOE or Dacia Spring: battery, charging, consumption and more, read through an OBD dongle.</string>
     <string name="onboarding_terms_title">Before you start</string>
@@ -947,9 +947,9 @@
     <string name="onboarding_car_text">The data CanZE reads depends on the model.</string>
     <string name="onboarding_group_zoe_ph2">ZOE PHASE 2</string>
     <string name="onboarding_group_zoe_ph1">ZOE PHASE 1</string>
-    <string name="onboarding_group_dacia">DACIA</string>
+    <string name="onboarding_group_dacia" translatable="false">DACIA</string>
     <string name="onboarding_car_ze50">ZE50, from 2019</string>
-    <string name="onboarding_car_spring">Electric 45 / 65</string>
+    <string name="onboarding_car_spring" translatable="false">Electric 45 / 65</string>
     <string name="onboarding_continue">Continue</string>
     <string name="onboarding_back">Back</string>
     <string name="onboarding_skip">Skip</string>
@@ -969,9 +969,9 @@
     <string name="onboarding_group_other">OTHER WAYS</string>
     <string name="onboarding_none_found">No dongle found yet. Search for a BLE dongle, or pair a Bluetooth one.</string>
     <string name="onboarding_paired">Bluetooth, paired · %1$s</string>
-    <string name="onboarding_ble">BLE · %1$s</string>
+    <string name="onboarding_ble" translatable="false">BLE · %1$s</string>
     <string name="onboarding_search_ble">Search for BLE dongles</string>
-    <string name="onboarding_search_ble_text">Vgate iCar Pro 2S, OBDLink CX…</string>
+    <string name="onboarding_search_ble_text" translatable="false">Vgate iCar Pro 2S, OBDLink CX…</string>
     <string name="onboarding_wifi">WiFi dongle</string>
     <string name="onboarding_usb">USB dongle</string>
     <string name="onboarding_pair_new">Pair a new Bluetooth dongle</string>
@@ -1030,7 +1030,7 @@
     <string name="settings_eco_up_to">ECO up to</string>
     <string name="settings_high_from">High from</string>
     <string name="settings_reset_limits">Reset to %1$d / %2$d</string>
-    <string name="settings_kw">%1$d kW</string>
+    <string name="settings_kw" translatable="false">%1$d kW</string>
     <string name="settings_safe_off_title">Turn off safe driving?</string>
     <string name="settings_safe_off_text">Not paying full attention to traffic puts your life and the lives of those around you at risk. With safe driving off, every screen can be changed while the car moves.</string>
     <string name="settings_turn_off">Turn off</string>

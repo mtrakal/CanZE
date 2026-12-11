@@ -771,7 +771,6 @@
     <string name="eco_state_high">Élevée</string>
     <string name="eco_state_neutral">-</string>
     <string name="gauge_power_description">Puissance de la batterie %1$s, %2$s</string>
-    <string name="onboarding_step">%1$d / %2$d</string>
     <string name="onboarding_welcome_title">Bienvenue dans CanZE</string>
     <string name="onboarding_welcome_text">Données en direct de votre Renault ZOE ou Dacia Spring : batterie, charge, consommation et plus, lues via un Dongle OBD.</string>
     <string name="onboarding_terms_title">Avant de commencer</string>
@@ -784,9 +783,7 @@
     <string name="onboarding_car_text">Les données lues par CanZE dépendent du modèle.</string>
     <string name="onboarding_group_zoe_ph2">ZOE PHASE 2</string>
     <string name="onboarding_group_zoe_ph1">ZOE PHASE 1</string>
-    <string name="onboarding_group_dacia">DACIA</string>
     <string name="onboarding_car_ze50">ZE50, à partir de 2019</string>
-    <string name="onboarding_car_spring">Electric 45 / 65</string>
     <string name="onboarding_continue">Continuer</string>
     <string name="onboarding_back">Retour</string>
     <string name="onboarding_skip">Passer</string>
@@ -806,9 +803,7 @@
     <string name="onboarding_group_other">AUTRES OPTIONS</string>
     <string name="onboarding_none_found">Aucun Dongle trouvé pour l\'instant. Recherchez un Dongle BLE ou associez un Dongle Bluetooth.</string>
     <string name="onboarding_paired">Bluetooth, associé · %1$s</string>
-    <string name="onboarding_ble">BLE · %1$s</string>
     <string name="onboarding_search_ble">Rechercher des Dongles BLE</string>
-    <string name="onboarding_search_ble_text">Vgate iCar Pro 2S, OBDLink CX…</string>
     <string name="onboarding_wifi">Dongle WiFi</string>
     <string name="onboarding_usb">Dongle USB</string>
     <string name="onboarding_pair_new">Associer un nouveau Dongle Bluetooth</string>
@@ -867,7 +862,6 @@
     <string name="settings_eco_up_to">ECO jusqu\'à</string>
     <string name="settings_high_from">Élevée à partir de</string>
     <string name="settings_reset_limits">Rétablir %1$d / %2$d</string>
-    <string name="settings_kw">%1$d kW</string>
     <string name="settings_safe_off_title">Désactiver la conduite sécurisée ?</string>
     <string name="settings_safe_off_text">Ne pas prêter toute son attention à la circulation met en danger votre vie et celle des autres. Avec la conduite sécurisée désactivée, tous les écrans peuvent être changés pendant que la voiture roule.</string>
     <string name="settings_turn_off">Désactiver</string>

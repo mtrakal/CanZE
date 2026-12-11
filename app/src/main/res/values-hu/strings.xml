@@ -910,7 +910,6 @@
     <string name="eco_state_high">Magas</string>
     <string name="eco_state_neutral">-</string>
     <string name="gauge_power_description">Akkumulátor teljesítménye %1$s, %2$s</string>
-    <string name="onboarding_step">%1$d / %2$d</string>
     <string name="onboarding_welcome_title">Üdvözli a CanZE</string>
     <string name="onboarding_welcome_text">Élő adatok a Renault ZOE vagy Dacia Spring autójáról: akkumulátor, töltés, fogyasztás és más, OBD dongle-n keresztül olvasva.</string>
     <string name="onboarding_terms_title">Mielőtt elkezdi</string>
@@ -923,9 +922,7 @@
     <string name="onboarding_car_text">A CanZE által olvasott adatok a modelltől függenek.</string>
     <string name="onboarding_group_zoe_ph2">ZOE 2. FÁZIS</string>
     <string name="onboarding_group_zoe_ph1">ZOE 1. FÁZIS</string>
-    <string name="onboarding_group_dacia">DACIA</string>
     <string name="onboarding_car_ze50">ZE50, 2019-től</string>
-    <string name="onboarding_car_spring">Electric 45 / 65</string>
     <string name="onboarding_continue">Tovább</string>
     <string name="onboarding_back">Vissza</string>
     <string name="onboarding_skip">Kihagyás</string>
@@ -945,9 +942,7 @@
     <string name="onboarding_group_other">EGYÉB LEHETŐSÉGEK</string>
     <string name="onboarding_none_found">Még nem található dongle. Keressen BLE dongle-t, vagy párosítson egy Bluetooth dongle-t.</string>
     <string name="onboarding_paired">Bluetooth, párosítva · %1$s</string>
-    <string name="onboarding_ble">BLE · %1$s</string>
     <string name="onboarding_search_ble">BLE dongle-k keresése</string>
-    <string name="onboarding_search_ble_text">Vgate iCar Pro 2S, OBDLink CX…</string>
     <string name="onboarding_wifi">WiFi dongle</string>
     <string name="onboarding_usb">USB dongle</string>
     <string name="onboarding_pair_new">Új Bluetooth dongle párosítása</string>
@@ -1006,7 +1001,6 @@
     <string name="settings_eco_up_to">ECO eddig</string>
     <string name="settings_high_from">Magas innen</string>
     <string name="settings_reset_limits">Visszaállítás: %1$d / %2$d</string>
-    <string name="settings_kw">%1$d kW</string>
     <string name="settings_safe_off_title">Kikapcsolja a biztonságos vezetést?</string>
     <string name="settings_safe_off_text">Ha nem figyel teljes mértékben a forgalomra, az veszélyezteti az Ön és mások életét. Kikapcsolt biztonságos vezetés mellett menet közben minden képernyő váltható.</string>
     <string name="settings_turn_off">Kikapcsolás</string>

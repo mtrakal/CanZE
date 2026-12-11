@@ -1013,10 +1013,4 @@
     <string name="settings_background_title">Nechat Bluetooth zapnuté?</string>
     <string name="settings_keep">Nechat zapnuté</string>
     <string name="settings_no_thanks">Ne, díky</string>
-    <string name="onboarding_step">%1$d / %2$d</string>
-    <string name="onboarding_group_dacia">DACIA</string>
-    <string name="onboarding_car_spring">Electric 45 / 65</string>
-    <string name="onboarding_ble">BLE · %1$s</string>
-    <string name="onboarding_search_ble_text">Vgate iCar Pro 2S, OBDLink CX…</string>
-    <string name="settings_kw">%1$d kW</string>
 </resources>

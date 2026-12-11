@@ -765,7 +765,6 @@
     <string name="eco_state_high">Высокий</string>
     <string name="eco_state_neutral">-</string>
     <string name="gauge_power_description">Мощность батареи %1$s, %2$s</string>
-    <string name="onboarding_step">%1$d / %2$d</string>
     <string name="onboarding_welcome_title">Добро пожаловать в CanZE</string>
     <string name="onboarding_welcome_text">Данные в реальном времени от вашего Renault ZOE или Dacia Spring: батарея, зарядка, расход и многое другое, считываемые через OBD-адаптер.</string>
     <string name="onboarding_terms_title">Прежде чем начать</string>
@@ -778,9 +777,7 @@
     <string name="onboarding_car_text">Данные, которые считывает CanZE, зависят от модели.</string>
     <string name="onboarding_group_zoe_ph2">ZOE ФАЗА 2</string>
     <string name="onboarding_group_zoe_ph1">ZOE ФАЗА 1</string>
-    <string name="onboarding_group_dacia">DACIA</string>
     <string name="onboarding_car_ze50">ZE50, с 2019 года</string>
-    <string name="onboarding_car_spring">Electric 45 / 65</string>
     <string name="onboarding_continue">Продолжить</string>
     <string name="onboarding_back">Назад</string>
     <string name="onboarding_skip">Пропустить</string>
@@ -800,9 +797,7 @@
     <string name="onboarding_group_other">ДРУГИЕ СПОСОБЫ</string>
     <string name="onboarding_none_found">Адаптер пока не найден. Выполните поиск BLE-адаптера или выполните сопряжение Bluetooth-адаптера.</string>
     <string name="onboarding_paired">Bluetooth, сопряжён · %1$s</string>
-    <string name="onboarding_ble">BLE · %1$s</string>
     <string name="onboarding_search_ble">Искать BLE-адаптеры</string>
-    <string name="onboarding_search_ble_text">Vgate iCar Pro 2S, OBDLink CX…</string>
     <string name="onboarding_wifi">WiFi-адаптер</string>
     <string name="onboarding_usb">USB-адаптер</string>
     <string name="onboarding_pair_new">Сопрячь новый Bluetooth-адаптер</string>
@@ -861,7 +856,6 @@
     <string name="settings_eco_up_to">ЭКО до</string>
     <string name="settings_high_from">Высокая от</string>
     <string name="settings_reset_limits">Сбросить до %1$d / %2$d</string>
-    <string name="settings_kw">%1$d kW</string>
     <string name="settings_safe_off_title">Отключить безопасное вождение?</string>
     <string name="settings_safe_off_text">Недостаточное внимание к дорожной обстановке подвергает риску вашу жизнь и жизнь окружающих. При отключённом безопасном вождении все экраны можно переключать во время движения.</string>
     <string name="settings_turn_off">Отключить</string>

@@ -911,7 +911,6 @@
     <string name="eco_state_high">Hoch</string>
     <string name="eco_state_neutral">–</string>
     <string name="gauge_power_description">Batterieleistung %1$s, %2$s</string>
-    <string name="onboarding_step">%1$d / %2$d</string>
     <string name="onboarding_welcome_title">Willkommen bei CanZE</string>
     <string name="onboarding_welcome_text">Live-Daten von Ihrem Renault ZOE oder Dacia Spring: Batterie, Laden, Verbrauch und mehr, ausgelesen über einen OBD-Dongle.</string>
     <string name="onboarding_terms_title">Bevor Sie starten</string>
@@ -924,9 +923,7 @@
     <string name="onboarding_car_text">Die von CanZE gelesenen Daten hängen vom Modell ab.</string>
     <string name="onboarding_group_zoe_ph2">ZOE PHASE 2</string>
     <string name="onboarding_group_zoe_ph1">ZOE PHASE 1</string>
-    <string name="onboarding_group_dacia">DACIA</string>
     <string name="onboarding_car_ze50">ZE50, ab 2019</string>
-    <string name="onboarding_car_spring">Electric 45 / 65</string>
     <string name="onboarding_continue">Weiter</string>
     <string name="onboarding_back">Zurück</string>
     <string name="onboarding_skip">Überspringen</string>
@@ -946,9 +943,7 @@
     <string name="onboarding_group_other">WEITERE MÖGLICHKEITEN</string>
     <string name="onboarding_none_found">Noch kein Dongle gefunden. Suchen Sie nach einem BLE-Dongle oder koppeln Sie einen Bluetooth-Dongle.</string>
     <string name="onboarding_paired">Bluetooth, gekoppelt · %1$s</string>
-    <string name="onboarding_ble">BLE · %1$s</string>
     <string name="onboarding_search_ble">Nach BLE-Dongles suchen</string>
-    <string name="onboarding_search_ble_text">Vgate iCar Pro 2S, OBDLink CX…</string>
     <string name="onboarding_wifi">WLAN-Dongle</string>
     <string name="onboarding_usb">USB-Dongle</string>
     <string name="onboarding_pair_new">Neuen Bluetooth-Dongle koppeln</string>
@@ -1007,7 +1002,6 @@
     <string name="settings_eco_up_to">ECO bis</string>
     <string name="settings_high_from">Hoch ab</string>
     <string name="settings_reset_limits">Zurücksetzen auf %1$d / %2$d</string>
-    <string name="settings_kw">%1$d kW</string>
     <string name="settings_safe_off_title">Sicheren Fahrmodus ausschalten?</string>
     <string name="settings_safe_off_text">Wer dem Verkehr nicht die volle Aufmerksamkeit widmet, gefährdet sein Leben und das Leben anderer. Bei ausgeschaltetem sicheren Fahrmodus kann jeder Bildschirm während der Fahrt gewechselt werden.</string>
     <string name="settings_turn_off">Ausschalten</string>
