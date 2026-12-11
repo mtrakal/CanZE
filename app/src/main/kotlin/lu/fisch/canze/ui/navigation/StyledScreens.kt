@@ -26,6 +26,7 @@ import lu.fisch.canze.ui.consumption.ConsumptionRoute
 import lu.fisch.canze.ui.consumption.ModernConsumptionRoute
 import lu.fisch.canze.ui.dash.DashRoute
 import lu.fisch.canze.ui.dash.ModernDashRoute
+import lu.fisch.canze.ui.ddt.DdtRoute
 import lu.fisch.canze.ui.dtc.DtcRoute
 import lu.fisch.canze.ui.dtc.ModernDtcRoute
 import lu.fisch.canze.ui.elmtest.ElmTestRoute
@@ -96,6 +97,8 @@ internal fun StyledScreen(
         screen == Screen.Expert -> ModernTheme(themeMode) { ExpertRoute(onBack, onBluetoothClick) }
 
         screen == Screen.ServiceReports -> ModernTheme(themeMode) { ServiceReportsRoute(onBack, onBluetoothClick) }
+
+        screen == Screen.Ddt -> ModernTheme(themeMode) { DdtRoute(onBack, onBluetoothClick) }
 
         screen == Screen.CanSee -> StyledEntry(uiStyle, themeMode, { CanSeeRoute(onClose = onBack) }) { ModernCanSeeRoute(onClose = onBack) }
     }

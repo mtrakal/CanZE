@@ -16,6 +16,7 @@ import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.data.alldata.DeviceAllDataSource
 import lu.fisch.canze.data.connection.ConnectionManager
+import lu.fisch.canze.data.ddt.FileDdtDefinitions
 import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.data.dtc.DeviceDtcRepository
 import lu.fisch.canze.data.dump.DumpFile
@@ -49,6 +50,8 @@ import lu.fisch.canze.domain.clima.ObserveClimaTechUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionPlotsUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionUseCase
 import lu.fisch.canze.domain.dash.ObserveDashUseCase
+import lu.fisch.canze.domain.ddt.DdtBrowserUseCase
+import lu.fisch.canze.domain.ddt.DdtDefinitions
 import lu.fisch.canze.domain.ddt.DdtRequestUseCase
 import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
@@ -312,6 +315,8 @@ class AppContainer(
     val chargingCheckUseCase: ChargingCheckUseCase by lazy { ChargingCheckUseCase(dtcRepository) }
     val tcuInspectionUseCase: TcuInspectionUseCase by lazy { TcuInspectionUseCase(DdtRequestUseCase(obdRepository)) }
     val clusterTestUseCase: ClusterTestUseCase by lazy { ClusterTestUseCase(DdtRequestUseCase(obdRepository)) }
+    val ddtDefinitions: DdtDefinitions by lazy { FileDdtDefinitions(appContext?.contentResolver) }
+    val ddtBrowserUseCase: DdtBrowserUseCase by lazy { DdtBrowserUseCase(DdtRequestUseCase(obdRepository)) }
 
     val observeBraking: ObserveBrakingUseCase by lazy { ObserveBrakingUseCase(obdRepository) }
 

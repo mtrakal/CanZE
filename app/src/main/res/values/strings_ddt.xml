@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="button_Ddt">DDT definitions</string>
+    <string name="ddt_intro">Open the definition of one ECU (a JSON file from the ecu.zip of DDT4All, unzipped). CanZE ships none: their licence does not allow it. Requests that read can be sent; commands and writes are only listed.</string>
+    <string name="ddt_open">Open a definition…</string>
+    <string name="ddt_open_failed">Can\'t open the file: %1$s</string>
+    <string name="ddt_ecu">CAN %1$s · requests: %2$d, of them read: %3$d</string>
+    <string name="ddt_filter">Search requests</string>
+    <string name="ddt_read">Read</string>
+    <string name="ddt_reading">Reading…</string>
+    <string name="ddt_not_sent">not sent</string>
+    <string name="ddt_failed">No answer: %1$s</string>
+</resources>

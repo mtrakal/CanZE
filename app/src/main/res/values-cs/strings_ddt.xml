@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_Ddt">Definice DDT</string>
+    <string name="ddt_intro">Otevřete definici jedné řídicí jednotky (soubor JSON z rozbaleného ecu.zip z DDT4All). CanZE žádné nepřibaluje, licence to nedovoluje. Čtecí požadavky lze odeslat, příkazy a zápisy se jen zobrazí.</string>
+    <string name="ddt_open">Otevřít definici…</string>
+    <string name="ddt_open_failed">Soubor nejde otevřít: %1$s</string>
+    <string name="ddt_ecu">CAN %1$s · požadavky: %2$d, z toho čtecí: %3$d</string>
+    <string name="ddt_filter">Hledat požadavky</string>
+    <string name="ddt_read">Číst</string>
+    <string name="ddt_reading">Čtu…</string>
+    <string name="ddt_not_sent">neodesílá se</string>
+    <string name="ddt_failed">Bez odpovědi: %1$s</string>
+</resources>

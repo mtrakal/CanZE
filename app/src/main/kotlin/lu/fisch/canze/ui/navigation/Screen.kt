@@ -81,6 +81,11 @@ sealed interface Screen : NavKey {
         override val title: Int get() = R.string.button_ServiceReports
     }
 
+    /** The ECU definitions (DDT4All JSON) the user imports. */
+    data object Ddt : Screen {
+        override val title: Int get() = R.string.button_Ddt
+    }
+
     /** The design tokens; a debug screen to check the theme. */
     @Serializable
     data object ThemeTokens : Screen {
@@ -238,6 +243,7 @@ object Screens {
         Screen.Tires,
         Screen.Expert,
         Screen.ServiceReports,
+        Screen.Ddt,
         Screen.Braking,
         Screen.Driving,
         Screen.DrivingHud,

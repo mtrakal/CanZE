@@ -47,6 +47,7 @@ object ScreenCatalog {
     const val FIELD_TEST: String = "field_test"
     const val EXPERT_MODE: String = "expert_mode"
     const val SERVICE_REPORTS: String = "service_reports"
+    const val DDT: String = "ddt"
 
     /** Every screen, in the order of the former ids. */
     val all: List<CatalogScreen> = listOf(
@@ -83,6 +84,7 @@ object ScreenCatalog {
     val debugOnly: List<CatalogScreen> = listOfNotNull(
         CatalogScreen(EXPERT_MODE, Screen.Expert, R.string.button_ExpertMode, R.drawable.button_test).takeIf { BuildConfig.DEBUG },
         CatalogScreen(SERVICE_REPORTS, Screen.ServiceReports, R.string.button_ServiceReports, R.drawable.button_test).takeIf { BuildConfig.DEBUG },
+        CatalogScreen(DDT, Screen.Ddt, R.string.button_Ddt, R.drawable.button_test).takeIf { BuildConfig.DEBUG },
     )
 
     /** The keys of the main tab, in the startup menu order. */

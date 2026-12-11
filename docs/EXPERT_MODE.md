@@ -45,8 +45,14 @@ with `BuildConfig.DEBUG`. Before it goes public, see "Before release" below.
 - `data/ddt/DdtJsonParser`: the DDT4All JSON. Checked against the real definitions of the ZOE Ph1
   cluster (`TdB_X10_V1.12`), TCU, R-Link (`MFD_v5.4`) and LBC.
 
-The DDT4All database itself (400 MB, Renault data) is not part of the app. Functions keep their
-positions in code, taken from it; a screen that loads definitions the user imports is open.
+The DDT4All database itself (400–600 MB, Renault data) is not part of the app and must never be
+committed or bundled (licence). Functions keep their positions in code, taken from it.
+
+The screen "DDT definitions" (`ui/ddt/`, debug builds only) opens one ECU file the user picks
+(`data/ddt/FileDdtDefinitions`, a JSON from an unzipped `ecu.zip`, at most 32 MB) and lists its
+requests with a name filter. `DdtBrowserUseCase` sends only read requests (`isRead`: not manual,
+service 17/18/19/1A/21/22) after a diagnostics session and shows the decoded values; commands
+and writes are listed, never sent.
 
 ### Adding a function
 
@@ -119,8 +125,9 @@ Writes (expert functions, they use the DDT engine):
 Tools:
 - Pro console: session control, DID browser (`22`), guarded `2E`, routine control (`31`), raw
   UDS with a traffic log.
-- DDT engine: load DDT4All JSON definitions (`ecu.zip`) and read or write any parameter of any ECU,
-  decoded with its own units and value lists.
+- Done: DDT definitions screen, reads (see DDT engine). Open: writes from an imported definition
+  (edit the send items, confirm, back up with the read request that has the same data, review /
+  revert as the expert functions), picking an ECU inside the zip without unzipping it.
 
 ## Before release
 

@@ -12,7 +12,7 @@ class HomeGroupTest :
 
             keys shouldContainExactlyInAnyOrder (ScreenCatalog.all + ScreenCatalog.debugOnly).map { it.key }
             // the expert mode and the service reports only in debug builds (as the unit tests)
-            keys.size shouldBe 26
+            keys.size shouldBe 27
         }
 
         should("keep the tile order and open single screens directly") {

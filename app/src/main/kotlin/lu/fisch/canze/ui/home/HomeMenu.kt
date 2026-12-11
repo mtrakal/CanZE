@@ -86,6 +86,7 @@ object HomeMenu {
             HomeButton(Label.Text("Tw test"), R.drawable.button_test, Screen.TwizyTest),
             button(R.string.button_ExpertMode, R.drawable.button_test, Screen.Expert, visible = BuildConfig.DEBUG),
             button(R.string.button_ServiceReports, R.drawable.button_test, Screen.ServiceReports, visible = BuildConfig.DEBUG),
+            button(R.string.button_Ddt, R.drawable.button_test, Screen.Ddt, visible = BuildConfig.DEBUG),
         ),
         hint = R.string.help_Experimental,
     )
