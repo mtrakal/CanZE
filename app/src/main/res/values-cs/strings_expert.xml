@@ -97,4 +97,9 @@
     <string name="expert_option_limiter">Jen omezovač</string>
     <string name="expert_option_park_front_rear">Vpředu i vzadu</string>
     <string name="expert_option_park_rear">Jen vzadu</string>
+    <string name="expert_fn_service_reminder">Servisní připomínka</string>
+    <string name="expert_fn_service_reminder_text">Odpočet do příštího servisu na přístrojovce. Po servisu „Vynulovat po servisu“ načte interval nastavený v autě a nastaví na něj odpočet; pak zapište.</string>
+    <string name="expert_field_service_km">Zbývá km</string>
+    <string name="expert_field_service_days">Zbývá dní</string>
+    <string name="expert_preset_service_reset">Vynulovat po servisu</string>
 </resources>

@@ -123,4 +123,9 @@
     <string name="expert_language_lv" translatable="false">Latviešu</string>
     <string name="expert_language_lt" translatable="false">Lietuvių</string>
     <string name="expert_language_hr" translatable="false">Hrvatski</string>
+    <string name="expert_fn_service_reminder">Service reminder</string>
+    <string name="expert_fn_service_reminder_text">The countdown to the next service on the cluster. After a service, "Reset after service" reads the interval the car is configured with and sets the countdown to it; then write.</string>
+    <string name="expert_field_service_km">Remaining km</string>
+    <string name="expert_field_service_days">Remaining days</string>
+    <string name="expert_preset_service_reset">Reset after service</string>
 </resources>

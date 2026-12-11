@@ -137,10 +137,7 @@ class ExpertViewModel(
                 if (writable) card.copy(edits = card.edits + (intent.field to intent.value)) else card
             }
 
-            is ExpertIntent.Preset -> card(intent.function) { card ->
-                val values = card.function.presets.firstOrNull { it.key == intent.preset }?.values.orEmpty()
-                card.copy(edits = card.edits + values)
-            }
+            is ExpertIntent.Preset -> preset(intent.function, intent.preset, busy)
 
             is ExpertIntent.Write -> {
                 val card = find(intent.function)
@@ -163,6 +160,36 @@ class ExpertViewModel(
                 val backup = mutableState.value.review
                 mutableState.update { it.copy(review = null) }
                 if (backup != null && !busy) restore(backup)
+            }
+        }
+    }
+
+    /** Picks the values of a preset; one with [ExpertPreset.fromDid] reads them from the ECU first. */
+    private fun preset(key: String, presetKey: String, busy: Boolean) {
+        val current = find(key)
+        val preset = current?.function?.presets?.firstOrNull { it.key == presetKey }
+        val from = preset?.fromDid
+        when {
+            preset == null -> Unit
+            from == null -> card(key) { it.copy(edits = it.edits + preset.values) }
+            !busy -> readPreset(current, from)
+        }
+    }
+
+    private fun readPreset(current: ExpertCard, did: String) {
+        val key = current.function.key
+        card(key) { it.copy(status = ExpertStatus.Busy) }
+        viewModelScope.launch(io) {
+            val result = config.readOther(current.function, did)
+            card(key) {
+                when (result) {
+                    is ExpertResult.Failed -> it.copy(status = ExpertStatus.Failed(result.reason))
+
+                    is ExpertResult.Done -> it.copy(
+                        edits = it.edits + it.function.fields.filter { f -> f.writable }.associate { f -> f.key to f.bits.read(result.record) },
+                        status = ExpertStatus.Idle,
+                    )
+                }
             }
         }
     }

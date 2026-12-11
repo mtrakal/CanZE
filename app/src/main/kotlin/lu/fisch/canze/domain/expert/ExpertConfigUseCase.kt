@@ -27,6 +27,9 @@ class ExpertConfigUseCase(private val obd: ObdRepository, private val backups: E
         return if (read is ExpertResult.Failed && session != null) ExpertResult.Failed("$session; ${read.reason}") else read
     }
 
+    /** Reads the record [did] of the ECU of [function], laid out as its own record (for [ExpertPreset.fromDid]). */
+    suspend fun readOther(function: ExpertFunction, did: String): ExpertResult = read(function.copy(did = did))
+
     /** Writes [values] (by [ExpertField.key], writable fields only) over the current record. */
     suspend fun write(function: ExpertFunction, values: Map<String, Int>): ExpertResult {
         val session = startSession(function.ecu)

@@ -29,19 +29,18 @@ internal fun ConfirmDialog(pending: PendingWrite, state: ExpertState, onIntent: 
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     for (field in card.function.fields.filter { it.key in card.changes }) {
-                        val old = field.options.firstOrNull { it.value == card.current(field) }
-                        val new = field.options.first { it.value == card.changes[field.key] }
+                        val oldValue = card.current(field)
+                        val newValue = card.changes.getValue(field.key)
+                        val new = field.options.firstOrNull { it.value == newValue }
                         Text(
                             stringResource(
                                 R.string.expert_confirm_change,
                                 stringResource(label(field.key)),
-                                old?.let {
-                                    optionText(it)
-                                }.orEmpty(),
-                                optionText(new),
+                                valueText(field, oldValue),
+                                valueText(field, newValue),
                             ),
                         )
-                        if (new.dangerous) Text(stringResource(dangerText(field.key)), color = MaterialTheme.colorScheme.error)
+                        if (new?.dangerous == true) Text(stringResource(dangerText(field.key)), color = MaterialTheme.colorScheme.error)
                     }
                     Text(
                         stringResource(R.string.expert_confirm_record, ExpertConfigUseCase.hex(record), ExpertConfigUseCase.hex(after)),

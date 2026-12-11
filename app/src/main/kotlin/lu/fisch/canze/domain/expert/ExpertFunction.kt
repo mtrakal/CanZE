@@ -42,9 +42,13 @@ data class ExpertOption(val value: Int, val key: String, val dangerous: Boolean 
 @Immutable
 data class ExpertField(val key: String, val bits: ConfigBits, val options: List<ExpertOption>, val writable: Boolean = false)
 
-/** Values to set at once ("enable Android Auto"), keyed by [ExpertField.key]. */
+/**
+ * Values to set at once ("enable Android Auto"), keyed by [ExpertField.key]. With [fromDid] the
+ * values are read from that record of the same ECU instead (same layout): "reset the service
+ * reminder" copies the configured interval into the countdown.
+ */
 @Immutable
-data class ExpertPreset(val key: String, val values: Map<String, Int>)
+data class ExpertPreset(val key: String, val values: Map<String, Int> = emptyMap(), val fromDid: String? = null)
 
 /** How the dongle has to be connected to reach the ECU. */
 enum class ExpertCable {

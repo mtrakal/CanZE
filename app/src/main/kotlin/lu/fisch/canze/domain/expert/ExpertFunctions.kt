@@ -131,6 +131,23 @@ object ExpertFunctions {
     val CLUSTER_CRUISE = cluster("cluster_cruise", "0108", options("none", "cruise_limiter", "acc_limiter", "limiter"))
     val CLUSTER_PARK_ASSIST = cluster("cluster_park_assist", "010d", options("none", "park_front_rear", "park_rear"))
 
+    /**
+     * The service reminder of the cluster (`TdB_X10` "Config Entretien"): DID 0202 is the countdown
+     * to the next service (km, days), 0201 the configured interval. Resetting it after a service
+     * copies the interval into the countdown, as the dealer tool does.
+     */
+    val SERVICE_REMINDER = ExpertFunction(
+        key = "service_reminder",
+        ecu = CLUSTER,
+        did = "0202",
+        length = 4,
+        fields = listOf(
+            ExpertField("service_km", ConfigBits(0, 0, SERVICE_BITS), emptyList(), writable = true),
+            ExpertField("service_days", ConfigBits(2, 0, SERVICE_BITS), emptyList(), writable = true),
+        ),
+        presets = listOf(ExpertPreset("service_reset", fromDid = "0201")),
+    )
+
     /** Every function, in the order of the screen. */
     val all: List<ExpertFunction> = listOf(
         TCU_SERVICES,
@@ -146,6 +163,7 @@ object ExpertFunctions {
         CLUSTER_TPMS,
         CLUSTER_CRUISE,
         CLUSTER_PARK_ASSIST,
+        SERVICE_REMINDER,
     )
 
     fun find(key: String): ExpertFunction? = all.firstOrNull { it.key == key }
@@ -156,6 +174,7 @@ object ExpertFunctions {
     const val CLUSTER_TPMS_KEY = "cluster_tpms"
     const val CLUSTER_GROUP = "cluster"
     private const val VALUE_16 = 16
+    private const val SERVICE_BITS = 16
     private const val DEACTIVATED = 1
     private const val ACTIVATED = 2
 

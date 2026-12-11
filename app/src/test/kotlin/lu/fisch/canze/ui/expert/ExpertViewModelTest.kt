@@ -97,6 +97,27 @@ class ExpertViewModelTest :
             f.viewModel.state.value.backups.single().restored shouldBe false
         }
 
+        should("reset the service reminder to the configured interval") {
+            val service = ExpertFunctions.SERVICE_REMINDER
+            // 100 km / 16 days left; the interval is 15000 km / 365 days
+            val ecu = FakeEcu(service.ecu, mapOf("0202" to "00640010", "0201" to "3a98016d"))
+            val backups = MemoryExpertBackups()
+            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, Car.ZOE_R90, listOf(service), dispatcher)
+            fun card() = viewModel.state.value.cards.single()
+
+            viewModel.onIntent(ExpertIntent.Read(service.key))
+            card().value(service.fields[0]) shouldBe 100
+            viewModel.onIntent(ExpertIntent.Preset(service.key, "service_reset"))
+            card().changes shouldBe mapOf("service_km" to 15_000, "service_days" to 365)
+
+            viewModel.onIntent(ExpertIntent.Write(service.key))
+            viewModel.onIntent(ExpertIntent.Confirm)
+
+            ecu.records["0202"] shouldBe "3a98016d"
+            ecu.records["0201"] shouldBe "3a98016d"
+            viewModel.state.value.review?.before shouldBe "00640010"
+        }
+
         should("write nothing when cancelled") {
             val f = Fixture()
             f.viewModel.onIntent(ExpertIntent.Read(key))

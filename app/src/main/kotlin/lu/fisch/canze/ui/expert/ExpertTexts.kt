@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import java.util.Locale
 import lu.fisch.canze.R
+import lu.fisch.canze.domain.expert.ExpertField
 import lu.fisch.canze.domain.expert.ExpertFunctions
 import lu.fisch.canze.domain.expert.ExpertOption
 
@@ -12,6 +13,13 @@ import lu.fisch.canze.domain.expert.ExpertOption
 
 @Composable
 internal fun optionText(option: ExpertOption): String = stringResource(label(option.key))
+
+/** The option text of [value], the number for a field without options, "" for none. */
+@Composable
+internal fun valueText(field: ExpertField, value: Int?): String {
+    val option = field.options.firstOrNull { it.value == value }
+    return if (option != null) optionText(option) else value?.toString().orEmpty()
+}
 
 internal fun hexId(id: Int): String = Integer.toHexString(id).uppercase(Locale.ROOT)
 
@@ -25,6 +33,7 @@ internal fun dangerText(key: String): Int = DANGER_TEXTS[key] ?: R.string.expert
 internal val FUNCTION_TEXTS = mapOf(
     ExpertFunctions.TCU_SERVICES.key to R.string.expert_fn_tcu_services_text,
     ExpertFunctions.R_LINK_PROJECTION.key to R.string.expert_fn_rlink_projection_text,
+    ExpertFunctions.SERVICE_REMINDER.key to R.string.expert_fn_service_reminder_text,
 )
 
 private val DANGER_TEXTS = mapOf(
@@ -71,6 +80,10 @@ private val LABELS: Map<String, Int> = mapOf(
     "lw_band" to R.string.expert_field_lw_band,
     "assistant" to R.string.expert_field_assistant,
     "cluster" to R.string.expert_group_cluster,
+    "service_reminder" to R.string.expert_fn_service_reminder,
+    "service_km" to R.string.expert_field_service_km,
+    "service_days" to R.string.expert_field_service_days,
+    "service_reset" to R.string.expert_preset_service_reset,
     "cluster_clock" to R.string.expert_fn_cluster_clock,
     "cluster_outside_temperature" to R.string.expert_fn_cluster_outside_temperature,
     "cluster_distance_unit" to R.string.expert_fn_cluster_distance_unit,

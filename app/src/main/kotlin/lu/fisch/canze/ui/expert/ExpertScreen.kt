@@ -154,7 +154,7 @@ private fun FieldRow(card: ExpertCard, field: ExpertField, enabled: Boolean, onP
             Switch(checked = value == field.options[1].value, onCheckedChange = { onPick(field.options[if (it) 1 else 0].value) }, enabled = enabled)
         }
 
-        field.writable -> Column {
+        field.writable && field.options.isNotEmpty() -> Column {
             ModernSelect(name, field.options.map { optionText(it) }, field.options.indexOfFirst { it.value == value }.takeIf { it >= 0 }, onSelect = {
                 if (enabled) onPick(field.options[it].value)
             }, Modifier.fillMaxWidth())
