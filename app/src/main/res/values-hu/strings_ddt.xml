@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_Ddt">DDT definíciók</string>
+    <string name="ddt_intro">Nyissa meg egy vezérlőegység (ECU) definícióját (a DDT4All ecu.zip fájljából egy JSON fájlt) vagy a teljes ecu.zip fájlt, és válassza ki benne az ECU-t. A CanZE nem tartalmaz ilyet: a licenc nem engedi. Az olvasó kérések elküldhetők. Az olyan adatok írása, amelyekhez van olvasó kérés a mentésükhöz, megerősítés után lehetséges; a többi parancs csak listázva jelenik meg.</string>
+    <string name="ddt_open">Definíció vagy ecu.zip megnyitása…</string>
+    <string name="ddt_open_failed">A fájl nem nyitható meg: %1$s</string>
+    <string name="ddt_ecu">CAN %1$s · kérések: %2$d, ebből olvasó: %3$d</string>
+    <string name="ddt_filter">Kérések keresése</string>
+    <string name="ddt_read">Olvasás</string>
+    <string name="ddt_reading">Olvasás…</string>
+    <string name="ddt_not_sent">nincs elküldve</string>
+    <string name="ddt_failed">Nincs válasz: %1$s</string>
+    <string name="ddt_edit">Írás…</string>
+    <string name="ddt_edit_text">A jelenlegi értékek ki vannak töltve. Módosítsa, amit szükséges; a többi változatlanul íródik vissza.</string>
+    <string name="ddt_write">Írás…</string>
+    <string name="ddt_cancel">Mégsem</string>
+    <string name="ddt_invalid">Érvénytelen érték</string>
+    <string name="ddt_confirm_text">Írás előtt a jelenlegi értékek beolvasásra kerülnek, és biztonsági mentésként megmaradnak (a telefonon is).</string>
+    <string name="ddt_status_failed">Nem íródott: %1$s</string>
+    <string name="ddt_status_kept">Megírva.</string>
+    <string name="ddt_status_restored">A biztonsági mentés visszaírva.</string>
+    <string name="ddt_status_restore_failed">A biztonsági mentést nem sikerült visszaírni: %1$s</string>
+    <string name="ddt_backups_hint">A biztonsági mentések visszaírásához nyissa meg az ECU definícióját.</string>
+    <string name="ddt_archive">ECU-k az archívumban: %1$d, megjelenítve: %2$d</string>
+    <string name="ddt_only_zoe">Csak ZOE</string>
+    <string name="ddt_entry_filter">ECU keresése (név, csoport, autó)</string>
+    <string name="ddt_choose_entry">Az archívum másik ECU-ja</string>
+</resources>

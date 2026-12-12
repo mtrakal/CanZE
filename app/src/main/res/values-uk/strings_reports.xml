@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_ServiceReports">Сервісні звіти</string>
+    <string name="reports_intro">Разові перевірки батареї, 12 В системи та пробігу. Вони лише читають, в авто нічого не змінюється. Запалювання увімкнено.</string>
+    <string name="reports_not_for_car">Лише для ZOE фази 1 (Q210, R240, Q90, R90/R110).</string>
+    <string name="reports_run">Читати</string>
+    <string name="reports_running">Читання…</string>
+    <string name="reports_copy">Копіювати звіт</string>
+
+    <string name="reports_battery_title">Стан ВВ батареї</string>
+    <string name="reports_battery_text">SOH, напруги всіх комірок з розкидом, балансування та лічильники за весь час. Корисно при купівлі чи продажу вживаного авто або для гарантійної претензії.</string>
+    <string name="reports_soh">Стан здоров\'я (SOH)</string>
+    <string name="reports_real_soc">Реальний SOC</string>
+    <string name="reports_pack_voltage">Напруга батареї</string>
+    <string name="reports_cells_read">Зчитано комірок</string>
+    <string name="reports_cell_min_max">Комірка мін. / макс.</string>
+    <string name="reports_cell_spread">Розкид комірок</string>
+    <string name="reports_balancing">Комірки, що балансуються зараз</string>
+    <string name="reports_max_charge_power">Макс. потужність зарядки</string>
+    <string name="reports_avg_temperature">Середня температура батареї</string>
+    <string name="reports_battery_km">Пробіг батареї</string>
+    <string name="reports_lifetime_kwh">Віддана енергія (за весь час)</string>
+    <string name="reports_charges">Повні / часткові зарядки</string>
+    <string name="reports_serial">Серійний номер батареї</string>
+    <string name="reports_soh_good">добрий</string>
+    <string name="reports_soh_fair">задовільний, нормальне старіння</string>
+    <string name="reports_soh_degraded">значно деградована</string>
+    <string name="reports_spread_excellent">відмінний баланс</string>
+    <string name="reports_spread_acceptable">прийнятний</string>
+    <string name="reports_spread_high">високий: слабка комірка або балансування ще не завершено</string>
+
+    <string name="reports_aux_title">12 В батарея та DC-DC</string>
+    <string name="reports_aux_text">Стара 12 В батарея — найчастіша причина поломки ZOE. Краще читати двічі: один раз при увімкненій системі, але не в READY, вдруге в READY.</string>
+    <string name="reports_aux_voltage">Напруга 12 В батареї</string>
+    <string name="reports_dcdc_voltage">Вихідна напруга DC-DC</string>
+    <string name="reports_dcdc_current">Вихідний струм DC-DC</string>
+    <string name="reports_dcdc_load">Навантаження DC-DC</string>
+    <string name="reports_voltage_setpoint">Задана напруга 14 В</string>
+    <string name="reports_aux_charging">DC-DC заряджає, це нормально з увімкненим запалюванням</string>
+    <string name="reports_aux_resting">напруга спокою в нормі (DC-DC не активний?)</string>
+    <string name="reports_aux_low">НИЗЬКА: незабаром зарядіть або замініть 12 В батарею</string>
+    <string name="reports_aux_critical">КРИТИЧНО: авто може не прокинутися</string>
+
+    <string name="reports_odometer_title">Перевірка одометра</string>
+    <string name="reports_odometer_text">Порівнює пробіг EVC (достовірний), панелі приладів і контролера батареї. Одометр можна виправляти лише до значення EVC.</string>
+    <string name="reports_evc_km">Справжній пробіг (EVC)</string>
+    <string name="reports_cluster_km">Одометр панелі приладів</string>
+    <string name="reports_difference">Різниця</string>
+    <string name="reports_unit">Одиниця відстані на панелі</string>
+    <string name="reports_unit_km">км</string>
+    <string name="reports_unit_miles">милі</string>
+    <string name="reports_before_abs_to_cluster">Одометр до ресинхронізації ABS → панель</string>
+    <string name="reports_before_cluster_to_abs">Одометр до ресинхронізації панель → ABS</string>
+    <string name="reports_odometer_agree">EVC і панель збігаються. Якщо дисплей усе одно виглядає неправильно, перевірте налаштування одиниць.</string>
+    <string name="reports_odometer_miles_as_km">Панель ≈ EVC × 1,61: панель рахує милі як кілометри.</string>
+    <string name="reports_odometer_km_as_miles">Панель ≈ EVC × 0,62: панель рахує кілометри як милі.</string>
+    <string name="reports_odometer_higher">Панель показує більше, ніж EVC, що типово для вживаної панелі з іншого авто. Знизити його неможливо.</string>
+    <string name="reports_odometer_lower">Панель показує менше, ніж EVC; дилер може встановити значення EVC.</string>
+
+    <string name="reports_charging_title">Перевірка системи зарядки</string>
+    <string name="reports_charging_text">Активні коди помилок зарядного пристрою (BCB-OBC), контролера авто (EVC) і батареї (LBC) після невдалої зарядки. Тести, які ще не виконувалися, пропущено. Очистіть коди на екрані DTC, щойно їх записано.</string>
+    <string name="reports_charging_ok">без помилок</string>
+    <string name="reports_charging_no_answer">немає відповіді</string>
+    <string name="reports_charging_summary">Ланцюг зарядки</string>
+    <string name="reports_charging_clean">чисто</string>
+    <plurals name="reports_charging_faults">
+        <item quantity="one">%d помилка</item>
+        <item quantity="few">%d помилки</item>
+        <item quantity="many">%d помилок</item>
+        <item quantity="other">%d помилки</item>
+    </plurals>
+
+    <string name="reports_tcu_title">TCU / SIM</string>
+    <string name="reports_tcu_text">Ідентифікація, SIM і налаштування бекенда телематичного блока. Він часто засинає: переведіть авто в READY і прочитайте ще раз, якщо він не відповідає. Renault вимкнула бекенд ZOE фази 1.</string>
+    <string name="reports_tcu_vin">VIN</string>
+    <string name="reports_tcu_software">Програмне забезпечення</string>
+    <string name="reports_tcu_software_version">Версія ПЗ</string>
+    <string name="reports_tcu_hardware">Апаратна частина</string>
+    <string name="reports_tcu_imei">IMEI</string>
+    <string name="reports_tcu_phone">Номер телефону SIM</string>
+    <string name="reports_tcu_network">Мережа</string>
+    <string name="reports_tcu_registered">Зареєстровано в мережі</string>
+    <string name="reports_tcu_apn">APN</string>
+    <string name="reports_tcu_sms_center">SMS-центр</string>
+    <string name="reports_tcu_backend_url">URL бекенда</string>
+    <string name="reports_tcu_ip">IP-адреса</string>
+    <string name="reports_tcu_wifi">Назва мережі WiFi</string>
+    <string name="reports_tcu_restart">Перезапустити TCU</string>
+    <string name="reports_tcu_restart_title">Перезапустити TCU?</string>
+    <string name="reports_tcu_restart_text">Телематичний модем перезапуститься (ECU reset). Нічого не зберігається; це засіб для TCU, який перестав працювати з мережею. Дайте йому хвилину, щоб знову зареєструватися. Авто в READY.</string>
+    <string name="reports_tcu_restart_yes">Так, перезапустити</string>
+    <string name="reports_tcu_restart_no">Ні</string>
+    <string name="reports_tcu_restarted">TCU перезапускається.</string>
+    <string name="reports_tcu_restart_failed">Перезапуск відхилено: %1$s</string>
+
+    <string name="reports_cluster_test_title">Тест панелі приладів</string>
+    <string name="reports_cluster_test_text">Вмикає всі контрольні лампи, подає звук зумера або показує тестове зображення, щоб знайти несправну лампу чи піксель. Нічого не зберігається. Після завершення натисніть «Стоп».</string>
+    <string name="reports_cluster_test_lamps">Лампи</string>
+    <string name="reports_cluster_test_buzzer">Зумер</string>
+    <string name="reports_cluster_test_display">Дисплей</string>
+    <string name="reports_cluster_test_stop">Стоп</string>
+    <string name="reports_cluster_test_failed">Панель відхилила: %1$s</string>
+</resources>

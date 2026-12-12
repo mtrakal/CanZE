@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_ServiceReports">Szervizjelentések</string>
+    <string name="reports_intro">Egyszeri ellenőrzések az akkumulátorról, a 12 V-os rendszerről és a futásteljesítményről. Csak olvasnak, az autóban semmi sem változik. Bekapcsolt gyújtással.</string>
+    <string name="reports_not_for_car">Csak 1. fázisú ZOE-hoz (Q210, R240, Q90, R90/R110).</string>
+    <string name="reports_run">Olvasás</string>
+    <string name="reports_running">Olvasás…</string>
+    <string name="reports_copy">Jelentés másolása</string>
+
+    <string name="reports_battery_title">HV akkumulátor állapota</string>
+    <string name="reports_battery_text">SOH, az összes cellafeszültség szórásukkal, kiegyenlítés és élettartam-számlálók. Hasznos használt autó vásárlásakor vagy eladásakor, illetve garanciális igénynél.</string>
+    <string name="reports_soh">Állapot (SOH)</string>
+    <string name="reports_real_soc">Valódi SOC</string>
+    <string name="reports_pack_voltage">Csomagfeszültség</string>
+    <string name="reports_cells_read">Beolvasott cellák</string>
+    <string name="reports_cell_min_max">Cella min / max</string>
+    <string name="reports_cell_spread">Cellák szórása</string>
+    <string name="reports_balancing">Most kiegyenlítő cellák</string>
+    <string name="reports_max_charge_power">Max. töltőteljesítmény</string>
+    <string name="reports_avg_temperature">Akkumulátor átlaghőmérséklete</string>
+    <string name="reports_battery_km">Akkumulátor futásteljesítménye</string>
+    <string name="reports_lifetime_kwh">Leadott energia (élettartam)</string>
+    <string name="reports_charges">Teljes / részleges töltések</string>
+    <string name="reports_serial">Akkumulátor sorozatszáma</string>
+    <string name="reports_soh_good">jó</string>
+    <string name="reports_soh_fair">megfelelő, normális öregedés</string>
+    <string name="reports_soh_degraded">jelentősen leromlott</string>
+    <string name="reports_spread_excellent">kiváló kiegyenlítettség</string>
+    <string name="reports_spread_acceptable">elfogadható</string>
+    <string name="reports_spread_high">magas: gyenge cella vagy függőben lévő kiegyenlítés</string>
+
+    <string name="reports_aux_title">12 V-os akkumulátor és DC-DC</string>
+    <string name="reports_aux_text">A kimerült 12 V-os akkumulátor a ZOE leggyakoribb meghibásodási oka. Érdemes kétszer olvasni: egyszer ébren, de nem READY állapotban, egyszer READY állapotban.</string>
+    <string name="reports_aux_voltage">12 V-os akkumulátor feszültsége</string>
+    <string name="reports_dcdc_voltage">DC-DC kimeneti feszültség</string>
+    <string name="reports_dcdc_current">DC-DC kimeneti áram</string>
+    <string name="reports_dcdc_load">DC-DC terhelés</string>
+    <string name="reports_voltage_setpoint">14 V-os feszültség alapjel</string>
+    <string name="reports_aux_charging">DC-DC tölt, bekapcsolt gyújtásnál ez normális</string>
+    <string name="reports_aux_resting">nyugalmi feszültség rendben (a DC-DC nem aktív?)</string>
+    <string name="reports_aux_low">ALACSONY: hamarosan töltse fel vagy cserélje a 12 V-os akkumulátort</string>
+    <string name="reports_aux_critical">KRITIKUS: az autó lehet, hogy nem ébred fel</string>
+
+    <string name="reports_odometer_title">Kilométeróra-ellenőrzés</string>
+    <string name="reports_odometer_text">Összeveti az EVC (mérvadó), a kombinált műszer és az akkumulátor-vezérlő futásteljesítményét. A kilométeróra csak az EVC értékéig korrigálható.</string>
+    <string name="reports_evc_km">Valós futásteljesítmény (EVC)</string>
+    <string name="reports_cluster_km">Műszerfal kilométerórája</string>
+    <string name="reports_difference">Különbség</string>
+    <string name="reports_unit">Műszerfal távolság-mértékegysége</string>
+    <string name="reports_unit_km">km</string>
+    <string name="reports_unit_miles">mérföld</string>
+    <string name="reports_before_abs_to_cluster">Kilométeróra ABS → műszerfal újraszinkronizálás előtt</string>
+    <string name="reports_before_cluster_to_abs">Kilométeróra műszerfal → ABS újraszinkronizálás előtt</string>
+    <string name="reports_odometer_agree">Az EVC és a műszerfal egyezik. Ha a kijelző mégis hibásnak tűnik, ellenőrizze a mértékegység beállítását.</string>
+    <string name="reports_odometer_miles_as_km">Műszerfal ≈ EVC × 1,61: a műszerfal a mérföldeket kilométerként számolja.</string>
+    <string name="reports_odometer_km_as_miles">Műszerfal ≈ EVC × 0,62: a műszerfal a kilométereket mérföldként számolja.</string>
+    <string name="reports_odometer_higher">A műszerfal többet mutat, mint az EVC, ami egy másik autóból származó használt műszerfalra jellemző. Nem csökkenthető.</string>
+    <string name="reports_odometer_lower">A műszerfal kevesebbet mutat, mint az EVC; a márkakereskedő beállíthatja az EVC értékére.</string>
+
+    <string name="reports_charging_title">Töltőrendszer ellenőrzése</string>
+    <string name="reports_charging_text">A töltő (BCB-OBC), a járművezérlő (EVC) és az akkumulátor (LBC) aktív hibakódjai sikertelen töltés után. A még le nem futott tesztek kimaradnak. A hibakódokat a feljegyzésük után törölje a DTC képernyőn.</string>
+    <string name="reports_charging_ok">nincs hiba</string>
+    <string name="reports_charging_no_answer">nincs válasz</string>
+    <string name="reports_charging_summary">Töltési lánc</string>
+    <string name="reports_charging_clean">tiszta</string>
+    <plurals name="reports_charging_faults">
+        <item quantity="one">%d hiba</item>
+        <item quantity="other">%d hiba</item>
+    </plurals>
+
+    <string name="reports_tcu_title">TCU / SIM</string>
+    <string name="reports_tcu_text">A telematikai egység azonosítója, SIM-kártyája és háttérrendszer-beállításai. Gyakran alszik: ha nem válaszol, állítsa az autót READY állapotba, és olvasson újra. A Renault leállította az 1. fázisú ZOE háttérrendszerét.</string>
+    <string name="reports_tcu_vin">VIN</string>
+    <string name="reports_tcu_software">Szoftver</string>
+    <string name="reports_tcu_software_version">Szoftververzió</string>
+    <string name="reports_tcu_hardware">Hardver</string>
+    <string name="reports_tcu_imei">IMEI</string>
+    <string name="reports_tcu_phone">SIM telefonszáma</string>
+    <string name="reports_tcu_network">Hálózat</string>
+    <string name="reports_tcu_registered">Hálózatra regisztrálva</string>
+    <string name="reports_tcu_apn">APN</string>
+    <string name="reports_tcu_sms_center">SMS-központ</string>
+    <string name="reports_tcu_backend_url">Háttérrendszer URL</string>
+    <string name="reports_tcu_ip">IP-cím</string>
+    <string name="reports_tcu_wifi">WiFi hálózat neve</string>
+    <string name="reports_tcu_restart">TCU újraindítása</string>
+    <string name="reports_tcu_restart_title">Újraindítja a TCU-t?</string>
+    <string name="reports_tcu_restart_text">A telematikai modem újraindul (ECU reset). Semmi sem íródik; ez a megoldás arra az esetre, ha a TCU nem kommunikál a hálózattal. Hagyjon egy percet az újbóli regisztrációra. Az autó READY állapotban.</string>
+    <string name="reports_tcu_restart_yes">Igen, újraindítás</string>
+    <string name="reports_tcu_restart_no">Nem</string>
+    <string name="reports_tcu_restarted">A TCU újraindul.</string>
+    <string name="reports_tcu_restart_failed">Az újraindítást elutasította: %1$s</string>
+
+    <string name="reports_cluster_test_title">Műszerfal teszt</string>
+    <string name="reports_cluster_test_text">Bekapcsolja az összes figyelmeztető lámpát, megszólaltatja a berregőt vagy tesztmintát jelenít meg, hogy megtalálja a hibás lámpát vagy képpontot. Semmi sem íródik. Végén nyomja meg a Leállítás gombot.</string>
+    <string name="reports_cluster_test_lamps">Lámpák</string>
+    <string name="reports_cluster_test_buzzer">Berregő</string>
+    <string name="reports_cluster_test_display">Kijelző</string>
+    <string name="reports_cluster_test_stop">Leállítás</string>
+    <string name="reports_cluster_test_failed">A műszerfal elutasította: %1$s</string>
+</resources>

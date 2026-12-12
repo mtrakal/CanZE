@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Expert mode: debug builds only for now. Translate these before it becomes public. -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<!-- Expert mode: debug builds only for now. -->
+<resources>
     <string name="button_ExpertMode">Expert mode</string>
     <string name="expert_warning">Writes change the configuration of the car\'s control units. Every write first keeps the current record as a backup and is read back afterwards. Only with the car parked, ignition on, a charged 12 V battery. You alone are responsible for what you write.</string>
     <string name="expert_read">Read</string>
@@ -124,12 +124,12 @@
     <string name="expert_language_lt" translatable="false">Lietuvių</string>
     <string name="expert_language_hr" translatable="false">Hrvatski</string>
     <string name="expert_fn_service_reminder">Service reminder</string>
-    <string name="expert_fn_service_reminder_text">The countdown to the next service on the cluster. After a service, "Reset after service" reads the interval the car is configured with and sets the countdown to it; then write.</string>
+    <string name="expert_fn_service_reminder_text">The countdown to the next service on the cluster. After a service, \"Reset after service\" reads the interval the car is configured with and sets the countdown to it; then write.</string>
     <string name="expert_field_service_km">Remaining km</string>
     <string name="expert_field_service_days">Remaining days</string>
     <string name="expert_preset_service_reset">Reset after service</string>
     <string name="expert_group_water_pump">Water pump counters</string>
-    <string name="expert_group_water_pump_text">Running time of the electric water pump at low, middle and high speed (EVC). Past their limit the EVC logs DTC 0463 "Check electric system". Reset them only after the pump was replaced, then clear the DTCs of the EVC on the DTC screen.</string>
+    <string name="expert_group_water_pump_text">Running time of the electric water pump at low, middle and high speed (EVC). Past their limit the EVC logs DTC 0463 \"Check electric system\". Reset them only after the pump was replaced, then clear the DTCs of the EVC on the DTC screen.</string>
     <string name="expert_fn_water_pump_low">Low speed</string>
     <string name="expert_fn_water_pump_middle">Middle speed</string>
     <string name="expert_fn_water_pump_high">High speed</string>

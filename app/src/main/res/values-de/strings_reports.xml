@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_ServiceReports">Serviceberichte</string>
+    <string name="reports_intro">Einmalige Prüfungen von Batterie, 12-V-System und Kilometerstand. Es wird nur gelesen, am Fahrzeug wird nichts verändert. Zündung ein.</string>
+    <string name="reports_not_for_car">Nur für eine ZOE Phase 1 (Q210, R240, Q90, R90/R110).</string>
+    <string name="reports_run">Lesen</string>
+    <string name="reports_running">Lese …</string>
+    <string name="reports_copy">Bericht kopieren</string>
+
+    <string name="reports_battery_title">Zustand der Hochvoltbatterie</string>
+    <string name="reports_battery_text">SOH, alle Zellspannungen mit ihrer Streuung, Balancing und Lebensdauerzähler. Nützlich beim Kauf oder Verkauf eines Gebrauchtwagens oder für einen Garantiefall.</string>
+    <string name="reports_soh">Gesundheitszustand (SOH)</string>
+    <string name="reports_real_soc">Realer SOC</string>
+    <string name="reports_pack_voltage">Packspannung</string>
+    <string name="reports_cells_read">Gelesene Zellen</string>
+    <string name="reports_cell_min_max">Zelle min. / max.</string>
+    <string name="reports_cell_spread">Zellstreuung</string>
+    <string name="reports_balancing">Zellen im Balancing</string>
+    <string name="reports_max_charge_power">Max. Ladeleistung</string>
+    <string name="reports_avg_temperature">Durchschnittliche Batterietemperatur</string>
+    <string name="reports_battery_km">Fahrstrecke der Batterie</string>
+    <string name="reports_lifetime_kwh">Abgegebene Energie (gesamt)</string>
+    <string name="reports_charges">Volle / teilweise Ladungen</string>
+    <string name="reports_serial">Seriennummer der Batterie</string>
+    <string name="reports_soh_good">gut</string>
+    <string name="reports_soh_fair">mittel, normale Alterung</string>
+    <string name="reports_soh_degraded">deutlich verschlechtert</string>
+    <string name="reports_spread_excellent">ausgezeichnet ausgeglichen</string>
+    <string name="reports_spread_acceptable">akzeptabel</string>
+    <string name="reports_spread_high">hoch: schwache Zelle oder Balancing steht aus</string>
+
+    <string name="reports_aux_title">12-V-Batterie und DC-DC</string>
+    <string name="reports_aux_text">Eine schwache 12-V-Batterie ist die häufigste Panne bei der ZOE. Am besten zweimal lesen: einmal wach, aber nicht bereit, einmal in READY.</string>
+    <string name="reports_aux_voltage">Spannung der 12-V-Batterie</string>
+    <string name="reports_dcdc_voltage">Ausgangsspannung DC-DC</string>
+    <string name="reports_dcdc_current">Ausgangsstrom DC-DC</string>
+    <string name="reports_dcdc_load">Last DC-DC</string>
+    <string name="reports_voltage_setpoint">Sollspannung 14 V</string>
+    <string name="reports_aux_charging">DC-DC lädt, bei eingeschalteter Zündung normal</string>
+    <string name="reports_aux_resting">Ruhespannung in Ordnung (DC-DC nicht aktiv?)</string>
+    <string name="reports_aux_low">NIEDRIG: 12-V-Batterie bald laden oder ersetzen</string>
+    <string name="reports_aux_critical">KRITISCH: Das Fahrzeug wacht möglicherweise nicht mehr auf</string>
+
+    <string name="reports_odometer_title">Kilometerstand prüfen</string>
+    <string name="reports_odometer_text">Vergleicht den Kilometerstand von EVC (maßgeblich), Kombiinstrument und Batteriesteuergerät. Ein Kilometerzähler darf höchstens auf den EVC-Wert korrigiert werden.</string>
+    <string name="reports_evc_km">Echter Kilometerstand (EVC)</string>
+    <string name="reports_cluster_km">Kilometerzähler im Kombiinstrument</string>
+    <string name="reports_difference">Differenz</string>
+    <string name="reports_unit">Entfernungseinheit im Kombiinstrument</string>
+    <string name="reports_unit_km">km</string>
+    <string name="reports_unit_miles">Meilen</string>
+    <string name="reports_before_abs_to_cluster">Kilometerstand vor Abgleich ABS → Kombiinstrument</string>
+    <string name="reports_before_cluster_to_abs">Kilometerstand vor Abgleich Kombiinstrument → ABS</string>
+    <string name="reports_odometer_agree">EVC und Kombiinstrument stimmen überein. Sieht die Anzeige trotzdem falsch aus, prüfen Sie die Einheit.</string>
+    <string name="reports_odometer_miles_as_km">Kombiinstrument ≈ EVC × 1,61: Das Kombiinstrument zählt Meilen als Kilometer.</string>
+    <string name="reports_odometer_km_as_miles">Kombiinstrument ≈ EVC × 0,62: Das Kombiinstrument zählt Kilometer als Meilen.</string>
+    <string name="reports_odometer_higher">Das Kombiinstrument zeigt mehr als das EVC, typisch für ein gebrauchtes Kombiinstrument aus einem anderen Fahrzeug. Der Wert lässt sich nicht verringern.</string>
+    <string name="reports_odometer_lower">Das Kombiinstrument zeigt weniger als das EVC; eine Werkstatt kann es bis auf den EVC-Wert setzen.</string>
+
+    <string name="reports_charging_title">Prüfung des Ladesystems</string>
+    <string name="reports_charging_text">Aktive Fehlercodes von Ladegerät (BCB-OBC), Fahrzeugsteuergerät (EVC) und Batterie (LBC) nach einem fehlgeschlagenen Ladevorgang. Noch nicht durchgeführte Tests werden ausgelassen. Löschen Sie die Codes im DTC-Bildschirm erst, wenn Sie sie notiert haben.</string>
+    <string name="reports_charging_ok">kein Fehler</string>
+    <string name="reports_charging_no_answer">keine Antwort</string>
+    <string name="reports_charging_summary">Ladekette</string>
+    <string name="reports_charging_clean">in Ordnung</string>
+    <plurals name="reports_charging_faults">
+        <item quantity="one">%d Fehler</item>
+        <item quantity="other">%d Fehler</item>
+    </plurals>
+
+    <string name="reports_tcu_title">TCU / SIM</string>
+    <string name="reports_tcu_text">Identität, SIM und Backend-Einstellungen der Telematikeinheit. Sie schläft oft: Stellen Sie das Fahrzeug auf READY und lesen Sie erneut, wenn sie nicht antwortet. Renault hat das Backend der ZOE Phase 1 abgeschaltet.</string>
+    <string name="reports_tcu_vin">VIN</string>
+    <string name="reports_tcu_software">Software</string>
+    <string name="reports_tcu_software_version">Softwareversion</string>
+    <string name="reports_tcu_hardware">Hardware</string>
+    <string name="reports_tcu_imei">IMEI</string>
+    <string name="reports_tcu_phone">Rufnummer der SIM</string>
+    <string name="reports_tcu_network">Netz</string>
+    <string name="reports_tcu_registered">Im Netz registriert</string>
+    <string name="reports_tcu_apn">APN</string>
+    <string name="reports_tcu_sms_center">SMS-Zentrale</string>
+    <string name="reports_tcu_backend_url">Backend-URL</string>
+    <string name="reports_tcu_ip">IP-Adresse</string>
+    <string name="reports_tcu_wifi">WLAN-Name</string>
+    <string name="reports_tcu_restart">TCU neu starten</string>
+    <string name="reports_tcu_restart_title">TCU neu starten?</string>
+    <string name="reports_tcu_restart_text">Das Telematikmodem startet neu (ECU-Reset). Es wird nichts gespeichert; das hilft, wenn eine TCU nicht mehr mit dem Netz kommuniziert. Geben Sie ihr eine Minute, um sich wieder anzumelden. Fahrzeug in READY.</string>
+    <string name="reports_tcu_restart_yes">Ja, neu starten</string>
+    <string name="reports_tcu_restart_no">Nein</string>
+    <string name="reports_tcu_restarted">Die TCU startet neu.</string>
+    <string name="reports_tcu_restart_failed">Neustart abgelehnt: %1$s</string>
+
+    <string name="reports_cluster_test_title">Test des Kombiinstruments</string>
+    <string name="reports_cluster_test_text">Schaltet alle Warnleuchten ein, lässt den Summer ertönen oder zeigt ein Testbild, um eine defekte Leuchte oder einen defekten Pixel zu finden. Es wird nichts gespeichert. Drücken Sie am Ende auf Stopp.</string>
+    <string name="reports_cluster_test_lamps">Leuchten</string>
+    <string name="reports_cluster_test_buzzer">Summer</string>
+    <string name="reports_cluster_test_display">Anzeige</string>
+    <string name="reports_cluster_test_stop">Stopp</string>
+    <string name="reports_cluster_test_failed">Das Kombiinstrument hat abgelehnt: %1$s</string>
+</resources>

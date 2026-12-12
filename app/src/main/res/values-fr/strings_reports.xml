@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_ServiceReports">Rapports de service</string>
+    <string name="reports_intro">Contrôles ponctuels de la batterie, du circuit 12 V et du kilométrage. Ils ne font que lire, rien n\'est modifié dans la voiture. Contact mis.</string>
+    <string name="reports_not_for_car">Uniquement pour une ZOE phase 1 (Q210, R240, Q90, R90/R110).</string>
+    <string name="reports_run">Lire</string>
+    <string name="reports_running">Lecture…</string>
+    <string name="reports_copy">Copier le rapport</string>
+
+    <string name="reports_battery_title">Santé de la batterie HV</string>
+    <string name="reports_battery_text">SOH, tensions de toutes les cellules et leur écart, équilibrage et compteurs sur la durée de vie. Utile à l\'achat ou à la vente d\'une voiture d\'occasion ou pour une demande de garantie.</string>
+    <string name="reports_soh">État de santé (SOH)</string>
+    <string name="reports_real_soc">SOC réel</string>
+    <string name="reports_pack_voltage">Tension du pack</string>
+    <string name="reports_cells_read">Cellules lues</string>
+    <string name="reports_cell_min_max">Cellule min / max</string>
+    <string name="reports_cell_spread">Écart entre cellules</string>
+    <string name="reports_balancing">Cellules en équilibrage</string>
+    <string name="reports_max_charge_power">Puissance de charge max</string>
+    <string name="reports_avg_temperature">Température moyenne de la batterie</string>
+    <string name="reports_battery_km">Distance de la batterie</string>
+    <string name="reports_lifetime_kwh">Énergie délivrée (durée de vie)</string>
+    <string name="reports_charges">Charges complètes / partielles</string>
+    <string name="reports_serial">Numéro de série de la batterie</string>
+    <string name="reports_soh_good">bon</string>
+    <string name="reports_soh_fair">correct, vieillissement normal</string>
+    <string name="reports_soh_degraded">nettement dégradé</string>
+    <string name="reports_spread_excellent">excellent équilibre</string>
+    <string name="reports_spread_acceptable">acceptable</string>
+    <string name="reports_spread_high">élevé : cellule faible ou équilibrage en attente</string>
+
+    <string name="reports_aux_title">Batterie 12 V et DC-DC</string>
+    <string name="reports_aux_text">Une batterie 12 V fatiguée est la panne la plus fréquente de la ZOE. À lire de préférence deux fois : une fois réveillée mais pas prête, une fois en READY.</string>
+    <string name="reports_aux_voltage">Tension de la batterie 12 V</string>
+    <string name="reports_dcdc_voltage">Tension de sortie du DC-DC</string>
+    <string name="reports_dcdc_current">Courant de sortie du DC-DC</string>
+    <string name="reports_dcdc_load">Charge du DC-DC</string>
+    <string name="reports_voltage_setpoint">Consigne de tension 14 V</string>
+    <string name="reports_aux_charging">DC-DC en charge, normal contact mis</string>
+    <string name="reports_aux_resting">tension au repos correcte (DC-DC inactif ?)</string>
+    <string name="reports_aux_low">FAIBLE : rechargez ou remplacez bientôt la batterie 12 V</string>
+    <string name="reports_aux_critical">CRITIQUE : la voiture risque de ne plus se réveiller</string>
+
+    <string name="reports_odometer_title">Contrôle du compteur kilométrique</string>
+    <string name="reports_odometer_text">Compare le kilométrage de l\'EVC (référence), du combiné d\'instruments et du calculateur de batterie. Un compteur ne peut être corrigé que jusqu\'à la valeur de l\'EVC.</string>
+    <string name="reports_evc_km">Kilométrage réel (EVC)</string>
+    <string name="reports_cluster_km">Compteur du combiné</string>
+    <string name="reports_difference">Différence</string>
+    <string name="reports_unit">Unité de distance du combiné</string>
+    <string name="reports_unit_km">km</string>
+    <string name="reports_unit_miles">miles</string>
+    <string name="reports_before_abs_to_cluster">Compteur avant resynchronisation ABS → combiné</string>
+    <string name="reports_before_cluster_to_abs">Compteur avant resynchronisation combiné → ABS</string>
+    <string name="reports_odometer_agree">L\'EVC et le combiné concordent. Si l\'affichage semble toujours faux, vérifiez le réglage de l\'unité.</string>
+    <string name="reports_odometer_miles_as_km">Combiné ≈ EVC × 1,61 : le combiné compte des miles comme des kilomètres.</string>
+    <string name="reports_odometer_km_as_miles">Combiné ≈ EVC × 0,62 : le combiné compte des kilomètres comme des miles.</string>
+    <string name="reports_odometer_higher">Le combiné affiche plus que l\'EVC, typique d\'un combiné d\'occasion venant d\'une autre voiture. Il ne peut pas être abaissé.</string>
+    <string name="reports_odometer_lower">Le combiné affiche moins que l\'EVC ; un concessionnaire peut le régler jusqu\'à la valeur de l\'EVC.</string>
+
+    <string name="reports_charging_title">Contrôle du système de charge</string>
+    <string name="reports_charging_text">Codes défaut actifs du chargeur (BCB-OBC), du calculateur du véhicule (EVC) et de la batterie (LBC) après une charge échouée. Les tests pas encore exécutés sont omis. Effacez les codes dans l\'écran DTC une fois notés.</string>
+    <string name="reports_charging_ok">aucun défaut</string>
+    <string name="reports_charging_no_answer">pas de réponse</string>
+    <string name="reports_charging_summary">Chaîne de charge</string>
+    <string name="reports_charging_clean">sans défaut</string>
+    <plurals name="reports_charging_faults">
+        <item quantity="one">%d défaut</item>
+        <item quantity="many">%d défauts</item>
+        <item quantity="other">%d défauts</item>
+    </plurals>
+
+    <string name="reports_tcu_title">TCU / SIM</string>
+    <string name="reports_tcu_text">Identité, SIM et paramètres du serveur de l\'unité télématique. Elle se met souvent en veille : mettez la voiture en READY et relisez si elle ne répond pas. Renault a arrêté le serveur de la ZOE phase 1.</string>
+    <string name="reports_tcu_vin">VIN</string>
+    <string name="reports_tcu_software">Logiciel</string>
+    <string name="reports_tcu_software_version">Version du logiciel</string>
+    <string name="reports_tcu_hardware">Matériel</string>
+    <string name="reports_tcu_imei">IMEI</string>
+    <string name="reports_tcu_phone">Numéro de téléphone de la SIM</string>
+    <string name="reports_tcu_network">Réseau</string>
+    <string name="reports_tcu_registered">Enregistré sur le réseau</string>
+    <string name="reports_tcu_apn">APN</string>
+    <string name="reports_tcu_sms_center">Centre SMS</string>
+    <string name="reports_tcu_backend_url">URL du serveur</string>
+    <string name="reports_tcu_ip">Adresse IP</string>
+    <string name="reports_tcu_wifi">Nom du réseau WiFi</string>
+    <string name="reports_tcu_restart">Redémarrer le TCU</string>
+    <string name="reports_tcu_restart_title">Redémarrer le TCU ?</string>
+    <string name="reports_tcu_restart_text">Le modem télématique redémarre (réinitialisation de l\'ECU). Rien n\'est enregistré ; c\'est le remède pour un TCU qui ne communique plus avec le réseau. Laissez-lui une minute pour se réenregistrer. Voiture en READY.</string>
+    <string name="reports_tcu_restart_yes">Oui, redémarrer</string>
+    <string name="reports_tcu_restart_no">Non</string>
+    <string name="reports_tcu_restarted">Le TCU redémarre.</string>
+    <string name="reports_tcu_restart_failed">Redémarrage refusé : %1$s</string>
+
+    <string name="reports_cluster_test_title">Test du combiné</string>
+    <string name="reports_cluster_test_text">Allume tous les témoins, fait retentir le buzzer ou affiche une mire de test, pour repérer un témoin ou un pixel mort. Rien n\'est enregistré. Appuyez sur Arrêter une fois terminé.</string>
+    <string name="reports_cluster_test_lamps">Témoins</string>
+    <string name="reports_cluster_test_buzzer">Buzzer</string>
+    <string name="reports_cluster_test_display">Écran</string>
+    <string name="reports_cluster_test_stop">Arrêter</string>
+    <string name="reports_cluster_test_failed">Le combiné a refusé : %1$s</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_Ddt">DDT-Definitionen</string>
+    <string name="ddt_intro">Öffnen Sie die Definition eines Steuergeräts (eine JSON-Datei aus der ecu.zip von DDT4All) oder die komplette ecu.zip und wählen Sie darin das Steuergerät aus. CanZE liefert keine mit, die Lizenz erlaubt das nicht. Anfragen, die lesen, können gesendet werden. Daten, für die es zur Sicherung eine Leseanfrage gibt, können nach einer Bestätigung geschrieben werden; andere Befehle werden nur aufgelistet.</string>
+    <string name="ddt_open">Definition oder ecu.zip öffnen …</string>
+    <string name="ddt_open_failed">Datei kann nicht geöffnet werden: %1$s</string>
+    <string name="ddt_ecu">CAN %1$s · Anfragen: %2$d, davon lesend: %3$d</string>
+    <string name="ddt_filter">Anfragen suchen</string>
+    <string name="ddt_read">Lesen</string>
+    <string name="ddt_reading">Lese …</string>
+    <string name="ddt_not_sent">nicht gesendet</string>
+    <string name="ddt_failed">Keine Antwort: %1$s</string>
+    <string name="ddt_edit">Schreiben …</string>
+    <string name="ddt_edit_text">Die aktuellen Werte sind eingetragen. Ändern Sie, was Sie brauchen; der Rest wird unverändert geschrieben.</string>
+    <string name="ddt_write">Schreiben …</string>
+    <string name="ddt_cancel">Abbrechen</string>
+    <string name="ddt_invalid">Ungültiger Wert</string>
+    <string name="ddt_confirm_text">Vor dem Schreiben werden die aktuellen Werte gelesen und als Sicherung gespeichert (auch auf dem Handy).</string>
+    <string name="ddt_status_failed">Nicht geschrieben: %1$s</string>
+    <string name="ddt_status_kept">Geschrieben.</string>
+    <string name="ddt_status_restored">Die Sicherung wurde zurückgeschrieben.</string>
+    <string name="ddt_status_restore_failed">Die Sicherung konnte nicht zurückgeschrieben werden: %1$s</string>
+    <string name="ddt_backups_hint">Öffnen Sie die Definition eines Steuergeräts, um dessen Sicherungen zurückzuschreiben.</string>
+    <string name="ddt_archive">Steuergeräte im Archiv: %1$d, angezeigt: %2$d</string>
+    <string name="ddt_only_zoe">Nur ZOE</string>
+    <string name="ddt_entry_filter">Steuergeräte suchen (Name, Gruppe, Fahrzeug)</string>
+    <string name="ddt_choose_entry">Anderes Steuergerät aus dem Archiv</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_Ddt">Définitions DDT</string>
+    <string name="ddt_intro">Ouvrez la définition d\'un calculateur (un fichier JSON du ecu.zip de DDT4All) ou le ecu.zip complet et choisissez-y le calculateur. CanZE n\'en fournit aucune : leur licence ne le permet pas. Les requêtes de lecture peuvent être envoyées. Les écritures de données dont la lecture permet une sauvegarde peuvent être effectuées après confirmation ; les autres commandes sont seulement listées.</string>
+    <string name="ddt_open">Ouvrir une définition ou ecu.zip…</string>
+    <string name="ddt_open_failed">Impossible d\'ouvrir le fichier : %1$s</string>
+    <string name="ddt_ecu">CAN %1$s · requêtes : %2$d, dont en lecture : %3$d</string>
+    <string name="ddt_filter">Rechercher des requêtes</string>
+    <string name="ddt_read">Lire</string>
+    <string name="ddt_reading">Lecture…</string>
+    <string name="ddt_not_sent">non envoyée</string>
+    <string name="ddt_failed">Pas de réponse : %1$s</string>
+    <string name="ddt_edit">Écrire…</string>
+    <string name="ddt_edit_text">Les valeurs actuelles sont préremplies. Modifiez ce qu\'il faut ; le reste est écrit tel quel.</string>
+    <string name="ddt_write">Écrire…</string>
+    <string name="ddt_cancel">Annuler</string>
+    <string name="ddt_invalid">Valeur non valide</string>
+    <string name="ddt_confirm_text">Les valeurs actuelles sont lues et conservées comme sauvegarde (aussi sur le téléphone) avant l\'écriture.</string>
+    <string name="ddt_status_failed">Non écrit : %1$s</string>
+    <string name="ddt_status_kept">Écrit.</string>
+    <string name="ddt_status_restored">La sauvegarde a été réécrite.</string>
+    <string name="ddt_status_restore_failed">Impossible de réécrire la sauvegarde : %1$s</string>
+    <string name="ddt_backups_hint">Ouvrez la définition d\'un calculateur pour réécrire ses sauvegardes.</string>
+    <string name="ddt_archive">Calculateurs dans l\'archive : %1$d, affichés : %2$d</string>
+    <string name="ddt_only_zoe">ZOE uniquement</string>
+    <string name="ddt_entry_filter">Rechercher des calculateurs (nom, groupe, voiture)</string>
+    <string name="ddt_choose_entry">Un autre calculateur de l\'archive</string>
+</resources>

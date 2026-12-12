@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<resources>
     <string name="button_Ddt">DDT definitions</string>
     <string name="ddt_intro">Open the definition of one ECU (a JSON file from the ecu.zip of DDT4All) or the whole ecu.zip and pick the ECU in it. CanZE ships none: their licence does not allow it. Requests that read can be sent. Writes of data that have a read request for their backup can be written after a confirmation; other commands are only listed.</string>
     <string name="ddt_open">Open a definition or ecu.zip…</string>

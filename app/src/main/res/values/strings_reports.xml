@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Service reports: debug builds only for now. Translate these before they become public. -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+<!-- Service reports: debug builds only for now. -->
+<resources>
     <string name="button_ServiceReports">Service reports</string>
     <string name="reports_intro">One-shot checks of the battery, the 12 V system and the mileage. They only read, nothing in the car is changed. Ignition on.</string>
     <string name="reports_not_for_car">Only for a ZOE phase 1 (Q210, R240, Q90, R90/R110).</string>

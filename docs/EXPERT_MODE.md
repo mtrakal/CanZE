@@ -145,7 +145,9 @@ Tools:
 ## Before release
 
 - Try every function on a car, with backups and restore.
-- Translate `strings_expert.xml` and `strings_reports.xml` into all languages and remove `tools:ignore="MissingTranslation"`.
+- Done: `strings_expert.xml`, `strings_reports.xml` and `strings_ddt.xml` are translated into all
+  languages (de, fr, hu, ru and uk machine translated: native speakers should review them); lint
+  checks missing translations again.
 - Decide whether the writes need an extra step: typing the ECU name, or a car in READY with the
   parking brake on.
 - Show the button for all builds: remove the `BuildConfig.DEBUG` checks in `HomeMenu.experimental`

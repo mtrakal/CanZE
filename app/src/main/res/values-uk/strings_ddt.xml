@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_Ddt">Визначення DDT</string>
+    <string name="ddt_intro">Відкрийте опис одного ECU (файл JSON з ecu.zip від DDT4All) або весь ecu.zip і виберіть у ньому ECU. CanZE їх не містить: ліцензія цього не дозволяє. Можна надсилати запити на читання. Дані, для яких є запит на читання (для резервної копії), можна записати після підтвердження; інші команди лише перелічено.</string>
+    <string name="ddt_open">Відкрити опис або ecu.zip…</string>
+    <string name="ddt_open_failed">Не вдалося відкрити файл: %1$s</string>
+    <string name="ddt_ecu">CAN %1$s · запитів: %2$d, з них на читання: %3$d</string>
+    <string name="ddt_filter">Пошук запитів</string>
+    <string name="ddt_read">Читати</string>
+    <string name="ddt_reading">Читання…</string>
+    <string name="ddt_not_sent">не надіслано</string>
+    <string name="ddt_failed">Немає відповіді: %1$s</string>
+    <string name="ddt_edit">Записати…</string>
+    <string name="ddt_edit_text">Поточні значення вже підставлено. Змініть потрібне, решта запишеться без змін.</string>
+    <string name="ddt_write">Записати…</string>
+    <string name="ddt_cancel">Скасувати</string>
+    <string name="ddt_invalid">Недопустиме значення</string>
+    <string name="ddt_confirm_text">Перед записом поточні значення зчитуються та зберігаються як резервна копія (також на телефоні).</string>
+    <string name="ddt_status_failed">Не записано: %1$s</string>
+    <string name="ddt_status_kept">Записано.</string>
+    <string name="ddt_status_restored">Резервну копію записано назад.</string>
+    <string name="ddt_status_restore_failed">Не вдалося записати резервну копію назад: %1$s</string>
+    <string name="ddt_backups_hint">Відкрийте опис ECU, щоб записати його резервні копії назад.</string>
+    <string name="ddt_archive">ECU в архіві: %1$d, показано: %2$d</string>
+    <string name="ddt_only_zoe">Лише ZOE</string>
+    <string name="ddt_entry_filter">Пошук ECU (назва, група, авто)</string>
+    <string name="ddt_choose_entry">Інший ECU з архіву</string>
+</resources>
