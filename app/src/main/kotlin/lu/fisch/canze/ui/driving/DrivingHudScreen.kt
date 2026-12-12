@@ -178,7 +178,8 @@ private fun BoxScope.HudTitle(onBack: () -> Unit, scale: Float) {
 private fun BoxScope.HudLeftColumn(state: DrivingState, scale: Float) {
     val percent = state.pedalProgress * HUD_PERCENT / DrivingState.PEDAL_MAX
     val net = state.accelTorqueProgress - state.brakeTorqueProgress
-    val soc = state.stateOfChargeValue?.roundToInt()?.coerceIn(0, HUD_PERCENT) ?: 0
+    // a field without data reads NaN
+    val soc = state.stateOfChargeValue?.takeIf { it.isFinite() }?.roundToInt()?.coerceIn(0, HUD_PERCENT) ?: 0
     Column(
         Modifier
             .align(Alignment.TopStart)

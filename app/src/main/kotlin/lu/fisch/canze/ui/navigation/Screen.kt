@@ -77,11 +77,13 @@ sealed interface Screen : NavKey {
         override val title: Int get() = R.string.button_ExpertMode
     }
 
+    @Serializable
     data object ServiceReports : Screen {
         override val title: Int get() = R.string.button_ServiceReports
     }
 
     /** The ECU definitions (DDT4All JSON) the user imports. */
+    @Serializable
     data object Ddt : Screen {
         override val title: Int get() = R.string.button_Ddt
     }

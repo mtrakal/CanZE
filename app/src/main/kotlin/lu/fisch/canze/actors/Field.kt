@@ -26,6 +26,7 @@ package lu.fisch.canze.actors
 
 import java.util.Calendar
 import java.util.Locale
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.pow
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.classes.trimControlChars
@@ -49,7 +50,8 @@ open class Field(
     name: String?,
     list: String?,
 ) {
-    val fieldListeners: ArrayList<FieldListener?> = ArrayList<FieldListener?>()
+    // the poller thread notifies while screens add and remove listeners on the main thread
+    val fieldListeners: CopyOnWriteArrayList<FieldListener?> = CopyOnWriteArrayList()
 
     val sID: String
 
@@ -202,8 +204,7 @@ open class Field(
      * Listeners management
      \ ------------------------------ */
     fun addListener(fieldListener: FieldListener) {
-        if (!fieldListeners.contains(fieldListener)) {
-            fieldListeners.add(fieldListener)
+        if (fieldListeners.addIfAbsent(fieldListener)) {
             // trigger immediate update to pass the reference to this field
             fieldListener.onFieldUpdateEvent(this)
         }
@@ -226,16 +227,15 @@ open class Field(
         // this is the only part where cloning is used. Therefor we don't need to worry
         // about cloned frames in the complex frame / field interaction, esp in the Device Class
         if (!async) {
-            for (i in fieldListeners.indices) {
-                val fieldListener = fieldListeners.get(i)
-                if (fieldListener != null) fieldListener.onFieldUpdateEvent(this.fieldClone())
+            // iterating a snapshot: a listener removed meanwhile is still notified once
+            for (fieldListener in fieldListeners) {
+                fieldListener?.onFieldUpdateEvent(this.fieldClone())
             }
         } else {
             // clone the frame to make sure modifications in other threads will not interfere
             // note though that async updating is currently never used
             val clone = this.fieldClone()
-            for (i in fieldListeners.indices) {
-                val fieldListener = fieldListeners.get(i)
+            for (fieldListener in fieldListeners) {
                 val fieldClone = this.fieldClone()
                 if (fieldListener != null) {
                     (
