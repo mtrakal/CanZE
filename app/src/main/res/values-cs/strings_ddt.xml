@@ -20,4 +20,5 @@
     <string name="ddt_status_kept">Zapsáno.</string>
     <string name="ddt_status_restored">Záloha byla zapsána zpět.</string>
     <string name="ddt_status_restore_failed">Zálohu se nepodařilo zapsat zpět: %1$s</string>
+    <string name="ddt_backups_hint">Pro obnovu zálohy otevřete definici její řídicí jednotky.</string>
 </resources>

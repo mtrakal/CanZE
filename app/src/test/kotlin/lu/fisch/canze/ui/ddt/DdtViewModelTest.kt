@@ -105,6 +105,33 @@ class DdtViewModelTest :
             viewModel.state.value.writeStatus shouldBe DdtWriteStatus.Restored(write.name)
         }
 
+        should("restore a backup from the list after the confirmation") {
+            val obd = FakeObdRepository()
+            obd.answers[FrameId(0x763, "50c0")] = ObdResponse.Data("50c0")
+            obd.answers[FrameId(0x763, "620201")] = ObdResponse.Data("62020103e8")
+            obd.answers[FrameId(0x763, "6e020107d0")] = ObdResponse.Data("6e0201")
+            obd.answers[FrameId(0x763, "6e020103e8")] = ObdResponse.Data("6e0201")
+            val viewModel = viewModel(obd)
+            viewModel.onIntent(DdtIntent.Open("content://file"))
+            viewModel.onIntent(DdtIntent.Edit(write.name))
+            viewModel.onIntent(DdtIntent.Input("km", "2000"))
+            viewModel.onIntent(DdtIntent.AskWrite)
+            viewModel.onIntent(DdtIntent.ConfirmWrite)
+            viewModel.onIntent(DdtIntent.Keep)
+            val backup = viewModel.state.value.backups.single()
+            viewModel.state.value.restorable shouldBe setOf(backup.id)
+
+            viewModel.onIntent(DdtIntent.Restore(backup.id))
+            viewModel.state.value.restoring shouldBe backup
+            obd.requests.last() shouldBe FrameId(0x763, "620201")
+
+            viewModel.onIntent(DdtIntent.ConfirmRestore)
+
+            obd.requests.last() shouldBe FrameId(0x763, "6e020103e8")
+            viewModel.state.value.restoreStatus shouldBe DdtWriteStatus.Restored(backup.function)
+            viewModel.state.value.backups.single().restored shouldBe true
+        }
+
         should("write nothing on No") {
             val obd = FakeObdRepository()
             obd.answers[FrameId(0x763, "50c0")] = ObdResponse.Data("50c0")

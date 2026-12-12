@@ -99,6 +99,7 @@ fun DdtScreen(state: DdtState, onIntent: (DdtIntent) -> Unit, onPick: () -> Unit
                 RequestCard(request, request.name in state.writable, state.readings[request.name], status, state.running, onIntent)
             }
         }
+        item { DdtBackupList(state, onIntent, Modifier.padding(vertical = ModernTheme.space.screenPadding)) }
     }
     DdtDialogs(state, onIntent)
 }
@@ -108,8 +109,10 @@ private fun DdtDialogs(state: DdtState, onIntent: (DdtIntent) -> Unit) {
     val ecu = state.ecu ?: return
     val edit = state.edit
     val review = state.review
+    val restoring = state.restoring
     when {
         review != null -> ReviewDialog(review, onIntent)
+        restoring != null -> RestoreDialog(restoring, onIntent)
         edit?.confirming == true -> ConfirmDialog(ecu, edit, onIntent)
         edit != null -> EditDialog(ecu, edit, onIntent)
     }
@@ -173,7 +176,7 @@ private fun RequestCard(
 }
 
 @Composable
-private fun WriteStatus(status: DdtWriteStatus) {
+internal fun WriteStatus(status: DdtWriteStatus) {
     val scheme = MaterialTheme.colorScheme
     val (text, color) = when (status) {
         is DdtWriteStatus.Failed -> stringResource(R.string.ddt_status_failed, status.reason) to scheme.error

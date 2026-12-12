@@ -133,7 +133,10 @@ Tools:
 - Pro console: session control, DID browser (`22`), guarded `2E`, routine control (`31`), raw
   UDS with a traffic log.
 - Done: DDT definitions screen, reads and writes (see DDT engine). Open: picking an ECU inside the
-  zip without unzipping it; restoring a DDT backup from the list later (needs the definition open).
+  zip without unzipping it.
+- Done: DDT backups list on the DDT screen. A backup is written back (after a confirmation) when
+  the definition of its ECU is open: the write is found by the backup's name ("ECU: request") and
+  read request, its values are decoded from the kept answer and sent with the write.
 
 ## Before release
 

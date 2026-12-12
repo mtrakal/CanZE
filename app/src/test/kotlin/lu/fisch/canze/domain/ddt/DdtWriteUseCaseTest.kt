@@ -74,9 +74,23 @@ class DdtWriteUseCaseTest :
             val writer = DdtWriteUseCase(DdtRequestUseCase(obd), backups)
             val done = writer.write(ecu, write, mapOf("Langue" to DdtValue.Listed(1, "FR"))).shouldBeInstanceOf<DdtWriteResult.Done>()
 
-            writer.restore(ecu, write, done.backup).shouldBeNull()
+            writer.restorable(ecu, done.backup.record) shouldBe write
+            writer.restore(ecu, done.backup.record).shouldBeNull()
 
             obd.requests.last() shouldBe FrameId(0x763, "6e01001002")
             backups.list().single().restored shouldBe true
+        }
+
+        should("restore nothing with the definition of another ECU") {
+            val obd = obd()
+            obd.answers[FrameId(0x763, "6e01001001")] = ObdResponse.Data("6e0100")
+            val writer = DdtWriteUseCase(DdtRequestUseCase(obd), MemoryExpertBackups())
+            val record = writer.write(ecu, write, mapOf("Langue" to DdtValue.Listed(1, "FR"))).shouldBeInstanceOf<DdtWriteResult.Done>().backup.record
+            val other = ecu.copy(name = "Other")
+            val sent = obd.requests.size
+
+            writer.restorable(other, record).shouldBeNull()
+            writer.restore(other, record).orEmpty().startsWith("the backup is not from") shouldBe true
+            obd.requests.size shouldBe sent
         }
     })

@@ -41,11 +41,29 @@ class DdtWriteUseCase(private val ddt: DdtRequestUseCase, private val backups: E
         )
     }
 
-    /** Writes the values of [backup] back; null when done. */
-    suspend fun restore(ecu: DdtEcu, request: DdtRequest, backup: DdtBackup): String? {
-        val failure = (ddt.startSession(ecu) as? DdtAnswer.Failed)?.let { "session: ${it.reason}" }
-            ?: (ddt.send(ecu, request, backup.values) as? DdtAnswer.Failed)?.reason
-        if (failure == null) backups.markRestored(backup.record.id)
+    /** Every backup of a DDT write, newest first. */
+    fun backups(): List<ExpertBackup> = backups.list()
+
+    /** The write of [ecu] that made [backup]; null when it is from another ECU or definition. */
+    fun restorable(ecu: DdtEcu, backup: ExpertBackup): DdtRequest? =
+        ecu.requests.firstOrNull { it.isWrite && backup.function == key(ecu, it) && backupRequest(ecu, it)?.sent == backup.did }
+
+    /**
+     * Writes the values kept in [backup] back (decoded from its record with the read request of the
+     * write, so the definition of the same ECU must be open); null when done.
+     */
+    suspend fun restore(ecu: DdtEcu, backup: ExpertBackup): String? {
+        val request = restorable(ecu, backup) ?: return "the backup is not from ${ecu.name}"
+        val reader = backupRequest(ecu, request)
+        val names = request.sentItems.map { it.data }
+        val values = Uds.bytes(backup.before)?.let { bytes -> reader?.let { ddt.values(ecu, it, bytes) } }?.filterKeys { it in names }.orEmpty()
+        val failure = when {
+            !values.keys.containsAll(names) -> "the backup ${backup.before} is too short"
+
+            else -> (ddt.startSession(ecu) as? DdtAnswer.Failed)?.let { "session: ${it.reason}" }
+                ?: (ddt.send(ecu, request, values) as? DdtAnswer.Failed)?.reason
+        }
+        if (failure == null) backups.markRestored(backup.id)
         return failure
     }
 
@@ -54,7 +72,7 @@ class DdtWriteUseCase(private val ddt: DdtRequestUseCase, private val backups: E
         val record = ExpertBackup(
             id = now().toString(Character.MAX_RADIX) + request.name.hashCode().toString(Character.MAX_RADIX),
             timeMs = now(),
-            function = "${ecu.name}: ${request.name}",
+            function = key(ecu, request),
             ecu = ecu.address,
             did = reader.sent,
             before = Uds.hex(before.answer),
@@ -82,6 +100,8 @@ class DdtWriteUseCase(private val ddt: DdtRequestUseCase, private val backups: E
             }
         }
     }
+
+    private fun key(ecu: DdtEcu, request: DdtRequest) = "${ecu.name}: ${request.name}"
 
     private class Read(val answer: List<Int>, val values: Map<String, DdtValue>)
 }

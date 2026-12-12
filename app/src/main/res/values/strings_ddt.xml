@@ -20,4 +20,5 @@
     <string name="ddt_status_kept">Written.</string>
     <string name="ddt_status_restored">The backup was written back.</string>
     <string name="ddt_status_restore_failed">The backup could not be written back: %1$s</string>
+    <string name="ddt_backups_hint">Open the definition of an ECU to write its backups back.</string>
 </resources>

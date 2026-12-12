@@ -19,6 +19,7 @@ import lu.fisch.canze.domain.ddt.DdtRequest
 import lu.fisch.canze.domain.ddt.DdtValue
 import lu.fisch.canze.domain.ddt.DdtWriteResult
 import lu.fisch.canze.domain.ddt.DdtWriteUseCase
+import lu.fisch.canze.domain.expert.ExpertBackup
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /**
@@ -69,6 +70,12 @@ data class DdtState(
     val edit: DdtEdit? = null,
     val review: DdtReview? = null,
     val writeStatus: DdtWriteStatus? = null,
+    /** The backups of every DDT write, newest first; [restorable] the ids that the open definition can write back. */
+    val backups: List<ExpertBackup> = emptyList(),
+    val restorable: Set<String> = emptySet(),
+    /** The backup the user wants to write back, waiting for the confirmation. */
+    val restoring: ExpertBackup? = null,
+    val restoreStatus: DdtWriteStatus? = null,
 ) {
     val requests: List<DdtRequest>
         get() = ecu?.requests.orEmpty().filter { it.name.lowercase(Locale.ROOT).contains(filter.trim().lowercase(Locale.ROOT)) }
@@ -102,6 +109,13 @@ sealed interface DdtIntent {
 
     /** After a write: write the backup back. */
     data object Revert : DdtIntent
+
+    /** Asks to write the backup [id] from the list back. */
+    data class Restore(val id: String) : DdtIntent
+
+    data object ConfirmRestore : DdtIntent
+
+    data object CancelRestore : DdtIntent
 }
 
 sealed interface DdtEffect
@@ -117,6 +131,10 @@ class DdtViewModel(
     private val mutableState = MutableStateFlow(DdtState())
     override val state: StateFlow<DdtState> = mutableState.asStateFlow()
 
+    init {
+        viewModelScope.launch(io) { refreshBackups() }
+    }
+
     override fun onIntent(intent: DdtIntent) {
         when (intent) {
             is DdtIntent.Open -> open(intent.location)
@@ -129,6 +147,9 @@ class DdtViewModel(
             DdtIntent.CancelWrite -> mutableState.update { it.copy(edit = null) }
             DdtIntent.Keep -> mutableState.update { it.copy(review = null, writeStatus = it.review?.let { r -> DdtWriteStatus.Kept(r.backup.request) }) }
             DdtIntent.Revert -> revert()
+            is DdtIntent.Restore -> mutableState.update { s -> s.copy(restoring = s.backups.firstOrNull { it.id == intent.id && it.id in s.restorable }) }
+            DdtIntent.ConfirmRestore -> confirmRestore()
+            DdtIntent.CancelRestore -> mutableState.update { it.copy(restoring = null) }
         }
     }
 
@@ -139,7 +160,8 @@ class DdtViewModel(
             definitions.open(location).fold(
                 onSuccess = { ecu ->
                     val writable = ecu.requests.filter { writer.backupRequest(ecu, it) != null }.map { it.name }.toSet()
-                    mutableState.update { DdtState(ecu = ecu, writable = writable) }
+                    mutableState.update { DdtState(ecu = ecu, writable = writable, backups = it.backups) }
+                    refreshBackups()
                 },
                 onFailure = { e -> mutableState.update { it.copy(loading = false, loadFailure = e.message ?: e.javaClass.simpleName) } },
             )
@@ -156,6 +178,7 @@ class DdtViewModel(
             try {
                 block(ecu)
             } finally {
+                refreshBackups()
                 mutableState.update { it.copy(running = null) }
             }
         }
@@ -210,14 +233,31 @@ class DdtViewModel(
     }
 
     private fun revert() {
-        val current = mutableState.value
-        val review = current.review ?: return
-        val request = current.ecu?.request(review.backup.request) ?: return
+        val review = mutableState.value.review ?: return
         mutableState.update { it.copy(review = null) }
-        send(request.name) { ecu ->
-            val failure = writer.restore(ecu, request, review.backup)
-            val status = failure?.let { DdtWriteStatus.RestoreFailed(request.name, it) } ?: DdtWriteStatus.Restored(request.name)
+        send(review.backup.request) { ecu ->
+            val status = restoreStatus(review.backup.request, writer.restore(ecu, review.backup.record))
             mutableState.update { it.copy(writeStatus = status) }
+        }
+    }
+
+    private fun confirmRestore() {
+        val backup = mutableState.value.restoring ?: return
+        mutableState.update { it.copy(restoring = null) }
+        send(backup.function) { ecu ->
+            val status = restoreStatus(backup.function, writer.restore(ecu, backup))
+            mutableState.update { it.copy(restoreStatus = status) }
+        }
+    }
+
+    private fun restoreStatus(request: String, failure: String?): DdtWriteStatus =
+        failure?.let { DdtWriteStatus.RestoreFailed(request, it) } ?: DdtWriteStatus.Restored(request)
+
+    private fun refreshBackups() {
+        val list = writer.backups()
+        mutableState.update { s ->
+            val ecu = s.ecu
+            s.copy(backups = list, restorable = if (ecu == null) emptySet() else list.filter { writer.restorable(ecu, it) != null }.map { it.id }.toSet())
         }
     }
 }
