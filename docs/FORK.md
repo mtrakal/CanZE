@@ -77,8 +77,10 @@ Czech.
 
 ### Translations
 
-Czech is new. English, German, French, Hungarian, Russian and Ukrainian are kept and extended
-for the new texts.
+Czech is new. English, German, French, Hungarian and Ukrainian are kept and extended for the
+new texts; the Google Play listing is in English, Czech and Ukrainian. Russian is dropped on
+purpose: on a Russian phone the app is in English and its home screen says why (the war against
+Ukraine).
 
 ## Development
 
