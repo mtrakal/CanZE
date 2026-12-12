@@ -87,7 +87,8 @@ class ServiceReportsViewModelTest :
 
             viewModel.onIntent(ServiceReportsIntent.StartTest(ClusterTest.BUZZER))
 
-            obd.requests.drop(2).first() shouldBe FrameId(0x763, "700111")
+            // the stop opens the session again first
+            obd.requests.drop(2).take(2) shouldBe listOf(FrameId(0x763, "50c0"), FrameId(0x763, "700111"))
             viewModel.state.value.clusterTest.shouldBeNull()
             viewModel.state.value.clusterTestFailure.shouldNotBeNull()
         }

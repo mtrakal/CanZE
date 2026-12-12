@@ -22,13 +22,13 @@ class ClusterTestUseCaseTest :
             obd.requests shouldBe listOf(FrameId(0x763, "50c0"), FrameId(0x763, "70012001"))
         }
 
-        should("release the output on stop") {
+        should("open a session again, then release the output on stop") {
             val obd = obd()
             obd.answers[FrameId(0x763, "700411")] = ObdResponse.Data("7004")
 
             ClusterTestUseCase(DdtRequestUseCase(obd)).stop(ClusterTest.DISPLAY).shouldBeNull()
 
-            obd.requests shouldBe listOf(FrameId(0x763, "700411"))
+            obd.requests shouldBe listOf(FrameId(0x763, "50c0"), FrameId(0x763, "700411"))
         }
 
         should("report a refused session without commanding anything") {

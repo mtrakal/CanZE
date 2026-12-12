@@ -98,11 +98,10 @@ class Frame(fromId: Int, interval: Int, sendingEcu: Ecu?, responseId: String?, c
             }
         }
 
+    // the ECU the frame was made for first: an ECU missing from the car's table (DDT definitions,
+    // R-Link on a Ph1) was sent to header 000 and never answered
     private val toId: Int
-        get() {
-            val ecu: Ecu? = Ecus.instance.getByFromId(fromId)
-            return if (ecu != null) ecu.toId else 0
-        }
+        get() = (sendingEcu ?: Ecus.instance.getByFromId(fromId))?.toId ?: 0
 
     val toIdHex: String
         get() = String.format(if (this.isExtended) "%08x" else "%03x", this.toId)

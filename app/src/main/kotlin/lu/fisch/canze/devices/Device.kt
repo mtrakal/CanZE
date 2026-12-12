@@ -632,7 +632,8 @@ abstract class Device(
     }
 
     /**
-     * Stop the poller thread and wait for it to be finished
+     * Stop the poller thread and wait for it to be finished. The connection stays: screens and
+     * [injectRequest] use the dongle right after this. To disconnect, call [disconnect] as well.
      */
     open fun stopAndJoin() {
         logger.i("Device.stopAndJoin: start")

@@ -35,8 +35,14 @@ class ClusterTestUseCase(private val ddt: DdtRequestUseCase) {
         return (ddt.send(CLUSTER, test.start) as? DdtAnswer.Failed)?.reason
     }
 
-    /** Gives the output of [test] back to the cluster; null when it did. */
-    suspend fun stop(test: ClusterTest): String? = (ddt.send(CLUSTER, test.stop) as? DdtAnswer.Failed)?.reason
+    /**
+     * Gives the output of [test] back to the cluster; null when it did. The session of [start] has
+     * ended by then (no tester present is sent): a car answered the bare release with `7F 30 7F`.
+     */
+    suspend fun stop(test: ClusterTest): String? {
+        (ddt.startSession(CLUSTER) as? DdtAnswer.Failed)?.let { return "session: ${it.reason}" }
+        return (ddt.send(CLUSTER, test.stop) as? DdtAnswer.Failed)?.reason
+    }
 
     companion object {
         val CLUSTER = DdtEcu(

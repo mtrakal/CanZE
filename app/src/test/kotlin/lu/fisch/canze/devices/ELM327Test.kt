@@ -243,6 +243,24 @@ class ELM327Test {
         assertTrue(ELM327.answersRequest(null, "0102"))
     }
 
+    @Test
+    fun injectRequest_keepsTheDongleConnectedWhileThePollerIsStopped() {
+        // stopAndJoin used to drop a Bluetooth link, so the expert and report requests that pause the
+        // poller went to a closed socket ("Problem sending atsh command", seen in a car log)
+        val dongle = withAnswers(FakeElmDongle.genuine())
+        val elm = initialised(dongle)
+
+        elm.stopAndJoin()
+        assertTrue(dongle.connected)
+
+        val message = elm.injectRequest(Frame(0x7ec, 0, ecu, "6180", null))
+        elm.stopAndJoin()
+
+        assertFalse(message?.getError(), message?.isError ?: true)
+        assertEquals("618001020304", message?.getData())
+        assertTrue(dongle.connected)
+    }
+
     companion object {
         private lateinit var ecu: Ecu
 

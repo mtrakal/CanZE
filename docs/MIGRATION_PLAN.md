@@ -558,5 +558,8 @@ Hlavní překážka nejsou kód, ale data (které DID/rámce) a testování (pot
       `FFF0`/`FFE0`/`18F0`/Vgate + obecný fallback, notifikace, MTU) + skenování v nastavení
       („+ Scan for BLE dongles…"). Zbývá ověřit na skutečných donglech.
 - [ ] **F.2** USB: vlastní `ProbeTable` pro klony s nestandardním VID/PID (CH340 varianty).
-- [ ] **F.3** `AllData`/`Dtc` volají `device.stopAndJoin()`, které u ELM327 odpojí spojení – ověřit
+- [x] **F.3** `AllData`/`Dtc` volají `device.stopAndJoin()`, které u ELM327 odpojí spojení – ověřit
       na autě, zda to není důvod hlášky „no connection" (převzaté z upstreamu).
+      Potvrzeno logem z auta (12. 12. 2026, klasický Bluetooth): každý požadavek s pozastaveným
+      pollerem (expertní režim, servisní reporty) šel do zavřeného socketu („Problem sending atsh
+      command"). `stopAndJoin` už spojení nezavírá (ELM327 ani CanSee); kdo chce odpojit, volá `disconnect`.

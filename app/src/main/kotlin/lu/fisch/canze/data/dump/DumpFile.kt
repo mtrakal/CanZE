@@ -71,6 +71,7 @@ class DumpFile(
         } catch (e: IOException) {
             logger.e("DiagDump: close", e)
         }
+        writer = null
     }
 
     private companion object {

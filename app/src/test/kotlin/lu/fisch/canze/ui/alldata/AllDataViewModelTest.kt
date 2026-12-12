@@ -146,6 +146,7 @@ class AllDataViewModelTest :
             store.clear()
 
             coVerify { source.restart() }
-            verify(exactly = 2) { dump.close() }
+            // closed when the query finished; leaving the screen does not close it again
+            verify(exactly = 1) { dump.close() }
         }
     })

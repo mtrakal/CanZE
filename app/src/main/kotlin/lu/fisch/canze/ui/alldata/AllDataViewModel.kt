@@ -146,6 +146,8 @@ class AllDataViewModel(
 
     private fun closeDump(toast: Boolean) {
         if (!dumpInProgress) return
+        // the next query writes its first line before it opens its dump
+        dumpInProgress = false
         dump.close()
         if (toast) messages.show(UserMessage.Text("Done."))
     }

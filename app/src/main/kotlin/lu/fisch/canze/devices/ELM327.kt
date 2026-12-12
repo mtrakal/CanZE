@@ -31,7 +31,6 @@ import kotlin.math.min
 import lu.fisch.canze.R
 import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
-import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.data.connection.AppConnectionRestart
@@ -934,16 +933,6 @@ class ELM327 @JvmOverloads constructor(
             return Message(frame, "-E-ISOTP rx answer to another request:" + hexData, true)
         } else {
             return Message(frame, hexData.lowercase(Locale.getDefault()), false)
-        }
-    }
-
-    override fun stopAndJoin() {
-        super.stopAndJoin()
-        // Bluetooth: as before, the BluetoothManager connects again by itself. USB / WiFi stay
-        // connected: screens like the ELM test, DTC or AllData stop the poller to use the dongle
-        // themselves, and nothing would reconnect it. Call disconnect() to really disconnect.
-        if (usesBluetoothManager()) {
-            BluetoothManager.instance.disconnect()
         }
     }
 

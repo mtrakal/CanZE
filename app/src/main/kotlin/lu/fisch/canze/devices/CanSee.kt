@@ -180,11 +180,6 @@ class CanSee @JvmOverloads constructor(
         return true
     }
 
-    override fun stopAndJoin() {
-        super.stopAndJoin()
-        BluetoothManager.instance.disconnect()
-    }
-
     companion object {
         // *** needed by the "reader" part
         // private String buffer = "";
