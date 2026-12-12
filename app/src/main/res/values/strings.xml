@@ -3,6 +3,8 @@
     <!-- App -->
 
     <string name="app_name" translatable="false">CanZE 2</string>
+    <!-- Russian is not supported on purpose: shown in Russian and English on a Russian phone. -->
+    <string name="language_ru_unsupported" translatable="false">Русский язык не поддерживается, потому что Путин начал войну против Украины. Слава Украине!\n\nRussian is not supported because Putin started the war against Ukraine. Glory to Ukraine!</string>
 
     <!-- Menus -->
 

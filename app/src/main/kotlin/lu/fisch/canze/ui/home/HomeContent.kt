@@ -38,6 +38,7 @@ fun HomeContent(
 ) {
     Column(modifier.fillMaxSize()) {
         HomeAppBar(icon, connection, onBluetoothClick, menuItems)
+        LanguageNotice()
         HomeScreen(pages, pagerState, busyPage, onOpen, Modifier.weight(1f))
     }
 }

@@ -82,6 +82,7 @@ fun ModernHomeScreen(
             BluetoothStateIcon(connection, onBluetoothClick)
             OverflowMenu(menuItems, tint = scheme.onSurface)
         }
+        LanguageNotice()
         Column(
             Modifier
                 .fillMaxWidth()

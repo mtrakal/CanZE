@@ -134,8 +134,8 @@ Writes (expert functions, they use the DDT engine):
   Nothing is stored in the cluster, so there is no confirmation or backup.
 
 Tools:
-- Pro console: session control, DID browser (`22`), guarded `2E`, routine control (`31`), raw
-  UDS with a traffic log.
+- Not planned: a "Pro console" (raw UDS, DID browser, routine control). The DDT definitions screen
+  covers what an owner needs.
 - Done: DDT definitions screen, reads and writes (see DDT engine), picking an ECU inside `ecu.zip`
   without unzipping it.
 - Done: DDT backups list on the DDT screen. A backup is written back (after a confirmation) when
@@ -146,7 +146,7 @@ Tools:
 
 - Try every function on a car, with backups and restore.
 - Done: `strings_expert.xml`, `strings_reports.xml` and `strings_ddt.xml` are translated into all
-  languages (de, fr, hu, ru and uk machine translated: native speakers should review them); lint
+  languages (de, fr, hu and uk machine translated: native speakers should review them); lint
   checks missing translations again.
 - Decide whether the writes need an extra step: typing the ECU name, or a car in READY with the
   parking brake on.

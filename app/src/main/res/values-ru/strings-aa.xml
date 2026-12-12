@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Android Auto screen strings - Russian -->
-    <string name="aa_connection_status_title">Статус подключения</string>
-    <string name="aa_connection_status_disconnected">Не подключено к автомобилю</string>
-    <string name="aa_connection_instructions_title">Инструкции</string>
-    <string name="aa_connection_instructions_text">Откройте приложение CanZE и подключитесь к автомобилю</string>
-</resources>
