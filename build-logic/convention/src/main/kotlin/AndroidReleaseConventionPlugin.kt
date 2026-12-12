@@ -81,6 +81,10 @@ class AndroidReleaseConventionPlugin : Plugin<Project> {
         if (file("google-services.json").exists()) {
             pluginManager.apply("com.google.gms.google-services")
             pluginManager.apply("com.google.firebase.crashlytics")
+            // debug builds have the id suffix ".debug", which google-services.json does not list; they
+            // do not start Firebase anyway
+            tasks.matching { it.name.startsWith("process") && it.name.endsWith("DebugGoogleServices") }
+                .configureEach { enabled = false }
             configureAppDistribution()
         }
     }

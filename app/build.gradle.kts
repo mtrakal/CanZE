@@ -21,6 +21,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // installable next to the Google Play build
+            applicationIdSuffix = ".debug"
+        }
         release {
             // R8: shrinking, optimisation and obfuscation of the code (full mode), optimised resource
             // shrinking; the mapping goes to Crashlytics and the GitHub release
