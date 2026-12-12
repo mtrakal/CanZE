@@ -316,7 +316,7 @@ class AppContainer(
     val chargingCheckUseCase: ChargingCheckUseCase by lazy { ChargingCheckUseCase(dtcRepository) }
     val tcuInspectionUseCase: TcuInspectionUseCase by lazy { TcuInspectionUseCase(DdtRequestUseCase(obdRepository)) }
     val clusterTestUseCase: ClusterTestUseCase by lazy { ClusterTestUseCase(DdtRequestUseCase(obdRepository)) }
-    val ddtDefinitions: DdtDefinitions by lazy { FileDdtDefinitions(appContext?.contentResolver) }
+    val ddtDefinitions: DdtDefinitions by lazy { FileDdtDefinitions(FileDdtDefinitions.contentFiles(appContext?.contentResolver)) }
     val ddtBrowserUseCase: DdtBrowserUseCase by lazy { DdtBrowserUseCase(DdtRequestUseCase(obdRepository)) }
 
     /** The backups of the writes from imported DDT definitions, apart from the expert ones (they restore by DID). */

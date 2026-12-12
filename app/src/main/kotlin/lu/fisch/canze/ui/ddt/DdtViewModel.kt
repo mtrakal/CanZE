@@ -10,10 +10,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import lu.fisch.canze.domain.ddt.DdtArchiveEntry
 import lu.fisch.canze.domain.ddt.DdtBackup
 import lu.fisch.canze.domain.ddt.DdtBrowserUseCase
 import lu.fisch.canze.domain.ddt.DdtDefinitions
 import lu.fisch.canze.domain.ddt.DdtEcu
+import lu.fisch.canze.domain.ddt.DdtFile
 import lu.fisch.canze.domain.ddt.DdtReading
 import lu.fisch.canze.domain.ddt.DdtRequest
 import lu.fisch.canze.domain.ddt.DdtValue
@@ -76,7 +78,21 @@ data class DdtState(
     /** The backup the user wants to write back, waiting for the confirmation. */
     val restoring: ExpertBackup? = null,
     val restoreStatus: DdtWriteStatus? = null,
+    /** The archive the user opened (its location), with its ECU [entries]; [ecu] is the one picked from it. */
+    val archive: String? = null,
+    val entries: List<DdtArchiveEntry> = emptyList(),
+    /** Shows the entries with all words of this text (name, file, group, car). */
+    val entryFilter: String = "",
+    /** Shows only the entries of a ZOE, if the archive has an index that says which. */
+    val onlyZoe: Boolean = true,
 ) {
+    /** True if the archive's index names the cars of its ECUs. */
+    val entriesHaveCars: Boolean
+        get() = entries.any { it.projects.isNotEmpty() }
+
+    val shownEntries: List<DdtArchiveEntry>
+        get() = entries.filter { (!onlyZoe || !entriesHaveCars || it.zoe) && it.matches(entryFilter) }
+
     val requests: List<DdtRequest>
         get() = ecu?.requests.orEmpty().filter { it.name.lowercase(Locale.ROOT).contains(filter.trim().lowercase(Locale.ROOT)) }
 }
@@ -84,6 +100,16 @@ data class DdtState(
 sealed interface DdtIntent {
     /** Opens the definition at [location] (a content URI from the file picker). */
     data class Open(val location: String) : DdtIntent
+
+    /** Opens the ECU [file] of the open archive. */
+    data class OpenEntry(val file: String) : DdtIntent
+
+    /** Back to the ECUs of the open archive. */
+    data object ChooseEntry : DdtIntent
+
+    data class FilterEntries(val text: String) : DdtIntent
+
+    data class OnlyZoe(val on: Boolean) : DdtIntent
 
     data class Filter(val text: String) : DdtIntent
 
@@ -137,7 +163,11 @@ class DdtViewModel(
 
     override fun onIntent(intent: DdtIntent) {
         when (intent) {
-            is DdtIntent.Open -> open(intent.location)
+            is DdtIntent.Open -> load(intent.location) { definitions.open(intent.location) }
+            is DdtIntent.OpenEntry -> mutableState.value.archive?.let { zip -> load(zip) { definitions.openEntry(zip, intent.file).map(DdtFile::Ecu) } }
+            DdtIntent.ChooseEntry -> mutableState.update { it.archived() }
+            is DdtIntent.FilterEntries -> mutableState.update { it.copy(entryFilter = intent.text) }
+            is DdtIntent.OnlyZoe -> mutableState.update { it.copy(onlyZoe = intent.on) }
             is DdtIntent.Filter -> mutableState.update { it.copy(filter = intent.text) }
             is DdtIntent.Read -> mutableState.value.ecu?.request(intent.name)?.let { request -> send(request.name) { ecu -> read(ecu, request) } }
             is DdtIntent.Edit -> edit(intent.name)
@@ -153,14 +183,15 @@ class DdtViewModel(
         }
     }
 
-    private fun open(location: String) {
+    /** Shows what [open] finds at [location]: an ECU (of the open archive if [location] is its), or an archive. */
+    private fun load(location: String, open: suspend () -> Result<DdtFile>) {
         if (mutableState.value.loading) return
         mutableState.update { it.copy(loading = true, loadFailure = null) }
         viewModelScope.launch(io) {
-            definitions.open(location).fold(
-                onSuccess = { ecu ->
-                    val writable = ecu.requests.filter { writer.backupRequest(ecu, it) != null }.map { it.name }.toSet()
-                    mutableState.update { DdtState(ecu = ecu, writable = writable, backups = it.backups) }
+            open().fold(
+                onSuccess = { file ->
+                    val writable = (file as? DdtFile.Ecu)?.ecu?.let { ecu -> ecu.requests.filter { writer.backupRequest(ecu, it) != null }.map { it.name } }
+                    mutableState.update { it.opened(location, file, writable.orEmpty().toSet()) }
                     refreshBackups()
                 },
                 onFailure = { e -> mutableState.update { it.copy(loading = false, loadFailure = e.message ?: e.javaClass.simpleName) } },
@@ -250,9 +281,6 @@ class DdtViewModel(
         }
     }
 
-    private fun restoreStatus(request: String, failure: String?): DdtWriteStatus =
-        failure?.let { DdtWriteStatus.RestoreFailed(request, it) } ?: DdtWriteStatus.Restored(request)
-
     private fun refreshBackups() {
         val list = writer.backups()
         mutableState.update { s ->
@@ -260,4 +288,16 @@ class DdtViewModel(
             s.copy(backups = list, restorable = if (ecu == null) emptySet() else list.filter { writer.restorable(ecu, it) != null }.map { it.id }.toSet())
         }
     }
+}
+
+private fun restoreStatus(request: String, failure: String?): DdtWriteStatus =
+    failure?.let { DdtWriteStatus.RestoreFailed(request, it) } ?: DdtWriteStatus.Restored(request)
+
+/** A fresh state without an ECU that keeps the open archive, its filters and the backups. */
+private fun DdtState.archived() = DdtState(archive = archive, entries = entries, entryFilter = entryFilter, onlyZoe = onlyZoe, backups = backups)
+
+/** The state after [file] was opened at [location]: an ECU of the open archive keeps the archive. */
+private fun DdtState.opened(location: String, file: DdtFile, writable: Set<String>): DdtState = when (file) {
+    is DdtFile.Archive -> DdtState(archive = location, entries = file.entries, backups = backups)
+    is DdtFile.Ecu -> (if (location == archive) archived() else DdtState(backups = backups)).copy(ecu = file.ecu, writable = writable)
 }

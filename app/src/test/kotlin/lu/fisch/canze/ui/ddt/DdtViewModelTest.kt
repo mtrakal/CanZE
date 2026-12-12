@@ -8,9 +8,12 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import lu.fisch.canze.domain.ddt.DdtArchiveEntry
 import lu.fisch.canze.domain.ddt.DdtBrowserUseCase
 import lu.fisch.canze.domain.ddt.DdtData
+import lu.fisch.canze.domain.ddt.DdtDefinitions
 import lu.fisch.canze.domain.ddt.DdtEcu
+import lu.fisch.canze.domain.ddt.DdtFile
 import lu.fisch.canze.domain.ddt.DdtItem
 import lu.fisch.canze.domain.ddt.DdtReading
 import lu.fisch.canze.domain.ddt.DdtRequest
@@ -39,8 +42,41 @@ class DdtViewModelTest :
             data = mapOf("km" to DdtData("km", bits = 16, scaled = true)),
         )
 
-        fun viewModel(obd: FakeObdRepository = FakeObdRepository(), found: Result<DdtEcu> = Result.success(ecu)) =
-            DdtViewModel({ found }, DdtBrowserUseCase(DdtRequestUseCase(obd)), DdtWriteUseCase(DdtRequestUseCase(obd), MemoryExpertBackups()), dispatcher)
+        fun viewModel(
+            obd: FakeObdRepository = FakeObdRepository(),
+            found: Result<DdtEcu> = Result.success(ecu),
+            definitions: DdtDefinitions = FakeDefinitions(found.map { DdtFile.Ecu(it) }),
+        ) = DdtViewModel(definitions, DdtBrowserUseCase(DdtRequestUseCase(obd)), DdtWriteUseCase(DdtRequestUseCase(obd), MemoryExpertBackups()), dispatcher)
+
+        should("open an archive, find an ECU in it and open it") {
+            val tdb = DdtArchiveEntry("TdB_X10.json", "TdB_X10", "Tableau de bord", listOf("x10"))
+            val abs = DdtArchiveEntry("ABS.json", "ABS", "ABS", listOf("x52"))
+            val bms = DdtArchiveEntry("BMS.json", "BMS", "Batterie", listOf("x10Ph2"))
+            val archive = DdtFile.Archive(listOf(abs, bms, tdb))
+            val viewModel = viewModel(definitions = FakeDefinitions(Result.success(archive), mapOf(tdb.file to ecu)))
+
+            viewModel.onIntent(DdtIntent.Open("content://ecu.zip"))
+            viewModel.state.value.archive shouldBe "content://ecu.zip"
+            viewModel.state.value.shownEntries shouldBe listOf(bms, tdb)
+            viewModel.onIntent(DdtIntent.FilterEntries("tableau"))
+            viewModel.state.value.shownEntries shouldBe listOf(tdb)
+            viewModel.onIntent(DdtIntent.OnlyZoe(false))
+            viewModel.onIntent(DdtIntent.FilterEntries(""))
+            viewModel.state.value.shownEntries shouldBe listOf(abs, bms, tdb)
+
+            viewModel.onIntent(DdtIntent.OpenEntry(tdb.file))
+            viewModel.state.value.ecu shouldBe ecu
+            viewModel.state.value.writable shouldBe setOf(write.name)
+            viewModel.state.value.entries shouldBe archive.entries
+
+            viewModel.onIntent(DdtIntent.ChooseEntry)
+            viewModel.state.value.ecu.shouldBeNull()
+            viewModel.state.value.onlyZoe shouldBe false
+
+            viewModel.onIntent(DdtIntent.OpenEntry(abs.file))
+            viewModel.state.value.ecu.shouldBeNull()
+            viewModel.state.value.loadFailure shouldBe "no ABS.json"
+        }
 
         should("open a definition and filter its requests") {
             val viewModel = viewModel()
@@ -148,3 +184,11 @@ class DdtViewModelTest :
             obd.requests.none { it.responseId?.startsWith("6e") == true } shouldBe true
         }
     })
+
+/** Definitions that open [found] and the ECUs of [entries] (by file). */
+private class FakeDefinitions(private val found: Result<DdtFile>, private val entries: Map<String, DdtEcu> = emptyMap()) : DdtDefinitions {
+    override suspend fun open(location: String) = found
+
+    override suspend fun openEntry(location: String, entry: String): Result<DdtEcu> =
+        entries[entry]?.let { Result.success(it) } ?: Result.failure(IllegalArgumentException("no $entry"))
+}

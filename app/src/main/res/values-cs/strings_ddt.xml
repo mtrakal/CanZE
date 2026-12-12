@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="button_Ddt">Definice DDT</string>
-    <string name="ddt_intro">Otevřete definici jedné řídicí jednotky (soubor JSON z rozbaleného ecu.zip z DDT4All). CanZE žádné nepřibaluje, licence to nedovoluje. Čtecí požadavky lze odeslat. Zápisy dat, ke kterým existuje čtecí požadavek pro zálohu, lze po potvrzení zapsat; ostatní příkazy se jen zobrazí.</string>
-    <string name="ddt_open">Otevřít definici…</string>
+    <string name="ddt_intro">Otevřete definici jedné řídicí jednotky (soubor JSON z ecu.zip z DDT4All) nebo celý ecu.zip a jednotku v něm vyberte. CanZE žádné nepřibaluje, licence to nedovoluje. Čtecí požadavky lze odeslat. Zápisy dat, ke kterým existuje čtecí požadavek pro zálohu, lze po potvrzení zapsat; ostatní příkazy se jen zobrazí.</string>
+    <string name="ddt_open">Otevřít definici nebo ecu.zip…</string>
     <string name="ddt_open_failed">Soubor nejde otevřít: %1$s</string>
     <string name="ddt_ecu">CAN %1$s · požadavky: %2$d, z toho čtecí: %3$d</string>
     <string name="ddt_filter">Hledat požadavky</string>
@@ -21,4 +21,8 @@
     <string name="ddt_status_restored">Záloha byla zapsána zpět.</string>
     <string name="ddt_status_restore_failed">Zálohu se nepodařilo zapsat zpět: %1$s</string>
     <string name="ddt_backups_hint">Pro obnovu zálohy otevřete definici její řídicí jednotky.</string>
+    <string name="ddt_archive">Jednotek v archivu: %1$d, zobrazeno: %2$d</string>
+    <string name="ddt_only_zoe">Jen ZOE</string>
+    <string name="ddt_entry_filter">Hledat jednotky (název, skupina, auto)</string>
+    <string name="ddt_choose_entry">Jiná jednotka z archivu</string>
 </resources>

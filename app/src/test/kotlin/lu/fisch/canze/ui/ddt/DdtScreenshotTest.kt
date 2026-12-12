@@ -7,6 +7,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.connection.ConnectionState
+import lu.fisch.canze.domain.ddt.DdtArchiveEntry
 import lu.fisch.canze.domain.ddt.DdtEcu
 import lu.fisch.canze.domain.ddt.DdtReading
 import lu.fisch.canze.domain.ddt.DdtRequest
@@ -77,5 +78,23 @@ class DdtScreenshotTest {
 
         compose.onNodeWithText(context.getString(R.string.ddt_open)).performClick()
         assertEquals(emptyList<DdtIntent>(), intents)
+    }
+
+    @Test
+    fun archive() {
+        val intents = mutableListOf<DdtIntent>()
+        val entries = listOf(
+            DdtArchiveEntry("ABS_x52.json", "ABS_x52", "ABS", listOf("x52")),
+            DdtArchiveEntry("BMS_X10Ph2.json", "BMS_X10Ph2", "Batterie", listOf("x10Ph2")),
+            DdtArchiveEntry("TdB_X10_V1.12.json", "TdB_X10_V1.12", "Tableau de bord", listOf("x10")),
+        )
+        compose.screenshot("DdtArchiveModern", false) {
+            ModernTheme {
+                DdtScreen(DdtState(archive = "ecu.zip", entries = entries), onIntent = { intents += it }, onPick = {})
+            }
+        }
+
+        compose.onNodeWithText("TdB_X10_V1.12").performClick()
+        assertEquals(listOf<DdtIntent>(DdtIntent.OpenEntry("TdB_X10_V1.12.json")), intents)
     }
 }

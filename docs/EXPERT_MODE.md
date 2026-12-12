@@ -49,8 +49,12 @@ The DDT4All database itself (400–600 MB, Renault data) is not part of the app 
 committed or bundled (licence). Functions keep their positions in code, taken from it.
 
 The screen "DDT definitions" (`ui/ddt/`, debug builds only) opens one ECU file the user picks
-(`data/ddt/FileDdtDefinitions`, a JSON from an unzipped `ecu.zip`, at most 32 MB) and lists its
-requests with a name filter. `DdtBrowserUseCase` sends only read requests (`isRead`: not manual,
+(`data/ddt/FileDdtDefinitions`, a JSON of DDT4All, at most 32 MB) or the whole `ecu.zip`, read in
+place: `ZipDirectory` reads only the zip directory, the index `db.json` (names, groups, cars; ZOE
+is `x10` / `x10Ph2`) and the one entry picked (stored or deflated, no zip64). The ECUs are listed
+with a word search and an "Only ZOE" chip. It lists the requests of the ECU with a name filter.
+`RealArchiveTest` checks the user's own archive (`DDT_ARCHIVE=<path>`; the 2026-06 archive: 6897
+ECUs listed in 0.4 s, all 634 ZOE ECUs open). `DdtBrowserUseCase` sends only read requests (`isRead`: not manual,
 service 17/18/19/1A/21/22) after a diagnostics session and shows the decoded values.
 
 Writes (`DdtWriteUseCase`): a write of data (`2E` / `3B`) can be sent when a read request answers
@@ -132,8 +136,8 @@ Writes (expert functions, they use the DDT engine):
 Tools:
 - Pro console: session control, DID browser (`22`), guarded `2E`, routine control (`31`), raw
   UDS with a traffic log.
-- Done: DDT definitions screen, reads and writes (see DDT engine). Open: picking an ECU inside the
-  zip without unzipping it.
+- Done: DDT definitions screen, reads and writes (see DDT engine), picking an ECU inside `ecu.zip`
+  without unzipping it.
 - Done: DDT backups list on the DDT screen. A backup is written back (after a confirmation) when
   the definition of its ECU is open: the write is found by the backup's name ("ECU: request") and
   read request, its values are decoded from the kept answer and sent with the write.

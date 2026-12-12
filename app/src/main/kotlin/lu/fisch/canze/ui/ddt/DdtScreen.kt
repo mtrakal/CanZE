@@ -81,9 +81,13 @@ fun DdtScreen(state: DdtState, onIntent: (DdtIntent) -> Unit, onPick: () -> Unit
                 Text(stringResource(R.string.ddt_intro), style = ModernTheme.type.body, color = scheme.onSurfaceVariant)
                 FilledTonalButton(onPick, enabled = !state.loading) { Text(stringResource(R.string.ddt_open)) }
                 state.loadFailure?.let { Text(stringResource(R.string.ddt_open_failed, it), style = ModernTheme.type.label, color = scheme.error) }
+                if (state.ecu != null && state.archive != null) {
+                    OutlinedButton({ onIntent(DdtIntent.ChooseEntry) }, enabled = state.running == null) { Text(stringResource(R.string.ddt_choose_entry)) }
+                }
                 state.ecu?.let { EcuHeading(it) }
             }
         }
+        if (state.ecu == null && state.entries.isNotEmpty()) archiveEntries(state, onIntent)
         if (state.ecu != null) {
             item {
                 OutlinedTextField(

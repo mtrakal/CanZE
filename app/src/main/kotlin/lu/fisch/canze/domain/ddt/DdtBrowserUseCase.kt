@@ -1,12 +1,41 @@
 package lu.fisch.canze.domain.ddt
 
 import androidx.compose.runtime.Immutable
+import java.util.Locale
 import lu.fisch.canze.domain.obd.Uds
 
-/** Where ECU definitions come from: [open] reads the one at [location] (a file the user picked). */
-fun interface DdtDefinitions {
-    /** The ECU defined at [location], or why it can't be read (no file, no DDT4All ECU). */
-    suspend fun open(location: String): Result<DdtEcu>
+/** Where ECU definitions come from: a file the user picked, one ECU (JSON) or a DDT4All archive (`ecu.zip`). */
+interface DdtDefinitions {
+    /** The ECU at [location] or the ECUs of the archive at [location], or why it can't be read. */
+    suspend fun open(location: String): Result<DdtFile>
+
+    /** The ECU in the [entry] of the archive at [location]. */
+    suspend fun openEntry(location: String, entry: String): Result<DdtEcu>
+}
+
+/** A picked file: one ECU, or an archive with the ECUs of [Archive.entries]. */
+@Immutable
+sealed interface DdtFile {
+    data class Ecu(val ecu: DdtEcu) : DdtFile
+
+    data class Archive(val entries: List<DdtArchiveEntry>) : DdtFile
+}
+
+/**
+ * An ECU file of an archive: [file] is its entry, the rest comes from the archive's index (DDT4All
+ * `db.json`): [group] the kind of ECU, [projects] the cars (Renault codes, ZOE is `x10` and `x10Ph2`).
+ */
+@Immutable
+data class DdtArchiveEntry(val file: String, val name: String = file.removeSuffix(".json"), val group: String = "", val projects: List<String> = emptyList()) {
+    /** True if the index says the ECU is in a ZOE. */
+    val zoe: Boolean
+        get() = projects.any { it.lowercase(Locale.ROOT).startsWith("x10") }
+
+    /** True if every word of [query] is in the file, name, group or a project (any case). */
+    fun matches(query: String): Boolean {
+        val text = (listOf(file, name, group) + projects).joinToString(" ").lowercase(Locale.ROOT)
+        return query.lowercase(Locale.ROOT).split(' ').filter { it.isNotBlank() }.all { it in text }
+    }
 }
 
 /** The answer of a read request: its decoded values, or why there are none. */

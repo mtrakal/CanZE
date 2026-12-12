@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="button_Ddt">DDT definitions</string>
-    <string name="ddt_intro">Open the definition of one ECU (a JSON file from the ecu.zip of DDT4All, unzipped). CanZE ships none: their licence does not allow it. Requests that read can be sent. Writes of data that have a read request for their backup can be written after a confirmation; other commands are only listed.</string>
-    <string name="ddt_open">Open a definition…</string>
+    <string name="ddt_intro">Open the definition of one ECU (a JSON file from the ecu.zip of DDT4All) or the whole ecu.zip and pick the ECU in it. CanZE ships none: their licence does not allow it. Requests that read can be sent. Writes of data that have a read request for their backup can be written after a confirmation; other commands are only listed.</string>
+    <string name="ddt_open">Open a definition or ecu.zip…</string>
     <string name="ddt_open_failed">Can\'t open the file: %1$s</string>
     <string name="ddt_ecu">CAN %1$s · requests: %2$d, of them read: %3$d</string>
     <string name="ddt_filter">Search requests</string>
@@ -21,4 +21,8 @@
     <string name="ddt_status_restored">The backup was written back.</string>
     <string name="ddt_status_restore_failed">The backup could not be written back: %1$s</string>
     <string name="ddt_backups_hint">Open the definition of an ECU to write its backups back.</string>
+    <string name="ddt_archive">ECUs in the archive: %1$d, shown: %2$d</string>
+    <string name="ddt_only_zoe">Only ZOE</string>
+    <string name="ddt_entry_filter">Search ECUs (name, group, car)</string>
+    <string name="ddt_choose_entry">Another ECU of the archive</string>
 </resources>
