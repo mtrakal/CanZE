@@ -19,6 +19,11 @@
     <string name="expert_status_failed">Fehlgeschlagen: %1$s</string>
     <string name="expert_no_answer">Das Steuergerät antwortet nicht. Ist das Auto eingeschaltet?</string>
     <string name="expert_no_answer_multimedia">Das R-Link antwortet nicht: Es hängt am Multimedia-CAN, den der Dongle nur über das oben beschriebene Kabel erreicht.</string>
+    <string name="expert_version_verified">Steuergeräteversion %1$s: geprüft.</string>
+    <string name="expert_version_unverified">Ungeprüfte Steuergeräteversion %1$s: an derselben Stelle kann eine andere Einstellung liegen. Schreiben auf eigenes Risiko.</string>
+    <string name="expert_version_unknown">Das Steuergerät hat seine Version nicht genannt: Schreiben auf eigenes Risiko.</string>
+    <string name="expert_unknown_value">%1$s: der gelesene Wert (%2$d) ist keiner der bekannten. Das Steuergerät hat wohl einen anderen Aufbau: Schreiben ist gesperrt.</string>
+    <string name="expert_confirm_unverified">Diese Steuergeräteversion ist nicht geprüft. Mir ist klar, dass das Schreiben eine andere als die beschriebene Einstellung ändern kann.</string>
     <string name="expert_confirm_title">In %1$s schreiben?</string>
     <string name="expert_confirm_record">Datensatz %1$s → %2$s. Der aktuelle Datensatz wird als Sicherung gespeichert.</string>
     <string name="expert_confirm_restore">Datensatz %1$s über %2$s zurückschreiben?</string>

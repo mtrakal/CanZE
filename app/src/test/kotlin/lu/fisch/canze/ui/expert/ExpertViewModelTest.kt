@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.ddt.EcuIdent
 import lu.fisch.canze.domain.expert.ExpertConfigUseCase
 import lu.fisch.canze.domain.expert.ExpertFunctions
 import lu.fisch.canze.domain.expert.FakeEcu
@@ -170,6 +171,40 @@ class ExpertViewModelTest :
             f.viewModel.state.value.backups.single().restored shouldBe true
         }
 
+        should("read the ECU version with the first read and tell whether the layout was checked for it") {
+            val language = ExpertFunctions.CLUSTER_LANGUAGE
+            val ecu = FakeEcu(language.ecu, mapOf(language.did to "30"))
+            val backups = MemoryExpertBackups()
+            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, Car.ZOE_R90, listOf(language), dispatcher)
+            fun card() = viewModel.state.value.cards.single()
+
+            viewModel.onIntent(ExpertIntent.Read(language.key))
+            card().identified shouldBe true
+            card().ident.shouldBeNull()
+            card().verified shouldBe false
+
+            // the cluster of a ZOE R90 (tested in the car)
+            ecu.ident = CLUSTER_IDENT
+            viewModel.onIntent(ExpertIntent.Read(language.key))
+            card().ident shouldBe EcuIdent("40", "020", "0601", "0A00")
+            card().verified shouldBe true
+        }
+
+        should("not write a record whose value is none of the known ones") {
+            val language = ExpertFunctions.CLUSTER_LANGUAGE
+            val ecu = FakeEcu(language.ecu, mapOf(language.did to "05")).apply { ident = CLUSTER_IDENT }
+            val backups = MemoryExpertBackups()
+            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, Car.ZOE_R90, listOf(language), dispatcher)
+
+            viewModel.onIntent(ExpertIntent.Read(language.key))
+            viewModel.state.value.cards.single().unknownFields.map { it.key } shouldBe listOf(language.key)
+            viewModel.onIntent(ExpertIntent.Pick(language.key, language.key, 48))
+            viewModel.onIntent(ExpertIntent.Write(language.key))
+
+            viewModel.state.value.pending.shouldBeNull()
+            ecu.records[language.did] shouldBe "05"
+        }
+
         should("show a failure on the card") {
             val f = Fixture()
             f.ecu.refuse["626c1c"] = "7f2231"
@@ -179,3 +214,6 @@ class ExpertViewModelTest :
             f.card().status.shouldBeInstanceOf<ExpertStatus.Failed>()
         }
     })
+
+/** The `21 80` answer of the cluster of a ZOE R90: diagnostic version 40, supplier 020, software 0601, version 0A00. */
+private const val CLUSTER_IDENT = "6180383138315228303230313335305206010a00070002010088"

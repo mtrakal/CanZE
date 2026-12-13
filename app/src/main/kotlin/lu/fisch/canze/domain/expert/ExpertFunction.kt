@@ -5,6 +5,7 @@ import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.ddt.DdtCodec
 import lu.fisch.canze.domain.ddt.DdtData
 import lu.fisch.canze.domain.ddt.DdtItem
+import lu.fisch.canze.domain.ddt.EcuIdent
 import lu.fisch.canze.domain.obd.EcuAddress
 
 /**
@@ -79,4 +80,12 @@ data class ExpertFunction(
     val cars: Set<Car> = Car.entries.filter { it.isZoePh1 }.toSet(),
     /** Functions of one group (one setting each, say) share a heading and text on the screen. */
     val group: String? = null,
-)
+    /**
+     * The ECU versions the layout was checked for: those of the DDT4All definition it comes from and
+     * ones tested in a car. On another version the same DID may hold something else: a write warns.
+     */
+    val versions: List<EcuIdent> = emptyList(),
+) {
+    /** True if [ident] is one of the [versions]. */
+    fun verified(ident: EcuIdent?): Boolean = ident != null && versions.any { it.sameAs(ident) }
+}

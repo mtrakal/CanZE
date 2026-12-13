@@ -11,7 +11,8 @@ import lu.fisch.canze.domain.obd.ObdResponse
  * Test double of one ECU with UDS records: `10c0` starts the session, `22` reads a record of [records],
  * `2e` writes it (positive answer `6e` + DID). [refuse] answers a request (by its positive answer
  * prefix, e.g. "6e6c6f") with that negative response instead; [keep] ignores writes (the ECU keeps the
- * old record). [requests] holds the positive answers asked for, in order.
+ * old record). [ident] answers the identification (`6180`...), no answer when null. [requests] holds the
+ * positive answers asked for, in order.
  */
 class FakeEcu(val ecu: EcuAddress, records: Map<String, String>) : ObdRepository {
     val records = records.toMutableMap()
@@ -19,6 +20,7 @@ class FakeEcu(val ecu: EcuAddress, records: Map<String, String>) : ObdRepository
     val refuse = mutableMapOf<String, String>()
     var keep = false
     var session = true
+    var ident: String? = null
 
     override fun observe(fieldSids: List<String>, intervalMs: Int): Flow<Map<String, Double>> = emptyFlow()
 
@@ -35,6 +37,8 @@ class FakeEcu(val ecu: EcuAddress, records: Map<String, String>) : ObdRepository
             refused != null -> ObdResponse.Data(refused)
 
             responseId == ecu.startDiag -> if (session) ObdResponse.Data(ecu.startDiag) else ObdResponse.Error("no answer")
+
+            responseId == "6180" -> ident?.let { ObdResponse.Data(it) } ?: ObdResponse.Error("no answer")
 
             responseId.startsWith("62") -> records[responseId.drop(2)]?.let { ObdResponse.Data(responseId + it) } ?: ObdResponse.Data("7f2231")
 

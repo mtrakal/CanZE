@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.ddt.EcuIdent
 import lu.fisch.canze.domain.expert.ExpertBackup
 import lu.fisch.canze.domain.expert.ExpertBackups
 import lu.fisch.canze.domain.expert.ExpertConfigUseCase
@@ -47,7 +48,24 @@ data class ExpertCard(
     val record: List<Int>? = null,
     val edits: Map<String, Int> = emptyMap(),
     val status: ExpertStatus = ExpertStatus.Idle,
+    /** The version of the ECU, read with the record; null if it did not tell. */
+    val ident: EcuIdent? = null,
+    /** The version was asked for (with the first read). */
+    val identified: Boolean = false,
 ) {
+    /** The ECU is a version the layout was checked for. */
+    val verified: Boolean get() = function.verified(ident)
+
+    /** Read, changed and no unknown value: the picked values may be written. */
+    val canWrite: Boolean get() = record != null && changes.isNotEmpty() && unknownFields.isEmpty()
+
+    /** Settings whose value read is none of their options: the layout is likely another one, nothing may be written. */
+    val unknownFields: List<ExpertField>
+        get() = function.fields.filter { field ->
+            val value = current(field)
+            field.writable && field.options.isNotEmpty() && value != null && field.options.none { it.value == value }
+        }
+
     /** The value of [field] as read, null before the first read. */
     fun current(field: ExpertField): Int? = record?.let(field.bits::read)
 
@@ -130,7 +148,7 @@ class ExpertViewModel(
     override fun onIntent(intent: ExpertIntent) {
         val busy = mutableState.value.busy
         when (intent) {
-            is ExpertIntent.Read -> if (!busy) run(intent.function) { config.read(it.function) }
+            is ExpertIntent.Read -> if (!busy) run(intent.function, identify = true) { config.read(it.function) }
 
             is ExpertIntent.Pick -> card(intent.function) { card ->
                 val writable = card.function.fields.any { it.key == intent.field && it.writable }
@@ -141,9 +159,7 @@ class ExpertViewModel(
 
             is ExpertIntent.Write -> {
                 val card = find(intent.function)
-                if (!busy && card?.record != null &&
-                    card.changes.isNotEmpty()
-                ) {
+                if (!busy && card?.canWrite == true) {
                     mutableState.update { it.copy(pending = PendingWrite.Function(intent.function)) }
                 }
             }
@@ -207,17 +223,19 @@ class ExpertViewModel(
         }
     }
 
-    /** Runs [action] for the card of [key] and shows its outcome there. */
-    private fun run(key: String, action: suspend (ExpertCard) -> ExpertResult) {
+    /** Runs [action] for the card of [key] and shows its outcome there; with [identify] it asks the ECU version first. */
+    private fun run(key: String, identify: Boolean = false, action: suspend (ExpertCard) -> ExpertResult) {
         val card = find(key) ?: return
         val writing = card.changes.isNotEmpty()
         card(key) { it.copy(status = ExpertStatus.Busy) }
         viewModelScope.launch(io) {
+            val ident = if (identify) config.identify(card.function.ecu) else card.ident
             val result = action(card)
             card(key) {
+                val identifiedCard = it.copy(ident = ident, identified = it.identified || identify)
                 when (result) {
-                    is ExpertResult.Failed -> it.copy(status = ExpertStatus.Failed(result.reason))
-                    is ExpertResult.Done -> it.copy(record = result.record, edits = emptyMap(), status = doneStatus(it, writing, result.record))
+                    is ExpertResult.Failed -> identifiedCard.copy(status = ExpertStatus.Failed(result.reason))
+                    is ExpertResult.Done -> identifiedCard.copy(record = result.record, edits = emptyMap(), status = doneStatus(it, writing, result.record))
                 }
             }
             if (result is ExpertResult.Done && result.backup != null) mutableState.update { it.copy(review = result.backup) }

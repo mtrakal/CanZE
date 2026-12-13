@@ -57,6 +57,7 @@ object ExpertFunctions {
             service("eco_scoring", 4, 6),
         ),
         presets = listOf(ExpertPreset("charge_inhibition_off", mapOf(CHARGE_INHIBITION to DEACTIVATED))),
+        versions = ExpertVersions.TCU,
     )
 
     private val PRESENCE = listOf(ExpertOption(0, "not_present"), ExpertOption(1, "present"))
@@ -81,6 +82,7 @@ object ExpertFunctions {
         cable = ExpertCable.MULTIMEDIA,
         // the community recipe "C4": iPhone, Android Auto and the assistant of other phones, no MirrorLink
         presets = listOf(ExpertPreset("android_auto_on", mapOf("siri" to 1, ANDROID_AUTO to 1, MIRRORLINK to 0, "assistant" to 1))),
+        versions = ExpertVersions.R_LINK,
     )
 
     /** The instrument cluster of a ZOE phase 1 (TDB, `TdB_X10_V1.12`). */
@@ -99,6 +101,7 @@ object ExpertFunctions {
         length = 1,
         fields = listOf(ExpertField(key, ConfigBits(0, 0, Byte.SIZE_BITS), options, writable = true)),
         group = CLUSTER_GROUP,
+        versions = ExpertVersions.CLUSTER,
     )
 
     private fun options(vararg keys: String) = keys.mapIndexed { i, key -> ExpertOption(i * VALUE_16, key) }
@@ -148,6 +151,7 @@ object ExpertFunctions {
             ExpertField("service_days", ConfigBits(2, 0, SERVICE_BITS), emptyList(), writable = true),
         ),
         presets = listOf(ExpertPreset("service_reset", fromDid = "0201")),
+        versions = ExpertVersions.CLUSTER,
     )
 
     /** The vehicle controller of a ZOE phase 1 (EVC, `EVC_3180_RH1_900_V2.1`). */
@@ -165,6 +169,7 @@ object ExpertFunctions {
         fields = listOf(ExpertField(key, ConfigBits(0, 0, WATER_PUMP_BYTES * Byte.SIZE_BITS), emptyList(), writable = true)),
         presets = listOf(ExpertPreset(WATER_PUMP_RESET, mapOf(key to 0))),
         group = WATER_PUMP_GROUP,
+        versions = ExpertVersions.EVC,
     )
 
     val WATER_PUMP_LOW = waterPump("water_pump_low", "3349")

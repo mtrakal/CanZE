@@ -21,6 +21,11 @@
     <string name="expert_status_failed">Failed: %1$s</string>
     <string name="expert_no_answer">The unit does not answer. Is the car switched on?</string>
     <string name="expert_no_answer_multimedia">The R-Link does not answer: it is on the multimedia CAN, which the dongle reaches only through the cable above.</string>
+    <string name="expert_version_verified">Unit version %1$s: checked.</string>
+    <string name="expert_version_unverified">Unchecked unit version %1$s: the same place may hold another setting. Write at your own risk.</string>
+    <string name="expert_version_unknown">The unit did not tell its version: write at your own risk.</string>
+    <string name="expert_unknown_value">%1$s: the value read (%2$d) is none of the known ones. The unit likely has another layout: writing is off.</string>
+    <string name="expert_confirm_unverified">This unit version is not checked. I understand that the write may change another setting than the one described.</string>
     <string name="expert_confirm_title">Write to the %1$s?</string>
     <string name="expert_confirm_change" translatable="false">%1$s: %2$s → %3$s</string>
     <string name="expert_confirm_record">Record %1$s → %2$s. The current record is kept as a backup.</string>

@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.connection.ConnectionState
+import lu.fisch.canze.domain.ddt.EcuIdent
 import lu.fisch.canze.domain.expert.ExpertBackup
 import lu.fisch.canze.domain.expert.ExpertConfigUseCase
 import lu.fisch.canze.domain.expert.ExpertFunctions
@@ -40,9 +41,24 @@ class ExpertScreenshotTest {
 
     private val sample = ExpertState(
         cards = listOf(
-            ExpertCard(tcu, supported = true, record = ExpertConfigUseCase.bytes("5500100000"), status = ExpertStatus.Read),
+            ExpertCard(
+                tcu,
+                supported = true,
+                record = ExpertConfigUseCase.bytes("5500100000"),
+                status = ExpertStatus.Read,
+                ident = EcuIdent("21", "BT2", "1607", "0600"),
+                identified = true,
+            ),
             ExpertCard(rlink, supported = true, record = ExpertConfigUseCase.bytes("24"), edits = mapOf(ExpertFunctions.ANDROID_AUTO to 1)),
-            ExpertCard(ExpertFunctions.CLUSTER_DISTANCE_UNIT, supported = true, record = ExpertConfigUseCase.bytes("00"), status = ExpertStatus.Read),
+            ExpertCard(
+                ExpertFunctions.CLUSTER_DISTANCE_UNIT,
+                supported = true,
+                record = ExpertConfigUseCase.bytes("00"),
+                status = ExpertStatus.Read,
+                ident = EcuIdent("40", "020", "0601", "0A00"),
+                identified = true,
+            ),
+            ExpertCard(ExpertFunctions.CLUSTER_CLOCK, supported = true, record = ExpertConfigUseCase.bytes("05"), identified = true),
             ExpertCard(ExpertFunctions.CLUSTER_LANGUAGE, supported = true, record = ExpertConfigUseCase.bytes("99")),
         ),
         backups = listOf(ExpertBackup("1", 0L, rlink.key, rlink.ecu, rlink.did, before = "24", after = "c4", restored = true)),

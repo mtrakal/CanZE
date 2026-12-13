@@ -1,6 +1,7 @@
 package lu.fisch.canze.domain.expert
 
 import java.util.Locale
+import lu.fisch.canze.domain.ddt.EcuIdent
 import lu.fisch.canze.domain.obd.EcuAddress
 import lu.fisch.canze.domain.obd.ObdRepository
 import lu.fisch.canze.domain.obd.ObdResponse
@@ -26,6 +27,9 @@ class ExpertConfigUseCase(private val obd: ObdRepository, private val backups: E
         // a read that fails after a failed session most likely failed for the session
         return if (read is ExpertResult.Failed && session != null) ExpertResult.Failed("$session; ${read.reason}") else read
     }
+
+    /** The version of [ecu] (KWP2000 `21 80`), null if it does not tell. */
+    suspend fun identify(ecu: EcuAddress): EcuIdent? = (obd.request(ecu, IDENTIFICATION) as? ObdResponse.Data)?.let { EcuIdent.parse(it.hex) }
 
     /** Reads the record [did] of the ECU of [function], laid out as its own record (for [ExpertPreset.fromDid]). */
     suspend fun readOther(function: ExpertFunction, did: String): ExpertResult = read(function.copy(did = did))
@@ -113,6 +117,7 @@ class ExpertConfigUseCase(private val obd: ObdRepository, private val backups: E
     companion object {
         private const val READ_ANSWER = "62"
         private const val WRITE_ANSWER = "6e"
+        private const val IDENTIFICATION = "6180"
         fun negative(hex: String): String = Uds.negative(hex)
 
         fun hex(record: List<Int>): String = Uds.hex(record)

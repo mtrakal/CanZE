@@ -19,6 +19,11 @@
     <string name="expert_status_failed">Échec : %1$s</string>
     <string name="expert_no_answer">Le calculateur ne répond pas. La voiture est-elle allumée ?</string>
     <string name="expert_no_answer_multimedia">Le R-Link ne répond pas : il est sur le CAN multimédia, que le dongle n’atteint qu’avec le câble décrit ci-dessus.</string>
+    <string name="expert_version_verified">Version du calculateur %1$s : vérifiée.</string>
+    <string name="expert_version_unverified">Version du calculateur %1$s non vérifiée : le même emplacement peut contenir un autre réglage. Écriture à vos risques.</string>
+    <string name="expert_version_unknown">Le calculateur n’a pas indiqué sa version : écriture à vos risques.</string>
+    <string name="expert_unknown_value">%1$s : la valeur lue (%2$d) n’est aucune des valeurs connues. Le calculateur a sans doute une autre disposition : écriture désactivée.</string>
+    <string name="expert_confirm_unverified">Cette version du calculateur n’est pas vérifiée. Je comprends que l’écriture peut modifier un autre réglage que celui décrit.</string>
     <string name="expert_confirm_title">Écrire dans %1$s ?</string>
     <string name="expert_confirm_record">Enregistrement %1$s → %2$s. L\'enregistrement actuel est conservé comme sauvegarde.</string>
     <string name="expert_confirm_restore">Réécrire l\'enregistrement %1$s sur %2$s ?</string>

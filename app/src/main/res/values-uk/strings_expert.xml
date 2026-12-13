@@ -19,6 +19,11 @@
     <string name="expert_status_failed">Помилка: %1$s</string>
     <string name="expert_no_answer">Блок не відповідає. Авто увімкнене?</string>
     <string name="expert_no_answer_multimedia">R-Link не відповідає: він на CAN мультимедіа, до якої донгл дістається лише через кабель, описаний вище.</string>
+    <string name="expert_version_verified">Версія блока %1$s: перевірена.</string>
+    <string name="expert_version_unverified">Неперевірена версія блока %1$s: у тому ж місці може бути інше налаштування. Запис лише на власний ризик.</string>
+    <string name="expert_version_unknown">Блок не повідомив свою версію: запис лише на власний ризик.</string>
+    <string name="expert_unknown_value">%1$s: прочитане значення (%2$d) не належить до відомих. Ймовірно, у блока інше розташування, запис вимкнено.</string>
+    <string name="expert_confirm_unverified">Ця версія блока не перевірена. Я розумію, що запис може змінити інше налаштування, ніж описане.</string>
     <string name="expert_confirm_title">Записати в %1$s?</string>
     <string name="expert_confirm_record">Запис %1$s → %2$s. Поточний запис буде збережено як резервну копію.</string>
     <string name="expert_confirm_restore">Записати запис %1$s назад поверх %2$s?</string>

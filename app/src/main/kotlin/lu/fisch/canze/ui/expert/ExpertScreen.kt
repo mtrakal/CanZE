@@ -31,6 +31,7 @@ import java.util.Date
 import java.util.Locale
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
+import lu.fisch.canze.domain.ddt.EcuIdent
 import lu.fisch.canze.domain.expert.ExpertBackup
 import lu.fisch.canze.domain.expert.ExpertCable
 import lu.fisch.canze.domain.expert.ExpertConfigUseCase
@@ -39,6 +40,7 @@ import lu.fisch.canze.domain.expert.ExpertFunctions
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.modern.ModernSelect
 import lu.fisch.canze.ui.navigation.Screen
+import lu.fisch.canze.ui.theme.modern.DataColors
 import lu.fisch.canze.ui.theme.modern.ModernShapeTokens
 import lu.fisch.canze.ui.theme.modern.ModernTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
@@ -118,7 +120,8 @@ private fun FunctionCard(card: ExpertCard, enabled: Boolean, onIntent: (ExpertIn
         )
         if (function.cable == ExpertCable.MULTIMEDIA) Text(stringResource(R.string.expert_cable_multimedia), style = type.label, color = scheme.tertiary)
         if (!card.supported) Text(stringResource(R.string.expert_not_for_car), style = type.label, color = scheme.error)
-        val canEdit = enabled && card.supported && card.record != null
+        CardChecks(card)
+        val canEdit = enabled && card.supported && card.record != null && card.unknownFields.isEmpty()
         for (field in function.fields) FieldRow(card, field, canEdit) { onIntent(ExpertIntent.Pick(key, field.key, it)) }
         if (card.record == null) Text(stringResource(R.string.expert_not_read), style = type.label, color = scheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(ModernTheme.space.xs)) {
@@ -131,6 +134,31 @@ private fun FunctionCard(card: ExpertCard, enabled: Boolean, onIntent: (ExpertIn
         StatusText(card.status, function.cable)
     }
 }
+
+/** The version of the ECU (checked or not) and the settings whose value is unknown, which block writing. */
+@Composable
+private fun CardChecks(card: ExpertCard) = Column(verticalArrangement = Arrangement.spacedBy(ModernTheme.space.xs)) {
+    val type = ModernTheme.type
+    if (card.identified) {
+        val ident = card.ident
+        val text = when {
+            ident == null -> stringResource(R.string.expert_version_unknown)
+            card.verified -> stringResource(R.string.expert_version_verified, identText(ident))
+            else -> stringResource(R.string.expert_version_unverified, identText(ident))
+        }
+        Text(text, style = type.label, color = if (card.verified) MaterialTheme.colorScheme.primary else DataColors.warning)
+    }
+    for (field in card.unknownFields) {
+        Text(
+            stringResource(R.string.expert_unknown_value, stringResource(label(field.key)), card.current(field) ?: 0),
+            style = type.label,
+            color = MaterialTheme.colorScheme.error,
+        )
+    }
+}
+
+/** An ECU version as the DDT definitions list it: diagnostic version, supplier, software version, version. */
+internal fun identText(ident: EcuIdent): String = listOf(ident.diagVersion, ident.supplier, ident.soft, ident.version).joinToString(" / ")
 
 /** The heading and text shared by the functions of a group. */
 @Composable

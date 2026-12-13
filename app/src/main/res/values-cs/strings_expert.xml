@@ -19,6 +19,11 @@
     <string name="expert_status_failed">Chyba: %1$s</string>
     <string name="expert_no_answer">Jednotka neodpovídá. Je auto zapnuté?</string>
     <string name="expert_no_answer_multimedia">R-Link neodpovídá: je na multimediální CAN, na kterou dongle dosáhne jen přes kabel popsaný výše.</string>
+    <string name="expert_version_verified">Verze jednotky %1$s: ověřená.</string>
+    <string name="expert_version_unverified">Neověřená verze jednotky %1$s: na stejném místě může být jiné nastavení. Zápis jen na vlastní riziko.</string>
+    <string name="expert_version_unknown">Jednotka neřekla svou verzi: zápis jen na vlastní riziko.</string>
+    <string name="expert_unknown_value">%1$s: přečtená hodnota (%2$d) není mezi známými. Jednotka má nejspíš jiné rozložení, zápis je vypnutý.</string>
+    <string name="expert_confirm_unverified">Tahle verze jednotky není ověřená. Rozumím, že zápis může změnit jiné nastavení, než je popsané.</string>
     <string name="expert_confirm_title">Zapsat do %1$s?</string>
     <string name="expert_confirm_record">Záznam %1$s → %2$s. Aktuální záznam se uloží jako záloha.</string>
     <string name="expert_confirm_restore">Zapsat záznam %1$s zpět přes %2$s?</string>
