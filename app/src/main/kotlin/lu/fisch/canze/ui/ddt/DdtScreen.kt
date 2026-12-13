@@ -1,5 +1,6 @@
 package lu.fisch.canze.ui.ddt
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -61,9 +62,13 @@ fun DdtRoute(
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         uri?.let { viewModel.onIntent(DdtIntent.Open(it.toString())) }
     }
+    // an ECU of an archive: back goes to the archive's list (with its filters), not out of the screen
+    val inArchiveEcu = state.ecu != null && state.archive != null
+    val back = { if (inArchiveEcu) viewModel.onIntent(DdtIntent.ChooseEntry) else onBack() }
+    BackHandler(enabled = inArchiveEcu) { viewModel.onIntent(DdtIntent.ChooseEntry) }
     ConnectionScaffold(
         Screen.Ddt.title,
-        onBack,
+        back,
         onBluetoothClick,
         modifier,
         containerColor = scheme.surface,
