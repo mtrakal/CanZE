@@ -75,7 +75,7 @@
     <string name="expert_fn_cluster_language">Langue</string>
     <string name="expert_fn_cluster_blinker_sound">Son des clignotants</string>
     <string name="expert_fn_cluster_overspeed">Alerte d\'excès de vitesse</string>
-    <string name="expert_fn_cluster_rear_wiper">Essuie-glace arrière en marche arrière</string>
+    <string name="expert_fn_cluster_rear_wiper">Essuie-glace arrière en marche arrière (option du menu)</string>
     <string name="expert_fn_cluster_tpms">Surveillance de la pression des pneus (TPMS)</string>
     <string name="expert_fn_cluster_cruise">Régulateur / limiteur de vitesse</string>
     <string name="expert_fn_cluster_park_assist">Aide au stationnement</string>

@@ -78,7 +78,7 @@
     <string name="expert_fn_cluster_language">Language</string>
     <string name="expert_fn_cluster_blinker_sound">Indicator sound</string>
     <string name="expert_fn_cluster_overspeed">Overspeed warning</string>
-    <string name="expert_fn_cluster_rear_wiper">Rear wiper on reverse</string>
+    <string name="expert_fn_cluster_rear_wiper">Rear wiper on reverse (option in the menu)</string>
     <string name="expert_fn_cluster_tpms">Tyre pressure monitoring (TPMS)</string>
     <string name="expert_fn_cluster_cruise">Cruise control / speed limiter</string>
     <string name="expert_fn_cluster_park_assist">Parking sensors</string>

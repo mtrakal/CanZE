@@ -149,7 +149,7 @@ private fun FieldRow(card: ExpertCard, field: ExpertField, enabled: Boolean, onP
     val name = stringResource(label(field.key))
     val color = if (changed) scheme.primary else scheme.onSurface
     when {
-        field.writable && field.options.size == 2 -> Row(verticalAlignment = Alignment.CenterVertically) {
+        field.writable && field.options.map { it.key } == PRESENCE_KEYS -> Row(verticalAlignment = Alignment.CenterVertically) {
             Text(name, Modifier.weight(1f), style = ModernTheme.type.body, color = color)
             Switch(checked = value == field.options[1].value, onCheckedChange = { onPick(field.options[if (it) 1 else 0].value) }, enabled = enabled)
         }
@@ -241,3 +241,6 @@ private fun ExpertScreenPreview() = CanzePreview(showWholeScreen = true) {
 }
 
 private const val PREVIEW_TIME_MS = 1_765_000_000_000L
+
+/** Only present / not present is a switch; other pairs (standard / tuned, km / miles) are a list that names both values. */
+private val PRESENCE_KEYS = listOf("not_present", "present")

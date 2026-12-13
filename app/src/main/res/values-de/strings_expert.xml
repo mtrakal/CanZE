@@ -75,7 +75,7 @@
     <string name="expert_fn_cluster_language">Sprache</string>
     <string name="expert_fn_cluster_blinker_sound">Blinkergeräusch</string>
     <string name="expert_fn_cluster_overspeed">Geschwindigkeitswarnung</string>
-    <string name="expert_fn_cluster_rear_wiper">Heckwischer beim Rückwärtsfahren</string>
+    <string name="expert_fn_cluster_rear_wiper">Heckwischer beim Rückwärtsfahren (Option im Menü)</string>
     <string name="expert_fn_cluster_tpms">Reifendrucküberwachung (TPMS)</string>
     <string name="expert_fn_cluster_cruise">Tempomat / Geschwindigkeitsbegrenzer</string>
     <string name="expert_fn_cluster_park_assist">Einparksensoren</string>

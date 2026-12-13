@@ -75,7 +75,7 @@
     <string name="expert_fn_cluster_language">Jazyk</string>
     <string name="expert_fn_cluster_blinker_sound">Zvuk blinkrů</string>
     <string name="expert_fn_cluster_overspeed">Varování před rychlostí</string>
-    <string name="expert_fn_cluster_rear_wiper">Zadní stěrač při couvání</string>
+    <string name="expert_fn_cluster_rear_wiper">Stěrač při couvání (volba v menu)</string>
     <string name="expert_fn_cluster_tpms">Hlídání tlaku v pneumatikách (TPMS)</string>
     <string name="expert_fn_cluster_cruise">Tempomat / omezovač rychlosti</string>
     <string name="expert_fn_cluster_park_assist">Parkovací senzory</string>

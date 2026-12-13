@@ -120,6 +120,8 @@ object ExpertFunctions {
     )
     val CLUSTER_BLINKER_SOUND = cluster("cluster_blinker_sound", "0116", options("sound_standard", "sound_tuned"))
     val CLUSTER_OVERSPEED = cluster("cluster_overspeed", "010f", CLUSTER_PRESENCE)
+
+    /** Whether the cluster menu offers the rear wiper on reverse ("Essuyage lunette marche arrière"), not whether the driver turned it on. */
     val CLUSTER_REAR_WIPER = cluster("cluster_rear_wiper", "0119", CLUSTER_PRESENCE)
 
     /** Without TPMS the cluster no longer warns of low tyre pressure (winter wheels without sensors). */

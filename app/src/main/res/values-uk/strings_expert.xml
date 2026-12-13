@@ -75,7 +75,7 @@
     <string name="expert_fn_cluster_language">Мова</string>
     <string name="expert_fn_cluster_blinker_sound">Звук покажчика повороту</string>
     <string name="expert_fn_cluster_overspeed">Попередження про перевищення швидкості</string>
-    <string name="expert_fn_cluster_rear_wiper">Задній склоочисник при русі назад</string>
+    <string name="expert_fn_cluster_rear_wiper">Задній склоочисник при русі назад (пункт меню)</string>
     <string name="expert_fn_cluster_tpms">Контроль тиску в шинах (TPMS)</string>
     <string name="expert_fn_cluster_cruise">Круїз-контроль / обмежувач швидкості</string>
     <string name="expert_fn_cluster_park_assist">Парктроніки</string>

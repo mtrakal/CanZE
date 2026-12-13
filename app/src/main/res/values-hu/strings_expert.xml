@@ -75,7 +75,7 @@
     <string name="expert_fn_cluster_language">Nyelv</string>
     <string name="expert_fn_cluster_blinker_sound">Index hangja</string>
     <string name="expert_fn_cluster_overspeed">Sebességtúllépés figyelmeztetés</string>
-    <string name="expert_fn_cluster_rear_wiper">Hátsó ablaktörlő tolatáskor</string>
+    <string name="expert_fn_cluster_rear_wiper">Hátsó ablaktörlő tolatáskor (menüpont)</string>
     <string name="expert_fn_cluster_tpms">Guminyomás-ellenőrzés (TPMS)</string>
     <string name="expert_fn_cluster_cruise">Tempomat / sebességkorlátozó</string>
     <string name="expert_fn_cluster_park_assist">Parkolóradar</string>
