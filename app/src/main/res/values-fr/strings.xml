@@ -781,6 +781,16 @@
     <string name="onboarding_accept">Accepter et continuer</string>
     <string name="onboarding_car_title">Quelle voiture avez-vous ?</string>
     <string name="onboarding_car_text">Les données lues par CanZE dépendent du modèle.</string>
+    <string name="onboarding_detected_detail">%1$s · détecté</string>
+    <string name="onboarding_detect_title">Détecter la voiture</string>
+    <string name="onboarding_detect_text">CanZE peut demander son modèle à la voiture. Mettez le contact, puis touchez Détecter.</string>
+    <string name="onboarding_detect_running">Interrogation de la voiture…</string>
+    <string name="onboarding_detect_found">Trouvé. Vérifiez le modèle ci-dessous et terminez.</string>
+    <string name="onboarding_detect_found_pick">La batterie est connue, le moteur (R ou Q) non : choisissez votre modèle ci-dessous.</string>
+    <string name="onboarding_detect_no_connection">Le dongle ne s\'est pas connecté. Vérifiez qu\'il est branché dans la prise OBD et allumé.</string>
+    <string name="onboarding_detect_no_answer">La voiture n\'a pas répondu. Mettez le contact et réessayez, ou choisissez le modèle ci-dessous.</string>
+    <string name="onboarding_detect">Détecter</string>
+    <string name="onboarding_detect_again">Réessayer</string>
     <string name="onboarding_group_zoe_ph2">ZOE PHASE 2</string>
     <string name="onboarding_group_zoe_ph1">ZOE PHASE 1</string>
     <string name="onboarding_car_ze50">ZE50, à partir de 2019</string>

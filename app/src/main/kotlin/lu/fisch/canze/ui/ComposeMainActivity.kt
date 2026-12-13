@@ -29,7 +29,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import lu.fisch.canze.BuildConfig
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
@@ -42,6 +46,8 @@ import lu.fisch.canze.classes.SafeDriving
 import lu.fisch.canze.data.connection.ConnectionManager
 import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.database.CanzeDataSource
+import lu.fisch.canze.domain.car.CarDetection
+import lu.fisch.canze.domain.car.DetectCarUseCase
 import lu.fisch.canze.domain.home.HomeTab
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.AppMessages
@@ -409,7 +415,9 @@ class ComposeMainActivity :
     /** The onboarding on the first start, else the screens. */
     private fun showContent() = setContent {
         if (viewModel.onboarding) {
-            ModernTheme(themeMode) { OnboardingRoute(onDone = ::finishOnboarding, onCloseApp = ::finishAndRemoveTask) }
+            ModernTheme(themeMode) {
+                OnboardingRoute(onDone = ::finishOnboarding, onCloseApp = ::finishAndRemoveTask, detectCar = ::detectCar)
+            }
             return@setContent
         }
         CanzeTheme(themeMode) {
@@ -442,6 +450,22 @@ class ComposeMainActivity :
                 },
             )
         }
+    }
+
+    /** The car step of the onboarding: connect the dongle just saved and ask the car which model it is. */
+    private suspend fun detectCar(): CarDetection = DetectCarUseCase(container.obdRepository, ::connectForDetection)()
+
+    /** Loads the dongle saved on the connection step and waits for it (the connection runs on its own thread). */
+    private suspend fun connectForDetection(): Boolean {
+        withContext(Dispatchers.Main) {
+            settingsLoader.load()
+            if (permissions.hasBluetoothAccess()) bluetoothSetup.configureBluetoothManager()
+            if (container.device?.isConnected != true) container.connectionManager.connect()
+        }
+        return withTimeoutOrNull(DETECT_CONNECT_TIMEOUT_MS) {
+            while (container.device?.isConnected != true) delay(DETECT_CONNECT_POLL_MS)
+            true
+        } ?: false
     }
 
     /** The first start is done: load the car and the dongle, set Bluetooth up and show the home screen. */
@@ -590,6 +614,8 @@ class ComposeMainActivity :
     companion object {
         private const val EXTRA_SCREEN = "screen"
         private const val CLEANUP_DELAY_MS = 60_000L
+        private const val DETECT_CONNECT_TIMEOUT_MS = 20_000L
+        private const val DETECT_CONNECT_POLL_MS = 250L
 
         /** Opens [screen] on top of the main menu (the activity is `singleTask`: a running one gets it in `onNewIntent`). */
         fun intent(context: Context, screen: Screen): Intent =

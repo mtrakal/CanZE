@@ -44,14 +44,24 @@ class OnboardingScreenshotTest {
     fun terms() = step("Onboarding1Terms_dark", OnboardingState(OnboardingStep.TERMS))
 
     @Test
-    fun car() = step("Onboarding2Car_dark", OnboardingState(OnboardingStep.CAR, car = CarInfo.CAR_X10PH2.toInt()))
+    fun permissions() = step("Onboarding2Permissions_dark", OnboardingState(OnboardingStep.PERMISSIONS, bluetoothAllowed = true))
 
     @Test
-    fun permissions() = step("Onboarding3Permissions_dark", OnboardingState(OnboardingStep.PERMISSIONS, bluetoothAllowed = true))
+    fun connection() = step("Onboarding3Connection_dark", OnboardingState(OnboardingStep.CONNECTION))
 
     @Test
-    fun connection() = step("Onboarding4Connection_dark", OnboardingState(OnboardingStep.CONNECTION))
+    fun car() = step("Onboarding4Car_dark", OnboardingState(OnboardingStep.CAR, car = CarInfo.CAR_X10PH2.toInt()))
 
     @Test
-    fun carLight() = step("Onboarding2Car", OnboardingState(OnboardingStep.CAR, car = CarInfo.CAR_X10PH2.toInt()), dark = false)
+    fun carLight() = step("Onboarding4Car", OnboardingState(OnboardingStep.CAR, car = CarInfo.CAR_X10PH2.toInt()), dark = false)
+
+    @Test
+    fun carDetected() = step(
+        "Onboarding4CarDetected_dark",
+        OnboardingState(
+            OnboardingStep.CAR,
+            dongle = true,
+            detection = Detection.Found(listOf(CarInfo.CAR_ZOE_R90.toInt(), CarInfo.CAR_ZOE_Q90.toInt())),
+        ),
+    )
 }

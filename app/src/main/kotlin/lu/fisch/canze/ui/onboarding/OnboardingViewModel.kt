@@ -1,19 +1,35 @@
 package lu.fisch.canze.ui.onboarding
 
 import androidx.compose.runtime.Immutable
+import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import lu.fisch.canze.domain.car.CarDetection
 import lu.fisch.canze.domain.settings.SettingKeys
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /**
- * The first start, in this order: the terms, the car, the permissions, the connection. The car comes
- * before the permissions, so the owner of a car CanZE does not support learns it before granting anything.
+ * The first start, in this order: the terms, the permissions, the connection, the car. The car comes
+ * last, so it can be detected through the dongle just picked.
  */
-enum class OnboardingStep { TERMS, CAR, PERMISSIONS, CONNECTION }
+enum class OnboardingStep { TERMS, PERMISSIONS, CONNECTION, CAR }
+
+/** The car detection of the car step. */
+@Immutable
+sealed interface Detection {
+    data object Running : Detection
+
+    /** The models the car can be; [OnboardingState.car] is set when there is only one. */
+    data class Found(val cars: List<Int>) : Detection
+
+    data object NoConnection : Detection
+
+    data object NoAnswer : Detection
+}
 
 @Immutable
 data class OnboardingState(
@@ -22,6 +38,9 @@ data class OnboardingState(
     val car: Int? = null,
     /** Android allows CanZE to find and connect Bluetooth dongles (Nearby devices). */
     val bluetoothAllowed: Boolean = false,
+    /** A dongle was saved on the connection step: the car can be detected. */
+    val dongle: Boolean = false,
+    val detection: Detection? = null,
 )
 
 sealed interface OnboardingIntent {
@@ -31,7 +50,7 @@ sealed interface OnboardingIntent {
 
     data class PickCar(val car: Int) : OnboardingIntent
 
-    /** Continue on the car and the permissions step. */
+    /** Continue on the permissions step; finish on the car step. */
     data object Next : OnboardingIntent
 
     data object Back : OnboardingIntent
@@ -42,8 +61,11 @@ sealed interface OnboardingIntent {
     /** Go on without the permissions. */
     data object Skip : OnboardingIntent
 
-    /** The connection step is done: a dongle was saved, or the user set it for later. */
-    data object Finish : OnboardingIntent
+    /** The connection step is done: [dongle] when one was saved, false when the user set it for later. */
+    data class ConnectionDone(val dongle: Boolean) : OnboardingIntent
+
+    /** Ask the car which model it is. */
+    data object Detect : OnboardingIntent
 }
 
 sealed interface OnboardingEffect {
@@ -57,13 +79,19 @@ sealed interface OnboardingEffect {
     data object Done : OnboardingEffect
 }
 
-/** [bluetoothAllowed] reads the permission state (it changes in Android's dialog and settings). */
-class OnboardingViewModel(private val settings: SettingsRepository, private val bluetoothAllowed: () -> Boolean) :
-    MviViewModel<OnboardingState, OnboardingIntent, OnboardingEffect>() {
+/**
+ * [bluetoothAllowed] reads the permission state (it changes in Android's dialog and settings);
+ * [detectCar] connects the saved dongle and asks the car.
+ */
+class OnboardingViewModel(
+    private val settings: SettingsRepository,
+    private val bluetoothAllowed: () -> Boolean,
+    private val detectCar: suspend () -> CarDetection = { CarDetection.NoConnection },
+) : MviViewModel<OnboardingState, OnboardingIntent, OnboardingEffect>() {
 
     private val mutableState = MutableStateFlow(
         OnboardingState(
-            step = if (settings.disclaimerSeen) OnboardingStep.CAR else OnboardingStep.TERMS,
+            step = if (settings.disclaimerSeen) OnboardingStep.PERMISSIONS else OnboardingStep.TERMS,
             car = settings[SettingKeys.carModel],
         ),
     )
@@ -73,16 +101,12 @@ class OnboardingViewModel(private val settings: SettingsRepository, private val 
         when (intent) {
             OnboardingIntent.Accept -> {
                 settings.disclaimerSeen = true
-                show(OnboardingStep.CAR)
+                show(OnboardingStep.PERMISSIONS)
             }
 
             OnboardingIntent.Decline -> sendEffect(OnboardingEffect.CloseApp)
 
-            is OnboardingIntent.PickCar -> {
-                // stored at once: leaving the app later must not ask for the car again
-                settings.edit { this[SettingKeys.carModel] = intent.car }
-                mutableState.update { it.copy(car = intent.car) }
-            }
+            is OnboardingIntent.PickCar -> pick(intent.car)
 
             OnboardingIntent.Next -> next()
 
@@ -95,20 +119,45 @@ class OnboardingViewModel(private val settings: SettingsRepository, private val 
 
             OnboardingIntent.Skip -> show(OnboardingStep.CONNECTION)
 
-            OnboardingIntent.Finish -> sendEffect(OnboardingEffect.Done)
+            is OnboardingIntent.ConnectionDone -> {
+                mutableState.update { it.copy(dongle = intent.dongle, detection = null) }
+                show(OnboardingStep.CAR)
+            }
+
+            OnboardingIntent.Detect -> detect()
+        }
+    }
+
+    private fun pick(car: Int) {
+        // stored at once: leaving the app later must not ask for the car again
+        settings.edit { this[SettingKeys.carModel] = car }
+        mutableState.update { it.copy(car = car) }
+    }
+
+    private fun detect() {
+        if (mutableState.value.detection == Detection.Running) return
+        mutableState.update { it.copy(detection = Detection.Running) }
+        viewModelScope.launch {
+            val detection = when (val found = detectCar()) {
+                is CarDetection.Found -> Detection.Found(found.cars)
+                CarDetection.NoConnection -> Detection.NoConnection
+                CarDetection.NoAnswer -> Detection.NoAnswer
+            }
+            mutableState.update { it.copy(detection = detection) }
+            (detection as? Detection.Found)?.cars?.singleOrNull()?.let(::pick)
         }
     }
 
     private fun next() {
         val state = mutableState.value
         when (state.step) {
-            OnboardingStep.CAR -> if (state.car != null) show(OnboardingStep.PERMISSIONS)
-
             OnboardingStep.PERMISSIONS -> if (bluetoothAllowed()) {
                 show(OnboardingStep.CONNECTION)
             } else {
                 sendEffect(OnboardingEffect.RequestBluetooth)
             }
+
+            OnboardingStep.CAR -> if (state.car != null) sendEffect(OnboardingEffect.Done)
 
             OnboardingStep.TERMS, OnboardingStep.CONNECTION -> Unit
         }
@@ -116,9 +165,9 @@ class OnboardingViewModel(private val settings: SettingsRepository, private val 
 
     private fun previous(): OnboardingStep? = when (mutableState.value.step) {
         OnboardingStep.TERMS -> null
-        OnboardingStep.CAR -> OnboardingStep.TERMS
-        OnboardingStep.PERMISSIONS -> OnboardingStep.CAR
+        OnboardingStep.PERMISSIONS -> OnboardingStep.TERMS
         OnboardingStep.CONNECTION -> OnboardingStep.PERMISSIONS
+        OnboardingStep.CAR -> OnboardingStep.CONNECTION
     }
 
     private fun show(step: OnboardingStep) = mutableState.update { it.copy(step = step, bluetoothAllowed = bluetoothAllowed()) }

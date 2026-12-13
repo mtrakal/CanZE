@@ -925,6 +925,16 @@
     <string name="onboarding_accept">Souhlasím a pokračovat</string>
     <string name="onboarding_car_title">Jaké máte auto?</string>
     <string name="onboarding_car_text">Data, která CanZE čte, závisí na modelu.</string>
+    <string name="onboarding_detected_detail">%1$s · rozpoznáno</string>
+    <string name="onboarding_detect_title">Rozpoznat auto</string>
+    <string name="onboarding_detect_text">CanZE se může auta zeptat, o jaký model jde. Zapněte zapalování a klepněte na Rozpoznat.</string>
+    <string name="onboarding_detect_running">Ptám se auta…</string>
+    <string name="onboarding_detect_found">Nalezeno. Zkontrolujte model níže a dokončete.</string>
+    <string name="onboarding_detect_found_pick">Baterie je známá, motor (R nebo Q) ne: vyberte svůj model níže.</string>
+    <string name="onboarding_detect_no_connection">Dongle se nepřipojil. Zkontrolujte, že je v zásuvce OBD a zapnutý.</string>
+    <string name="onboarding_detect_no_answer">Auto neodpovědělo. Zapněte zapalování a zkuste to znovu, nebo vyberte model níže.</string>
+    <string name="onboarding_detect">Rozpoznat</string>
+    <string name="onboarding_detect_again">Zkusit znovu</string>
     <string name="onboarding_group_zoe_ph2">ZOE FÁZE 2</string>
     <string name="onboarding_group_zoe_ph1">ZOE FÁZE 1</string>
     <string name="onboarding_car_ze50">ZE50, od 2019</string>

@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -57,6 +58,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
+import lu.fisch.canze.domain.car.CarDetection
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.ui.main.AppPermissions
 import lu.fisch.canze.ui.theme.modern.ModernTheme
@@ -68,14 +70,19 @@ import lu.fisch.canze.ui.theme.preview.PreviewAll
 fun OnboardingRoute(
     onDone: () -> Unit,
     onCloseApp: () -> Unit,
+    detectCar: suspend () -> CarDetection,
     modifier: Modifier = Modifier,
     viewModel: OnboardingViewModel = LocalContext.current.applicationContext.let { context ->
         viewModel {
-            OnboardingViewModel(CanZeApplication.container.settingsRepository) {
-                AppPermissions.hasBluetoothAccess(Build.VERSION.SDK_INT) {
-                    ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
-                }
-            }
+            OnboardingViewModel(
+                CanZeApplication.container.settingsRepository,
+                bluetoothAllowed = {
+                    AppPermissions.hasBluetoothAccess(Build.VERSION.SDK_INT) {
+                        ContextCompat.checkSelfPermission(context, it) == PackageManager.PERMISSION_GRANTED
+                    }
+                },
+                detectCar = detectCar,
+            )
         }
     },
 ) {
@@ -109,7 +116,7 @@ fun OnboardingRoute(
     OnboardingScreen(state, viewModel::onIntent, modifier) { OnboardingConnectionRoute(viewModel::onIntent) }
 }
 
-/** The steps; [connection] is the last one (it needs the settings' ViewModel, see [OnboardingConnectionRoute]). */
+/** The steps; [connection] needs the settings' ViewModel, see [OnboardingConnectionRoute]. */
 @Composable
 fun OnboardingScreen(
     state: OnboardingState,
@@ -121,7 +128,7 @@ fun OnboardingScreen(
     AnimatedContent(state.step, modifier.fillMaxSize(), label = "onboarding step") { step ->
         when (step) {
             OnboardingStep.TERMS -> TermsStep(onIntent)
-            OnboardingStep.CAR -> CarStep(state.car, onIntent)
+            OnboardingStep.CAR -> CarStep(state, onIntent)
             OnboardingStep.PERMISSIONS -> PermissionsStep(state.bluetoothAllowed, onIntent)
             OnboardingStep.CONNECTION -> connection()
         }
@@ -185,29 +192,60 @@ internal val CAR_GROUPS: List<Pair<Int, List<CarOption>>> = listOf(
 )
 
 @Composable
-private fun CarStep(car: Int?, onIntent: (OnboardingIntent) -> Unit) {
+private fun CarStep(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit) {
+    val car = state.car
+    val detected = (state.detection as? Detection.Found)?.cars.orEmpty()
     OnboardingStepLayout(
         step = OnboardingStep.CAR,
         icon = R.drawable.ic_car,
         title = stringResource(R.string.onboarding_car_title),
         text = stringResource(R.string.onboarding_car_text),
         start = StepButton(stringResource(R.string.onboarding_back), { onIntent(OnboardingIntent.Back) }),
-        end = StepButton(stringResource(R.string.onboarding_continue), { onIntent(OnboardingIntent.Next) }, enabled = car != null),
+        end = StepButton(stringResource(R.string.onboarding_finish), { onIntent(OnboardingIntent.Next) }, enabled = car != null),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(OnboardingDimens.rowGap)) {
+            if (state.dongle) DetectCard(state.detection, onIntent)
             CAR_GROUPS.forEach { (group, cars) ->
                 GroupLabel(stringResource(group))
                 cars.forEach { option ->
                     val selected = option.car == car
+                    val detail = if (option.detailRes != 0) stringResource(option.detailRes) else option.detail
                     ChoiceRow(
                         title = option.name,
-                        detail = if (option.detailRes != 0) stringResource(option.detailRes) else option.detail,
+                        detail = if (option.car in detected) stringResource(R.string.onboarding_detected_detail, detail) else detail,
                         selected = selected,
                         onClick = { onIntent(OnboardingIntent.PickCar(option.car)) },
                         leading = { RadioButton(selected = selected, onClick = null) },
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+            }
+        }
+    }
+}
+
+/** Detects the car through the dongle of the connection step and says what it found. */
+@Composable
+private fun DetectCard(detection: Detection?, onIntent: (OnboardingIntent) -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Column(
+        Modifier.fillMaxWidth().clip(OnboardingDimens.card).background(scheme.surfaceContainer).padding(OnboardingDimens.cardPadding),
+        verticalArrangement = Arrangement.spacedBy(OnboardingDimens.cardGap),
+    ) {
+        Text(stringResource(R.string.onboarding_detect_title), style = MaterialTheme.typography.titleMedium)
+        val text = when (detection) {
+            null -> R.string.onboarding_detect_text
+            Detection.Running -> R.string.onboarding_detect_running
+            is Detection.Found -> if (detection.cars.size == 1) R.string.onboarding_detect_found else R.string.onboarding_detect_found_pick
+            Detection.NoConnection -> R.string.onboarding_detect_no_connection
+            Detection.NoAnswer -> R.string.onboarding_detect_no_answer
+        }
+        Text(stringResource(text), style = MaterialTheme.typography.bodyMedium, color = scheme.onSurfaceVariant)
+        if (detection == Detection.Running) {
+            LinearProgressIndicator(Modifier.fillMaxWidth())
+        } else {
+            FilledTonalButton({ onIntent(OnboardingIntent.Detect) }, Modifier.heightIn(min = OnboardingDimens.minTouch)) {
+                Text(stringResource(if (detection == null) R.string.onboarding_detect else R.string.onboarding_detect_again))
             }
         }
     }
@@ -377,6 +415,13 @@ private fun OnboardingTermsPreview() = CanzePreview(showWholeScreen = true) {
 @Composable
 private fun OnboardingCarPreview() = CanzePreview(showWholeScreen = true) {
     ModernTheme { OnboardingScreen(OnboardingState(OnboardingStep.CAR, car = CarInfo.CAR_X10PH2.toInt()), {}) {} }
+}
+
+@PreviewAll
+@Composable
+private fun OnboardingCarDetectedPreview() = CanzePreview(showWholeScreen = true) {
+    val cars = listOf(CarInfo.CAR_ZOE_R90.toInt(), CarInfo.CAR_ZOE_Q90.toInt())
+    ModernTheme { OnboardingScreen(OnboardingState(OnboardingStep.CAR, dongle = true, detection = Detection.Found(cars)), {}) {} }
 }
 
 @PreviewAll

@@ -920,6 +920,16 @@
     <string name="onboarding_accept">Elfogadom és folytatom</string>
     <string name="onboarding_car_title">Milyen autója van?</string>
     <string name="onboarding_car_text">A CanZE által olvasott adatok a modelltől függenek.</string>
+    <string name="onboarding_detected_detail">%1$s · felismerve</string>
+    <string name="onboarding_detect_title">Autó felismerése</string>
+    <string name="onboarding_detect_text">A CanZE megkérdezheti az autótól, melyik modell. Kapcsolja be a gyújtást, majd koppintson a Felismerés gombra.</string>
+    <string name="onboarding_detect_running">Kérdezem az autót…</string>
+    <string name="onboarding_detect_found">Megvan. Ellenőrizze lent a modellt, és fejezze be.</string>
+    <string name="onboarding_detect_found_pick">Az akkumulátor ismert, a motor (R vagy Q) nem: válassza ki lent a modelljét.</string>
+    <string name="onboarding_detect_no_connection">A dongle nem csatlakozott. Ellenőrizze, hogy az OBD aljzatban van és be van kapcsolva.</string>
+    <string name="onboarding_detect_no_answer">Az autó nem válaszolt. Kapcsolja be a gyújtást és próbálja újra, vagy válassza ki lent a modellt.</string>
+    <string name="onboarding_detect">Felismerés</string>
+    <string name="onboarding_detect_again">Újra</string>
     <string name="onboarding_group_zoe_ph2">ZOE 2. FÁZIS</string>
     <string name="onboarding_group_zoe_ph1">ZOE 1. FÁZIS</string>
     <string name="onboarding_car_ze50">ZE50, 2019-től</string>

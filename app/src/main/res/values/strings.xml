@@ -947,6 +947,16 @@
     <string name="onboarding_accept">Accept and continue</string>
     <string name="onboarding_car_title">Which car do you have?</string>
     <string name="onboarding_car_text">The data CanZE reads depends on the model.</string>
+    <string name="onboarding_detected_detail">%1$s · detected</string>
+    <string name="onboarding_detect_title">Detect the car</string>
+    <string name="onboarding_detect_text">CanZE can ask the car which model it is. Switch the ignition on, then tap Detect.</string>
+    <string name="onboarding_detect_running">Asking the car…</string>
+    <string name="onboarding_detect_found">Found. Check the model below and finish.</string>
+    <string name="onboarding_detect_found_pick">The battery is known, the motor (R or Q) is not: pick your model below.</string>
+    <string name="onboarding_detect_no_connection">The dongle did not connect. Check that it is in the OBD socket and switched on.</string>
+    <string name="onboarding_detect_no_answer">The car did not answer. Switch the ignition on and try again, or pick the model below.</string>
+    <string name="onboarding_detect">Detect</string>
+    <string name="onboarding_detect_again">Try again</string>
     <string name="onboarding_group_zoe_ph2">ZOE PHASE 2</string>
     <string name="onboarding_group_zoe_ph1">ZOE PHASE 1</string>
     <string name="onboarding_group_dacia" translatable="false">DACIA</string>

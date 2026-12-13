@@ -86,8 +86,8 @@ data class ConnectionOptions(val found: List<ConnectionOption>, val other: List<
 }
 
 /**
- * Step 4: the dongles of the settings' device list, picked through the settings' ViewModel (it
- * stores address and type, scans for BLE dongles); Finish saves the name as the settings' Done does.
+ * Step 3: the dongles of the settings' device list, picked through the settings' ViewModel (it
+ * stores address and type, scans for BLE dongles); Continue saves the name as the settings' Done does.
  */
 @Composable
 internal fun OnboardingConnectionRoute(
@@ -99,7 +99,8 @@ internal fun OnboardingConnectionRoute(
 ) {
     val context = LocalContext.current
     val state by settings.state.collectAsStateWithLifecycle()
-    val finish by rememberUpdatedState { onIntent(OnboardingIntent.Finish) }
+    val saved by rememberUpdatedState { onIntent(OnboardingIntent.ConnectionDone(dongle = true)) }
+    val later by rememberUpdatedState { onIntent(OnboardingIntent.ConnectionDone(dongle = false)) }
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     val enableBluetooth = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         settings.onIntent(SettingsIntent.BluetoothRequestDone)
@@ -115,7 +116,7 @@ internal fun OnboardingConnectionRoute(
     LaunchedEffect(settings) {
         settings.effects.collect { effect ->
             when (effect) {
-                is SettingsEffect.Close -> finish()
+                is SettingsEffect.Close -> saved()
 
                 SettingsEffect.RequestEnableBluetooth -> try {
                     enableBluetooth.launch(Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE))
@@ -141,7 +142,7 @@ internal fun OnboardingConnectionRoute(
             if (option.kind != ConnectionOption.Kind.SEARCH_BLE && option.kind != ConnectionOption.Kind.PAIR_NEW) picked = option.value
         },
         onBack = { onIntent(OnboardingIntent.Back) },
-        onLater = finish,
+        onLater = later,
         onFinish = { settings.onIntent(SettingsIntent.Done) },
         modifier = modifier,
     )
@@ -168,7 +169,7 @@ internal fun OnboardingConnectionStep(
         title = stringResource(R.string.onboarding_connection_title),
         text = stringResource(R.string.onboarding_connection_text),
         start = StepButton(stringResource(R.string.onboarding_later), onLater),
-        end = StepButton(stringResource(R.string.onboarding_finish), onFinish, enabled = picked != null),
+        end = StepButton(stringResource(R.string.onboarding_continue), onFinish, enabled = picked != null),
         onBack = onBack,
         modifier = modifier,
     ) {

@@ -775,6 +775,16 @@
     <string name="onboarding_accept">Прийняти та продовжити</string>
     <string name="onboarding_car_title">Який у вас автомобіль?</string>
     <string name="onboarding_car_text">Дані, які зчитує CanZE, залежать від моделі.</string>
+    <string name="onboarding_detected_detail">%1$s · розпізнано</string>
+    <string name="onboarding_detect_title">Розпізнати авто</string>
+    <string name="onboarding_detect_text">CanZE може запитати в авто, яка це модель. Увімкніть запалювання й торкніться «Розпізнати».</string>
+    <string name="onboarding_detect_running">Запитую авто…</string>
+    <string name="onboarding_detect_found">Знайдено. Перевірте модель нижче й завершіть.</string>
+    <string name="onboarding_detect_found_pick">Батарею розпізнано, двигун (R чи Q) — ні: виберіть свою модель нижче.</string>
+    <string name="onboarding_detect_no_connection">Адаптер не підключився. Перевірте, що він у роз\'ємі OBD і ввімкнений.</string>
+    <string name="onboarding_detect_no_answer">Авто не відповіло. Увімкніть запалювання й спробуйте ще раз або виберіть модель нижче.</string>
+    <string name="onboarding_detect">Розпізнати</string>
+    <string name="onboarding_detect_again">Ще раз</string>
     <string name="onboarding_group_zoe_ph2">ZOE ФАЗА 2</string>
     <string name="onboarding_group_zoe_ph1">ZOE ФАЗА 1</string>
     <string name="onboarding_car_ze50">ZE50, з 2019 року</string>
