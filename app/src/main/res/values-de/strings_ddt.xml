@@ -23,6 +23,15 @@
     <string name="ddt_backups_hint">Öffnen Sie die Definition eines Steuergeräts, um dessen Sicherungen zurückzuschreiben.</string>
     <string name="ddt_archive">Steuergeräte im Archiv: %1$d, angezeigt: %2$d</string>
     <string name="ddt_only_zoe">Nur ZOE</string>
+    <string name="ddt_scan_hint">Lesen Sie die Steuergeräte des Autos, um nur diese zu zeigen (ZOE Phase 1, Zündung an).</string>
+    <string name="ddt_scan">Auto lesen</string>
+    <string name="ddt_scan_again">Erneut lesen</string>
+    <string name="ddt_scanning">Lese die Steuergeräte des Autos…</string>
+    <string name="ddt_scan_none">Kein Steuergerät hat geantwortet. Schalten Sie die Zündung ein und prüfen Sie den Dongle (Phase 2 wird noch nicht unterstützt).</string>
+    <string name="ddt_scan_found">Steuergeräte im Auto: %1$d, passende Dateien: %2$d</string>
+    <string name="ddt_only_car">Nur mein Auto</string>
+    <string name="ddt_in_car">Passt zu Ihrem Auto</string>
+    <string name="ddt_in_car_close">Am nächsten zu Ihrem Auto (Version weicht ab)</string>
     <string name="ddt_entry_filter">Steuergeräte suchen (Name, Gruppe, Fahrzeug)</string>
     <string name="ddt_choose_entry">Anderes Steuergerät aus dem Archiv</string>
 </resources>

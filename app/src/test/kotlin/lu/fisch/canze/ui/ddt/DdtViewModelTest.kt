@@ -8,8 +8,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import lu.fisch.canze.domain.ddt.CarMatch
 import lu.fisch.canze.domain.ddt.DdtArchiveEntry
 import lu.fisch.canze.domain.ddt.DdtBrowserUseCase
+import lu.fisch.canze.domain.ddt.DdtCarScanUseCase
 import lu.fisch.canze.domain.ddt.DdtData
 import lu.fisch.canze.domain.ddt.DdtDefinitions
 import lu.fisch.canze.domain.ddt.DdtEcu
@@ -20,6 +22,7 @@ import lu.fisch.canze.domain.ddt.DdtRequest
 import lu.fisch.canze.domain.ddt.DdtRequestUseCase
 import lu.fisch.canze.domain.ddt.DdtValue
 import lu.fisch.canze.domain.ddt.DdtWriteUseCase
+import lu.fisch.canze.domain.ddt.EcuIdent
 import lu.fisch.canze.domain.expert.MemoryExpertBackups
 import lu.fisch.canze.domain.obd.EcuAddress
 import lu.fisch.canze.domain.obd.FakeObdRepository
@@ -46,7 +49,31 @@ class DdtViewModelTest :
             obd: FakeObdRepository = FakeObdRepository(),
             found: Result<DdtEcu> = Result.success(ecu),
             definitions: DdtDefinitions = FakeDefinitions(found.map { DdtFile.Ecu(it) }),
-        ) = DdtViewModel(definitions, DdtBrowserUseCase(DdtRequestUseCase(obd)), DdtWriteUseCase(DdtRequestUseCase(obd), MemoryExpertBackups()), dispatcher)
+        ) = DdtViewModel(
+            definitions,
+            DdtBrowserUseCase(DdtRequestUseCase(obd)),
+            DdtWriteUseCase(DdtRequestUseCase(obd), MemoryExpertBackups()),
+            dispatcher,
+            DdtCarScanUseCase(obd),
+        )
+
+        should("read the ECUs of the car and show only the entries that fit them") {
+            val ident = EcuIdent("40", "020", "0601", "0A00")
+            val fits = DdtArchiveEntry("TdB_X10.json", "TdB_X10", "Tableau de bord", listOf("x10"), "51", listOf(ident))
+            val other = DdtArchiveEntry("TdB_old.json", "TdB_old", "Tableau de bord", listOf("x10"), "51", listOf(EcuIdent("4", "231", "0100", "0100")))
+            val obd = FakeObdRepository()
+            obd.answers[FrameId(0x763, DdtCarScanUseCase.IDENTIFICATION)] = ObdResponse.Data("6180383138315228303230313335305206010a00070002010088")
+            val viewModel = viewModel(obd, definitions = FakeDefinitions(Result.success(DdtFile.Archive(listOf(fits, other)))))
+            viewModel.onIntent(DdtIntent.Open("content://ecu.zip"))
+
+            viewModel.onIntent(DdtIntent.ScanCar)
+
+            viewModel.state.value.car shouldBe mapOf("51" to ident)
+            viewModel.state.value.shownEntries shouldBe listOf(fits)
+            viewModel.state.value.carMatches shouldBe mapOf(fits.file to CarMatch.EXACT)
+            viewModel.onIntent(DdtIntent.OnlyCar(false))
+            viewModel.state.value.shownEntries shouldBe listOf(fits, other)
+        }
 
         should("open an archive, find an ECU in it and open it") {
             val tdb = DdtArchiveEntry("TdB_X10.json", "TdB_X10", "Tableau de bord", listOf("x10"))

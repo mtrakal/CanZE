@@ -8,6 +8,7 @@ import java.nio.ByteOrder
 import java.nio.channels.FileChannel
 import java.util.Locale
 import kotlin.coroutines.cancellation.CancellationException
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -16,6 +17,7 @@ import lu.fisch.canze.domain.ddt.DdtArchiveEntry
 import lu.fisch.canze.domain.ddt.DdtDefinitions
 import lu.fisch.canze.domain.ddt.DdtEcu
 import lu.fisch.canze.domain.ddt.DdtFile
+import lu.fisch.canze.domain.ddt.EcuIdent
 
 /**
  * The ECU definitions the user picks: a JSON file of DDT4All or its whole archive (`ecu.zip`), read
@@ -69,8 +71,16 @@ class FileDdtDefinitions(private val files: (String) -> FileChannel) : DdtDefini
         require(files.isNotEmpty()) { "no ECU files in the archive" }
         val index = zip.entries[INDEX]?.let { index(zip.read(it, MAX_BYTES).decodeToString()) }.orEmpty()
         return files.map { file ->
-            index[file]?.let { DdtArchiveEntry(file, it.ecuname.ifBlank { file.removeSuffix(".json") }, it.group, it.projects) }
-                ?: DdtArchiveEntry(file)
+            index[file]?.let { entry ->
+                DdtArchiveEntry(
+                    file,
+                    entry.ecuname.ifBlank { file.removeSuffix(".json") },
+                    entry.group,
+                    entry.projects,
+                    entry.address,
+                    entry.autoidents.map { EcuIdent(it.diagVersion, it.supplier, it.soft, it.version) },
+                )
+            } ?: DdtArchiveEntry(file)
         }.sortedBy { it.name.lowercase(Locale.ROOT) }
     }
 
@@ -82,7 +92,21 @@ class FileDdtDefinitions(private val files: (String) -> FileChannel) : DdtDefini
     }
 
     @Serializable
-    private data class IndexEntry(val ecuname: String = "", val group: String = "", val projects: List<String> = emptyList())
+    private data class IndexEntry(
+        val ecuname: String = "",
+        val group: String = "",
+        val projects: List<String> = emptyList(),
+        val address: String = "",
+        val autoidents: List<IndexIdent> = emptyList(),
+    )
+
+    @Serializable
+    private data class IndexIdent(
+        @SerialName("diagnostic_version") val diagVersion: String = "",
+        @SerialName("supplier_code") val supplier: String = "",
+        @SerialName("soft_version") val soft: String = "",
+        val version: String = "",
+    )
 
     companion object {
         private const val MEGABYTE = 1 shl 20

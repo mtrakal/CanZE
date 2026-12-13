@@ -23,6 +23,15 @@
     <string name="ddt_backups_hint">A biztonsági mentések visszaírásához nyissa meg az ECU definícióját.</string>
     <string name="ddt_archive">ECU-k az archívumban: %1$d, megjelenítve: %2$d</string>
     <string name="ddt_only_zoe">Csak ZOE</string>
+    <string name="ddt_scan_hint">Olvassa ki az autó ECU-it, hogy csak azok látszódjanak (ZOE 1. fázis, bekapcsolt gyújtás).</string>
+    <string name="ddt_scan">Autó kiolvasása</string>
+    <string name="ddt_scan_again">Újra</string>
+    <string name="ddt_scanning">Az autó ECU-inak kiolvasása…</string>
+    <string name="ddt_scan_none">Egy ECU sem válaszolt. Kapcsolja be a gyújtást, és ellenőrizze a dongle-t (a 2. fázis még nem támogatott).</string>
+    <string name="ddt_scan_found">ECU-k az autóban: %1$d, illeszkedő fájlok: %2$d</string>
+    <string name="ddt_only_car">Csak az autóm</string>
+    <string name="ddt_in_car">Illik az autójához</string>
+    <string name="ddt_in_car_close">Legközelebb áll az autójához (más verzió)</string>
     <string name="ddt_entry_filter">ECU keresése (név, csoport, autó)</string>
     <string name="ddt_choose_entry">Az archívum másik ECU-ja</string>
 </resources>

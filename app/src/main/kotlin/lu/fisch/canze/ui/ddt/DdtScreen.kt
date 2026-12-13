@@ -25,6 +25,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
+import lu.fisch.canze.domain.ddt.DdtCarScanUseCase
 import lu.fisch.canze.domain.ddt.DdtEcu
 import lu.fisch.canze.domain.ddt.DdtReading
 import lu.fisch.canze.domain.ddt.DdtRequest
@@ -46,7 +47,13 @@ fun DdtRoute(
     modifier: Modifier = Modifier,
     viewModel: DdtViewModel = viewModel {
         val container = CanZeApplication.container
-        DdtViewModel(container.ddtDefinitions, container.ddtBrowserUseCase, container.ddtWriteUseCase, container.io)
+        DdtViewModel(
+            container.ddtDefinitions,
+            container.ddtBrowserUseCase,
+            container.ddtWriteUseCase,
+            container.io,
+            DdtCarScanUseCase(container.obdRepository),
+        )
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

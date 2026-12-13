@@ -10,9 +10,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import lu.fisch.canze.domain.ddt.CarMatch
 import lu.fisch.canze.domain.ddt.DdtArchiveEntry
 import lu.fisch.canze.domain.ddt.DdtBackup
 import lu.fisch.canze.domain.ddt.DdtBrowserUseCase
+import lu.fisch.canze.domain.ddt.DdtCarScanUseCase
 import lu.fisch.canze.domain.ddt.DdtDefinitions
 import lu.fisch.canze.domain.ddt.DdtEcu
 import lu.fisch.canze.domain.ddt.DdtFile
@@ -21,6 +23,8 @@ import lu.fisch.canze.domain.ddt.DdtRequest
 import lu.fisch.canze.domain.ddt.DdtValue
 import lu.fisch.canze.domain.ddt.DdtWriteResult
 import lu.fisch.canze.domain.ddt.DdtWriteUseCase
+import lu.fisch.canze.domain.ddt.EcuIdent
+import lu.fisch.canze.domain.ddt.carMatches
 import lu.fisch.canze.domain.expert.ExpertBackup
 import lu.fisch.canze.ui.mvi.MviViewModel
 
@@ -85,13 +89,24 @@ data class DdtState(
     val entryFilter: String = "",
     /** Shows only the entries of a ZOE, if the archive has an index that says which. */
     val onlyZoe: Boolean = true,
+    /** The ECUs that answered the car scan, by DDT address; null before a scan. */
+    val car: Map<String, EcuIdent>? = null,
+    val scanning: Boolean = false,
+    /** Shows only the entries that fit the scanned car ([carMatches]). */
+    val onlyCar: Boolean = false,
 ) {
     /** True if the archive's index names the cars of its ECUs. */
     val entriesHaveCars: Boolean
         get() = entries.any { it.projects.isNotEmpty() }
 
+    /** How the entries fit the scanned car, by file; empty before a scan. */
+    val carMatches: Map<String, CarMatch> by lazy { car?.let { carMatches(entries, it) }.orEmpty() }
+
     val shownEntries: List<DdtArchiveEntry>
-        get() = entries.filter { (!onlyZoe || !entriesHaveCars || it.zoe) && it.matches(entryFilter) }
+        get() = entries.filter { entry ->
+            val byCar = if (onlyCar && car != null) entry.file in carMatches else !onlyZoe || !entriesHaveCars || entry.zoe
+            byCar && entry.matches(entryFilter)
+        }
 
     val requests: List<DdtRequest>
         get() = ecu?.requests.orEmpty().filter { it.name.lowercase(Locale.ROOT).contains(filter.trim().lowercase(Locale.ROOT)) }
@@ -110,6 +125,11 @@ sealed interface DdtIntent {
     data class FilterEntries(val text: String) : DdtIntent
 
     data class OnlyZoe(val on: Boolean) : DdtIntent
+
+    /** Reads which ECUs the car has, to show only their entries. */
+    data object ScanCar : DdtIntent
+
+    data class OnlyCar(val on: Boolean) : DdtIntent
 
     data class Filter(val text: String) : DdtIntent
 
@@ -152,6 +172,7 @@ class DdtViewModel(
     private val browser: DdtBrowserUseCase,
     private val writer: DdtWriteUseCase,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val scanner: DdtCarScanUseCase? = null,
 ) : MviViewModel<DdtState, DdtIntent, DdtEffect>() {
 
     private val mutableState = MutableStateFlow(DdtState())
@@ -168,6 +189,8 @@ class DdtViewModel(
             DdtIntent.ChooseEntry -> mutableState.update { it.archived() }
             is DdtIntent.FilterEntries -> mutableState.update { it.copy(entryFilter = intent.text) }
             is DdtIntent.OnlyZoe -> mutableState.update { it.copy(onlyZoe = intent.on) }
+            DdtIntent.ScanCar -> scanCar()
+            is DdtIntent.OnlyCar -> mutableState.update { it.copy(onlyCar = intent.on) }
             is DdtIntent.Filter -> mutableState.update { it.copy(filter = intent.text) }
             is DdtIntent.Read -> mutableState.value.ecu?.request(intent.name)?.let { request -> send(request.name) { ecu -> read(ecu, request) } }
             is DdtIntent.Edit -> edit(intent.name)
@@ -211,6 +234,20 @@ class DdtViewModel(
             } finally {
                 refreshBackups()
                 mutableState.update { it.copy(running = null) }
+            }
+        }
+    }
+
+    private fun scanCar() {
+        val current = mutableState.value
+        if (scanner == null || current.scanning || current.running != null) return
+        mutableState.update { it.copy(scanning = true) }
+        viewModelScope.launch(io) {
+            try {
+                val car = scanner.scan()
+                mutableState.update { it.copy(car = car, onlyCar = car.isNotEmpty()) }
+            } finally {
+                mutableState.update { it.copy(scanning = false) }
             }
         }
     }
@@ -294,10 +331,11 @@ private fun restoreStatus(request: String, failure: String?): DdtWriteStatus =
     failure?.let { DdtWriteStatus.RestoreFailed(request, it) } ?: DdtWriteStatus.Restored(request)
 
 /** A fresh state without an ECU that keeps the open archive, its filters and the backups. */
-private fun DdtState.archived() = DdtState(archive = archive, entries = entries, entryFilter = entryFilter, onlyZoe = onlyZoe, backups = backups)
+private fun DdtState.archived() =
+    DdtState(archive = archive, entries = entries, entryFilter = entryFilter, onlyZoe = onlyZoe, car = car, onlyCar = onlyCar, backups = backups)
 
 /** The state after [file] was opened at [location]: an ECU of the open archive keeps the archive. */
 private fun DdtState.opened(location: String, file: DdtFile, writable: Set<String>): DdtState = when (file) {
-    is DdtFile.Archive -> DdtState(archive = location, entries = file.entries, backups = backups)
+    is DdtFile.Archive -> DdtState(archive = location, entries = file.entries, car = car, onlyCar = onlyCar, backups = backups)
     is DdtFile.Ecu -> (if (location == archive) archived() else DdtState(backups = backups)).copy(ecu = file.ecu, writable = writable)
 }

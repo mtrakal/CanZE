@@ -23,10 +23,18 @@ sealed interface DdtFile {
 
 /**
  * An ECU file of an archive: [file] is its entry, the rest comes from the archive's index (DDT4All
- * `db.json`): [group] the kind of ECU, [projects] the cars (Renault codes, ZOE is `x10` and `x10Ph2`).
+ * `db.json`): [group] the kind of ECU, [projects] the cars (Renault codes, ZOE is `x10` and `x10Ph2`),
+ * [address] its diagnostic address (hex), [idents] the identifications of the ECUs it fits.
  */
 @Immutable
-data class DdtArchiveEntry(val file: String, val name: String = file.removeSuffix(".json"), val group: String = "", val projects: List<String> = emptyList()) {
+data class DdtArchiveEntry(
+    val file: String,
+    val name: String = file.removeSuffix(".json"),
+    val group: String = "",
+    val projects: List<String> = emptyList(),
+    val address: String = "",
+    val idents: List<EcuIdent> = emptyList(),
+) {
     /** True if the index says the ECU is in a ZOE. */
     val zoe: Boolean
         get() = projects.any { it.lowercase(Locale.ROOT).startsWith("x10") }

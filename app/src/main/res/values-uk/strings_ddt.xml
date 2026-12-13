@@ -23,6 +23,15 @@
     <string name="ddt_backups_hint">Відкрийте опис ECU, щоб записати його резервні копії назад.</string>
     <string name="ddt_archive">ECU в архіві: %1$d, показано: %2$d</string>
     <string name="ddt_only_zoe">Лише ZOE</string>
+    <string name="ddt_scan_hint">Прочитайте ECU авто, щоб показати лише їх (ZOE фаза 1, запалювання ввімкнене).</string>
+    <string name="ddt_scan">Прочитати авто</string>
+    <string name="ddt_scan_again">Прочитати ще раз</string>
+    <string name="ddt_scanning">Читаю ECU авто…</string>
+    <string name="ddt_scan_none">Жоден ECU не відповів. Увімкніть запалювання й перевірте адаптер (фаза 2 поки не підтримується).</string>
+    <string name="ddt_scan_found">ECU в авто: %1$d, відповідних файлів: %2$d</string>
+    <string name="ddt_only_car">Лише моє авто</string>
+    <string name="ddt_in_car">Відповідає вашому авто</string>
+    <string name="ddt_in_car_close">Найближчий до вашого авто (інша версія)</string>
     <string name="ddt_entry_filter">Пошук ECU (назва, група, авто)</string>
     <string name="ddt_choose_entry">Інший ECU з архіву</string>
 </resources>

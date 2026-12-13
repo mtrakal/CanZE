@@ -23,6 +23,15 @@
     <string name="ddt_backups_hint">Pro obnovu zálohy otevřete definici její řídicí jednotky.</string>
     <string name="ddt_archive">Jednotek v archivu: %1$d, zobrazeno: %2$d</string>
     <string name="ddt_only_zoe">Jen ZOE</string>
+    <string name="ddt_scan_hint">Načtěte jednotky z auta a zobrazí se jen ty jeho (ZOE fáze 1, zapnuté zapalování).</string>
+    <string name="ddt_scan">Načíst z auta</string>
+    <string name="ddt_scan_again">Načíst znovu</string>
+    <string name="ddt_scanning">Načítám jednotky z auta…</string>
+    <string name="ddt_scan_none">Žádná jednotka neodpověděla. Zapněte zapalování a zkontrolujte dongle (fáze 2 zatím není podporovaná).</string>
+    <string name="ddt_scan_found">Jednotek v autě: %1$d, odpovídajících souborů: %2$d</string>
+    <string name="ddt_only_car">Jen moje auto</string>
+    <string name="ddt_in_car">Odpovídá vašemu autu</string>
+    <string name="ddt_in_car_close">Nejbližší vašemu autu (liší se verze)</string>
     <string name="ddt_entry_filter">Hledat jednotky (název, skupina, auto)</string>
     <string name="ddt_choose_entry">Jiná jednotka z archivu</string>
 </resources>

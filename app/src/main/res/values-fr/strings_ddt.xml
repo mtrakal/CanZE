@@ -23,6 +23,15 @@
     <string name="ddt_backups_hint">Ouvrez la définition d\'un calculateur pour réécrire ses sauvegardes.</string>
     <string name="ddt_archive">Calculateurs dans l\'archive : %1$d, affichés : %2$d</string>
     <string name="ddt_only_zoe">ZOE uniquement</string>
+    <string name="ddt_scan_hint">Lisez les calculateurs de la voiture pour n\'afficher que les siens (ZOE phase 1, contact mis).</string>
+    <string name="ddt_scan">Lire la voiture</string>
+    <string name="ddt_scan_again">Relire</string>
+    <string name="ddt_scanning">Lecture des calculateurs de la voiture…</string>
+    <string name="ddt_scan_none">Aucun calculateur n\'a répondu. Mettez le contact et vérifiez le dongle (la phase 2 n\'est pas encore prise en charge).</string>
+    <string name="ddt_scan_found">Calculateurs dans la voiture : %1$d, fichiers correspondants : %2$d</string>
+    <string name="ddt_only_car">Ma voiture uniquement</string>
+    <string name="ddt_in_car">Correspond à votre voiture</string>
+    <string name="ddt_in_car_close">Le plus proche de votre voiture (version différente)</string>
     <string name="ddt_entry_filter">Rechercher des calculateurs (nom, groupe, voiture)</string>
     <string name="ddt_choose_entry">Un autre calculateur de l\'archive</string>
 </resources>

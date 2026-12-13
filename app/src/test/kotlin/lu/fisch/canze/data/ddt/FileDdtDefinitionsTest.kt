@@ -12,6 +12,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import lu.fisch.canze.domain.ddt.DdtArchiveEntry
 import lu.fisch.canze.domain.ddt.DdtFile
+import lu.fisch.canze.domain.ddt.EcuIdent
 
 /** Made-up ECU files, packed like the DDT4All archive (index `db.json` last, as there). */
 class FileDdtDefinitionsTest :
@@ -20,7 +21,7 @@ class FileDdtDefinitionsTest :
 
         val index = """
             {
-              "TdB_test.json": {"address": "51", "group": "Tableau de bord", "protocol": "CAN", "projects": ["x10"], "ecuname": "TdB test", "autoidents": [{"x": 1}]},
+              "TdB_test.json": {"address": "51", "group": "Tableau de bord", "protocol": "CAN", "projects": ["x10"], "ecuname": "TdB test", "autoidents": [{"diagnostic_version": "40", "supplier_code": "020", "soft_version": "0601", "version": "0A00", "x": 1}]},
               "ABS_test.json": {"address": "28", "group": "ABS", "protocol": "CAN", "projects": ["x52"], "ecuname": "ABS test", "autoidents": []}
             }
         """.trimIndent()
@@ -64,9 +65,9 @@ class FileDdtDefinitionsTest :
             val file = definitions(archive).open("ecu.zip").getOrThrow().shouldBeInstanceOf<DdtFile.Archive>()
 
             file.entries shouldBe listOf(
-                DdtArchiveEntry("ABS_test.json", "ABS test", "ABS", listOf("x52")),
+                DdtArchiveEntry("ABS_test.json", "ABS test", "ABS", listOf("x52"), "28"),
                 DdtArchiveEntry("Other.json", "Other"),
-                DdtArchiveEntry("TdB_test.json", "TdB test", "Tableau de bord", listOf("x10")),
+                DdtArchiveEntry("TdB_test.json", "TdB test", "Tableau de bord", listOf("x10"), "51", listOf(EcuIdent("40", "020", "0601", "0A00"))),
             )
         }
 

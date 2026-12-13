@@ -12,6 +12,7 @@ import lu.fisch.canze.domain.ddt.DdtEcu
 import lu.fisch.canze.domain.ddt.DdtReading
 import lu.fisch.canze.domain.ddt.DdtRequest
 import lu.fisch.canze.domain.ddt.DdtValue
+import lu.fisch.canze.domain.ddt.EcuIdent
 import lu.fisch.canze.domain.obd.EcuAddress
 import lu.fisch.canze.ui.PHONE
 import lu.fisch.canze.ui.components.ConnectionScaffold
@@ -96,5 +97,20 @@ class DdtScreenshotTest {
 
         compose.onNodeWithText("TdB_X10_V1.12").performClick()
         assertEquals(listOf<DdtIntent>(DdtIntent.OpenEntry("TdB_X10_V1.12.json")), intents)
+    }
+
+    @Test
+    fun archiveOfTheCar() {
+        val tcu = EcuIdent("21", "BT2", "1607", "0600")
+        val tdb = EcuIdent("40", "020", "0601", "0A00")
+        val entries = listOf(
+            DdtArchiveEntry("TCU_GEN2.5_v3.3.json", "TCU_GEN2.5_v3.3", "TCU", listOf("x10"), "77", listOf(tcu)),
+            DdtArchiveEntry("TCU_GEN2_V3.2.json", "TCU_GEN2_V3.2", "TCU", listOf("x10"), "77", listOf(tcu.copy(soft = "1500"))),
+            DdtArchiveEntry("TdB_X10_V1.12.json", "TdB_X10_V1.12", "Tableau de bord", listOf("x10"), "51", listOf(tdb.copy(version = "0B00"))),
+        )
+        val state = DdtState(archive = "ecu.zip", entries = entries, car = mapOf("77" to tcu, "51" to tdb), onlyCar = true)
+        compose.screenshot("DdtArchiveCarModern", false) {
+            ModernTheme { DdtScreen(state, onIntent = {}, onPick = {}) }
+        }
     }
 }

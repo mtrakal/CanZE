@@ -23,6 +23,15 @@
     <string name="ddt_backups_hint">Open the definition of an ECU to write its backups back.</string>
     <string name="ddt_archive">ECUs in the archive: %1$d, shown: %2$d</string>
     <string name="ddt_only_zoe">Only ZOE</string>
+    <string name="ddt_scan_hint">Read the ECUs of the car to show only theirs (ZOE phase 1, ignition on).</string>
+    <string name="ddt_scan">Read the car</string>
+    <string name="ddt_scan_again">Read again</string>
+    <string name="ddt_scanning">Reading the ECUs of the car…</string>
+    <string name="ddt_scan_none">No ECU answered. Switch the ignition on and check the dongle (phase 2 is not supported yet).</string>
+    <string name="ddt_scan_found">ECUs in the car: %1$d, files that fit: %2$d</string>
+    <string name="ddt_only_car">Only my car</string>
+    <string name="ddt_in_car">Fits your car</string>
+    <string name="ddt_in_car_close">Closest to your car (version differs)</string>
     <string name="ddt_entry_filter">Search ECUs (name, group, car)</string>
     <string name="ddt_choose_entry">Another ECU of the archive</string>
 </resources>
