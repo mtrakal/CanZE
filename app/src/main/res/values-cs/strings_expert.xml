@@ -17,6 +17,8 @@
     <string name="expert_status_unchanged">Záznam už tyto hodnoty měl.</string>
     <string name="expert_status_restored">Záloha zapsána zpět a ověřena.</string>
     <string name="expert_status_failed">Chyba: %1$s</string>
+    <string name="expert_no_answer">Jednotka neodpovídá. Je auto zapnuté?</string>
+    <string name="expert_no_answer_multimedia">R-Link neodpovídá: je na multimediální CAN, na kterou dongle dosáhne jen přes kabel popsaný výše.</string>
     <string name="expert_confirm_title">Zapsat do %1$s?</string>
     <string name="expert_confirm_record">Záznam %1$s → %2$s. Aktuální záznam se uloží jako záloha.</string>
     <string name="expert_confirm_restore">Zapsat záznam %1$s zpět přes %2$s?</string>

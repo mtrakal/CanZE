@@ -17,6 +17,8 @@
     <string name="expert_status_unchanged">A rekord már ezeket az értékeket tartalmazta.</string>
     <string name="expert_status_restored">A biztonsági mentés visszaírva és ellenőrizve.</string>
     <string name="expert_status_failed">Sikertelen: %1$s</string>
+    <string name="expert_no_answer">Az egység nem válaszol. Be van kapcsolva az autó?</string>
+    <string name="expert_no_answer_multimedia">Az R-Link nem válaszol: a multimédia CAN-en van, amelyet a dongle csak a fent leírt kábellel ér el.</string>
     <string name="expert_confirm_title">Írás ide: %1$s?</string>
     <string name="expert_confirm_record">Rekord %1$s → %2$s. A jelenlegi rekord biztonsági mentésként megmarad.</string>
     <string name="expert_confirm_restore">Visszaírja a(z) %1$s rekordot a(z) %2$s helyére?</string>

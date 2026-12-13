@@ -18,6 +18,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -127,7 +128,7 @@ private fun FunctionCard(card: ExpertCard, enabled: Boolean, onIntent: (ExpertIn
             }
             Button({ onIntent(ExpertIntent.Write(key)) }, enabled = canEdit && card.changes.isNotEmpty()) { Text(stringResource(R.string.expert_write)) }
         }
-        StatusText(card.status)
+        StatusText(card.status, function.cable)
     }
 }
 
@@ -208,7 +209,7 @@ private fun BackupList(state: ExpertState, onIntent: (ExpertIntent) -> Unit) {
 }
 
 @Composable
-private fun StatusText(status: ExpertStatus) {
+private fun StatusText(status: ExpertStatus, cable: ExpertCable = ExpertCable.STANDARD) {
     val scheme = MaterialTheme.colorScheme
     val text = when (status) {
         ExpertStatus.Idle -> return
@@ -217,9 +218,18 @@ private fun StatusText(status: ExpertStatus) {
         ExpertStatus.Written -> stringResource(R.string.expert_status_written)
         ExpertStatus.Unchanged -> stringResource(R.string.expert_status_unchanged)
         ExpertStatus.Restored -> stringResource(R.string.expert_status_restored)
-        is ExpertStatus.Failed -> stringResource(R.string.expert_status_failed, status.reason)
+        is ExpertStatus.Failed -> failedText(status.reason, cable)
     }
     Text(text, style = ModernTheme.type.label, color = if (status is ExpertStatus.Failed) scheme.error else scheme.primary)
+}
+
+/** A unit that does not answer at all gets a hint (the R-Link: the multimedia cable) instead of the raw ELM327 error. */
+@Composable
+@ReadOnlyComposable
+private fun failedText(reason: String, cable: ExpertCable): String = when {
+    NO_ANSWER !in reason -> stringResource(R.string.expert_status_failed, reason)
+    cable == ExpertCable.MULTIMEDIA -> stringResource(R.string.expert_no_answer_multimedia)
+    else -> stringResource(R.string.expert_no_answer)
 }
 
 private fun previewState(): ExpertState {
@@ -244,3 +254,6 @@ private const val PREVIEW_TIME_MS = 1_765_000_000_000L
 
 /** Only present / not present is a switch; other pairs (standard / tuned, km / miles) are a list that names both values. */
 private val PRESENCE_KEYS = listOf("not_present", "present")
+
+/** The ELM327 answer when no unit replies to a request. */
+private const val NO_ANSWER = "NODATA"

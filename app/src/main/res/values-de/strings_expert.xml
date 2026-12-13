@@ -17,6 +17,8 @@
     <string name="expert_status_unchanged">Der Datensatz hatte bereits diese Werte.</string>
     <string name="expert_status_restored">Sicherung zurückgeschrieben und überprüft.</string>
     <string name="expert_status_failed">Fehlgeschlagen: %1$s</string>
+    <string name="expert_no_answer">Das Steuergerät antwortet nicht. Ist das Auto eingeschaltet?</string>
+    <string name="expert_no_answer_multimedia">Das R-Link antwortet nicht: Es hängt am Multimedia-CAN, den der Dongle nur über das oben beschriebene Kabel erreicht.</string>
     <string name="expert_confirm_title">In %1$s schreiben?</string>
     <string name="expert_confirm_record">Datensatz %1$s → %2$s. Der aktuelle Datensatz wird als Sicherung gespeichert.</string>
     <string name="expert_confirm_restore">Datensatz %1$s über %2$s zurückschreiben?</string>

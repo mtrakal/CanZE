@@ -19,6 +19,8 @@
     <string name="expert_status_unchanged">The record already had these values.</string>
     <string name="expert_status_restored">Backup written back and verified.</string>
     <string name="expert_status_failed">Failed: %1$s</string>
+    <string name="expert_no_answer">The unit does not answer. Is the car switched on?</string>
+    <string name="expert_no_answer_multimedia">The R-Link does not answer: it is on the multimedia CAN, which the dongle reaches only through the cable above.</string>
     <string name="expert_confirm_title">Write to the %1$s?</string>
     <string name="expert_confirm_change" translatable="false">%1$s: %2$s → %3$s</string>
     <string name="expert_confirm_record">Record %1$s → %2$s. The current record is kept as a backup.</string>

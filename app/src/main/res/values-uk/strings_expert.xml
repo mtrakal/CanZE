@@ -17,6 +17,8 @@
     <string name="expert_status_unchanged">Запис уже мав ці значення.</string>
     <string name="expert_status_restored">Резервну копію записано назад і перевірено.</string>
     <string name="expert_status_failed">Помилка: %1$s</string>
+    <string name="expert_no_answer">Блок не відповідає. Авто увімкнене?</string>
+    <string name="expert_no_answer_multimedia">R-Link не відповідає: він на CAN мультимедіа, до якої донгл дістається лише через кабель, описаний вище.</string>
     <string name="expert_confirm_title">Записати в %1$s?</string>
     <string name="expert_confirm_record">Запис %1$s → %2$s. Поточний запис буде збережено як резервну копію.</string>
     <string name="expert_confirm_restore">Записати запис %1$s назад поверх %2$s?</string>

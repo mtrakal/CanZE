@@ -17,6 +17,8 @@
     <string name="expert_status_unchanged">L\'enregistrement avait déjà ces valeurs.</string>
     <string name="expert_status_restored">Sauvegarde réécrite et vérifiée.</string>
     <string name="expert_status_failed">Échec : %1$s</string>
+    <string name="expert_no_answer">Le calculateur ne répond pas. La voiture est-elle allumée ?</string>
+    <string name="expert_no_answer_multimedia">Le R-Link ne répond pas : il est sur le CAN multimédia, que le dongle n’atteint qu’avec le câble décrit ci-dessus.</string>
     <string name="expert_confirm_title">Écrire dans %1$s ?</string>
     <string name="expert_confirm_record">Enregistrement %1$s → %2$s. L\'enregistrement actuel est conservé comme sauvegarde.</string>
     <string name="expert_confirm_restore">Réécrire l\'enregistrement %1$s sur %2$s ?</string>
