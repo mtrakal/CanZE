@@ -106,7 +106,7 @@ class Dtcs private constructor() {
         allDtcs.clear()
         allTests.clear()
         if (dtcsAssetName == "") { // default dtcs and tests is basically nonsense. so no ZE50 specific implementation
-            fillFromAsset("ZOE/_DtcsPh1.csv", "_TestsPh1.csv")
+            fillFromAsset("ZOE/_Dtcs.csv", "ZOE/_Tests.csv")
         } else {
             fillFromAsset(dtcsAssetName, testsAssetName)
         }

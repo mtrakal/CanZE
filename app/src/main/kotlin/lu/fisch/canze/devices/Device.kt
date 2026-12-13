@@ -322,8 +322,8 @@ abstract class Device(
                             // ... but only if we are not asked to stop!
                             if (this.isConnected) {
                                 logger.d("Device.queryNextFilter: Re-initializing")
-                                deviceIsInitialized = false // force a true device init
-                                initDevice(TOUGHNESS_MEDIUM, 2) // toughness = 1, retries = 2
+                                // medium reset (toughness 1, 2 retries); only when it fails, the next poller start resets hard (atz)
+                                deviceIsInitialized = initDevice(TOUGHNESS_MEDIUM, 2)
                             }
                         }
                     }

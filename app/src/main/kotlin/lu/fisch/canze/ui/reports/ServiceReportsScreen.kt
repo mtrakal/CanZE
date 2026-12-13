@@ -173,9 +173,15 @@ private fun ReportLine(row: ReportRow) {
     val scheme = MaterialTheme.colorScheme
     val type = ModernTheme.type
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(row.label, Modifier.weight(1f), style = type.body, color = scheme.onSurface)
-            Text(row.value, style = type.body, color = scheme.primary, textAlign = TextAlign.End)
+        if (row.value.length > LONG_VALUE) {
+            // a long value (a server URL) gets its own line instead of squeezing the label to one letter a line
+            Text(row.label, style = type.body, color = scheme.onSurface)
+            Text(row.value, Modifier.fillMaxWidth(), style = type.body, color = scheme.primary, textAlign = TextAlign.End)
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(row.label, Modifier.weight(1f), style = type.body, color = scheme.onSurface)
+                Text(row.value, style = type.body, color = scheme.primary, textAlign = TextAlign.End)
+            }
         }
         if (row.note.isNotEmpty()) Text(row.note, style = type.label, color = scheme.onSurfaceVariant)
     }
@@ -214,6 +220,9 @@ private fun previewState(): ServiceReportsState = ServiceReportsState(
 private fun ServiceReportsScreenPreview() = CanzePreview(showWholeScreen = true) {
     ModernTheme { ServiceReportsScreen(previewState(), onIntent = {}) }
 }
+
+/** Values longer than this go on a line of their own. */
+private const val LONG_VALUE = 24
 
 private const val PREVIEW_CELLS = 96
 private const val PREVIEW_CELL_V = 4.012
