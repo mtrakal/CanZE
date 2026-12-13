@@ -94,6 +94,8 @@ data class DdtState(
     val scanning: Boolean = false,
     /** Shows only the entries that fit the scanned car ([carMatches]). */
     val onlyCar: Boolean = false,
+    /** The archive entry the open [ecu] came from; null for a single file. */
+    val entry: String? = null,
 ) {
     /** True if the archive's index names the cars of its ECUs. */
     val entriesHaveCars: Boolean
@@ -101,6 +103,10 @@ data class DdtState(
 
     /** How the entries fit the scanned car, by file; empty before a scan. */
     val carMatches: Map<String, CarMatch> by lazy { car?.let { carMatches(entries, it) }.orEmpty() }
+
+    /** How the open archive entry fits the scanned car; null without a scan or when it does not fit. */
+    val entryMatch: CarMatch?
+        get() = entry?.let { carMatches[it] }
 
     val shownEntries: List<DdtArchiveEntry>
         get() = entries.filter { entry ->
@@ -185,7 +191,7 @@ class DdtViewModel(
     override fun onIntent(intent: DdtIntent) {
         when (intent) {
             is DdtIntent.Open -> load(intent.location) { definitions.open(intent.location) }
-            is DdtIntent.OpenEntry -> mutableState.value.archive?.let { zip -> load(zip) { definitions.openEntry(zip, intent.file).map(DdtFile::Ecu) } }
+            is DdtIntent.OpenEntry -> mutableState.value.archive?.let { load(it, intent.file) { definitions.openEntry(it, intent.file).map(DdtFile::Ecu) } }
             DdtIntent.ChooseEntry -> mutableState.update { it.archived() }
             is DdtIntent.FilterEntries -> mutableState.update { it.copy(entryFilter = intent.text) }
             is DdtIntent.OnlyZoe -> mutableState.update { it.copy(onlyZoe = intent.on) }
@@ -207,14 +213,14 @@ class DdtViewModel(
     }
 
     /** Shows what [open] finds at [location]: an ECU (of the open archive if [location] is its), or an archive. */
-    private fun load(location: String, open: suspend () -> Result<DdtFile>) {
+    private fun load(location: String, entry: String? = null, open: suspend () -> Result<DdtFile>) {
         if (mutableState.value.loading) return
         mutableState.update { it.copy(loading = true, loadFailure = null) }
         viewModelScope.launch(io) {
             open().fold(
                 onSuccess = { file ->
                     val writable = (file as? DdtFile.Ecu)?.ecu?.let { ecu -> ecu.requests.filter { writer.backupRequest(ecu, it) != null }.map { it.name } }
-                    mutableState.update { it.opened(location, file, writable.orEmpty().toSet()) }
+                    mutableState.update { it.opened(location, file, writable.orEmpty().toSet()).copy(entry = entry) }
                     refreshBackups()
                 },
                 onFailure = { e -> mutableState.update { it.copy(loading = false, loadFailure = e.message ?: e.javaClass.simpleName) } },

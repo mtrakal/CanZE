@@ -20,10 +20,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.ddt.CarMatch
 import lu.fisch.canze.domain.ddt.DdtArchiveEntry
 import lu.fisch.canze.domain.ddt.EcuIdent
+import lu.fisch.canze.ui.theme.modern.DataColors
 import lu.fisch.canze.ui.theme.modern.ModernShapeTokens
 import lu.fisch.canze.ui.theme.modern.ModernTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
@@ -96,10 +98,7 @@ private fun EntryRow(entry: DdtArchiveEntry, match: CarMatch?, enabled: Boolean,
             .padding(ModernTheme.space.m),
     ) {
         Text(entry.name, style = ModernTheme.type.body, color = scheme.onSurface)
-        match?.let {
-            val text = stringResource(if (it == CarMatch.EXACT) R.string.ddt_in_car else R.string.ddt_in_car_close)
-            Text(text, style = ModernTheme.type.label, color = if (it == CarMatch.EXACT) scheme.primary else scheme.tertiary)
-        }
+        match?.let { CarMatchLabel(it) }
         val details = listOf(entry.group, entry.projects.joinToString(", ")).filter { it.isNotBlank() }.joinToString(" · ")
         if (details.isNotEmpty()) Text(details, style = ModernTheme.type.label, color = scheme.onSurfaceVariant)
     }
@@ -129,4 +128,17 @@ private fun DdtArchiveCarPreview() = CanzePreview {
         )
         DdtScreen(DdtState(archive = "ecu.zip", entries = entries, car = mapOf("77" to ident), onlyCar = true), onIntent = {}, onPick = {})
     }
+}
+
+/** Fits the scanned car; a different version is a warning (orange): its requests may not match the ECU. */
+@Composable
+internal fun CarMatchLabel(match: CarMatch, modifier: Modifier = Modifier) {
+    val exact = match == CarMatch.EXACT
+    Text(
+        stringResource(if (exact) R.string.ddt_in_car else R.string.ddt_in_car_close),
+        modifier,
+        style = ModernTheme.type.label,
+        color = if (exact) MaterialTheme.colorScheme.primary else DataColors.warning,
+        fontWeight = if (exact) null else FontWeight.Bold,
+    )
 }

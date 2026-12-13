@@ -97,6 +97,7 @@ fun DdtScreen(state: DdtState, onIntent: (DdtIntent) -> Unit, onPick: () -> Unit
                     OutlinedButton({ onIntent(DdtIntent.ChooseEntry) }, enabled = state.running == null) { Text(stringResource(R.string.ddt_choose_entry)) }
                 }
                 state.ecu?.let { EcuHeading(it) }
+                state.entryMatch?.let { CarMatchLabel(it) }
             }
         }
         if (state.ecu == null && state.entries.isNotEmpty()) archiveEntries(state, onIntent)
