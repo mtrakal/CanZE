@@ -43,8 +43,8 @@ class DataStoreSettingsRepositoryTest :
                 backgroundMode = false,
                 milesMode = false,
                 altFieldsMode = false,
-                debugLog = false,
-                fieldLog = false,
+                debugLog = SettingKeys.logsOnByDefault,
+                fieldLog = SettingKeys.logsOnByDefault,
                 toastLevel = MessageLevel.DONGLE,
                 car = CarInfo.CAR_NONE.toInt(),
             )

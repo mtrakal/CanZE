@@ -281,8 +281,8 @@ class SettingsViewModel(
                 toastLevel = MessageLevel.fromValue(settings[SettingKeys.toastLevel]) ?: MessageLevel.DEFAULT,
                 startupChoices = startupChoices,
                 startup = startup,
-                debugLog = settings[SettingKeys.debugLog] ?: false,
-                fieldLog = settings[SettingKeys.fieldLog] ?: false,
+                debugLog = settings[SettingKeys.debugLog] ?: SettingKeys.logsOnByDefault,
+                fieldLog = settings[SettingKeys.fieldLog] ?: SettingKeys.logsOnByDefault,
             )
         }
     }

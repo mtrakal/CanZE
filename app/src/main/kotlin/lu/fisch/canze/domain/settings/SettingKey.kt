@@ -1,5 +1,7 @@
 package lu.fisch.canze.domain.settings
 
+import lu.fisch.canze.BuildConfig
+
 /**
  * One stored setting: its [name] (the key of the former SharedPreferences file
  * `lu.fisch.canze.settings`, which the DataStore migration keeps) and the type of its value.
@@ -75,6 +77,9 @@ object SettingKeys {
     val debugLog = SettingKey.Flag("loggingDebugLog")
     val fieldLog = SettingKey.Flag("loggingFieldLog")
     val useSdCard = SettingKey.Flag("loggingUseSdCard")
+
+    /** The debug log and the field log are on until switched off in debug builds, so a test drive is never lost. */
+    val logsOnByDefault: Boolean = BuildConfig.DEBUG
 
     // app
     val oldSettingsMigrated = SettingKey.Flag("appOldSettingsMigrated")
