@@ -70,6 +70,14 @@ abstract class Device(
     protected val fields: ArrayList<Field> = ArrayList<Field>()
 
     /**
+     * Runs after [clearFields] dropped the activity fields. The polling flows of the screens live
+     * longer than the activity (a rotation, a pause) and register their fields once: they need to
+     * hear that the fields are gone to register them again.
+     */
+    @Volatile
+    var onFieldsCleared: (() -> Unit)? = null
+
+    /**
      * Some fields will be custom, activity based
      */
     private val activityFieldsScheduled = ArrayList<Field>()
@@ -408,6 +416,7 @@ abstract class Device(
             fields.clear()
             fields.addAll(applicationFields)
         }
+        onFieldsCleared?.invoke()
     }
 
     /**

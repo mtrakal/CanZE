@@ -192,6 +192,7 @@ class AppContainer(
     var device: Device?
         get() = deviceState.value
         set(value) {
+            value?.onFieldsCleared = fieldsCleared
             deviceState.value = value
         }
 
@@ -203,11 +204,17 @@ class AppContainer(
         definitionsState.update { it + 1 }
     }
 
+    /** Counts `Device.clearFields` calls: the activity (pause, recreation, leaving a screen) dropped the polled fields. */
+    private val clearsState = MutableStateFlow(0)
+
+    private val fieldsCleared: () -> Unit = { clearsState.update { it + 1 } }
+
     /**
-     * [device], again after every [definitionsReloaded]: polling flows register their fields anew
-     * when the settings create a new device or reload the definitions.
+     * [device], again after every [definitionsReloaded] and every `Device.clearFields`: polling flows
+     * register their fields anew when the settings create a new device, reload the definitions, or the
+     * activity cleared the fields while the flows kept collecting (rotation to the HUD, a pause).
      */
-    val pollingTarget: Flow<Device?> = combine(deviceState, definitionsState) { device, _ -> device }
+    val pollingTarget: Flow<Device?> = combine(deviceState, definitionsState, clearsState) { device, _, _ -> device }
 
     /** The stored settings; the only access to them. */
     val settingsRepository: SettingsRepository by lazy(settingsProvider)
