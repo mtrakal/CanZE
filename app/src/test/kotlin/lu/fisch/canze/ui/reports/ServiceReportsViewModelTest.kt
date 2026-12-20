@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.ddt.DdtRequestUseCase
 import lu.fisch.canze.domain.obd.FakeObdRepository
 import lu.fisch.canze.domain.obd.FrameId
@@ -36,7 +37,7 @@ class ServiceReportsViewModelTest :
             TcuInspectionUseCase(DdtRequestUseCase(obd)),
             ClusterTestUseCase(DdtRequestUseCase(obd)),
             car,
-            dispatcher,
+            TestDispatcherProvider(dispatcher),
         )
 
         should("read the 12 V report") {

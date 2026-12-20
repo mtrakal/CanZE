@@ -1,6 +1,5 @@
 package lu.fisch.canze.domain.firmware
 
-
 /** An ECU whose software versions can be read. */
 data class FirmwareEcu(
     val mnemonic: String,

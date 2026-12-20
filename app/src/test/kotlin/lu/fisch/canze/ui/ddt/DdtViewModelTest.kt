@@ -8,6 +8,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.ddt.CarMatch
 import lu.fisch.canze.domain.ddt.DdtArchiveEntry
 import lu.fisch.canze.domain.ddt.DdtBrowserUseCase
@@ -53,7 +54,7 @@ class DdtViewModelTest :
             definitions,
             DdtBrowserUseCase(DdtRequestUseCase(obd)),
             DdtWriteUseCase(DdtRequestUseCase(obd), MemoryExpertBackups()),
-            dispatcher,
+            TestDispatcherProvider(dispatcher),
             DdtCarScanUseCase(obd),
         )
 

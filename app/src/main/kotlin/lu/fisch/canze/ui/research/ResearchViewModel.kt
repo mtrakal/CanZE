@@ -2,9 +2,7 @@ package lu.fisch.canze.ui.research
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +14,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.research.ResearchField
 import lu.fisch.canze.domain.research.ResearchUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel
@@ -37,17 +36,17 @@ sealed interface ResearchEffect {
 }
 
 /**
- * `ResearchActivity` as a ViewModel: loading the research fields when the screen opens (on [io]),
+ * `ResearchActivity` as a ViewModel: loading the research fields when the screen opens (on [dispatchers]),
  * their values while it is visible, the car's fields again after it is cleared (in [cleanupScope],
  * which outlives the ViewModel).
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-class ResearchViewModel(private val research: ResearchUseCase, private val cleanupScope: CoroutineScope, io: CoroutineDispatcher = Dispatchers.IO) :
+class ResearchViewModel(private val research: ResearchUseCase, private val cleanupScope: CoroutineScope, dispatchers: DispatcherProvider) :
     MviViewModel<ResearchState, ResearchIntent, ResearchEffect>() {
 
     private val fields = MutableStateFlow<List<ResearchField>?>(null)
 
-    private val started: Job = viewModelScope.launch(io) {
+    private val started: Job = viewModelScope.launch(dispatchers.io) {
         val loaded = research.start()
         if (loaded == null) sendEffect(ResearchEffect.Close) else fields.value = loaded
     }
@@ -55,7 +54,7 @@ class ResearchViewModel(private val research: ResearchUseCase, private val clean
     override val state: StateFlow<ResearchState> = fields
         .filterNotNull()
         .flatMapLatest { loaded -> research.observe(loaded).map { values -> stateOf(loaded, values) } }
-        .flowOn(io)
+        .flowOn(dispatchers.io)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ResearchState())
 
     override fun onIntent(intent: ResearchIntent) = Unit

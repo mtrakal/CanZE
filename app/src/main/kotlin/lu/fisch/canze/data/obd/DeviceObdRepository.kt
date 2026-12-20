@@ -1,7 +1,5 @@
 package lu.fisch.canze.data.obd
 
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -19,6 +17,7 @@ import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Frames
 import lu.fisch.canze.actors.VirtualField
 import lu.fisch.canze.devices.Device
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.obd.EcuAddress
@@ -43,7 +42,7 @@ class DeviceObdRepository(
     private val findField: (String) -> Field? = { Fields.instance.getBySID(it) },
     private val logger: Logger = AppLog,
     private val findFrame: (FrameId) -> Frame? = ::definedOrAdHocFrame,
-    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val dispatchers: DispatcherProvider,
     private val devices: Flow<Device?>? = null,
     /** Runs after background (application) fields were removed: other application fields may need registering again. */
     private val afterBackgroundFieldsRemoved: () -> Unit = {},
@@ -117,7 +116,7 @@ class DeviceObdRepository(
     }.conflate()
 
     override suspend fun request(frame: FrameId, pausePoller: Boolean, updateFields: Boolean): ObdResponse =
-        withContext(io) {
+        withContext(dispatchers.io) {
             val poller = device() ?: return@withContext ObdResponse.Error("no device")
             val target = findFrame(frame)
                 ?: return@withContext ObdResponse.Error("unknown frame " + Integer.toHexString(frame.canId) + "." + frame.responseId)
@@ -125,7 +124,7 @@ class DeviceObdRepository(
         }
 
     override suspend fun request(ecu: EcuAddress, responseId: String): ObdResponse =
-        withContext(io) {
+        withContext(dispatchers.io) {
             val poller = device() ?: return@withContext ObdResponse.Error("no device")
             // the ECU of the car definitions on that address, else one only for this request
             val sending = Ecus.instance.getByFromId(ecu.fromId)?.takeIf { it.toId == ecu.toId }

@@ -14,6 +14,7 @@ import lu.fisch.canze.classes.Sid
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.charging.ChargingStatus
 import lu.fisch.canze.domain.charging.ObserveChargingUseCase
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.obd.FakeObdRepository
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -113,7 +114,14 @@ class ChargingViewModelTest :
                 runTest {
                     var now = 5_000L
                     val obd = FakeObdRepository().apply { emit(mapOf(Sid.DcPowerIn to 21.0)) }
-                    val viewModel = ChargingViewModel(ObserveChargingUseCase(obd) { Car.SPRING }, clock = { now })
+                    val viewModel =
+                        ChargingViewModel(
+                            ObserveChargingUseCase(obd) {
+                                Car.SPRING
+                            },
+                            clock = { now },
+                            dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
+                        )
 
                     viewModel.state.first { it.powerHistory.isNotEmpty() }.powerHistory shouldBe listOf(PowerSample(5_000, 21.0))
                     now = 7_000
@@ -126,7 +134,7 @@ class ChargingViewModelTest :
         should("follow the use case") {
             runTest {
                 val obd = FakeObdRepository().apply { emit(mapOf(Sid.HvTemp to 21.0)) }
-                val viewModel = ChargingViewModel(ObserveChargingUseCase(obd) { Car.SPRING })
+                val viewModel = ChargingViewModel(ObserveChargingUseCase(obd) { Car.SPRING }, dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()))
 
                 viewModel.state.first { it.hvTemperature != "-" }.hvTemperature shouldBe "21.0"
             }

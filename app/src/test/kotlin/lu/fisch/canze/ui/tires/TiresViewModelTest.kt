@@ -14,6 +14,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.messages.RecordingUserMessages
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.obd.FakeObdRepository
@@ -38,7 +39,7 @@ class TiresViewModelTest :
                 every { available } returns hasTpms
                 coEvery { read() } returns read
             }
-            val viewModel = TiresViewModel(ObserveTiresUseCase(obd), tpms, messages, dispatcher)
+            val viewModel = TiresViewModel(ObserveTiresUseCase(obd), tpms, messages, TestDispatcherProvider(dispatcher))
         }
 
         fun tpmsState(state: Double) = mapOf(ObserveTiresUseCase.TPMS_STATE to state)

@@ -13,8 +13,6 @@ import androidx.datastore.preferences.preferencesDataStoreFile
 import java.io.IOException
 import java.util.Locale
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -226,7 +224,7 @@ class DataStoreSettingsRepository(private val dataStore: DataStore<Preferences>,
         fun create(
             context: Context,
             logger: Logger,
-            scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+            scope: CoroutineScope,
         ): DataStoreSettingsRepository {
             val appContext = context.applicationContext
             val dataStore = PreferenceDataStoreFactory.create(

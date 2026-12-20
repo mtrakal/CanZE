@@ -48,7 +48,7 @@ fun ModernChargingGraphRoute(
     modifier: Modifier = Modifier,
     viewModel: ChargingGraphViewModel = viewModel {
         val container = CanZeApplication.container
-        ChargingGraphViewModel(container.observeChargingGraph, history = container.storedHistory)
+        ChargingGraphViewModel(container.observeChargingGraph, history = container.storedHistory, dispatchers = container.dispatchers)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

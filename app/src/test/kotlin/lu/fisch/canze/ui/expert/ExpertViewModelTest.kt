@@ -11,6 +11,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.ddt.EcuIdent
 import lu.fisch.canze.domain.expert.ExpertConfigUseCase
 import lu.fisch.canze.domain.expert.ExpertFunctions
@@ -31,7 +32,7 @@ class ExpertViewModelTest :
         class Fixture(car: Car = Car.ZOE_R90) {
             val ecu = FakeEcu(rlink.ecu, mapOf(rlink.did to "24"))
             val backups = MemoryExpertBackups()
-            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, car, listOf(rlink), dispatcher)
+            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, car, listOf(rlink), TestDispatcherProvider(dispatcher))
 
             fun card() = viewModel.state.value.cards.single()
         }
@@ -103,7 +104,7 @@ class ExpertViewModelTest :
             // 100 km / 16 days left; the interval is 15000 km / 365 days
             val ecu = FakeEcu(service.ecu, mapOf("0202" to "00640010", "0201" to "3a98016d"))
             val backups = MemoryExpertBackups()
-            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, Car.ZOE_R90, listOf(service), dispatcher)
+            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, Car.ZOE_R90, listOf(service), TestDispatcherProvider(dispatcher))
             fun card() = viewModel.state.value.cards.single()
 
             viewModel.onIntent(ExpertIntent.Read(service.key))
@@ -147,7 +148,7 @@ class ExpertViewModelTest :
             val tcu = ExpertFunctions.TCU_SERVICES
             val ecu = FakeEcu(tcu.ecu, mapOf(tcu.did to "0000000000"))
             val backups = MemoryExpertBackups()
-            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, Car.ZOE_R90, listOf(tcu), dispatcher)
+            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, Car.ZOE_R90, listOf(tcu), TestDispatcherProvider(dispatcher))
 
             viewModel.onIntent(ExpertIntent.Pick(tcu.key, "remote_hvac", 2))
 
@@ -175,7 +176,7 @@ class ExpertViewModelTest :
             val language = ExpertFunctions.CLUSTER_LANGUAGE
             val ecu = FakeEcu(language.ecu, mapOf(language.did to "30"))
             val backups = MemoryExpertBackups()
-            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, Car.ZOE_R90, listOf(language), dispatcher)
+            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, Car.ZOE_R90, listOf(language), TestDispatcherProvider(dispatcher))
             fun card() = viewModel.state.value.cards.single()
 
             viewModel.onIntent(ExpertIntent.Read(language.key))
@@ -194,7 +195,7 @@ class ExpertViewModelTest :
             val language = ExpertFunctions.CLUSTER_LANGUAGE
             val ecu = FakeEcu(language.ecu, mapOf(language.did to "05")).apply { ident = CLUSTER_IDENT }
             val backups = MemoryExpertBackups()
-            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, Car.ZOE_R90, listOf(language), dispatcher)
+            val viewModel = ExpertViewModel(ExpertConfigUseCase(ecu, backups), backups, Car.ZOE_R90, listOf(language), TestDispatcherProvider(dispatcher))
 
             viewModel.onIntent(ExpertIntent.Read(language.key))
             viewModel.state.value.cards.single().unknownFields.map { it.key } shouldBe listOf(language.key)

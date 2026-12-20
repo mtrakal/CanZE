@@ -11,6 +11,7 @@ import lu.fisch.canze.actors.Field
 import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
 import lu.fisch.canze.devices.Device
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.logging.RecordingLogger
 import lu.fisch.canze.domain.obd.FrameId
 import lu.fisch.canze.domain.obd.ObdResponse
@@ -66,7 +67,7 @@ class DeviceObdRepositoryTest {
         { fields[it.lowercase()] },
         RecordingLogger(),
         { frames[it] },
-        Dispatchers.Unconfined,
+        TestDispatcherProvider(Dispatchers.Unconfined),
     )
 
     private fun field(sid: String, responseId: String) =
@@ -186,7 +187,7 @@ class DeviceObdRepositoryTest {
     fun request_withoutDeviceOrFrame_isAnError() = runBlocking {
         assertEquals(ObdResponse.Error("unknown frame 7ec.629999"), repository.request(FrameId(0x7ec, "629999")))
 
-        val noDevice = DeviceObdRepository({ null }, { null }, RecordingLogger(), { frame }, Dispatchers.Unconfined)
+        val noDevice = DeviceObdRepository({ null }, { null }, RecordingLogger(), { frame }, TestDispatcherProvider(Dispatchers.Unconfined))
         assertEquals(ObdResponse.Error("no device"), noDevice.request(FrameId(0x7ec, "622002")))
     }
 }

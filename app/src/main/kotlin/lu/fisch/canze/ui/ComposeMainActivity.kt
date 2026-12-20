@@ -29,7 +29,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -457,7 +456,7 @@ class ComposeMainActivity :
 
     /** Loads the dongle saved on the connection step and waits for it (the connection runs on its own thread). */
     private suspend fun connectForDetection(): Boolean {
-        withContext(Dispatchers.Main) {
+        withContext(container.dispatchers.main) {
             settingsLoader.load()
             if (permissions.hasBluetoothAccess()) bluetoothSetup.configureBluetoothManager()
             if (container.device?.isConnected != true) container.connectionManager.connect()

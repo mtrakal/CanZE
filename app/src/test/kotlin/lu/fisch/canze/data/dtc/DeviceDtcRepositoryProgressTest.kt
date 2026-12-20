@@ -7,6 +7,7 @@ import io.mockk.mockk
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import lu.fisch.canze.actors.Ecu
 import lu.fisch.canze.devices.Device
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.dtc.Dtc
 import lu.fisch.canze.domain.dtc.DtcProblem
 import lu.fisch.canze.domain.dtc.DtcProgress
@@ -34,7 +35,7 @@ class DeviceDtcRepositoryProgressTest :
         val device: Device = mockk(relaxed = true) { every { initDevice(1) } returns true }
 
         fun repository(obd: FakeObdRepository, definitions: EcuDefinitions) =
-            DeviceDtcRepository({ device }, obd, definitions, {}, { 0L }, UnconfinedTestDispatcher())
+            DeviceDtcRepository({ device }, obd, definitions, {}, { 0L }, TestDispatcherProvider(UnconfinedTestDispatcher()))
 
         should("report every step of a read in order") {
             val obd = FakeObdRepository().apply {

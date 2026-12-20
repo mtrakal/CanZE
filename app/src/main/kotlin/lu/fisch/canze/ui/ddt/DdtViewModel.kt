@@ -3,13 +3,12 @@ package lu.fisch.canze.ui.ddt
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.ddt.CarMatch
 import lu.fisch.canze.domain.ddt.DdtArchiveEntry
 import lu.fisch.canze.domain.ddt.DdtBackup
@@ -177,7 +176,7 @@ class DdtViewModel(
     private val definitions: DdtDefinitions,
     private val browser: DdtBrowserUseCase,
     private val writer: DdtWriteUseCase,
-    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val dispatchers: DispatcherProvider,
     private val scanner: DdtCarScanUseCase? = null,
 ) : MviViewModel<DdtState, DdtIntent, DdtEffect>() {
 
@@ -185,7 +184,7 @@ class DdtViewModel(
     override val state: StateFlow<DdtState> = mutableState.asStateFlow()
 
     init {
-        viewModelScope.launch(io) { refreshBackups() }
+        viewModelScope.launch(dispatchers.io) { refreshBackups() }
     }
 
     override fun onIntent(intent: DdtIntent) {
@@ -216,7 +215,7 @@ class DdtViewModel(
     private fun load(location: String, entry: String? = null, open: suspend () -> Result<DdtFile>) {
         if (mutableState.value.loading) return
         mutableState.update { it.copy(loading = true, loadFailure = null) }
-        viewModelScope.launch(io) {
+        viewModelScope.launch(dispatchers.io) {
             open().fold(
                 onSuccess = { file ->
                     val writable = (file as? DdtFile.Ecu)?.ecu?.let { ecu -> ecu.requests.filter { writer.backupRequest(ecu, it) != null }.map { it.name } }
@@ -234,7 +233,7 @@ class DdtViewModel(
         val ecu = current.ecu
         if (ecu == null || current.running != null) return
         mutableState.update { it.copy(running = name) }
-        viewModelScope.launch(io) {
+        viewModelScope.launch(dispatchers.io) {
             try {
                 block(ecu)
             } finally {
@@ -248,7 +247,7 @@ class DdtViewModel(
         val current = mutableState.value
         if (scanner == null || current.scanning || current.running != null) return
         mutableState.update { it.copy(scanning = true) }
-        viewModelScope.launch(io) {
+        viewModelScope.launch(dispatchers.io) {
             try {
                 val car = scanner.scan()
                 mutableState.update { it.copy(car = car, onlyCar = car.isNotEmpty()) }

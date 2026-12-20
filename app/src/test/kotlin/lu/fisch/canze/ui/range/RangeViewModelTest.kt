@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.obd.FakeObdRepository
 import lu.fisch.canze.domain.range.ObserveRangeUseCase
 import lu.fisch.canze.domain.range.RangeLossStore
@@ -49,7 +50,14 @@ class RangeViewModelTest :
                         )
                     }
 
-                    val state = RangeViewModel(ObserveRangeUseCase(obd), store(10)).state.first { it.values != null }
+                    val state = RangeViewModel(
+                        ObserveRangeUseCase(obd),
+                        store(10),
+                        dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
+                    ).state.first {
+                        it.values !=
+                            null
+                    }
 
                     state.carRange shouldBe "151.3"
                     // 30 / 15 * 100 = 200 minus 10 % loss
@@ -65,7 +73,8 @@ class RangeViewModelTest :
                     val obd = FakeObdRepository().apply {
                         emit(mapOf(ObserveRangeUseCase.RANGE_ESTIMATE to 150.0, ObserveRangeUseCase.AVAILABLE_ENERGY to 30.0))
                     }
-                    val viewModel = RangeViewModel(ObserveRangeUseCase(obd), store(10), clock = { now })
+                    val viewModel =
+                        RangeViewModel(ObserveRangeUseCase(obd), store(10), clock = { now }, dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()))
 
                     val first = viewModel.state.first { it.history.range.isNotEmpty() }.history
                     first.range shouldBe listOf(3_000L to 150.0)
@@ -77,7 +86,11 @@ class RangeViewModelTest :
             }
 
             should("show a dash and zeros before the first value") {
-                val state = RangeViewModel(ObserveRangeUseCase(FakeObdRepository()), store(10)).state.value
+                val state = RangeViewModel(
+                    ObserveRangeUseCase(FakeObdRepository()),
+                    store(10),
+                    dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
+                ).state.value
 
                 state.carRange shouldBe "-"
                 state.canzeRange shouldBe "0.0 - 0.0 - 0.0"
@@ -87,7 +100,14 @@ class RangeViewModelTest :
                 runTest {
                     val obd = FakeObdRepository().apply { emit(emptyMap()) }
 
-                    val state = RangeViewModel(ObserveRangeUseCase(obd), store(10)).state.first { it.values != null }
+                    val state = RangeViewModel(
+                        ObserveRangeUseCase(obd),
+                        store(10),
+                        dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
+                    ).state.first {
+                        it.values !=
+                            null
+                    }
 
                     state.carRange shouldBe "NaN"
                     state.canzeRange shouldBe "NaN - NaN - NaN"
@@ -106,7 +126,7 @@ class RangeViewModelTest :
                 runTest {
                     val lossStore = store(10)
                     val obd = FakeObdRepository().apply { emit(emptyMap()) }
-                    val viewModel = RangeViewModel(ObserveRangeUseCase(obd), lossStore)
+                    val viewModel = RangeViewModel(ObserveRangeUseCase(obd), lossStore, dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()))
 
                     viewModel.onIntent(RangeIntent.SetLoss(79))
 

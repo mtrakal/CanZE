@@ -42,7 +42,7 @@ fun ClimaTechRoute(
         viewModel {
             val container = CanZeApplication.container
             val car = container.currentCar()
-            ClimaTechViewModel(container.observeClimaTech, car, ClimaStatusLists.load(resources, car))
+            ClimaTechViewModel(container.observeClimaTech, car, ClimaStatusLists.load(resources, car), dispatchers = container.dispatchers)
         }
     },
 ) {

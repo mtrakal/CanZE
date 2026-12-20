@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
@@ -75,7 +74,7 @@ fun WidgetScreen(
     drawable: Drawable?,
     modifier: Modifier = Modifier,
     pollFields: Boolean = true,
-    ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    ioDispatcher: CoroutineDispatcher = CanZeApplication.container.dispatchers.io,
     obd: () -> ObdRepository = { CanZeApplication.container.obdRepository },
 ) {
     val fallback = remember { lazy { WidgetFactory.create(DEFAULT_WIDGET, NO_SURFACE)?.drawable } }

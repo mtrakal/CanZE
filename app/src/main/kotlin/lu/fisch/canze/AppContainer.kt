@@ -4,9 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Environment
 import java.io.File
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,6 +14,7 @@ import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.data.alldata.DeviceAllDataSource
 import lu.fisch.canze.data.connection.ConnectionManager
+import lu.fisch.canze.data.coroutines.AppDispatchers
 import lu.fisch.canze.data.ddt.FileDdtDefinitions
 import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.data.dtc.DeviceDtcRepository
@@ -49,6 +48,7 @@ import lu.fisch.canze.domain.clima.ObserveClimaPlotsUseCase
 import lu.fisch.canze.domain.clima.ObserveClimaTechUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionPlotsUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionUseCase
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.dash.ObserveDashUseCase
 import lu.fisch.canze.domain.ddt.DdtBrowserUseCase
 import lu.fisch.canze.domain.ddt.DdtDefinitions
@@ -107,11 +107,12 @@ import lu.fisch.canze.ui.ComposeMainActivity
  * as long as nobody asks for it.
  */
 class AppContainer(
-    settingsProvider: () -> SettingsRepository,
+    /** Creates the settings, given the application scope they write in. */
+    settingsProvider: (CoroutineScope) -> SettingsRepository,
     val logger: Logger = AppLog,
     val messages: UserMessages = AppMessages,
-    /** Where blocking work of the screens runs (requests, files). */
-    val io: CoroutineDispatcher = Dispatchers.IO,
+    /** The dispatchers all coroutines of the app run on; a test passes its own. */
+    val dispatchers: DispatcherProvider = AppDispatchers,
     /** The application context: strings and toasts for code without an Activity; null in unit tests. */
     val appContext: Context? = null,
 ) {
@@ -217,7 +218,7 @@ class AppContainer(
     val pollingTarget: Flow<Device?> = combine(deviceState, definitionsState, clearsState) { device, _, _ -> device }
 
     /** The stored settings; the only access to them. */
-    val settingsRepository: SettingsRepository by lazy(settingsProvider)
+    val settingsRepository: SettingsRepository by lazy { settingsProvider(backgroundScope) }
 
     val deviceFactory: DeviceFactory by lazy {
         DeviceFactory(logger, messages, connectionRestart = { connectionManager.restart() })
@@ -226,6 +227,7 @@ class AppContainer(
     val obdRepository: ObdRepository by lazy {
         DeviceObdRepository(
             device = { device },
+            dispatchers = dispatchers,
             devices = pollingTarget,
             logger = logger,
             // the activity's own application field (speed for the safe driving mode) may have been among them
@@ -241,6 +243,7 @@ class AppContainer(
     val dtcRepository: DtcRepository by lazy {
         DeviceDtcRepository(
             device = { device },
+            dispatchers = dispatchers,
             obd = obdRepository,
             registerApplicationFields = { applicationFields?.registerApplicationFields() },
         )
@@ -273,7 +276,7 @@ class AppContainer(
     val observeCharging: ObserveChargingUseCase by lazy { ObserveChargingUseCase(obdRepository, currentCar) }
 
     /** Work that has to outlive a screen, e.g. restarting the poller after its ViewModel is cleared. */
-    val backgroundScope: CoroutineScope by lazy { CoroutineScope(SupervisorJob() + io) }
+    val backgroundScope: CoroutineScope by lazy { CoroutineScope(SupervisorJob() + dispatchers.io) }
 
     /** The car's frame definitions, for screens that decode one-off answers themselves. */
     val frameDefinitions: FrameDefinitions
@@ -281,7 +284,7 @@ class AppContainer(
 
     /** Stopping and restarting the poller for screens that send their own requests. */
     val pollerControl: PollerControl by lazy {
-        DevicePollerControl(device = { device }, registerApplicationFields = { applicationFields?.registerApplicationFields() })
+        DevicePollerControl(device = { device }, dispatchers = dispatchers, registerApplicationFields = { applicationFields?.registerApplicationFields() })
     }
 
     /** A new firmware query for each firmware screen (it remembers its CSV dump). */
@@ -367,6 +370,7 @@ class AppContainer(
     val allDataSource: AllDataSource by lazy {
         DeviceAllDataSource(
             device = { device },
+            dispatchers = dispatchers,
             registerApplicationFields = { applicationFields?.registerApplicationFields() },
         )
     }

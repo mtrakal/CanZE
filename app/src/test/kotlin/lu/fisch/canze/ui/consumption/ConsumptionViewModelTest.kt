@@ -14,6 +14,7 @@ import lu.fisch.canze.domain.consumption.ConsumptionPlotValues
 import lu.fisch.canze.domain.consumption.ConsumptionValues
 import lu.fisch.canze.domain.consumption.ObserveConsumptionPlotsUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionUseCase
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.obd.FakeObdRepository
 import lu.fisch.canze.domain.obd.StoredHistory
 
@@ -79,7 +80,12 @@ class ConsumptionViewModelTest :
                 runTest {
                     val obd = FakeObdRepository().apply { emit(mapOf(ObserveConsumptionUseCase.INSTANT_CONSUMPTION to 9.0)) }
 
-                    val state = ConsumptionViewModel(ObserveConsumptionUseCase(obd), Car.SPRING, milesMode = false)
+                    val state = ConsumptionViewModel(
+                        ObserveConsumptionUseCase(obd),
+                        Car.SPRING,
+                        milesMode = false,
+                        dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
+                    )
                         .state.first { it.values != null }
 
                     state.instantConsumption shouldBe InstantConsumptionText.PerDistance(9, "kWh/100km")
@@ -99,6 +105,7 @@ class ConsumptionViewModelTest :
                         milesMode = false,
                         observePlots = ObserveConsumptionPlotsUseCase(obd),
                         clock = { now },
+                        dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
                     )
 
                     val first = viewModel.state.first { it.plots.power.isNotEmpty() }.plots
@@ -130,7 +137,7 @@ class ConsumptionViewModelTest :
                         observePlots = ObserveConsumptionPlotsUseCase(obd),
                         clock = { now },
                         history = stored,
-                        io = UnconfinedTestDispatcher(testScheduler),
+                        dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher(testScheduler)),
                     )
 
                     val speed = viewModel.state.first { it.plots.speed.size == 3 }.plots.speed
@@ -144,7 +151,12 @@ class ConsumptionViewModelTest :
                     val obd = FakeObdRepository().apply {
                         emit(mapOf(ObserveConsumptionUseCase.INSTANT_CONSUMPTION to 9.0, ObserveConsumptionPlotsUseCase.POWER to 12.0))
                     }
-                    ConsumptionViewModel(ObserveConsumptionUseCase(obd), Car.SPRING, milesMode = false)
+                    ConsumptionViewModel(
+                        ObserveConsumptionUseCase(obd),
+                        Car.SPRING,
+                        milesMode = false,
+                        dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
+                    )
                         .state.first { it.values != null }.plots shouldBe ConsumptionPlots()
                 }
             }

@@ -22,7 +22,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -64,7 +63,7 @@ val LocalWidgetOpener = staticCompositionLocalOf<((Drawable) -> Unit)?> { null }
 fun CanzeWidget(
     spec: WidgetSpec,
     modifier: Modifier = Modifier,
-    ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    ioDispatcher: CoroutineDispatcher = CanZeApplication.container.dispatchers.io,
     obd: () -> ObdRepository = { CanZeApplication.container.obdRepository },
 ) {
     val context = LocalContext.current

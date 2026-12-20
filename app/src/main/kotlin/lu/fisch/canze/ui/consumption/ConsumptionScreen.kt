@@ -46,7 +46,7 @@ fun ConsumptionRoute(
     modifier: Modifier = Modifier,
     viewModel: ConsumptionViewModel = viewModel {
         val container = CanZeApplication.container
-        ConsumptionViewModel(container.observeConsumption, container.currentCar(), container.milesMode())
+        ConsumptionViewModel(container.observeConsumption, container.currentCar(), container.milesMode(), dispatchers = container.dispatchers)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

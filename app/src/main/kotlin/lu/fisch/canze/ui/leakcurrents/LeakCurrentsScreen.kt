@@ -29,7 +29,8 @@ fun LeakCurrentsRoute(
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: LeakCurrentsViewModel = viewModel { LeakCurrentsViewModel(CanZeApplication.container.observeLeakCurrents) },
+    viewModel: LeakCurrentsViewModel =
+        viewModel { LeakCurrentsViewModel(CanZeApplication.container.observeLeakCurrents, dispatchers = CanZeApplication.container.dispatchers) },
 ) {
     // collected so the fields are polled (and the BCB kept awake) while the screen is visible
     viewModel.state.collectAsStateWithLifecycle()

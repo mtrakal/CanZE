@@ -15,6 +15,7 @@ import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.clima.ClimaTechValues
 import lu.fisch.canze.domain.clima.ObserveClimaPlotsUseCase
 import lu.fisch.canze.domain.clima.ObserveClimaTechUseCase
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.obd.FakeObdRepository
 import lu.fisch.canze.domain.obd.FieldReading
 
@@ -69,6 +70,7 @@ class ClimaTechViewModelTest :
                         lists,
                         ObserveClimaPlotsUseCase(obd) { Car.ZOE_R90 },
                         clock = { now },
+                        dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
                     )
 
                     val first = viewModel.state.first { it.plots.compressorPower.isNotEmpty() }.plots
@@ -87,11 +89,25 @@ class ClimaTechViewModelTest :
                         emit(mapOf(ObserveClimaPlotsUseCase.COMPRESSOR_POWER to 1500.0, ObserveClimaPlotsUseCase.SETPOINT to 21.0))
                     }
                     val springCar = { Car.SPRING }
-                    val spring = ClimaTechViewModel(ObserveClimaTechUseCase(obd, springCar), Car.SPRING, lists, ObserveClimaPlotsUseCase(obd, springCar))
+                    val spring =
+                        ClimaTechViewModel(
+                            ObserveClimaTechUseCase(obd, springCar),
+                            Car.SPRING,
+                            lists,
+                            ObserveClimaPlotsUseCase(obd, springCar),
+                            dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
+                        )
                     val plots = spring.state.first { it.plots.setpoint.isNotEmpty() }.plots
                     plots.compressorPower shouldBe emptyList()
 
-                    ClimaTechViewModel(ObserveClimaTechUseCase(obd) { Car.ZOE_R90 }, Car.ZOE_R90, lists)
+                    ClimaTechViewModel(
+                        ObserveClimaTechUseCase(obd) {
+                            Car.ZOE_R90
+                        },
+                        Car.ZOE_R90,
+                        lists,
+                        dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
+                    )
                         .state.first { it.values != null }.plots shouldBe ClimaPlots()
                 }
             }
@@ -108,7 +124,15 @@ class ClimaTechViewModelTest :
             should("fill the Spring table in the order of its fields") {
                 runTest {
                     val obd = FakeObdRepository().apply { emit(mapOf(ObserveClimaTechUseCase.CLIM_BLOWER_SPEED to 30.0)) }
-                    val viewModel = ClimaTechViewModel(ObserveClimaTechUseCase(obd) { Car.SPRING }, Car.SPRING, lists)
+                    val viewModel =
+                        ClimaTechViewModel(
+                            ObserveClimaTechUseCase(obd) {
+                                Car.SPRING
+                            },
+                            Car.SPRING,
+                            lists,
+                            dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
+                        )
 
                     val state = viewModel.state.first { it.values != null }
 

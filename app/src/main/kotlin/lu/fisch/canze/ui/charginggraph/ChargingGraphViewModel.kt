@@ -2,13 +2,12 @@ package lu.fisch.canze.ui.charginggraph
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import lu.fisch.canze.domain.charging.ChargingGraphValues
 import lu.fisch.canze.domain.charging.ObserveChargingGraphUseCase
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.ui.modern.PlotPoints
 import lu.fisch.canze.ui.modern.appendPoint
@@ -74,11 +73,11 @@ class ChargingGraphViewModel(
     observe: ObserveChargingGraphUseCase,
     clock: () -> Long = System::currentTimeMillis,
     history: StoredHistory? = null,
-    io: CoroutineDispatcher = Dispatchers.IO,
+    dispatchers: DispatcherProvider,
 ) : MviViewModel<ChargingGraphState, Nothing, Nothing>() {
 
     override val state: StateFlow<ChargingGraphState> = observe()
-        .scanFrom(io, { ChargingGraphState(plots = ChargingGraphPlots.stored(history, clock())) }) { state, values ->
+        .scanFrom(dispatchers.io, { ChargingGraphState(plots = ChargingGraphPlots.stored(history, clock())) }) { state, values ->
             ChargingGraphState(values, state.plots.next(values, clock()))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ChargingGraphState())

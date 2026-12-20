@@ -3,14 +3,13 @@ package lu.fisch.canze.ui.charging
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import lu.fisch.canze.classes.Sid
 import lu.fisch.canze.domain.charging.ChargingStatus
 import lu.fisch.canze.domain.charging.ObserveChargingUseCase
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.ui.modern.appendPoint
 import lu.fisch.canze.ui.modern.scanFrom
@@ -57,11 +56,11 @@ class ChargingViewModel(
     observe: ObserveChargingUseCase,
     clock: () -> Long = System::currentTimeMillis,
     history: StoredHistory? = null,
-    io: CoroutineDispatcher = Dispatchers.IO,
+    dispatchers: DispatcherProvider,
 ) : MviViewModel<ChargingState, Nothing, Nothing>() {
 
     override val state: StateFlow<ChargingState> = observe()
-        .scanFrom(io, { stored(history, clock()) }) { previous, status ->
+        .scanFrom(dispatchers.io, { stored(history, clock()) }) { previous, status ->
             next(previous, status).copy(powerHistory = history(previous.powerHistory, status.dcPower, clock()))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), ChargingState())

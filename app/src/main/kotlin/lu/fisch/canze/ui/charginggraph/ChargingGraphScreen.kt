@@ -35,7 +35,8 @@ fun ChargingGraphRoute(
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ChargingGraphViewModel = viewModel { ChargingGraphViewModel(CanZeApplication.container.observeChargingGraph) },
+    viewModel: ChargingGraphViewModel =
+        viewModel { ChargingGraphViewModel(CanZeApplication.container.observeChargingGraph, dispatchers = CanZeApplication.container.dispatchers) },
 ) {
     // collected so the fields are polled while the screen is visible
     viewModel.state.collectAsStateWithLifecycle()

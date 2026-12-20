@@ -4,8 +4,6 @@ import android.content.res.Resources
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -13,6 +11,7 @@ import lu.fisch.canze.R
 import lu.fisch.canze.domain.auxbatt.AuxBattValues
 import lu.fisch.canze.domain.auxbatt.ObserveAuxBattUseCase
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.ui.modern.PlotPoints
 import lu.fisch.canze.ui.modern.appendPoint
@@ -63,11 +62,11 @@ class AuxBattViewModel(
     lists: AuxBattStatusLists,
     clock: () -> Long = System::currentTimeMillis,
     history: StoredHistory? = null,
-    io: CoroutineDispatcher = Dispatchers.IO,
+    dispatchers: DispatcherProvider,
 ) : MviViewModel<AuxBattState, Nothing, Nothing>() {
 
     override val state: StateFlow<AuxBattState> = observe()
-        .scanFrom(io, { stored(history, clock()) }) { state, values -> history(reduce(state, values, lists), values, clock()) }
+        .scanFrom(dispatchers.io, { stored(history, clock()) }) { state, values -> history(reduce(state, values, lists), values, clock()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AuxBattState())
 
     override fun onIntent(intent: Nothing) = Unit

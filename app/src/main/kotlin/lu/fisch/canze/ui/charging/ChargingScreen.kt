@@ -37,7 +37,8 @@ fun ChargingRoute(
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ChargingViewModel = viewModel { ChargingViewModel(CanZeApplication.container.observeCharging) },
+    viewModel: ChargingViewModel =
+        viewModel { ChargingViewModel(CanZeApplication.container.observeCharging, dispatchers = CanZeApplication.container.dispatchers) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ConnectionScaffold(Screen.Charging.title, onBack, onBluetoothClick, modifier) {

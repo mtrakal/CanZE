@@ -4,8 +4,6 @@ import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import kotlin.math.max
 import kotlin.math.min
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +19,7 @@ import lu.fisch.canze.domain.consumption.ConsumptionPlotValues
 import lu.fisch.canze.domain.consumption.ConsumptionValues
 import lu.fisch.canze.domain.consumption.ObserveConsumptionPlotsUseCase
 import lu.fisch.canze.domain.consumption.ObserveConsumptionUseCase
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.ui.modern.PlotPoints
 import lu.fisch.canze.ui.modern.appendPoint
@@ -110,7 +109,7 @@ data class ConsumptionPlots(
 /**
  * The consumption screen (was `ConsumptionActivity`): no user actions and no effects. With
  * [observePlots] (the modern screen) it also collects the plot lines on [clock] (wall time), starting
- * with the [history] the app kept, read on [io].
+ * with the [history] the app kept, read on [dispatchers].
  */
 class ConsumptionViewModel(
     observe: ObserveConsumptionUseCase,
@@ -119,7 +118,7 @@ class ConsumptionViewModel(
     observePlots: ObserveConsumptionPlotsUseCase? = null,
     clock: () -> Long = System::currentTimeMillis,
     history: StoredHistory? = null,
-    io: CoroutineDispatcher = Dispatchers.IO,
+    dispatchers: DispatcherProvider,
 ) : MviViewModel<ConsumptionState, Nothing, Nothing>() {
 
     private val updates: Flow<(ConsumptionState) -> ConsumptionState> = merge(
@@ -131,7 +130,7 @@ class ConsumptionViewModel(
                 val points = stored.of(ObserveConsumptionPlotsUseCase.FAST + ObserveConsumptionPlotsUseCase.SLOW)
                 val now = clock()
                 emit { state: ConsumptionState -> state.copy(plots = state.plots.withStored(points, now)) }
-            }.flowOn(io)
+            }.flowOn(dispatchers.io)
         } ?: emptyFlow(),
     )
 

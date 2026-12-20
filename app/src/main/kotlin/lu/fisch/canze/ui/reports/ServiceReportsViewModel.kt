@@ -2,14 +2,13 @@ package lu.fisch.canze.ui.reports
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.reports.AuxReport
 import lu.fisch.canze.domain.reports.BatteryReport
 import lu.fisch.canze.domain.reports.ChargingCheckReport
@@ -76,7 +75,7 @@ class ServiceReportsViewModel(
     private val tcu: TcuInspectionUseCase,
     private val clusterTests: ClusterTestUseCase,
     car: Car,
-    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val dispatchers: DispatcherProvider,
 ) : MviViewModel<ServiceReportsState, ServiceReportsIntent, ServiceReportsEffect>() {
 
     private val mutableState = MutableStateFlow(ServiceReportsState(supported = car.isZoePh1))
@@ -98,7 +97,7 @@ class ServiceReportsViewModel(
         val current = mutableState.value
         if (!current.supported || current.running != null) return
         mutableState.update { it.copy(running = ReportKind.CLUSTER_TEST, clusterTestFailure = null) }
-        viewModelScope.launch(io) {
+        viewModelScope.launch(dispatchers.io) {
             try {
                 current.clusterTest?.let { clusterTests.stop(it) }
                 val failure = next?.let { clusterTests.start(it) }
@@ -113,7 +112,7 @@ class ServiceReportsViewModel(
         val current = mutableState.value
         if (current.tcuRestart != TcuRestart.Asking || current.running != null) return
         mutableState.update { it.copy(tcuRestart = null, running = ReportKind.TCU) }
-        viewModelScope.launch(io) {
+        viewModelScope.launch(dispatchers.io) {
             try {
                 val failure = tcu.reboot()
                 mutableState.update { it.copy(tcuRestart = failure?.let(TcuRestart::Failed) ?: TcuRestart.Done) }
@@ -128,7 +127,7 @@ class ServiceReportsViewModel(
         val current = mutableState.value
         if (!current.supported || current.running != null) return
         mutableState.update { it.copy(running = kind) }
-        viewModelScope.launch(io) {
+        viewModelScope.launch(dispatchers.io) {
             try {
                 when (kind) {
                     ReportKind.BATTERY -> reports.battery().let { report -> mutableState.update { it.copy(battery = report) } }

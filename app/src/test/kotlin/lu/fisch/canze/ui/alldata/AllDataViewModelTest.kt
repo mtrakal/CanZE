@@ -23,6 +23,7 @@ import lu.fisch.canze.domain.alldata.AllDataSource
 import lu.fisch.canze.domain.alldata.EcuFrame
 import lu.fisch.canze.domain.alldata.QueryAllDataUseCase
 import lu.fisch.canze.domain.alldata.QueryEcu
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.dump.DumpWriter
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.messages.UserMessages
@@ -74,7 +75,14 @@ class AllDataViewModelTest :
             store,
             viewModelFactory {
                 initializer {
-                    AllDataViewModel(QueryAllDataUseCase(source, FakeObdRepository()), dump, messages, text, dispatcher, CoroutineScope(dispatcher))
+                    AllDataViewModel(
+                        QueryAllDataUseCase(source, FakeObdRepository()),
+                        dump,
+                        messages,
+                        text,
+                        TestDispatcherProvider(dispatcher),
+                        CoroutineScope(dispatcher),
+                    )
                 }
             },
         )[AllDataViewModel::class.java]

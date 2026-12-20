@@ -35,7 +35,7 @@ fun AuxBattTechRoute(
     viewModel: AuxBattViewModel = LocalResources.current.let { resources ->
         viewModel {
             val container = CanZeApplication.container
-            AuxBattViewModel(container.observeAuxBatt, AuxBattStatusLists.load(resources, container.currentCar()))
+            AuxBattViewModel(container.observeAuxBatt, AuxBattStatusLists.load(resources, container.currentCar()), dispatchers = container.dispatchers)
         }
     },
 ) {

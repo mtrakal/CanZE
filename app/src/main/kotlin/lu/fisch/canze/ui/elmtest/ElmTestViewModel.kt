@@ -2,11 +2,8 @@ package lu.fisch.canze.ui.elmtest
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,6 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lu.fisch.canze.R
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.elmtest.DongleTestStep
 import lu.fisch.canze.domain.elmtest.TestDongleUseCase
 import lu.fisch.canze.ui.mvi.MviViewModel
@@ -32,14 +30,14 @@ sealed interface ElmTestIntent
 class ElmTestViewModel(
     private val testDongle: TestDongleUseCase,
     text: (Int) -> String,
-    io: CoroutineDispatcher = Dispatchers.IO,
-    private val cleanupScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    dispatchers: DispatcherProvider,
+    private val cleanupScope: CoroutineScope,
 ) : MviViewModel<ElmTestState, ElmTestIntent, Nothing>() {
 
     private val mutableState = MutableStateFlow(ElmTestState())
     override val state: StateFlow<ElmTestState> = mutableState.asStateFlow()
 
-    private val test: Job = viewModelScope.launch(io) {
+    private val test: Job = viewModelScope.launch(dispatchers.io) {
         testDongle { step ->
             if (step == DongleTestStep.Started) {
                 mutableState.update { it.copy(log = "") }

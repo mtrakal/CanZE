@@ -61,6 +61,7 @@ fun ModernConsumptionRoute(
             container.milesMode(),
             container.observeConsumptionPlots,
             history = container.storedHistory,
+            dispatchers = container.dispatchers,
         )
     },
 ) {

@@ -14,6 +14,7 @@ import lu.fisch.canze.domain.battery.BatterySerial
 import lu.fisch.canze.domain.battery.BatteryStatus
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.obd.FakeObdRepository
 import lu.fisch.canze.domain.obd.StoredHistory
 
@@ -24,7 +25,13 @@ class BatteryViewModelTest :
         beforeTest { Dispatchers.setMain(UnconfinedTestDispatcher()) }
         afterTest { Dispatchers.resetMain() }
 
-        fun viewModel(obd: FakeObdRepository, car: Car) = BatteryViewModel(ObserveBatteryUseCase(obd) { car }, car)
+        fun viewModel(obd: FakeObdRepository, car: Car) = BatteryViewModel(
+            ObserveBatteryUseCase(obd) {
+                car
+            },
+            car,
+            dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
+        )
 
         should("start the SOC plot with the stored real SOC and the user SOC stored by then") {
             val stored = StoredHistory { sid ->
@@ -95,7 +102,15 @@ class BatteryViewModelTest :
                 runTest {
                     var now = 5_000L
                     val obd = FakeObdRepository().apply { emit(mapOf(ObserveBatteryUseCase.REAL_SOC to 76.0, ObserveBatteryUseCase.USER_SOC to 72.0)) }
-                    val viewModel = BatteryViewModel(ObserveBatteryUseCase(obd) { Car.ZOE_R90 }, Car.ZOE_R90, clock = { now })
+                    val viewModel =
+                        BatteryViewModel(
+                            ObserveBatteryUseCase(obd) {
+                                Car.ZOE_R90
+                            },
+                            Car.ZOE_R90,
+                            clock = { now },
+                            dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
+                        )
 
                     viewModel.state.first { it.socHistory.isNotEmpty() }.socHistory shouldBe listOf(SocSample(5_000, 76.0, 72.0))
                     now = 7_000

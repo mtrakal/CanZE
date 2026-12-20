@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.leakcurrents.LeakCurrents
 import lu.fisch.canze.domain.leakcurrents.ObserveLeakCurrentsUseCase
 import lu.fisch.canze.domain.obd.FakeObdRepository
@@ -23,7 +24,13 @@ class LeakCurrentsViewModelTest :
             runTest {
                 val obd = FakeObdRepository().apply { emit(mapOf(ObserveLeakCurrentsUseCase.HIGH_FREQUENCY to 250.0)) }
 
-                val state = LeakCurrentsViewModel(ObserveLeakCurrentsUseCase(obd)).state.first { it.currents != null }
+                val state = LeakCurrentsViewModel(
+                    ObserveLeakCurrentsUseCase(obd),
+                    dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
+                ).state.first {
+                    it.currents !=
+                        null
+                }
 
                 state.currents?.highFrequency shouldBe 250.0
             }
@@ -33,7 +40,9 @@ class LeakCurrentsViewModelTest :
             runTest {
                 val obd = FakeObdRepository().apply { emit(mapOf(ObserveLeakCurrentsUseCase.DC to 1.5)) }
 
-                val state = LeakCurrentsViewModel(ObserveLeakCurrentsUseCase(obd), clock = { 4_000L }).state.first { it.dc.isNotEmpty() }
+                val state = LeakCurrentsViewModel(ObserveLeakCurrentsUseCase(obd), clock = {
+                    4_000L
+                }, dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher())).state.first { it.dc.isNotEmpty() }
 
                 state.dc shouldBe listOf(4_000L to 1.5)
                 state.highFrequency shouldBe emptyList()

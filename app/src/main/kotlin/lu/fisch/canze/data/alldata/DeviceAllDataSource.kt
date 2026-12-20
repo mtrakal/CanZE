@@ -1,7 +1,5 @@
 package lu.fisch.canze.data.alldata
 
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import lu.fisch.canze.actors.Ecu
 import lu.fisch.canze.actors.Frame
@@ -12,6 +10,7 @@ import lu.fisch.canze.devices.Device
 import lu.fisch.canze.domain.alldata.AllDataSource
 import lu.fisch.canze.domain.alldata.EcuFrame
 import lu.fisch.canze.domain.alldata.QueryEcu
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.obd.FrameId
 
 /**
@@ -23,7 +22,7 @@ class DeviceAllDataSource(
     private val definitions: EcuDefinitions = AssetEcuDefinitions,
     private val loadedFrames: () -> List<Frame?> = { Frames.instance.allFrames.toList() },
     private val registerApplicationFields: () -> Unit = {},
-    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val dispatchers: DispatcherProvider,
 ) : AllDataSource {
 
     override fun ecus(): List<QueryEcu> = definitions.diagnosableEcus().map { it.toQueryEcu() }
@@ -46,13 +45,13 @@ class DeviceAllDataSource(
     override val isPh2: Boolean
         get() = definitions.isPh2
 
-    override suspend fun stopPoller(): Boolean = withContext(io) {
+    override suspend fun stopPoller(): Boolean = withContext(dispatchers.io) {
         val current = device()
         current?.stopAndJoin()
         current?.isConnected == true
     }
 
-    override suspend fun restart() = withContext(io) {
+    override suspend fun restart() = withContext(dispatchers.io) {
         definitions.loadCar()
         val current = device()
         if (current != null) {

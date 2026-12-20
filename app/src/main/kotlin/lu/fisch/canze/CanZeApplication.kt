@@ -13,7 +13,7 @@ class CanZeApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         AppLog.init(AndroidLogger())
-        current = AppContainer({ DataStoreSettingsRepository.create(this, AppLog) }, appContext = this)
+        current = AppContainer({ scope -> DataStoreSettingsRepository.create(this, AppLog, scope) }, appContext = this)
     }
 
     companion object {

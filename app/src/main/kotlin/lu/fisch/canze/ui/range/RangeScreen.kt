@@ -38,7 +38,7 @@ fun RangeRoute(
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RangeViewModel = viewModel {
-        RangeViewModel(CanZeApplication.container.observeRange, CanZeApplication.container.rangeLoss)
+        RangeViewModel(CanZeApplication.container.observeRange, CanZeApplication.container.rangeLoss, dispatchers = CanZeApplication.container.dispatchers)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

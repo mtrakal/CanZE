@@ -2,8 +2,6 @@ package lu.fisch.canze.ui.tires
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -13,6 +11,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.messages.UserMessages
@@ -53,13 +52,13 @@ sealed interface TiresEffect
 
 /**
  * `TiresActivity` as a ViewModel: tire values while visible; the TPMS state enables the id fields
- * and buttons (and reads the ids once it is known to be there); reads and writes run on [io].
+ * and buttons (and reads the ids once it is known to be there); reads and writes run on [dispatchers].
  */
 class TiresViewModel(
     observeTires: ObserveTiresUseCase,
     private val tpms: TpmsUseCase,
     private val messages: UserMessages,
-    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val dispatchers: DispatcherProvider,
 ) : MviViewModel<TiresState, TiresIntent, TiresEffect>() {
 
     private val ids = MutableStateFlow(List(Wheel.entries.size) { "000000" })
@@ -69,7 +68,7 @@ class TiresViewModel(
     private var previousState = UNINITIALIZED
 
     override val state: StateFlow<TiresState> = combine(
-        observeTires().onEach { status -> status.tpmsState?.let { tpmsState(it) } }.flowOn(io),
+        observeTires().onEach { status -> status.tpmsState?.let { tpmsState(it) } }.flowOn(dispatchers.io),
         ids,
         tpmsEnabled,
     ) { status, ids, enabled -> TiresState(status, ids, enabled) }
@@ -88,22 +87,22 @@ class TiresViewModel(
 
             TiresIntent.Write -> {
                 val current = ids.value
-                viewModelScope.launch(io) { tpms.write(current) }
+                viewModelScope.launch(dispatchers.io) { tpms.write(current) }
             }
 
             is TiresIntent.Save -> {
                 val current = ids.value
-                viewModelScope.launch(io) { tpms.save(intent.set, current) }
+                viewModelScope.launch(dispatchers.io) { tpms.save(intent.set, current) }
             }
 
-            is TiresIntent.Load -> viewModelScope.launch(io) { tpms.load(intent.set)?.let { ids.value = it } }
+            is TiresIntent.Load -> viewModelScope.launch(dispatchers.io) { tpms.load(intent.set)?.let { ids.value = it } }
 
             TiresIntent.Swap -> ids.value = TpmsUseCase.swap(ids.value)
         }
     }
 
     private fun read() {
-        viewModelScope.launch(io) { ids.value = tpms.read() }
+        viewModelScope.launch(dispatchers.io) { ids.value = tpms.read() }
     }
 
     /** `TiresActivity.tpmsState`: only a change counts, and only with a BCM and a dongle. */

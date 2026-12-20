@@ -44,6 +44,8 @@ fun ModernAllDataRoute(
             container.dumpWriter(),
             container.messages,
             AppStrings::getStringSingle,
+            dispatchers = container.dispatchers,
+            cleanupScope = container.backgroundScope,
         )
     },
 ) {

@@ -3,13 +3,12 @@ package lu.fisch.canze.ui.range
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.domain.range.ObserveRangeUseCase
 import lu.fisch.canze.domain.range.RangeLossStore
@@ -77,13 +76,15 @@ class RangeViewModel(
     private val lossStore: RangeLossStore,
     clock: () -> Long = System::currentTimeMillis,
     history: StoredHistory? = null,
-    io: CoroutineDispatcher = Dispatchers.IO,
+    dispatchers: DispatcherProvider,
 ) : MviViewModel<RangeState, RangeIntent, Nothing>() {
 
     /** As `RangeActivity.onCreate`: the stored loss puts the seek bar (clamped to its range), the bar sets the loss. */
     private val progress = MutableStateFlow(initialProgress(lossStore.load()))
 
-    private val plotHistory = observeRange().scanFrom(io, { RangeHistory.stored(history, clock()) }) { lines, values -> lines.next(values, clock()) }
+    private val plotHistory = observeRange().scanFrom(dispatchers.io, {
+        RangeHistory.stored(history, clock())
+    }) { lines, values -> lines.next(values, clock()) }
 
     override val state: StateFlow<RangeState> = combine(plotHistory, progress) { lines, position ->
         stateOf(lines.values, position).copy(history = lines)

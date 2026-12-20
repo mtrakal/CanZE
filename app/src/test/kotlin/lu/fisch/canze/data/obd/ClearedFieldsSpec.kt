@@ -15,6 +15,7 @@ import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
 import lu.fisch.canze.data.settings.inMemorySettings
 import lu.fisch.canze.devices.Device
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.logging.RecordingLogger
 
 /**
@@ -48,7 +49,7 @@ class ClearedFieldsSpec :
                 findField = { if (it == soc.sID) soc else null },
                 logger = RecordingLogger(),
                 findFrame = { null },
-                io = UnconfinedTestDispatcher(),
+                dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
                 devices = container.pollingTarget,
             )
             val job = launch { repository.observe(listOf(soc.sID), 0).collect {} }

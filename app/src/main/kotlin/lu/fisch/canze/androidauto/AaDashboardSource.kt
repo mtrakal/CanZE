@@ -8,6 +8,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.charging.ObserveChargingUseCase
@@ -36,8 +37,12 @@ class AaDashboardSource(obd: ObdRepository, settings: SettingsRepository, car: (
     private val background = BackgroundObdRepository(obd)
 
     private val driving by lazy { viewModel { DrivingViewModel(ObserveDrivingUseCase(background), settings, milesMode) } }
-    private val battery by lazy { viewModel { BatteryViewModel(ObserveBatteryUseCase(background, car), car()) } }
-    private val charging by lazy { viewModel { ChargingViewModel(ObserveChargingUseCase(background, car)) } }
+    private val battery by lazy {
+        viewModel { BatteryViewModel(ObserveBatteryUseCase(background, car), car(), dispatchers = CanZeApplication.container.dispatchers) }
+    }
+    private val charging by lazy {
+        viewModel { ChargingViewModel(ObserveChargingUseCase(background, car), dispatchers = CanZeApplication.container.dispatchers) }
+    }
 
     /** The rows of [panel], new on every change of its values. */
     fun pane(panel: AaPanel): Flow<AaPane> = when (panel) {

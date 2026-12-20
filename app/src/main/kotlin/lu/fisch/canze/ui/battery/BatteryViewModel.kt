@@ -3,8 +3,6 @@ package lu.fisch.canze.ui.battery
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
@@ -12,6 +10,7 @@ import lu.fisch.canze.domain.battery.BatterySerial
 import lu.fisch.canze.domain.battery.BatteryStatus
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.ui.modern.scanFrom
 import lu.fisch.canze.ui.modern.withStored
@@ -51,11 +50,11 @@ class BatteryViewModel(
     car: Car,
     clock: () -> Long = System::currentTimeMillis,
     history: StoredHistory? = null,
-    io: CoroutineDispatcher = Dispatchers.IO,
+    dispatchers: DispatcherProvider,
 ) : MviViewModel<BatteryState, BatteryIntent, BatteryEffect>() {
 
     override val state: StateFlow<BatteryState> = observeBattery()
-        .scanFrom(io, { BatteryState(car, socHistory = stored(history, clock())) }) { previous, status ->
+        .scanFrom(dispatchers.io, { BatteryState(car, socHistory = stored(history, clock())) }) { previous, status ->
             BatteryState(car = car, serial = serialText(status.serial), status = status, socHistory = history(previous.socHistory, status, clock()))
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), BatteryState(car))

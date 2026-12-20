@@ -2,14 +2,13 @@ package lu.fisch.canze.ui.expert
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lu.fisch.canze.domain.car.Car
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.ddt.EcuIdent
 import lu.fisch.canze.domain.expert.ExpertBackup
 import lu.fisch.canze.domain.expert.ExpertBackups
@@ -126,7 +125,7 @@ sealed interface ExpertIntent {
 sealed interface ExpertEffect
 
 /**
- * The expert mode: reads and writes the records of [ExpertFunctions] through [config] on [io].
+ * The expert mode: reads and writes the records of [ExpertFunctions] through [config] on [dispatchers].
  * Every write and restore waits for a confirmation; after a write the user is asked whether to keep
  * it or to write the backup back. One action runs at a time.
  */
@@ -135,14 +134,14 @@ class ExpertViewModel(
     private val backups: ExpertBackups,
     car: Car,
     functions: List<ExpertFunction> = ExpertFunctions.all,
-    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val dispatchers: DispatcherProvider,
 ) : MviViewModel<ExpertState, ExpertIntent, ExpertEffect>() {
 
     private val mutableState = MutableStateFlow(ExpertState(cards = functions.map { ExpertCard(it, supported = car in it.cars) }))
     override val state: StateFlow<ExpertState> = mutableState.asStateFlow()
 
     init {
-        viewModelScope.launch(io) { refreshBackups() }
+        viewModelScope.launch(dispatchers.io) { refreshBackups() }
     }
 
     override fun onIntent(intent: ExpertIntent) {
@@ -195,7 +194,7 @@ class ExpertViewModel(
     private fun readPreset(current: ExpertCard, did: String) {
         val key = current.function.key
         card(key) { it.copy(status = ExpertStatus.Busy) }
-        viewModelScope.launch(io) {
+        viewModelScope.launch(dispatchers.io) {
             val result = config.readOther(current.function, did)
             card(key) {
                 when (result) {
@@ -228,7 +227,7 @@ class ExpertViewModel(
         val card = find(key) ?: return
         val writing = card.changes.isNotEmpty()
         card(key) { it.copy(status = ExpertStatus.Busy) }
-        viewModelScope.launch(io) {
+        viewModelScope.launch(dispatchers.io) {
             val ident = if (identify) config.identify(card.function.ecu) else card.ident
             val result = action(card)
             card(key) {
@@ -251,7 +250,7 @@ class ExpertViewModel(
 
     private fun restore(backup: ExpertBackup) {
         mutableState.update { it.copy(backupStatus = ExpertStatus.Busy) }
-        viewModelScope.launch(io) {
+        viewModelScope.launch(dispatchers.io) {
             val result = config.restore(backup)
             mutableState.update {
                 it.copy(backupStatus = if (result is ExpertResult.Failed) ExpertStatus.Failed(result.reason) else ExpertStatus.Restored)

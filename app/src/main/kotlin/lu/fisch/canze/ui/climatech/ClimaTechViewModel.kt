@@ -5,8 +5,6 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +21,7 @@ import lu.fisch.canze.domain.clima.ClimaPlotValues
 import lu.fisch.canze.domain.clima.ClimaTechValues
 import lu.fisch.canze.domain.clima.ObserveClimaPlotsUseCase
 import lu.fisch.canze.domain.clima.ObserveClimaTechUseCase
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.obd.FieldReading
 import lu.fisch.canze.domain.obd.StoredHistory
 import lu.fisch.canze.ui.modern.PlotPoints
@@ -105,7 +104,7 @@ data class ClimaStatusLists(val cooling: List<String>, val conditioning: List<St
 /**
  * The climate screen (was `ClimaTechActivity`): no user actions and no effects. With [observePlots]
  * (the modern screen) it also collects the plot lines on [clock] (wall time), starting with the
- * [history] the app kept, read on [io].
+ * [history] the app kept, read on [dispatchers].
  */
 class ClimaTechViewModel(
     observe: ObserveClimaTechUseCase,
@@ -114,7 +113,7 @@ class ClimaTechViewModel(
     observePlots: ObserveClimaPlotsUseCase? = null,
     clock: () -> Long = System::currentTimeMillis,
     history: StoredHistory? = null,
-    io: CoroutineDispatcher = Dispatchers.IO,
+    dispatchers: DispatcherProvider,
 ) : MviViewModel<ClimaTechState, Nothing, Nothing>() {
 
     private val updates: Flow<(ClimaTechState) -> ClimaTechState> = merge(
@@ -126,7 +125,7 @@ class ClimaTechViewModel(
                 val points = stored.of(ObserveClimaPlotsUseCase.COMPRESSOR + ObserveClimaPlotsUseCase.TEMPERATURES + ObserveClimaPlotsUseCase.SETPOINT)
                 val now = clock()
                 emit { state: ClimaTechState -> state.copy(plots = state.plots.withStored(points, now)) }
-            }.flowOn(io)
+            }.flowOn(dispatchers.io)
         } ?: emptyFlow(),
     )
 

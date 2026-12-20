@@ -58,6 +58,7 @@ fun ModernClimaTechRoute(
                 ClimaStatusLists.load(resources, car),
                 container.observeClimaPlots,
                 history = container.storedHistory,
+                dispatchers = container.dispatchers,
             )
         }
     },

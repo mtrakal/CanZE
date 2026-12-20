@@ -43,7 +43,7 @@ fun TiresRoute(
     modifier: Modifier = Modifier,
     viewModel: TiresViewModel = viewModel {
         val container = CanZeApplication.container
-        TiresViewModel(container.observeTires, container.tpmsUseCase(), container.messages, container.io)
+        TiresViewModel(container.observeTires, container.tpmsUseCase(), container.messages, container.dispatchers)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

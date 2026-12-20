@@ -54,7 +54,7 @@ fun ExpertRoute(
     modifier: Modifier = Modifier,
     viewModel: ExpertViewModel = viewModel {
         val container = CanZeApplication.container
-        ExpertViewModel(container.expertConfigUseCase, container.expertBackups, container.currentCar(), io = container.io)
+        ExpertViewModel(container.expertConfigUseCase, container.expertBackups, container.currentCar(), dispatchers = container.dispatchers)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

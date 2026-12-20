@@ -2,11 +2,10 @@ package lu.fisch.canze.ui.leakcurrents
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.leakcurrents.LeakCurrents
 import lu.fisch.canze.domain.leakcurrents.ObserveLeakCurrentsUseCase
 import lu.fisch.canze.domain.obd.StoredHistory
@@ -38,11 +37,11 @@ class LeakCurrentsViewModel(
     observe: ObserveLeakCurrentsUseCase,
     clock: () -> Long = System::currentTimeMillis,
     history: StoredHistory? = null,
-    io: CoroutineDispatcher = Dispatchers.IO,
+    dispatchers: DispatcherProvider,
 ) : MviViewModel<LeakCurrentsState, Nothing, Nothing>() {
 
     override val state: StateFlow<LeakCurrentsState> = observe()
-        .scanFrom(io, { stored(history, clock()) }) { state, currents -> next(state, currents, clock()) }
+        .scanFrom(dispatchers.io, { stored(history, clock()) }) { state, currents -> next(state, currents, clock()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), LeakCurrentsState())
 
     override fun onIntent(intent: Nothing) = Unit

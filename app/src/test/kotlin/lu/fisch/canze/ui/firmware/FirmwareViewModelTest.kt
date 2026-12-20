@@ -15,6 +15,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.firmware.FakeFirmwareDefinitions
 import lu.fisch.canze.domain.firmware.FakeFirmwareDump
 import lu.fisch.canze.domain.firmware.FirmwareEcu
@@ -47,7 +48,7 @@ class FirmwareViewModelTest :
             val store = ViewModelStore()
             private val useCase = FirmwareUseCase(obd, frames, FakeFirmwareDefinitions(ecus), poller, dump, RecordingUserMessages(), {})
             private val factory = viewModelFactory {
-                initializer { FirmwareViewModel(useCase, kind, TestScope(dispatcher), dispatcher) }
+                initializer { FirmwareViewModel(useCase, kind, TestScope(dispatcher), TestDispatcherProvider(dispatcher)) }
             }
             val viewModel by lazy { ViewModelProvider.create(store, factory)[FirmwareViewModel::class] }
         }

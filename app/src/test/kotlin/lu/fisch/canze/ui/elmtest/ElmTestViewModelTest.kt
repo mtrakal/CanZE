@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import lu.fisch.canze.R
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.elmtest.DongleTestPort
 import lu.fisch.canze.domain.elmtest.DongleTestStep
 import lu.fisch.canze.domain.elmtest.TestDongleUseCase
@@ -41,7 +42,12 @@ class ElmTestViewModelTest :
                 store,
                 viewModelFactory {
                     initializer {
-                        ElmTestViewModel(TestDongleUseCase(port, FakeObdRepository(), NoOpLogger), text, dispatcher, CoroutineScope(dispatcher))
+                        ElmTestViewModel(
+                            TestDongleUseCase(port, FakeObdRepository(), NoOpLogger),
+                            text,
+                            TestDispatcherProvider(dispatcher),
+                            CoroutineScope(dispatcher),
+                        )
                     }
                 },
             )[ElmTestViewModel::class.java]

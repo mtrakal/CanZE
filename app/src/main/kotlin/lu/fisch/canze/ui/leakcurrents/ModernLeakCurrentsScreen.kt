@@ -47,7 +47,7 @@ fun ModernLeakCurrentsRoute(
     modifier: Modifier = Modifier,
     viewModel: LeakCurrentsViewModel = viewModel {
         val container = CanZeApplication.container
-        LeakCurrentsViewModel(container.observeLeakCurrents, history = container.storedHistory)
+        LeakCurrentsViewModel(container.observeLeakCurrents, history = container.storedHistory, dispatchers = container.dispatchers)
     },
 ) {
     // collected so the fields are polled (and the BCB kept awake) while the screen is visible

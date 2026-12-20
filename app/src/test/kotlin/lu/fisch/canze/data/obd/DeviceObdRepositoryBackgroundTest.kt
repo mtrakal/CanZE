@@ -6,11 +6,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.withTimeout
 import lu.fisch.canze.actors.Field
 import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
 import lu.fisch.canze.devices.Device
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.logging.RecordingLogger
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -59,6 +61,7 @@ class DeviceObdRepositoryBackgroundTest {
         logger = RecordingLogger(),
         devices = devices,
         afterBackgroundFieldsRemoved = { hookRuns++ },
+        dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher()),
     )
 
     private suspend fun waitUntil(condition: () -> Boolean) = withTimeout(2000) {

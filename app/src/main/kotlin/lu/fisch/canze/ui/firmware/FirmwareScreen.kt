@@ -65,7 +65,7 @@ fun FirmwareRoute(
     messages: UserMessages = CanZeApplication.container.messages,
     viewModel: FirmwareViewModel = viewModel(key = kind.name) {
         val container = CanZeApplication.container
-        FirmwareViewModel(container.firmwareUseCase(), kind, container.backgroundScope, container.io)
+        FirmwareViewModel(container.firmwareUseCase(), kind, container.backgroundScope, container.dispatchers)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

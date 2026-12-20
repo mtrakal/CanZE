@@ -2,9 +2,7 @@ package lu.fisch.canze.ui.firmware
 
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,6 +10,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.firmware.FirmwareEcu
 import lu.fisch.canze.domain.firmware.FirmwareKind
 import lu.fisch.canze.domain.firmware.FirmwareUseCase
@@ -51,14 +50,14 @@ sealed interface FirmwareEffect {
 /**
  * The logic of `FirmwareActivity` / `TwingoTestActivity` / `TwizyTestActivity`: the poller stops
  * when the screen opens; one query runs at a time (a new one cancels the previous, as the
- * activities stopped their query thread) on [io]; when the screen goes the query is cancelled and
+ * activities stopped their query thread) on [dispatchers]; when the screen goes the query is cancelled and
  * [FirmwareUseCase.finish] restarts the poller in [cleanupScope] (it outlives the ViewModel).
  */
 class FirmwareViewModel(
     private val firmware: FirmwareUseCase,
     private val kind: FirmwareKind,
     private val cleanupScope: CoroutineScope,
-    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val dispatchers: DispatcherProvider,
 ) : MviViewModel<FirmwareState, FirmwareIntent, FirmwareEffect>() {
 
     private val listed: List<FirmwareEcu> = if (kind.listsEcus) firmware.listedEcus() else emptyList()
@@ -73,7 +72,7 @@ class FirmwareViewModel(
     init {
         // the layout had 29 lines; every further ECU got a toast with the next free line
         repeat(listed.size - shown.size) { sendEffect(FirmwareEffect.NoView(shown.size)) }
-        started = viewModelScope.launch(io) { firmware.start() }
+        started = viewModelScope.launch(dispatchers.io) { firmware.start() }
     }
 
     override fun onIntent(intent: FirmwareIntent) {
@@ -105,7 +104,7 @@ class FirmwareViewModel(
     /** Stops the running query (and waits for it), then starts [block]. */
     private fun restartQuery(block: suspend () -> Unit) {
         val previous = query
-        query = viewModelScope.launch(io) {
+        query = viewModelScope.launch(dispatchers.io) {
             previous?.cancelAndJoin()
             started.join()
             block()

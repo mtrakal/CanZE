@@ -6,6 +6,7 @@ import lu.fisch.canze.actors.Ecu
 import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
 import lu.fisch.canze.devices.Device
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.dtc.Dtc
 import lu.fisch.canze.domain.dtc.DtcClearResult
 import lu.fisch.canze.domain.dtc.DtcFailure
@@ -91,7 +92,7 @@ class DeviceDtcRepositoryTest {
         definitions,
         { applicationFieldsRegistered++ },
         { time },
-        Dispatchers.Unconfined,
+        TestDispatcherProvider(Dispatchers.Unconfined),
     )
 
     @Test
@@ -162,7 +163,7 @@ class DeviceDtcRepositoryTest {
         assertEquals(DtcFailure.InitFailed, noSession.reason)
         assertEquals(listOf(DtcProblem.SessionNotStarted("unexpected result [7f1022]")), noSession.problems)
 
-        val noDevice = DeviceDtcRepository({ null }, obd, definitions, {}, { time }, Dispatchers.Unconfined)
+        val noDevice = DeviceDtcRepository({ null }, obd, definitions, {}, { time }, TestDispatcherProvider(Dispatchers.Unconfined))
         assertEquals(DtcFailure.NoConnection, (noDevice.read("EVC") as DtcReadResult.Failed).reason)
     }
 

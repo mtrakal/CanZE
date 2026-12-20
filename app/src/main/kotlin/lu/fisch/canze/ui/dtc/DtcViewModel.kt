@@ -3,9 +3,7 @@ package lu.fisch.canze.ui.dtc
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -51,11 +49,8 @@ sealed interface DtcIntent {
  * [text] resolves the string resources (`AppStrings.getStringSingle`); [cleanupScope] outlives
  * the ViewModel to wait for a running query and restart the poller.
  */
-class DtcViewModel(
-    private val repository: DtcRepository,
-    private val text: (Int) -> String,
-    private val cleanupScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
-) : MviViewModel<DtcState, DtcIntent, Nothing>() {
+class DtcViewModel(private val repository: DtcRepository, private val text: (Int) -> String, private val cleanupScope: CoroutineScope) :
+    MviViewModel<DtcState, DtcIntent, Nothing>() {
 
     private val ecus: List<DiagnosticEcu> = repository.ecus()
     private val mutableState = MutableStateFlow(DtcState(ecus = ecus.map { it.mnemonic }, log = text(R.string.help_DTC)))

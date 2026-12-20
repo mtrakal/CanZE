@@ -3,11 +3,8 @@ package lu.fisch.canze.ui.alldata
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.viewModelScope
 import java.util.Locale
-import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -17,6 +14,7 @@ import kotlinx.coroutines.launch
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.alldata.AllDataStep
 import lu.fisch.canze.domain.alldata.QueryAllDataUseCase
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.dump.DumpWriter
 import lu.fisch.canze.domain.messages.UserMessage
 import lu.fisch.canze.domain.messages.UserMessages
@@ -55,8 +53,8 @@ class AllDataViewModel(
     private val dump: DumpWriter,
     private val messages: UserMessages,
     private val text: (Int) -> String,
-    private val io: CoroutineDispatcher = Dispatchers.IO,
-    private val cleanupScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    private val dispatchers: DispatcherProvider,
+    private val cleanupScope: CoroutineScope,
 ) : MviViewModel<AllDataState, AllDataIntent, Nothing>() {
 
     private val mutableState = MutableStateFlow(AllDataState(ecus = queryAllData.ecus().map { it.mnemonic }))
@@ -67,7 +65,7 @@ class AllDataViewModel(
     private var bufferedLines = 0
 
     /** Stopping the poller when the screen opens. */
-    private val start: Job = viewModelScope.launch(io) {
+    private val start: Job = viewModelScope.launch(dispatchers.io) {
         setBusy(true)
         if (!queryAllData.stopPoller()) append(text(R.string.message_NoConnection))
         setBusy(false)
@@ -91,7 +89,7 @@ class AllDataViewModel(
             return
         }
         val previous = job
-        job = viewModelScope.launch(io) {
+        job = viewModelScope.launch(dispatchers.io) {
             previous?.cancelAndJoin()
             queryAllData(ecu, ::show)
         }

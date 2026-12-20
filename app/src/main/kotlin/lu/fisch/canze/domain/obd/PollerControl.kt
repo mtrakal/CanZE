@@ -1,6 +1,5 @@
 package lu.fisch.canze.domain.obd
 
-
 /**
  * The poller of the configured dongle, for screens that stop it to send their own requests
  * (firmware versions, research, TPMS) and start it again when they close.

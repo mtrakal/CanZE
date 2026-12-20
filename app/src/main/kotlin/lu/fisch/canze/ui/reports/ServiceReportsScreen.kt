@@ -54,7 +54,7 @@ fun ServiceReportsRoute(
             container.tcuInspectionUseCase,
             container.clusterTestUseCase,
             container.currentCar(),
-            io = container.io,
+            dispatchers = container.dispatchers,
         )
     },
 ) {

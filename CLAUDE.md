@@ -80,5 +80,9 @@ line endings:
   and `isFinishing` in `onPause`.
 - No new `!!`: use `?.` for statements, read mutable properties into a local `val` before using
   them twice, and give `MainActivity.device` (nullable, no dongle configured) a sensible default.
+- Coroutines: never name `Dispatchers.*` (only `data/coroutines/AppDispatchers`) and no `GlobalScope` or scopes of
+  their own. Take `DispatcherProvider` in the constructor (ViewModels, use cases, repositories), pass
+  `container.dispatchers`; work that outlives a screen runs in `container.backgroundScope`. Tests use
+  `TestDispatcherProvider(testDispatcher)`.
 - `ELM327.connect()` is single flight; `BleTransport.disconnect()` never blocks (it cancels a
   pending connect). Keep both properties when touching the device layer.

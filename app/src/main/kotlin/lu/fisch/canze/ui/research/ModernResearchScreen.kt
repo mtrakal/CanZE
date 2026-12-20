@@ -33,7 +33,7 @@ fun ModernResearchRoute(
     modifier: Modifier = Modifier,
     viewModel: ResearchViewModel = viewModel {
         val container = CanZeApplication.container
-        ResearchViewModel(container.researchUseCase(), container.backgroundScope, container.io)
+        ResearchViewModel(container.researchUseCase(), container.backgroundScope, container.dispatchers)
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

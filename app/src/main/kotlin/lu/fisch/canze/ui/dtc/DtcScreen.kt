@@ -29,7 +29,10 @@ fun DtcRoute(
     onBack: () -> Unit,
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: DtcViewModel = viewModel { DtcViewModel(CanZeApplication.container.dtcRepository, AppStrings::getStringSingle) },
+    viewModel: DtcViewModel =
+        viewModel {
+            DtcViewModel(CanZeApplication.container.dtcRepository, AppStrings::getStringSingle, cleanupScope = CanZeApplication.container.backgroundScope)
+        },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     ConnectionScaffold(Screen.Dtc.title, onBack, onBluetoothClick, modifier) {

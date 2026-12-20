@@ -1,6 +1,5 @@
 package lu.fisch.canze.domain.research
 
-
 /** A field of the user's `_Research.csv`. */
 data class ResearchField(
     val sid: String,

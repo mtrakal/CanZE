@@ -52,7 +52,7 @@ fun DdtRoute(
             container.ddtDefinitions,
             container.ddtBrowserUseCase,
             container.ddtWriteUseCase,
-            container.io,
+            container.dispatchers,
             DdtCarScanUseCase(container.obdRepository),
         )
     },

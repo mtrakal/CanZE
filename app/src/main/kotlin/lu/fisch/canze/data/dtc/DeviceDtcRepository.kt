@@ -2,12 +2,11 @@ package lu.fisch.canze.data.dtc
 
 import java.util.Locale
 import kotlin.coroutines.coroutineContext
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import lu.fisch.canze.actors.Ecu
 import lu.fisch.canze.devices.Device
+import lu.fisch.canze.domain.coroutines.DispatcherProvider
 import lu.fisch.canze.domain.dtc.DiagnosticEcu
 import lu.fisch.canze.domain.dtc.Dtc
 import lu.fisch.canze.domain.dtc.DtcClearResult
@@ -31,7 +30,7 @@ class DeviceDtcRepository(
     private val definitions: EcuDefinitions = AssetEcuDefinitions,
     private val registerApplicationFields: () -> Unit = {},
     private val now: () -> Long = System::currentTimeMillis,
-    private val io: CoroutineDispatcher = Dispatchers.IO,
+    private val dispatchers: DispatcherProvider,
 ) : DtcRepository {
 
     /** When the diagnostic session has to be refreshed next. */
@@ -40,13 +39,13 @@ class DeviceDtcRepository(
     override fun ecus(): List<DiagnosticEcu> =
         definitions.diagnosableEcus().map { DiagnosticEcu(it.mnemonic, it.name, it.renaultId) }
 
-    override suspend fun startDiagnostics(): Boolean = withContext(io) {
+    override suspend fun startDiagnostics(): Boolean = withContext(dispatchers.io) {
         val current = device()
         current?.stopAndJoin()
         current?.isConnected == true
     }
 
-    override suspend fun read(ecuMnemonic: String, progress: (DtcProgress) -> Unit): DtcReadResult = withContext(io) {
+    override suspend fun read(ecuMnemonic: String, progress: (DtcProgress) -> Unit): DtcReadResult = withContext(dispatchers.io) {
         val problems = Problems(progress)
         val ecu = definitions.findEcu(ecuMnemonic) ?: return@withContext DtcReadResult.Failed(DtcFailure.UnknownEcu, problems.toList())
         if (!definitions.loadEcu(ecu, withDtcs = true)) problems += DtcProblem.NoEcuDefinitions
@@ -106,7 +105,7 @@ class DeviceDtcRepository(
         }
     }
 
-    override suspend fun clear(ecuMnemonic: String, progress: (DtcProgress) -> Unit): DtcClearResult = withContext(io) {
+    override suspend fun clear(ecuMnemonic: String, progress: (DtcProgress) -> Unit): DtcClearResult = withContext(dispatchers.io) {
         val problems = Problems(progress)
         val ecu = definitions.findEcu(ecuMnemonic) ?: return@withContext DtcClearResult.Failed(DtcFailure.UnknownEcu, problems.toList())
         if (!definitions.loadEcu(ecu, withDtcs = false)) problems += DtcProblem.NoEcuDefinitions
@@ -136,7 +135,7 @@ class DeviceDtcRepository(
         }
     }
 
-    override suspend fun endDiagnostics() = withContext(io) {
+    override suspend fun endDiagnostics() = withContext(dispatchers.io) {
         definitions.loadCar()
         val current = device()
         if (current != null) {

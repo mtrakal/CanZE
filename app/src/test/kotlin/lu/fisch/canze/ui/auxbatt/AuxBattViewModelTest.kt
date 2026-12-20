@@ -12,6 +12,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import lu.fisch.canze.domain.auxbatt.AuxBattValues
 import lu.fisch.canze.domain.auxbatt.ObserveAuxBattUseCase
+import lu.fisch.canze.domain.coroutines.TestDispatcherProvider
 import lu.fisch.canze.domain.obd.FakeObdRepository
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -62,7 +63,10 @@ class AuxBattViewModelTest :
             runTest {
                 val obd = FakeObdRepository().apply { emit(emptyMap()) }
 
-                val state = AuxBattViewModel(ObserveAuxBattUseCase(obd), lists).state.first { it.values != null }
+                val state = AuxBattViewModel(ObserveAuxBattUseCase(obd), lists, dispatchers = TestDispatcherProvider(UnconfinedTestDispatcher())).state.first {
+                    it.values !=
+                        null
+                }
 
                 state.vehicleState shouldBe "state 0"
                 state.auxStatus shouldBe "None"

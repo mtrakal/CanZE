@@ -44,7 +44,11 @@ fun BatteryRoute(
     onBluetoothClick: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BatteryViewModel = viewModel {
-        BatteryViewModel(CanZeApplication.container.observeBattery, CanZeApplication.container.currentCar())
+        BatteryViewModel(
+            CanZeApplication.container.observeBattery,
+            CanZeApplication.container.currentCar(),
+            dispatchers = CanZeApplication.container.dispatchers,
+        )
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()

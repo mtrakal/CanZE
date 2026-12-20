@@ -25,7 +25,12 @@ fun ElmTestRoute(
     modifier: Modifier = Modifier,
     viewModel: ElmTestViewModel = viewModel {
         val container = CanZeApplication.container
-        ElmTestViewModel(TestDongleUseCase(container.dongleTestPort, container.obdRepository, container.logger), AppStrings::getStringSingle)
+        ElmTestViewModel(
+            TestDongleUseCase(container.dongleTestPort, container.obdRepository, container.logger),
+            AppStrings::getStringSingle,
+            dispatchers = container.dispatchers,
+            cleanupScope = container.backgroundScope,
+        )
     },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
