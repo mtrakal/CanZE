@@ -77,6 +77,12 @@ sealed interface Screen : NavKey {
         override val title: Int get() = R.string.button_ExpertMode
     }
 
+    /** Records the bus traffic of blocks of CAN ids (debug builds only). */
+    @Serializable
+    data object BusRecorder : Screen {
+        override val title: Int get() = R.string.button_BusRecorder
+    }
+
     @Serializable
     data object ServiceReports : Screen {
         override val title: Int get() = R.string.button_ServiceReports
@@ -246,6 +252,7 @@ object Screens {
         Screen.Expert,
         Screen.ServiceReports,
         Screen.Ddt,
+        Screen.BusRecorder,
         Screen.Braking,
         Screen.Driving,
         Screen.DrivingHud,

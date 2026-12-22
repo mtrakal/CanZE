@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_BusRecorder">Buszrögzítő</string>
+    <string name="bus_intro">Figyeli az autó buszát (semmit sem küld), és minden üzenetet a CanZE mappában lévő bus-&lt;dátum&gt;.txt fájlba ír. Nyomd meg a Jelölés gombot, valahányszor változtatsz valamit (világítás, kijelző mód): a jelölés után változó azonosítók kiemelve jelennek meg. Az ELM327 nem bírja az egész buszt, ezért egyszerre egy blokkot figyel, sorban.</string>
+    <string name="bus_ranges">Azonosító blokkok</string>
+    <string name="bus_dwell">Idő blokkonként</string>
+    <string name="bus_seconds">%1$d s</string>
+    <string name="bus_start">Rögzítés indítása</string>
+    <string name="bus_stop">Leállítás</string>
+    <string name="bus_mark">Jelölés %1$d</string>
+    <string name="bus_recording">Rögzítés: %1$d üzenet, %2$d jelölés</string>
+    <string name="bus_ids_heading">Hallott azonosítók</string>
+    <string name="bus_counts">%1$d× · %2$d változás</string>
+    <string name="bus_no_dongle">Nincs csatlakoztatott ELM327.</string>
+    <string name="bus_no_file">A fájl nem hozható létre (tárhely).</string>
+    <string name="bus_done">%1$d üzenet mentve ide: %2$s</string>
+    <string name="bus_dongle_said">A dongle válasza: %1$s</string>
+</resources>

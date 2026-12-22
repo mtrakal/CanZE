@@ -626,6 +626,79 @@ class ELM327 @JvmOverloads constructor(
     }
 
     /**
+     * The bus recorder: listens to the 11 bit CAN ids of each of [ranges] (ATCF filter and ATCM
+     * mask, with the ids in the answer: ATH1) for [dwellMs] in turn, round and round, until
+     * [running] turns false. Each frame goes to [onFrame] as hex, the 3 digit id first. Returns
+     * the last thing the dongle said that is not a frame (BUFFER FULL, CAN ERROR), else null.
+     * Sends nothing on the bus. The poller must be stopped; the dongle is initialised again at the end.
+     */
+    @Synchronized
+    fun monitorBus(ranges: List<Pair<String, String>>, dwellMs: Long, running: () -> Boolean, onFrame: (String) -> Unit): String? {
+        var problem: String? = null
+        if (sendAt("ath1") != AT_OK) problem = "ath1 not accepted"
+        while (problem == null && running()) {
+            for ((filter, mask) in ranges.asSequence().takeWhile { running() }) {
+                val filtered = sendAt("atcf" + filter) == AT_OK && sendAt("atcm" + mask) == AT_OK
+                problem = if (filtered) monitorFor(dwellMs, running, onFrame) ?: problem else "atcf/atcm not accepted"
+                if (!filtered) break
+            }
+        }
+        initDevice(TOUGHNESS_MEDIUM)
+        return problem
+    }
+
+    /** One ATMA for [dwellMs] (or until [running] turns false); the frames to [onFrame], the last other line returned. */
+    private fun monitorFor(dwellMs: Long, running: () -> Boolean, onFrame: (String) -> Unit): String? {
+        val lines = MonitorLines(onFrame)
+        val end = System.currentTimeMillis() + dwellMs
+        flushWithTimeout(10, '>')
+        sendNoWait("atma\r")
+        // true once the dongle stopped by itself (buffer full: it shows the prompt)
+        var stopped = false
+        try {
+            while (!stopped && System.currentTimeMillis() < end && running()) stopped = readMonitorChar(lines)
+        } catch (e: IOException) {
+            lines.said = "io: " + e.message
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+        }
+        if (!stopped) {
+            // any character stops the monitor
+            sendNoWait("x")
+            flushWithTimeout(MONITOR_STOP_TIMEOUT, '>')
+        }
+        return lines.said
+    }
+
+    /** One character of a running ATMA to [lines]; true at the prompt. */
+    private fun readMonitorChar(lines: MonitorLines): Boolean {
+        if (transport.available() <= 0) {
+            Thread.sleep(2)
+            return false
+        }
+        val data = transport.read()
+        return data != -1 && lines.add(data.toChar())
+    }
+
+    /** The lines of a running ATMA: frames (hex) to [onFrame], the last other line in [said]. */
+    private class MonitorLines(private val onFrame: (String) -> Unit) {
+        var said: String? = null
+        private val line = StringBuilder()
+
+        /** Adds [ch]; true at the prompt (the dongle stopped). */
+        fun add(ch: Char): Boolean {
+            if (ch != '\r' && ch != '\n' && ch != '>') {
+                if (ch.code != 0) line.append(ch)
+                return false
+            }
+            val text = line.toString().replace(" ", "").trimControlChars()
+            line.setLength(0)
+            if (text.isNotEmpty() && !isEcho(text, "atma")) if (isHex(text)) onFrame(text) else said = text
+            return ch == '>'
+        }
+    }
+
+    /**
      * Read whatever comes in until the prompt, the timeout or maxLength characters.
      */
     private fun readUntilPrompt(timeout: Int, maxLength: Int): String {
@@ -962,6 +1035,7 @@ class ELM327 @JvmOverloads constructor(
         private const val EOM3 = '?'
 
         private const val AT_OK = 0
+        private const val MONITOR_STOP_TIMEOUT = 500
         private const val AT_UNSUPPORTED = 1
         private const val AT_NO_ANSWER = 2
 

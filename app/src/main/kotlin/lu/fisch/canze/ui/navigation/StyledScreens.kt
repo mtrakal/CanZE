@@ -10,6 +10,7 @@ import lu.fisch.canze.ui.auxbatt.AuxBattTechRoute
 import lu.fisch.canze.ui.auxbatt.ModernAuxBattTechRoute
 import lu.fisch.canze.ui.braking.BrakingRoute
 import lu.fisch.canze.ui.braking.ModernBrakingRoute
+import lu.fisch.canze.ui.busrecord.BusRecorderRoute
 import lu.fisch.canze.ui.cansee.CanSeeRoute
 import lu.fisch.canze.ui.cansee.ModernCanSeeRoute
 import lu.fisch.canze.ui.charging.ChargingHistRoute
@@ -99,6 +100,8 @@ internal fun StyledScreen(
         screen == Screen.ServiceReports -> ModernTheme(themeMode) { ServiceReportsRoute(onBack, onBluetoothClick) }
 
         screen == Screen.Ddt -> ModernTheme(themeMode) { DdtRoute(onBack, onBluetoothClick) }
+
+        screen == Screen.BusRecorder -> ModernTheme(themeMode) { BusRecorderRoute(onBack, onBluetoothClick) }
 
         screen == Screen.CanSee -> StyledEntry(uiStyle, themeMode, { CanSeeRoute(onClose = onBack) }) { ModernCanSeeRoute(onClose = onBack) }
     }

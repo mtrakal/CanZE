@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.data.alldata.DeviceAllDataSource
+import lu.fisch.canze.data.busrecord.DeviceBusMonitorPort
 import lu.fisch.canze.data.connection.ConnectionManager
 import lu.fisch.canze.data.coroutines.AppDispatchers
 import lu.fisch.canze.data.ddt.FileDdtDefinitions
@@ -38,6 +39,7 @@ import lu.fisch.canze.domain.alldata.AllDataSource
 import lu.fisch.canze.domain.auxbatt.ObserveAuxBattUseCase
 import lu.fisch.canze.domain.battery.ObserveBatteryUseCase
 import lu.fisch.canze.domain.braking.ObserveBrakingUseCase
+import lu.fisch.canze.domain.busrecord.RecordBusUseCase
 import lu.fisch.canze.domain.car.Car
 import lu.fisch.canze.domain.car.CarInfo
 import lu.fisch.canze.domain.charging.ObserveChargingGraphUseCase
@@ -384,6 +386,9 @@ class AppContainer(
             altFields = { appState.altFieldsMode },
         )
     }
+
+    /** The bus recorder (debug builds): listens to the bus through the ELM327, writes bus-<date>.txt. */
+    val recordBusUseCase: RecordBusUseCase by lazy { RecordBusUseCase(DeviceBusMonitorPort({ device }, connectionManager), dumpWriter()) }
 
     /** A new dump file writer (one per screen that writes one). */
     fun dumpWriter(): DumpWriter = DumpFile(

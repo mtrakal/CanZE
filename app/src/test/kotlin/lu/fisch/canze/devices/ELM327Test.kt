@@ -205,6 +205,24 @@ class ELM327Test {
     }
 
     @Test
+    fun monitorBus_listensToEachRangeWithFilterAndMaskAndInitsAgain() {
+        val dongle = FakeElmDongle.cheapClone().apply { freeFrameLine = "5D7FFFF00000000" }
+        val elm = initialised(dongle)
+        val frames = mutableListOf<String>()
+        val ranges = listOf("500" to "700", "600" to "700")
+        // stops once both ranges were listened to
+        val running = { dongle.receivedCommands.count { it == "atma" } < 2 || !dongle.receivedCommands.contains("atcf600") }
+
+        val problem = elm.monitorBus(ranges, dwellMs = 50, running = running, onFrame = { frames += it })
+
+        assertEquals(null, problem)
+        assertTrue(frames.toString(), frames.isNotEmpty() && frames.all { it == "5D7FFFF00000000" })
+        assertTrue(dongle.receivedCommands.containsAll(listOf("ath1", "atcf500", "atcm700", "atcf600", "atma")))
+        // initialised again afterwards: no ids in the answers
+        assertEquals("ath0", dongle.receivedCommands.last { it.startsWith("ath") })
+    }
+
+    @Test
     fun noAnswerToRequest_isAnError() {
         val dongle = withAnswers(FakeElmDongle.cheapClone())
         dongle.isoTpAnswers["022182"] = arrayOf("NO DATA")

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_BusRecorder">Enregistrement du bus</string>
+    <string name="bus_intro">Écoute le bus de la voiture (sans rien envoyer) et écrit chaque trame dans bus-&lt;date&gt;.txt du dossier CanZE. Appuyez sur Repère chaque fois que vous changez quelque chose (feux, mode d’affichage) : les ids qui changent après un repère sont mis en évidence. Un ELM327 ne suit pas tout le bus, il écoute donc un bloc à la fois, à tour de rôle.</string>
+    <string name="bus_ranges">Blocs d’ids</string>
+    <string name="bus_dwell">Durée par bloc</string>
+    <string name="bus_seconds">%1$d s</string>
+    <string name="bus_start">Démarrer l’enregistrement</string>
+    <string name="bus_stop">Arrêter</string>
+    <string name="bus_mark">Repère %1$d</string>
+    <string name="bus_recording">Enregistrement : %1$d trames, %2$d repères</string>
+    <string name="bus_ids_heading">Ids entendus</string>
+    <string name="bus_counts">%1$d× · %2$d changements</string>
+    <string name="bus_no_dongle">Aucun ELM327 connecté.</string>
+    <string name="bus_no_file">Impossible de créer le fichier (stockage).</string>
+    <string name="bus_done">%1$d trames enregistrées dans %2$s</string>
+    <string name="bus_dongle_said">Le dongle a répondu : %1$s</string>
+</resources>

@@ -87,6 +87,7 @@ object HomeMenu {
             button(R.string.button_ExpertMode, R.drawable.button_test, Screen.Expert, visible = BuildConfig.DEBUG),
             button(R.string.button_ServiceReports, R.drawable.button_test, Screen.ServiceReports, visible = BuildConfig.DEBUG),
             button(R.string.button_Ddt, R.drawable.button_test, Screen.Ddt, visible = BuildConfig.DEBUG),
+            button(R.string.button_BusRecorder, R.drawable.button_microscope, Screen.BusRecorder, visible = BuildConfig.DEBUG),
         ),
         hint = R.string.help_Experimental,
     )

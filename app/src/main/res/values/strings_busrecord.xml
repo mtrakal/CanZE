@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_BusRecorder">Bus recorder</string>
+    <string name="bus_intro">Listens to the car bus (it sends nothing) and writes every frame to bus-&lt;date&gt;.txt in the CanZE folder. Press Mark each time you change something (lights on, display mode): the ids that change after a mark are highlighted. An ELM327 cannot keep up with the whole bus, so it listens to one block at a time, in turn.</string>
+    <string name="bus_ranges">Id blocks</string>
+    <string name="bus_dwell">Time per block</string>
+    <string name="bus_seconds">%1$d s</string>
+    <string name="bus_start">Start recording</string>
+    <string name="bus_stop">Stop</string>
+    <string name="bus_mark">Mark %1$d</string>
+    <string name="bus_recording">Recording: %1$d frames, %2$d marks</string>
+    <string name="bus_ids_heading">Ids heard</string>
+    <string name="bus_counts">%1$d× · %2$d changes</string>
+    <string name="bus_no_dongle">No ELM327 connected.</string>
+    <string name="bus_no_file">The file cannot be created (storage).</string>
+    <string name="bus_done">Saved %1$d frames to %2$s</string>
+    <string name="bus_dongle_said">The dongle said: %1$s</string>
+</resources>

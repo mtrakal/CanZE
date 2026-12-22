@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_BusRecorder">Záznam sběrnice</string>
+    <string name="bus_intro">Poslouchá sběrnici auta (nic neposílá) a každou zprávu zapíše do bus-&lt;datum&gt;.txt ve složce CanZE. Pokaždé, když něco změníš (světla, režim displeje), stiskni Značka: ID, která se po značce změní, se zvýrazní. ELM327 celou sběrnici nestíhá, proto poslouchá vždy jeden blok, postupně dokola.</string>
+    <string name="bus_ranges">Bloky ID</string>
+    <string name="bus_dwell">Doba na blok</string>
+    <string name="bus_seconds">%1$d s</string>
+    <string name="bus_start">Spustit záznam</string>
+    <string name="bus_stop">Zastavit</string>
+    <string name="bus_mark">Značka %1$d</string>
+    <string name="bus_recording">Nahrává se: %1$d zpráv, %2$d značek</string>
+    <string name="bus_ids_heading">Zachycená ID</string>
+    <string name="bus_counts">%1$d× · %2$d změn</string>
+    <string name="bus_no_dongle">Není připojený ELM327.</string>
+    <string name="bus_no_file">Soubor nejde vytvořit (úložiště).</string>
+    <string name="bus_done">Uloženo %1$d zpráv do %2$s</string>
+    <string name="bus_dongle_said">Dongle hlásil: %1$s</string>
+</resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_BusRecorder">Запис шини</string>
+    <string name="bus_intro">Слухає шину авто (нічого не надсилає) і записує кожне повідомлення в bus-&lt;дата&gt;.txt у папці CanZE. Щоразу, коли щось змінюєте (фари, режим дисплея), натисніть Позначка: ідентифікатори, що змінилися після позначки, виділяються. ELM327 не встигає за всією шиною, тому слухає по одному блоку, по черзі.</string>
+    <string name="bus_ranges">Блоки ідентифікаторів</string>
+    <string name="bus_dwell">Час на блок</string>
+    <string name="bus_seconds">%1$d с</string>
+    <string name="bus_start">Почати запис</string>
+    <string name="bus_stop">Зупинити</string>
+    <string name="bus_mark">Позначка %1$d</string>
+    <string name="bus_recording">Запис: %1$d повідомлень, %2$d позначок</string>
+    <string name="bus_ids_heading">Почуті ідентифікатори</string>
+    <string name="bus_counts">%1$d× · %2$d змін</string>
+    <string name="bus_no_dongle">ELM327 не підключено.</string>
+    <string name="bus_no_file">Не вдається створити файл (сховище).</string>
+    <string name="bus_done">Збережено %1$d повідомлень у %2$s</string>
+    <string name="bus_dongle_said">Донгл відповів: %1$s</string>
+</resources>
