@@ -186,15 +186,6 @@
         <error line="158" column="15" source="standard:property-naming" />
     </file>
     <file name="src/main/kotlin/lu/fisch/canze/devices/Device.kt">
-        <error line="371" column="161" source="standard:max-line-length" />
-    </file>
-    <file name="src/main/kotlin/lu/fisch/canze/domain/firmware/Firmware.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
-    <file name="src/main/kotlin/lu/fisch/canze/domain/obd/PollerControl.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
-    </file>
-    <file name="src/main/kotlin/lu/fisch/canze/domain/research/Research.kt">
-        <error line="3" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="373" column="161" source="standard:max-line-length" />
     </file>
 </baseline>

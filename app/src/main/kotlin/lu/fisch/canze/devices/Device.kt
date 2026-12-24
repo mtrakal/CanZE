@@ -96,7 +96,11 @@ abstract class Device(
     // protected int fieldIndex = 0;
     private var activityFieldIndex = 0
 
+    @Volatile
     internal var isPollerActive = false
+
+    /** The one poller that may poll; an older one still blocked in a dongle read quits when it returns. */
+    @Volatile
     var pollerThread: Thread? = null
     private val pollerLock = Any()
 
@@ -145,60 +149,55 @@ abstract class Device(
             // make sure we only have one poller task, also when two threads connect at once
             // (a separate lock: the poller itself holds the device lock while it talks to the dongle)
             synchronized(pollerLock) {
-                if (pollerThread == null) {
+                // a poller that returned early (stopped) may not have freed the slot
+                if (pollerThread?.isAlive != true) {
                     logger.i("Device.initConnection: starting new poller")
                     // post a task to the UI thread
                     this.isPollerActive = true
 
-                    val r: Runnable = object : Runnable {
-                        override fun run() {
-                            // if the device has been initialised and we got an answer
-                            // TOUGHNESS_NONE does basically nothing
-                            if (initDevice(if (deviceIsInitialized) TOUGHNESS_NONE else TOUGHNESS_HARD)) {
-                                deviceIsInitialized = true
-                                while (this@Device.isPollerActive) {
-                                    // logger.i("Device: inside poller thread");
-                                    if (applicationFields.size + activityFieldsScheduled.size + activityFieldsAsFastAsPossible.size == 0 ||
-                                        !this@Device.isConnected
-                                    ) {
-                                        // logger.i("Device.poller: no work");
-                                        try {
-                                            if (this@Device.isPollerActive) {
-                                                Thread.sleep(1000)
-                                            } else {
-                                                return
-                                            }
-                                        } catch (e: Exception) {
-                                            // ignore a sleep exception
-                                        }
-                                    } else {
+                    val r = Runnable {
+                        // if the device has been initialised and we got an answer
+                        // TOUGHNESS_NONE does basically nothing
+                        if (initDevice(if (deviceIsInitialized) TOUGHNESS_NONE else TOUGHNESS_HARD)) {
+                            deviceIsInitialized = true
+                            while (isCurrentPoller()) {
+                                // logger.i("Device: inside poller thread");
+                                if (applicationFields.size + activityFieldsScheduled.size + activityFieldsAsFastAsPossible.size == 0 ||
+                                    !this@Device.isConnected
+                                ) {
+                                    // logger.i("Device.poller: no work");
+                                    try {
                                         if (this@Device.isPollerActive) {
-                                            logger.d("Device.poller: Doing next query")
-                                            queryNextFilter()
+                                            Thread.sleep(1000)
                                         } else {
-                                            return
+                                            return@Runnable
                                         }
+                                    } catch (e: Exception) {
+                                        // ignore a sleep exception
+                                    }
+                                } else {
+                                    if (this@Device.isPollerActive) {
+                                        logger.d("Device.poller: Doing next query")
+                                        queryNextFilter()
+                                    } else {
+                                        return@Runnable
                                     }
                                 }
-                                // dereference the poller thread (it i stopped now anyway!)
-                                logger.i("Device.poller stopped")
-                                pollerThread = null
-                            } else {
-                                logger.w("Device.poller: initDevice failed")
-                                deviceIsInitialized = false
-                                // first check if we have not yet been killed!
-                                if (this@Device.isPollerActive) {
-                                    logger.i("Device.poller: restarting Bluetooth")
-                                    // drop the connection (keeping the registered fields) and try again
-                                    (
-                                        Thread(object : Runnable {
-                                            override fun run() {
-                                                connectionRestart.restart()
-                                                pollerThread = null // but we are still quitting the poller thread
-                                            }
-                                        })
-                                        ).start()
-                                }
+                            }
+                            logger.i("Device.poller stopped")
+                            releasePoller()
+                        } else {
+                            logger.w("Device.poller: initDevice failed")
+                            deviceIsInitialized = false
+                            // first check if we have not yet been killed (or replaced)!
+                            val restart = isCurrentPoller()
+                            // free the slot before the restart starts the next poller: clearing it after
+                            // that would lose the new poller and the next initConnection would start another
+                            releasePoller()
+                            if (restart) {
+                                logger.i("Device.poller: restarting Bluetooth")
+                                // drop the connection (keeping the registered fields) and try again
+                                Thread { connectionRestart.restart() }.start()
                             }
                         }
                     }
@@ -211,14 +210,17 @@ abstract class Device(
             logger.i("Device.initConnection: device is not connected")
             if (pollerThread?.isAlive == true) {
                 logger.i("Device.initConnection: stopping poller")
-                this.isPollerActive = false
-                try {
-                    pollerThread?.join()
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
+                stopAndJoin()
             }
         }
+    }
+
+    /** True while the calling thread is the poller that should run. */
+    private fun isCurrentPoller() = isPollerActive && pollerThread === Thread.currentThread()
+
+    /** The calling poller ends: frees the slot unless a newer poller took it already. */
+    private fun releasePoller() = synchronized(pollerLock) {
+        if (pollerThread === Thread.currentThread()) pollerThread = null
     }
 
     fun injectRequest(sid: String): Message? {
@@ -647,16 +649,22 @@ abstract class Device(
     open fun stopAndJoin() {
         logger.i("Device.stopAndJoin: start")
         this.isPollerActive = false
-        try {
-            if (pollerThread?.isAlive == true) {
-                logger.i("Device.stopAndJoin: poller informed. Joining thread")
-                pollerThread?.join()
-                pollerThread = null
-            } else {
-                logger.i("Device.stopAndJoin: pollerThread is null")
+        val poller = pollerThread
+        if (poller?.isAlive == true && poller !== Thread.currentThread()) {
+            logger.i("Device.stopAndJoin: poller informed. Joining thread")
+            try {
+                // bounded: a poller blocked in a read of a dead socket may never return
+                poller.join(STOP_TIMEOUT_MS)
+            } catch (e: InterruptedException) {
+                Thread.currentThread().interrupt()
             }
-        } catch (e: Exception) {
-            e.printStackTrace()
+            if (poller.isAlive) logger.w("Device.stopAndJoin: poller still blocked, left behind (it quits after its read)")
+        } else {
+            logger.i("Device.stopAndJoin: no running poller")
+        }
+        // the left-behind poller is no longer the current one: it stops after its read
+        synchronized(pollerLock) {
+            if (pollerThread === poller) pollerThread = null
         }
         logger.i("Device.stopAndJoin: poller stopped")
     }
@@ -728,6 +736,9 @@ abstract class Device(
     internal abstract fun initDevice(toughness: Int, retries: Int): Boolean
 
     companion object {
+        /** How long [stopAndJoin] waits for the poller (a dongle answer takes far less). */
+        const val STOP_TIMEOUT_MS = 3000L
+
         const val INTERVAL_ASAP: Int = 0 // follows frame rate
         val INTERVAL_ASAPFAST: Int = -1 // truly as fast as possible
 

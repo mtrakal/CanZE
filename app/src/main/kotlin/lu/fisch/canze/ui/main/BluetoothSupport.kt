@@ -1,23 +1,29 @@
 package lu.fisch.canze.ui.main
 
+import android.app.ActivityManager
+import android.app.ActivityManager.RunningAppProcessInfo
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import java.util.concurrent.ExecutionException
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.classes.AppToast
-import lu.fisch.canze.classes.ForegroundCheckTask
 import lu.fisch.canze.devices.ELM327
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.interfaces.BluetoothIconHandler
 
 private val connectionManager get() = CanZeApplication.container.connectionManager
+
+/** One loss at a time: the dongle may drop several times in a row. */
+private val lossLock = Mutex()
 
 private fun toast(message: String) = AppToast.toast(MessageLevel.ALWAYS, message)
 
@@ -60,7 +66,14 @@ fun enableBluetoothIntent() = Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)
 class BluetoothLossReceiver(private val isFinishing: () -> Boolean) : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent) {
         if (BluetoothDevice.ACTION_ACL_DISCONNECTED != intent.action) return
+        val appContext = context?.applicationContext
 
+        // never on the main thread: stopping the poller waits for it, and it may hang in a read
+        // of the dead socket (an ANR)
+        CanZeApplication.container.backgroundScope.launch { lossLock.withLock { handleLoss(appContext) } }
+    }
+
+    private fun handleLoss(appContext: Context?) {
         // jm: changed to always stop the poller and show state change
         connectionManager.stopPoller()
 
@@ -70,23 +83,20 @@ class BluetoothLossReceiver(private val isFinishing: () -> Boolean) : BroadcastR
             toast(R.string.toast_BluetoothLost)
         }
 
-        try {
-            // check if application is in foreground
-            // OR
-            // we use background mode
-            if (ForegroundCheckTask().execute(context).get() == true ||
-                CanZeApplication.container.appState.bluetoothBackgroundMode
-            ) {
-                // try to reconnect
-                Thread { connectionManager.connect() }.start()
-            } else {
-                toast("CanZE is sleeping ...")
-            }
-        } catch (e: ExecutionException) {
-            toast(e.message ?: e.toString())
-        } catch (e: InterruptedException) {
-            toast(e.message ?: e.toString())
+        // reconnect in the foreground or in the background mode
+        if (appContext?.let(::isInForeground) == true || CanZeApplication.container.appState.bluetoothBackgroundMode) {
+            connectionManager.connect()
+        } else {
+            toast("CanZE is sleeping ...")
         }
+    }
+}
+
+/** True when CanZE is the app in the foreground. */
+private fun isInForeground(context: Context): Boolean {
+    val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
+    return activityManager.runningAppProcesses.orEmpty().any {
+        it.importance == RunningAppProcessInfo.IMPORTANCE_FOREGROUND && it.processName == context.packageName
     }
 }
 
