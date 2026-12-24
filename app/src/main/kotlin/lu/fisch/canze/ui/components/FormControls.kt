@@ -8,7 +8,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.BasicSecureTextField
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.RadioButton
@@ -21,8 +23,6 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.Dp
 import lu.fisch.canze.ui.theme.CanzeTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
@@ -72,26 +72,26 @@ fun CanzeEditText(value: String, onValueChange: (String) -> Unit, modifier: Modi
     val colors = CanzeTheme.colors
     val dimens = CanzeTheme.dimens
     val underline = colors.textSecondary
-    BasicTextField(
-        value = value,
-        onValueChange = onValueChange,
-        modifier = modifier
-            .padding(
-                start = dimens.editTextInsetHorizontal,
-                end = dimens.editTextInsetHorizontal,
-                top = dimens.editTextInsetTop,
-                bottom = dimens.editTextInsetBottom,
-            )
-            .drawBehind {
-                val y = size.height - dimens.editTextUnderline.toPx() / 2
-                drawLine(underline, Offset(0f, y), Offset(size.width, y), dimens.editTextUnderline.toPx())
-            }
-            .padding(bottom = dimens.editTextPaddingBottom),
-        textStyle = CanzeTheme.text.medium.copy(color = colors.onBackground),
-        singleLine = true,
-        cursorBrush = SolidColor(colors.accent),
-        visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
-    )
+    val state = rememberHoistedTextFieldState(value, onValueChange)
+    val field = modifier
+        .padding(
+            start = dimens.editTextInsetHorizontal,
+            end = dimens.editTextInsetHorizontal,
+            top = dimens.editTextInsetTop,
+            bottom = dimens.editTextInsetBottom,
+        )
+        .drawBehind {
+            val y = size.height - dimens.editTextUnderline.toPx() / 2
+            drawLine(underline, Offset(0f, y), Offset(size.width, y), dimens.editTextUnderline.toPx())
+        }
+        .padding(bottom = dimens.editTextPaddingBottom)
+    val textStyle = CanzeTheme.text.medium.copy(color = colors.onBackground)
+    val cursor = SolidColor(colors.accent)
+    if (password) {
+        BasicSecureTextField(state, field, textStyle = textStyle, cursorBrush = cursor)
+    } else {
+        BasicTextField(state, field, textStyle = textStyle, lineLimits = TextFieldLineLimits.SingleLine, cursorBrush = cursor)
+    }
 }
 
 @PreviewAll

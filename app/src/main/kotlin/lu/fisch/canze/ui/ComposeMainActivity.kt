@@ -289,11 +289,6 @@ class ComposeMainActivity :
         super.onDestroy()
     }
 
-    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<String>, grantResults: IntArray) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
-        this.permissions.onResult(requestCode, grantResults)
-    }
-
     /**
      * Connects or disconnects off the main thread (it waits for the poller: an ANR in onPause), in turn
      * with the other connection changes, also those of the next activity after a rotation.

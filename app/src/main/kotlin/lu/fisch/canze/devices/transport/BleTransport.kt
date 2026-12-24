@@ -21,14 +21,14 @@
 package lu.fisch.canze.devices.transport
 
 import android.annotation.SuppressLint
-import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothGatt
-import android.bluetooth.BluetoothGattCallback
 import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattConnectionSettings
 import android.bluetooth.BluetoothGattDescriptor
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothStatusCodes
+import android.content.Context
 import android.os.Build
 import java.util.ArrayDeque
 import java.util.Locale
@@ -37,6 +37,7 @@ import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.Volatile
 import lu.fisch.canze.CanZeApplication
+import lu.fisch.canze.bluetooth.bluetoothAdapterOf
 import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.devices.transport.BleUart.Characteristic
 import lu.fisch.canze.domain.logging.AppLog
@@ -85,7 +86,7 @@ class BleTransport @JvmOverloads constructor(address: String?, private val logge
     private val writeLock = Any()
     private val gattLock = Any()
 
-    private val callback: BluetoothGattCallback = object : BluetoothGattCallback() {
+    private val callback = object : NotifyingGattCallback() {
         override fun onConnectionStateChange(g: BluetoothGatt?, status: Int, newState: Int) {
             logger.i("BLE: connection state " + newState + ", status " + status)
             if (newState == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS) {
@@ -115,15 +116,7 @@ class BleTransport @JvmOverloads constructor(address: String?, private val logge
             writeDone.release()
         }
 
-        // Android 13+ calls both variants, so each one only handles its own API level
-        override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) received(value)
-        }
-
-        @Suppress("deprecation")
-        override fun onCharacteristicChanged(g: BluetoothGatt?, characteristic: BluetoothGattCharacteristic) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) received(characteristic.value)
-        }
+        override fun onNotification(value: ByteArray?) = received(value)
     }
 
     init {
@@ -166,21 +159,20 @@ class BleTransport @JvmOverloads constructor(address: String?, private val logge
     private fun connectLocked(): Boolean {
         if (isConnected) return true
         cancelled = false
-        val adapter = BluetoothAdapter.getDefaultAdapter()
-        if (adapter == null || !adapter.isEnabled) {
+        val context = CanZeApplication.container.appContext
+        val adapter = bluetoothAdapterOf(context)
+        if (context == null || adapter == null || !adapter.isEnabled) {
             logger.w("BLE: Bluetooth not available or not enabled")
             return false
         }
         try {
-            val context = CanZeApplication.container.appContext ?: return fail("no application context")
             val device = adapter.getRemoteDevice(macAddress)
             adapter.cancelDiscovery()
 
             logger.i("BLE: connecting to " + macAddress)
             startStep()
             // work on a local reference: a parallel disconnect() may clear the field
-            val g = device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)
-                ?: return fail("connect failed")
+            val g = connectGatt(device, context) ?: return fail("connect failed")
             gatt = g
             if (!awaitStep(CONNECT_TIMEOUT)) return fail(if (cancelled) "connect cancelled" else "connect failed")
 
@@ -229,7 +221,19 @@ class BleTransport @JvmOverloads constructor(address: String?, private val logge
         }
     }
 
-    @Suppress("deprecation")
+    /** Android 17+ takes the connection settings, older versions the legacy call; callbacks on the binder thread as before. */
+    private fun connectGatt(device: BluetoothDevice, context: Context): BluetoothGatt? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN) {
+            val settings = BluetoothGattConnectionSettings.Builder()
+                .setTransport(BluetoothDevice.TRANSPORT_LE)
+                // the MTU is requested after the discovery
+                .setAutomaticMtuEnabled(false)
+                .build()
+            device.connectGatt(settings, { it.run() }, callback)
+        } else {
+            BleLegacyGatt.connect(device, context, callback)
+        }
+
     @Throws(InterruptedException::class)
     private fun enableNotifications(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic): Boolean {
         if (!g.setCharacteristicNotification(characteristic, true)) return false
@@ -242,12 +246,10 @@ class BleTransport @JvmOverloads constructor(address: String?, private val logge
             BluetoothGattDescriptor.ENABLE_INDICATION_VALUE
         }
         startStep()
-        val started: Boolean
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            started = g.writeDescriptor(descriptor, value) == BluetoothStatusCodes.SUCCESS
+        val started = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            g.writeDescriptor(descriptor, value) == BluetoothStatusCodes.SUCCESS
         } else {
-            descriptor.value = value
-            started = g.writeDescriptor(descriptor)
+            BleLegacyGatt.writeDescriptor(g, descriptor, value)
         }
         return started && awaitStep(STEP_TIMEOUT)
     }
@@ -307,12 +309,10 @@ class BleTransport @JvmOverloads constructor(address: String?, private val logge
         }
     }
 
-    @Suppress("deprecation")
     override fun write(message: String) {
         synchronized(writeLock) { writeLocked(message) }
     }
 
-    @Suppress("deprecation")
     private fun writeLocked(message: String) {
         val g = gatt
         val characteristic = writeCharacteristic
@@ -326,12 +326,10 @@ class BleTransport @JvmOverloads constructor(address: String?, private val logge
                 var attempt = 0
                 while (attempt < WRITE_ATTEMPTS && !started) {
                     if (attempt > 0) Thread.sleep(WRITE_RETRY_DELAY.toLong())
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        started = g.writeCharacteristic(characteristic, packet, writeType) == BluetoothStatusCodes.SUCCESS
+                    started = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        g.writeCharacteristic(characteristic, packet, writeType) == BluetoothStatusCodes.SUCCESS
                     } else {
-                        characteristic.writeType = writeType
-                        characteristic.value = packet
-                        started = g.writeCharacteristic(characteristic)
+                        BleLegacyGatt.writeCharacteristic(g, characteristic, packet, writeType)
                     }
                     attempt++
                 }

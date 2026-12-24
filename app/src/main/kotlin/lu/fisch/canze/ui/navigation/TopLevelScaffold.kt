@@ -2,7 +2,7 @@ package lu.fisch.canze.ui.navigation
 
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
-import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
+import androidx.compose.material3.adaptive.currentWindowAdaptiveInfoV2
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
@@ -25,7 +25,7 @@ fun topLevelTag(item: TopLevel): String = "top_level_${item.name}"
  */
 @Composable
 fun TopLevelScaffold(selected: TopLevel?, onSelect: (TopLevel) -> Unit, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    val wide = currentWindowAdaptiveInfo().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
+    val wide = currentWindowAdaptiveInfoV2().windowSizeClass.isWidthAtLeastBreakpoint(WindowSizeClass.WIDTH_DP_MEDIUM_LOWER_BOUND)
     val type = when {
         selected == null -> NavigationSuiteType.None
         wide -> NavigationSuiteType.NavigationRail

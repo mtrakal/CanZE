@@ -46,6 +46,7 @@ class BluetoothManager private constructor() {
     private var outputStream: OutputStream? = null
 
     private val bluetoothAdapter: BluetoothAdapter?
+        get() = bluetoothAdapterOf(CanZeApplication.container.appContext)
     private var bluetoothSocket: BluetoothSocket? = null
 
     var isDummyMode: Boolean = false
@@ -81,27 +82,16 @@ class BluetoothManager private constructor() {
 
             if (this.isDummyMode) return STATE_BLUETOOTH_ACTIVE
 
-            if (bluetoothAdapter == null) {
-                return STATE_BLUETOOTH_NOT_AVAILABLE
-            } else {
-                if (bluetoothAdapter.isEnabled) {
-                    return STATE_BLUETOOTH_ACTIVE
-                } else {
-                    return STATE_BLUETOOTH_NOT_ACTIVE
-                }
+            val adapter = bluetoothAdapter
+            return when {
+                adapter == null -> STATE_BLUETOOTH_NOT_AVAILABLE
+                adapter.isEnabled -> STATE_BLUETOOTH_ACTIVE
+                else -> STATE_BLUETOOTH_NOT_ACTIVE
             }
         }
 
     // the socket type that worked last time is tried first
     private var lastWorkingSocketType = -1
-
-    /**
-     * Create a new manager
-     */
-    init {
-        // get Bluetooth adapter
-        bluetoothAdapter = BluetoothAdapter.getDefaultAdapter()
-    }
 
     /**
      * Creates a new Bluetooth socket from a given device
@@ -201,7 +191,7 @@ class BluetoothManager private constructor() {
                 try {
                     // discovery is resource intensive and makes connects fail, so make sure it is stopped
                     logD("Cancel discovery")
-                    bluetoothAdapter.cancelDiscovery()
+                    adapter.cancelDiscovery()
 
                     // try the different socket types until one connects
                     for (socketType in socketTypeOrder(secure)) {

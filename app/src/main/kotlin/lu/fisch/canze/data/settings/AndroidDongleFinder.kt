@@ -17,6 +17,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import lu.fisch.canze.devices.transport.UsbTransport
+import lu.fisch.canze.bluetooth.bluetoothAdapterOf
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.settings.BleDongle
 import lu.fisch.canze.domain.settings.BleScanFailedException
@@ -29,9 +30,8 @@ import lu.fisch.canze.domain.settings.SettingChoice
 class AndroidDongleFinder(context: Context, private val logger: Logger) : DongleFinder {
     private val context = context.applicationContext
 
-    @Suppress("DEPRECATION") // getDefaultAdapter works on all API levels the app supports
     private val adapter: BluetoothAdapter?
-        get() = BluetoothAdapter.getDefaultAdapter()
+        get() = bluetoothAdapterOf(context)
 
     override fun bluetoothState(): BluetoothState {
         val adapter = adapter

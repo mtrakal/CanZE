@@ -2,10 +2,10 @@ package lu.fisch.canze.ui.main
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.pm.PackageManager
 import android.os.Build
-import androidx.core.app.ActivityCompat
+import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 
 /**
@@ -14,15 +14,8 @@ import androidx.core.content.ContextCompat
  * so that it can be tested.
  */
 object AppPermissions {
-    const val REQUEST_BLUETOOTH = 100
-    const val REQUEST_STORAGE = 102
-    const val REQUEST_LOCAL_NETWORK = 103
-
     private const val FIRST_BLUETOOTH_RUNTIME_SDK = 31
     private const val LOCAL_NETWORK_RUNTIME_SDK = 37
-
-    /** What the permission result asks for. */
-    enum class ResultAction { CONFIGURE_BLUETOOTH, STORAGE_GRANTED, STORAGE_DENIED, NONE }
 
     /** The state of the storage permission before anything is asked. */
     enum class StorageCheck { NOT_NEEDED, GRANTED, MUST_REQUEST }
@@ -66,25 +59,31 @@ object AppPermissions {
             isGranted(Manifest.permission.BLUETOOTH)
         }
 
-    /** The first result decides, as the old callback looked at `grantResults[0]` only. */
-    fun onResult(requestCode: Int, grantResults: IntArray): ResultAction {
-        val granted = grantResults.isNotEmpty() && grantResults[0] == PackageManager.PERMISSION_GRANTED
-        return when (requestCode) {
-            REQUEST_BLUETOOTH, REQUEST_BLUETOOTH_SCAN -> if (granted) ResultAction.CONFIGURE_BLUETOOTH else ResultAction.NONE
-            REQUEST_STORAGE -> if (granted) ResultAction.STORAGE_GRANTED else ResultAction.STORAGE_DENIED
-            else -> ResultAction.NONE
-        }
-    }
-
-    // 101 was a request of its own for BLUETOOTH_SCAN once; the result is still handled
-    private const val REQUEST_BLUETOOTH_SCAN = 101
+    /**
+     * Whether the first permission asked for was granted (the old callback looked at `grantResults[0]` only);
+     * false for a request the system cancelled (no results).
+     */
+    fun firstGranted(asked: List<String>, results: Map<String, Boolean>): Boolean = asked.firstOrNull()?.let { results[it] } == true
 }
 
-/** Asks for the permissions of [AppPermissions] on an activity and remembers the storage state. */
-class PermissionController(private val activity: Activity, private val usesWifi: () -> Boolean, private val onBluetoothGranted: () -> Unit) {
+/**
+ * Asks for the permissions of [AppPermissions] on an activity (Activity Result API) and remembers the
+ * storage state. Create it while the activity is created (the launchers are registered then).
+ */
+class PermissionController(private val activity: ComponentActivity, private val usesWifi: () -> Boolean, onBluetoothGranted: () -> Unit) {
     /** Whether the CanZE folder may be written (Android 11+: always). */
     var storageGranted = false
         private set
+
+    private var askedBluetooth: List<String> = emptyList()
+    private val bluetoothRequest = activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        if (AppPermissions.firstGranted(askedBluetooth, it)) onBluetoothGranted()
+    }
+
+    // the WiFi dongle just connects (or not) on the next try
+    private val localNetworkRequest = activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {}
+
+    private val storageRequest = activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { storageGranted = it }
 
     private fun isGranted(permission: String) =
         ContextCompat.checkSelfPermission(activity, permission) == PackageManager.PERMISSION_GRANTED
@@ -96,12 +95,11 @@ class PermissionController(private val activity: Activity, private val usesWifi:
         val sdk = Build.VERSION.SDK_INT
         val bluetooth = AppPermissions.bluetoothToRequest(sdk, ::isGranted)
         if (bluetooth.isNotEmpty()) {
-            ActivityCompat.requestPermissions(activity, bluetooth.toTypedArray(), AppPermissions.REQUEST_BLUETOOTH)
+            askedBluetooth = bluetooth
+            onMain { bluetoothRequest.launch(bluetooth.toTypedArray()) }
         }
         val localNetwork = AppPermissions.localNetworkToRequest(sdk, usesWifi(), ::isGranted)
-        if (localNetwork.isNotEmpty()) {
-            ActivityCompat.requestPermissions(activity, localNetwork.toTypedArray(), AppPermissions.REQUEST_LOCAL_NETWORK)
-        }
+        if (localNetwork.isNotEmpty()) onMain { localNetworkRequest.launch(localNetwork.toTypedArray()) }
         when (AppPermissions.storageCheck(sdk, ::isGranted)) {
             AppPermissions.StorageCheck.NOT_NEEDED -> storageGranted = true
 
@@ -110,21 +108,11 @@ class PermissionController(private val activity: Activity, private val usesWifi:
 
             AppPermissions.StorageCheck.MUST_REQUEST -> {
                 storageGranted = false
-                ActivityCompat.requestPermissions(
-                    activity,
-                    arrayOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-                    AppPermissions.REQUEST_STORAGE,
-                )
+                onMain { storageRequest.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE) }
             }
         }
     }
 
-    fun onResult(requestCode: Int, grantResults: IntArray) {
-        when (AppPermissions.onResult(requestCode, grantResults)) {
-            AppPermissions.ResultAction.CONFIGURE_BLUETOOTH -> onBluetoothGranted()
-            AppPermissions.ResultAction.STORAGE_GRANTED -> storageGranted = true
-            AppPermissions.ResultAction.STORAGE_DENIED -> storageGranted = false
-            AppPermissions.ResultAction.NONE -> Unit
-        }
-    }
+    // a launcher is started on the main thread; check() also runs on the connection lane
+    private fun onMain(block: () -> Unit) = activity.runOnUiThread(block)
 }

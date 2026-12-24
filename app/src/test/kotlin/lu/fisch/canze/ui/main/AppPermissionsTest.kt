@@ -1,7 +1,6 @@
 package lu.fisch.canze.ui.main
 
 import android.Manifest
-import android.content.pm.PackageManager
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
@@ -11,8 +10,6 @@ class AppPermissionsTest :
     ShouldSpec({
         val none = { _: String -> false }
         val all = { _: String -> true }
-        val granted = PackageManager.PERMISSION_GRANTED
-        val denied = PackageManager.PERMISSION_DENIED
 
         should("ask for BLUETOOTH_CONNECT and BLUETOOTH_SCAN together on Android 12+") {
             AppPermissions.bluetoothToRequest(31, none)
@@ -49,12 +46,11 @@ class AppPermissionsTest :
             AppPermissions.hasBluetoothAccess(30) { it == Manifest.permission.BLUETOOTH_CONNECT } shouldBe false
         }
 
-        should("decide on the first result of a request") {
-            AppPermissions.onResult(100, intArrayOf(granted, denied)) shouldBe AppPermissions.ResultAction.CONFIGURE_BLUETOOTH
-            AppPermissions.onResult(100, intArrayOf(denied, granted)) shouldBe AppPermissions.ResultAction.NONE
-            AppPermissions.onResult(101, intArrayOf(granted)) shouldBe AppPermissions.ResultAction.CONFIGURE_BLUETOOTH
-            AppPermissions.onResult(102, intArrayOf(granted)) shouldBe AppPermissions.ResultAction.STORAGE_GRANTED
-            AppPermissions.onResult(102, intArrayOf()) shouldBe AppPermissions.ResultAction.STORAGE_DENIED
-            AppPermissions.onResult(7, intArrayOf(granted)) shouldBe AppPermissions.ResultAction.NONE
+        should("decide on the result of the first permission asked for") {
+            val both = listOf(Manifest.permission.BLUETOOTH_CONNECT, Manifest.permission.BLUETOOTH_SCAN)
+            AppPermissions.firstGranted(both, mapOf(both[0] to true, both[1] to false)) shouldBe true
+            AppPermissions.firstGranted(both, mapOf(both[0] to false, both[1] to true)) shouldBe false
+            AppPermissions.firstGranted(both, emptyMap()) shouldBe false
+            AppPermissions.firstGranted(emptyList(), mapOf(both[0] to true)) shouldBe false
         }
     })

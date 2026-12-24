@@ -1,6 +1,7 @@
 package lu.fisch.canze.classes
 
 import android.os.Handler
+import android.os.Looper
 import java.io.BufferedWriter
 import java.io.File
 import java.io.FileWriter
@@ -132,7 +133,7 @@ class DataLogger : FieldListener {
     // private long intervall = 5000;
     private val intervall = 5000
 
-    private val handler = Handler()
+    private val handler = Handler(Looper.getMainLooper())
 
     private val runnable: Runnable = object : Runnable {
         override fun run() {

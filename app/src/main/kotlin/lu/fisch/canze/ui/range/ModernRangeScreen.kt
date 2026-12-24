@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
@@ -30,6 +29,7 @@ import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.ui.components.ConnectionScaffold
 import lu.fisch.canze.ui.components.DebugLine
+import lu.fisch.canze.ui.components.HoistedSlider
 import lu.fisch.canze.ui.components.rememberDebugText
 import lu.fisch.canze.ui.modern.PlotAxis
 import lu.fisch.canze.ui.modern.PlotLegend
@@ -107,7 +107,7 @@ fun ModernRangeScreen(state: RangeState, onIntent: (RangeIntent) -> Unit, debugT
                 Text(label(R.string.label_EstimatedDrivingStyleLoss), Modifier.weight(1f), style = type.label, color = scheme.onSurfaceVariant)
                 Text(state.lossText, style = type.valueChip, color = scheme.onSurface)
             }
-            Slider(
+            HoistedSlider(
                 value = state.lossProgress.toFloat(),
                 onValueChange = { onIntent(RangeIntent.SetLoss(it.roundToInt())) },
                 modifier = Modifier.testTag(LOSS_SLIDER_TAG),

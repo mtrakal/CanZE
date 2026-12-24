@@ -17,10 +17,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Slider
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -36,6 +36,7 @@ import lu.fisch.canze.R
 import lu.fisch.canze.domain.driving.eco.EcoThresholds
 import lu.fisch.canze.domain.settings.DeviceTypes
 import lu.fisch.canze.domain.settings.SettingChoice
+import lu.fisch.canze.ui.components.HoistedSlider
 import lu.fisch.canze.ui.onboarding.CAR_GROUPS
 import lu.fisch.canze.ui.onboarding.ChoiceRow
 import lu.fisch.canze.ui.onboarding.ConnectionOption
@@ -51,7 +52,8 @@ import lu.fisch.canze.ui.theme.preview.PreviewAll
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ModernSettingsSheet(sheet: SettingsSheet, state: SettingsState, onIntent: (SettingsIntent) -> Unit, onClose: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onClose, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
+    val sheetState = rememberBottomSheetState(SheetValue.Hidden, enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded))
+    ModalBottomSheet(onDismissRequest = onClose, sheetState = sheetState) {
         Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = SettingsDimens.outer)) {
             val pick = { setting: ChoiceSetting, value: String ->
                 onIntent(SettingsIntent.Pick(setting, value))
@@ -167,7 +169,7 @@ internal fun LimitsSheet(ecoKw: Int, highKw: Int, onIntent: (SettingsIntent) -> 
                     Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
                     Text(stringResource(R.string.settings_kw, value.toInt()), style = MaterialTheme.typography.titleLarge)
                 }
-                Slider(
+                HoistedSlider(
                     value = value,
                     onValueChange = onChange,
                     valueRange = range.first.toFloat()..range.last.toFloat(),

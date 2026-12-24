@@ -25,6 +25,7 @@ import androidx.car.app.Screen
 import androidx.car.app.constraints.ConstraintManager
 import androidx.car.app.model.Action
 import androidx.car.app.model.CarIcon
+import androidx.car.app.model.Header
 import androidx.car.app.model.ItemList
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.Pane
@@ -98,7 +99,6 @@ class CanZeCarScreen(
     }
 
     /** The rows the host allows (about four while driving), the other dashboards as actions. */
-    @Suppress("deprecation") // setTitle/setHeaderAction: Header needs car API level 7
     private fun paneTemplate(shown: AaPane): Template {
         val pane = Pane.Builder()
         shown.rows.take(maxRows()).forEach { row ->
@@ -111,21 +111,24 @@ class CanZeCarScreen(
         AaPanel.entries.filter { it != panel.value }.forEach { other ->
             pane.addAction(Action.Builder().setTitle(carContext.getString(titleOf(other))).setOnClickListener { show(other) }.build())
         }
-        return PaneTemplate.Builder(pane.build())
-            .setTitle(title(carContext.getString(shown.title)))
-            .setHeaderAction(Action.APP_ICON)
-            .build()
+        val title = title(carContext.getString(shown.title))
+        val template = PaneTemplate.Builder(pane.build())
+        return if (apiLevel() >= HEADER_API_LEVEL) template.setHeader(header(title)).build() else template.legacyHeader(title).build()
     }
 
     /** No dongle, no data, no demo: how to connect. */
-    @Suppress("deprecation") // setTitle/setHeaderAction: Header needs car API level 7
     private fun welcome(): Template {
         val list = ItemList.Builder()
             .addItem(row(R.string.aa_connection_status_title, R.string.aa_connection_status_disconnected))
             .addItem(row(R.string.aa_connection_instructions_title, R.string.aa_connection_instructions_text))
             .build()
-        return ListTemplate.Builder().setSingleList(list).setTitle(title(carContext.getString(R.string.app_name))).setHeaderAction(Action.APP_ICON).build()
+        val title = title(carContext.getString(R.string.app_name))
+        val template = ListTemplate.Builder().setSingleList(list)
+        return if (apiLevel() >= HEADER_API_LEVEL) template.setHeader(header(title)).build() else template.legacyHeader(title).build()
     }
+
+    /** The title with the app icon (car API level 7+). */
+    private fun header(title: String): Header = Header.Builder().setTitle(title).setStartHeaderAction(Action.APP_ICON).build()
 
     private fun row(title: Int, text: Int): Row = Row.Builder().setTitle(carContext.getString(title)).addText(carContext.getString(text)).build()
 
@@ -163,6 +166,9 @@ class CanZeCarScreen(
 
         /** `Pane.setImage` needs car API 4. */
         private const val IMAGE_API_LEVEL = 4
+
+        /** Header (title and header action) needs car API level 7. */
+        private const val HEADER_API_LEVEL = 7
 
         // number of started car screens: while > 0 the phone keeps the dongle connected in the background
         @Volatile

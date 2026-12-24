@@ -11,8 +11,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Switch
@@ -23,11 +25,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import lu.fisch.canze.ui.components.SettingsScaffold
+import lu.fisch.canze.ui.components.rememberHoistedTextFieldState
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.theme.modern.ModernShapeTokens
 import lu.fisch.canze.ui.theme.modern.ModernTheme
@@ -79,14 +81,16 @@ fun ModernCanSeeScreen(state: CanSeeState, onIntent: (CanSeeIntent) -> Unit, mod
             }
         }
         SettingsCard("WiFi Settings") {
-            OutlinedTextField(state.ssid, { onIntent(CanSeeIntent.EditSsid(it)) }, Modifier.fillMaxWidth(), label = { Text("SSID") }, singleLine = true)
             OutlinedTextField(
-                state.password,
-                { onIntent(CanSeeIntent.EditPassword(it)) },
+                rememberHoistedTextFieldState(state.ssid) { onIntent(CanSeeIntent.EditSsid(it)) },
+                Modifier.fillMaxWidth(),
+                label = { Text("SSID") },
+                lineLimits = TextFieldLineLimits.SingleLine,
+            )
+            OutlinedSecureTextField(
+                rememberHoistedTextFieldState(state.password) { onIntent(CanSeeIntent.EditPassword(it)) },
                 Modifier.fillMaxWidth(),
                 label = { Text("Password") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
             )
         }
         SettingsCard("Services") {

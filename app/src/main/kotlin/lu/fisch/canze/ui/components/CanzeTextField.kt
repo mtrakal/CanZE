@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldBuffer
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -37,20 +41,26 @@ fun CanzeTextField(
 ) {
     val colors = CanzeTheme.colors
     BasicTextField(
-        value = value,
-        onValueChange = { typed ->
-            val filtered = if (allowedChars == null) typed else typed.filter { it in allowedChars }
-            onValueChange(filtered.take(maxLength))
-        },
+        state = rememberHoistedTextFieldState(value, onValueChange),
         modifier = modifier.background(background),
         enabled = enabled,
-        singleLine = true,
+        inputTransformation = remember(allowedChars, maxLength) { AllowedChars(allowedChars, maxLength) },
         textStyle = style.copy(color = if (enabled) colors.onBackground else colors.textDisabled, textAlign = textAlign),
-        cursorBrush = SolidColor(colors.accent),
         keyboardOptions = KeyboardOptions(
             capitalization = if (capitalizeCharacters) KeyboardCapitalization.Characters else KeyboardCapitalization.Unspecified,
         ),
+        lineLimits = TextFieldLineLimits.SingleLine,
+        cursorBrush = SolidColor(colors.accent),
     )
+}
+
+/** `android:digits` ([allowed], null for any) and `android:maxLength`: what is typed is filtered, then cut. */
+private class AllowedChars(private val allowed: String?, private val maxLength: Int) : InputTransformation {
+    override fun TextFieldBuffer.transformInput() {
+        val typed = asCharSequence().toString()
+        val kept = (if (allowed == null) typed else typed.filter { it in allowed }).take(maxLength)
+        if (kept != typed) replace(0, length, kept)
+    }
 }
 
 @PreviewAll

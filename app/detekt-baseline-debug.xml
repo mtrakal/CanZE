@@ -251,8 +251,8 @@
     <ID>PrintStackTrace:Http.kt:Http$e</ID>
     <ID>ProtectedMemberInFinalClass:Timeplot.kt:Timeplot$protected var values: HashMap&lt;String?, ArrayList&lt;TimePoint?&gt;?&gt; = HashMap&lt;String?, ArrayList&lt;TimePoint?&gt;?&gt;()</ID>
     <ID>ReturnCount:AssetLoadHelper.kt:AssetLoadHelper$fun getBufferedReaderFromAsset: BufferedReader?</ID>
-    <ID>ReturnCount:BleTransport.kt:BleTransport$@Suppress("deprecation") @Throws(InterruptedException::class) private fun enableNotifications: Boolean</ID>
-    <ID>ReturnCount:BleTransport.kt:BleTransport$@Suppress("deprecation") private fun writeLocked</ID>
+    <ID>ReturnCount:BleTransport.kt:BleTransport$@Throws(InterruptedException::class) private fun enableNotifications: Boolean</ID>
+    <ID>ReturnCount:BleTransport.kt:BleTransport$private fun writeLocked</ID>
     <ID>ReturnCount:BleTransport.kt:BleTransport$private fun connectLocked: Boolean</ID>
     <ID>ReturnCount:BleUart.kt:BleUart$@JvmStatic fun pickChannel: Channel?</ID>
     <ID>ReturnCount:BluetoothManager.kt:BluetoothManager$@Throws(IOException::class) fun available: Int</ID>
