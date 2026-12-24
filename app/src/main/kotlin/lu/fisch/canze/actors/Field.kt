@@ -214,39 +214,11 @@ open class Field(
         fieldListeners.remove(fieldListener)
     }
 
-    /**
-     * Notify all listeners
-     *
-     * @param async true for asynchronous notifications (one thread per listener)
-     */
-
-    /**
-     * Notify all listeners synchronously
-     */
-    private fun notifyFieldListeners(async: Boolean = false) {
-        // this is the only part where cloning is used. Therefor we don't need to worry
-        // about cloned frames in the complex frame / field interaction, esp in the Device Class
-        if (!async) {
-            // iterating a snapshot: a listener removed meanwhile is still notified once
-            for (fieldListener in fieldListeners) {
-                fieldListener?.onFieldUpdateEvent(this.fieldClone())
-            }
-        } else {
-            // clone the frame to make sure modifications in other threads will not interfere
-            // note though that async updating is currently never used
-            val clone = this.fieldClone()
-            for (fieldListener in fieldListeners) {
-                val fieldClone = this.fieldClone()
-                if (fieldListener != null) {
-                    (
-                        Thread(object : Runnable {
-                            override fun run() {
-                                fieldListener.onFieldUpdateEvent(fieldClone)
-                            }
-                        })
-                        ).start()
-                }
-            }
+    /** Notifies the listeners synchronously (on the poller), each with its own copy of this field. */
+    private fun notifyFieldListeners() {
+        // iterating a snapshot: a listener removed meanwhile is still notified once
+        for (fieldListener in fieldListeners) {
+            fieldListener?.onFieldUpdateEvent(this.fieldClone())
         }
     }
 

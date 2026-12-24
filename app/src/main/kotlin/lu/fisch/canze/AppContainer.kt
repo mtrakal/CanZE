@@ -4,6 +4,7 @@ import android.content.Context
 import android.os.Build
 import android.os.Environment
 import java.io.File
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
@@ -279,6 +280,13 @@ class AppContainer(
 
     /** Work that has to outlive a screen, e.g. restarting the poller after its ViewModel is cleared. */
     val backgroundScope: CoroutineScope by lazy { CoroutineScope(SupervisorJob() + dispatchers.io) }
+
+    /**
+     * Connects and disconnects one after another, in the order asked (an activity pause, its resume, a lost
+     * dongle): they block (joining the poller, closing sockets), so never on the main thread, and a slow
+     * disconnect must not end after the connect that followed it.
+     */
+    val connectionLane: CoroutineDispatcher by lazy { dispatchers.io.limitedParallelism(1) }
 
     /** The car's frame definitions, for screens that decode one-off answers themselves. */
     val frameDefinitions: FrameDefinitions

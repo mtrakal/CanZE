@@ -45,11 +45,6 @@ class Http @JvmOverloads constructor(
 ) : Device(logger, messages, connectionRestart) {
     private var urlLeader: String? = null
 
-    @Throws(InterruptedException::class)
-    override fun join() {
-        pollerThread?.join()
-    }
-
     private fun sendAndWaitForAnswer(command: String?, waitMillis: Int, timeout: Int): String {
         val result: String
 

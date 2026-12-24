@@ -31,6 +31,10 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.security.InvalidParameterException
 import java.util.UUID
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.interfaces.BluetoothEvent
 
@@ -48,8 +52,10 @@ class BluetoothManager private constructor() {
 
     private var bluetoothEvent: BluetoothEvent? = null
 
-    private var retryThread: Thread? = null
-    private val retryLock = "" // ugly! but retryThread itself can be null
+    /** The pending retry: waits, then connects again (blocking, on the IO dispatcher). */
+    @Volatile
+    private var retryJob: Job? = null
+    private val retryLock = Any()
 
     private var connectBluetoothAddress: String? = null
     private var connectSecure = false
@@ -147,12 +153,13 @@ class BluetoothManager private constructor() {
         if (this.isDummyMode) return
 
         retry = true
-        privateConnect(bluetoothAddress, secure, retries)
+        privateConnect(bluetoothAddress, secure, retries, fromRetry = false)
     }
 
-    private fun privateConnect(bluetoothAddress: String?, secure: Boolean, retries: Int) {
+    /** Connects; [fromRetry] when the retry job itself connects (it is "in progress" then). */
+    private fun privateConnect(bluetoothAddress: String?, secure: Boolean, retries: Int, fromRetry: Boolean) {
         synchronized(retryLock) {
-            if (retryThread?.isAlive == true) {
+            if (!fromRetry && retryJob?.isActive == true) {
                 logI("BT: aborting connect (another one is in progress ...)")
                 return
             }
@@ -258,39 +265,18 @@ class BluetoothManager private constructor() {
             //     e.printStackTrace();
             // }
             logD(retries.toString() + " tries left")
-            if (retries != RETRIES_NONE) {
-                // avoid thread state mismatches
+            // no retry after a disconnect (it cancels the retry and closes the socket of a connect in progress)
+            if (retry && retries != RETRIES_NONE) {
                 synchronized(retryLock) {
-                    if (retryThread?.isAlive != true) {
-                        if (retryThread != null) {
-                            retryThread?.interrupt()
-                        }
+                    // the retry job itself schedules the next one; anybody else only if none is pending
+                    if (fromRetry || retryJob?.isActive != true) {
                         logI("Starting new try")
-                        retryThread = Thread(object : Runnable {
-                            override fun run() {
-                                try {
-                                    Thread.sleep((2 * 1000).toLong())
-                                } catch (e: Exception) {
-                                    // ignore
-                                }
-                                (
-                                    Thread(object : Runnable {
-                                        override fun run() {
-                                            instance.privateConnect(bluetoothAddress, secure, retries - 1)
-                                        }
-                                    })
-                                    ).start()
-                            }
-                        })
-                        // if STILL something goes wrong, in spite of the synchronize, throw hands in the air and do nothing
-                        try {
-                            retryThread?.start()
-                        } catch (e: Exception) {
-                            // do nothing
+                        retryJob = CanZeApplication.container.backgroundScope.launch {
+                            delay(RETRY_DELAY_MS)
+                            privateConnect(bluetoothAddress, secure, retries - 1, fromRetry = true)
                         }
                     } else {
                         logD("Another try is still running --> abort this one")
-                        logD("Alive: " + retryThread?.isAlive)
                     }
                 }
             }
@@ -300,33 +286,24 @@ class BluetoothManager private constructor() {
     fun disconnect() {
         if (this.isDummyMode) return
 
-        try {
-            // execute attached event
-            bluetoothEvent?.onBeforeDisconnect(bluetoothSocket)
+        // execute attached event
+        bluetoothEvent?.onBeforeDisconnect(bluetoothSocket)
 
-            retry = false
+        retry = false
+        // no waiting: a pending retry stops at once, a connect in progress fails when the socket closes
+        retryJob?.cancel()
 
-            if (retryThread?.isAlive == true) {
-                logD("Waiting for retry-thread to stop ...")
-                retryThread?.join()
-            }
-
-            logI("Closing socket")
-            // close the socket
-            if (bluetoothSocket != null) {
-                // bluetoothSocket.close();
-                closeSocketAndclearFileDescriptor()
-            }
-
-            // execute attached event
-            bluetoothEvent?.onAfterDisconnect()
-
-            logI("Closed")
-            // } catch (IOException e) {
-            //     e.printStackTrace();
-        } catch (e: InterruptedException) {
-            e.printStackTrace()
+        logI("Closing socket")
+        // close the socket
+        if (bluetoothSocket != null) {
+            // bluetoothSocket.close();
+            closeSocketAndclearFileDescriptor()
         }
+
+        // execute attached event
+        bluetoothEvent?.onAfterDisconnect()
+
+        logI("Closed")
     }
 
     /* --------------------------------
@@ -426,6 +403,9 @@ class BluetoothManager private constructor() {
 
     companion object {
         private const val LOG_PREFIX = "BluetoothManager: "
+
+        /** The pause before connecting again after a failed connect. */
+        private const val RETRY_DELAY_MS = 2000L
 
         /* --------------------------------
          * Sigleton stuff

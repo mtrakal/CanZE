@@ -161,7 +161,7 @@ class ELM327 @JvmOverloads constructor(
         // ... but we don't want the next request to happen,
         // so we need to stop the poller here anyway, but
         // DO NOT JOIN IT!
-        isPollerActive = false
+        cancelPoller()
 
         (
             Thread(object : Runnable {

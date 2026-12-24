@@ -48,11 +48,6 @@ class CanSee @JvmOverloads constructor(
     // the actual filter
     // private int fieldIndex = 0;
     // the thread that polls the data to the stack
-    @Throws(InterruptedException::class)
-    override fun join() {
-        pollerThread?.join()
-    }
-
     // send a command and wait for an answer
     private fun sendAndWaitForAnswer(command: String?, waitMillis: Int, timeout: Int): String {
         // empty incoming buffer. This is necessary to ensure things get not horribly out of sync

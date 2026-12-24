@@ -206,7 +206,7 @@ class ComposeMainActivity :
 
         // load fields from static code
         AppLog.d("Loaded fields: " + container.fields.size())
-        Thread {
+        container.backgroundScope.launch {
             AppLog.d("Loading fields last field values from database")
             val fields = container.fields
             for (i in 0..<fields.size()) {
@@ -214,7 +214,7 @@ class ComposeMainActivity :
                 field?.setCalculatedValue(CanzeDataSource.instance?.getLast(field.sID) ?: Double.NaN)
             }
             AppLog.d("Loading fields last field values from database (done)")
-        }.start()
+        }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -271,15 +271,17 @@ class ComposeMainActivity :
         AppLog.d("MainActivity: onDestroy")
         dataLogger?.destroy() // clean up
 
-        container.device?.let { device ->
-            // stop the device nicely
-            device.stopAndJoin()
-            device.clearFields()
-            // USB / WiFi are not disconnected by stopAndJoin
-            if (!device.usesBluetoothManager()) device.disconnect()
+        onConnectionLane {
+            container.device?.let { device ->
+                // stop the device nicely
+                device.stopAndJoin()
+                device.clearFields()
+                // USB / WiFi are not disconnected by stopAndJoin
+                if (!device.usesBluetoothManager()) device.disconnect()
+            }
+            // disconnect the bluetooth
+            BluetoothManager.instance.disconnect()
         }
-        // disconnect the bluetooth
-        BluetoothManager.instance.disconnect()
 
         // un-register for bluetooth changes
         unregisterReceiver(lossReceiver)
@@ -292,6 +294,14 @@ class ComposeMainActivity :
         this.permissions.onResult(requestCode, grantResults)
     }
 
+    /**
+     * Connects or disconnects off the main thread (it waits for the poller: an ANR in onPause), in turn
+     * with the other connection changes, also those of the next activity after a rotation.
+     */
+    private fun onConnectionLane(block: () -> Unit) {
+        container.backgroundScope.launch(container.connectionLane) { block() }
+    }
+
     // ----- the main menu: what the old main activity did in onResume / onPause -----
 
     private fun homeResume() {
@@ -301,7 +311,7 @@ class ComposeMainActivity :
 
         if (!leaveBluetoothOn) {
             connection.reportDisconnected()
-            Thread { reloadBluetooth() }.start()
+            onConnectionLane { reloadBluetooth() }
         }
 
         // the first start shows the onboarding instead of the menu; the startup screen waits for it
@@ -333,7 +343,7 @@ class ComposeMainActivity :
         if (!leaveBluetoothOn) {
             container.device?.clearFields()
             AppLog.d("MainActivity.onPause: stopping BT")
-            connection.disconnect(reset = true)
+            onConnectionLane { connection.disconnect(reset = true) }
         }
     }
 
@@ -341,7 +351,7 @@ class ComposeMainActivity :
 
     private fun screenResume(entry: Screen) {
         if (entry.needsConnection && leftOnItsOwn && !widgetClicked) {
-            Thread { connection.connect() }.start()
+            onConnectionLane { connection.connect() }
             leftOnItsOwn = false
         }
         widgetClicked = false
@@ -352,7 +362,7 @@ class ComposeMainActivity :
         if (pollerHalted) return
         // stop here if the connection should stay up (also while Android Auto shows CanZE)
         if (!entry.needsConnection || container.appState.bluetoothBackgroundMode || CanZeCarScreen.isActive) return
-        if (!isFinishing && !widgetClicked) connection.disconnect(reset = false)
+        if (!isFinishing && !widgetClicked) onConnectionLane { connection.disconnect(reset = false) }
         if (!widgetClicked) leftOnItsOwn = true
     }
 
@@ -491,7 +501,7 @@ class ComposeMainActivity :
         if (!SafeDriving.isSafe) return
         // display the spinner
         viewModel.busy = true
-        Thread {
+        onConnectionLane {
             container.device?.let { device ->
                 // stop the BT device
                 device.stopAndJoin()
@@ -514,7 +524,7 @@ class ComposeMainActivity :
                     navigator.open(Screen.Settings)
                 }
             }
-        }.start()
+        }
     }
 
     private fun homeMenuItems(): List<OverflowItem> = buildList {
@@ -540,7 +550,7 @@ class ComposeMainActivity :
      */
     private fun toggleDemo() {
         viewModel.busy = true
-        Thread {
+        onConnectionLane {
             container.device?.let { device ->
                 device.stopAndJoin()
                 device.clearFields()
@@ -566,7 +576,7 @@ class ComposeMainActivity :
             }
             // the settings create the demo device or the configured dongle, then it connects
             reloadBluetooth()
-        }.start()
+        }
     }
 
     private fun showForceCrash() {

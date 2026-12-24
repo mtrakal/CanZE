@@ -8,8 +8,6 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.bluetooth.BluetoothManager
@@ -21,9 +19,6 @@ import lu.fisch.canze.domain.messages.MessageLevel
 import lu.fisch.canze.interfaces.BluetoothIconHandler
 
 private val connectionManager get() = CanZeApplication.container.connectionManager
-
-/** One loss at a time: the dongle may drop several times in a row. */
-private val lossLock = Mutex()
 
 private fun toast(message: String) = AppToast.toast(MessageLevel.ALWAYS, message)
 
@@ -68,14 +63,16 @@ class BluetoothLossReceiver(private val isFinishing: () -> Boolean) : BroadcastR
         if (BluetoothDevice.ACTION_ACL_DISCONNECTED != intent.action) return
         val appContext = context?.applicationContext
 
-        // never on the main thread: stopping the poller waits for it, and it may hang in a read
-        // of the dead socket (an ANR)
-        CanZeApplication.container.backgroundScope.launch { lossLock.withLock { handleLoss(appContext) } }
+        // never on the main thread: stopping the poller waits for it (an ANR)
+        val container = CanZeApplication.container
+        // in turn with the other connects and disconnects (and with a loss right after the last one)
+        container.backgroundScope.launch(container.connectionLane) { handleLoss(appContext) }
     }
 
     private fun handleLoss(appContext: Context?) {
-        // jm: changed to always stop the poller and show state change
-        connectionManager.stopPoller()
+        // jm: changed to always stop the poller and show state change; closing the dead socket
+        // lets a poller blocked in a read return at once
+        CanZeApplication.container.device?.abortPoller()
 
         // inform user
         connectionManager.reportDisconnected()
