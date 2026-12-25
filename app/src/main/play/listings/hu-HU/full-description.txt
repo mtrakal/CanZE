@@ -1,0 +1,34 @@
+A CanZE megmutatja, amit a Renault elektromos autód műszerfala elhallgat: az akkumulátor töltöttségét és állapotát, minden cella feszültségét, a töltés részleteit, a fogyasztást, a hőmérsékleteket, a guminyomást és a hibakódokat.
+
+Az alkalmazás az autó adatait egy ELM327 OBD-II adapteren (Bluetooth, Bluetooth Low Energy, USB vagy Wi-Fi) vagy az OBD csatlakozóba dugott CanSee adapteren keresztül olvassa.
+
+TÁMOGATOTT AUTÓK
+• Renault ZOE Phase 1 (Q210, R240, Q90, R90/R110, ZE22/ZE40)
+• Renault ZOE Phase 2 (ZE50)
+• Renault Twingo Electric
+• Renault Twizy
+• Dacia Spring
+
+AMIT LÁTHATSZ
+• Akkumulátor: valós és használható töltöttség, állapot (SOH), cellafeszültségek hőtérképen, modulhőmérsékletek
+• Töltés: töltési teljesítmény, elérhető teljesítmény, töltési grafikonok és előzmények, műszaki részletek
+• Vezetés: sebesség, teljesítmény, pillanatnyi és útfogyasztás, pedál- és keréknyomaték, távolság a célig
+• Hatótáv: az autó és a CanZE becslése a vezetési stílusod szerint
+• Klíma, 12 V-os akkumulátor, fékezés, szivárgó áramok és guminyomás (a TPMS érzékelők azonosítóinak olvasása és írása is)
+• Diagnosztika: hibakódok (DTC), firmware-verziók és az összes nyers adat a kíváncsiaknak
+
+MEGJELENÉS
+• Új Material 3 dizájn világos, sötét és Material You témával, vagy az eredeti alkalmazás klasszikus kinézete
+• Vezetési képernyő a vezetésedet követő színes háttérrel: zöld az eco, majd kék, sárga és lila
+• Vezetési HUD fekvő módban, a szélvédőn való tükröződéshez tükrözhető
+• Android Auto műszerfal töltöttséggel, hatótávval, sebességgel és teljesítménnyel
+• Tabletek, összehajtható eszközök és billentyűparancsok
+• Demó mód a körülnézéshez autó nélkül
+
+NYÍLT FORRÁSKÓD
+Ez az alkalmazás a CanZE Team (Bob Fisch, Jeroen Meijer és közreműködők) CanZE alkalmazásának forkja, Kotlinban és Jetpack Compose-ban újraírva. Az autókról szóló összes tudás az ő sokéves munkájukból származik. A forráskód a GitHubon érhető el.
+
+FIGYELEM
+• Kompatibilis OBD-II adapterre van szükséged; az olcsó ELM327 klónok minősége változó.
+• Az alkalmazás főleg adatokat olvas; kivételt néhány egyértelműen jelölt szakértői funkció képez (például a gumiérzékelő-azonosítók írása). Saját felelősségedre használd, és soha ne akkor, amikor elvonja a figyelmedet a vezetésről.
+• A CanZE nem áll kapcsolatban a Renault-val vagy a Daciával, és azok nem támogatják. A Renault, ZOE, Twingo, Twizy és Dacia Spring a tulajdonosaik védjegyei.

@@ -1,0 +1,34 @@
+CanZE zeigt, was das Armaturenbrett deines Renault-Elektroautos für sich behält: Ladezustand und Gesundheit der Batterie, die Spannung jeder Zelle, Ladedetails, Verbrauch, Temperaturen, Reifendruck und Fehlercodes.
+
+Die App liest die Daten über einen ELM327-OBD-II-Dongle (Bluetooth, Bluetooth Low Energy, USB oder WLAN) oder einen CanSee-Dongle im OBD-Anschluss aus dem Auto.
+
+UNTERSTÜTZTE FAHRZEUGE
+• Renault ZOE Phase 1 (Q210, R240, Q90, R90/R110 mit ZE22/ZE40)
+• Renault ZOE Phase 2 (ZE50)
+• Renault Twingo Electric
+• Renault Twizy
+• Dacia Spring
+
+WAS DU SEHEN KANNST
+• Batterie: realer und nutzbarer Ladezustand, Gesundheitszustand (SOH), Zellspannungen als Heatmap, Modultemperaturen
+• Laden: Ladeleistung, verfügbare Leistung, Ladegrafiken und -verlauf, technische Ladedetails
+• Fahren: Geschwindigkeit, Leistung, Momentan- und Fahrtverbrauch, Pedal- und Raddrehmoment, Entfernung zum Ziel
+• Reichweite: Schätzung des Autos und von CanZE, mit deinem Fahrstil
+• Klima, 12-V-Batterie, Bremsen, Leckströme und Reifendruck (auch Lesen und Schreiben der TPMS-Sensor-IDs)
+• Diagnose: Fehlercodes (DTC), Firmwareversionen und alle Rohdaten für Neugierige
+
+DESIGN
+• Neues Material-3-Design mit hellem, dunklem und Material-You-Thema oder der klassische Look der Original-App
+• Fahrbildschirm mit farbigem Hintergrund nach deinem Fahrstil: grün für Eco, dann blau, gelb und lila
+• Fahr-HUD im Querformat, spiegelbar für die Reflexion in der Windschutzscheibe
+• Android-Auto-Dashboard mit Ladezustand, Reichweite, Geschwindigkeit und Leistung
+• Tablets, Foldables und Tastenkürzel
+• Demomodus zum Umschauen ohne Auto
+
+OPEN SOURCE
+Diese App ist ein Fork von CanZE des CanZE-Teams (Bob Fisch, Jeroen Meijer und Mitwirkende), neu geschrieben in Kotlin und Jetpack Compose. Das ganze Wissen über die Autos stammt aus ihrer jahrelangen Arbeit. Der Quellcode ist auf GitHub.
+
+BITTE BEACHTEN
+• Du brauchst einen kompatiblen OBD-II-Dongle; billige ELM327-Klone sind unterschiedlich gut.
+• Die App liest überwiegend Daten; Ausnahmen sind wenige klar gekennzeichnete Expertenfunktionen (z. B. das Schreiben der Reifensensor-IDs). Nutzung auf eigene Gefahr und nie, wenn sie dich vom Fahren ablenkt.
+• CanZE steht in keiner Verbindung zu Renault oder Dacia und wird von ihnen weder unterstützt noch empfohlen. Renault, ZOE, Twingo, Twizy und Dacia Spring sind Marken ihrer jeweiligen Inhaber.

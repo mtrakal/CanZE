@@ -1,0 +1,34 @@
+CanZE îți arată ce păstrează pentru el bordul mașinii tale electrice Renault: nivelul de încărcare și starea bateriei, tensiunea fiecărei celule, detalii despre încărcare, consumul, temperaturile, presiunea în anvelope și codurile de eroare.
+
+Aplicația citește datele din mașină printr-un dongle OBD-II ELM327 (Bluetooth, Bluetooth Low Energy, USB sau Wi-Fi) sau un dongle CanSee conectat la priza OBD.
+
+MAȘINI COMPATIBILE
+• Renault ZOE Faza 1 (Q210, R240, Q90, R90/R110 cu ZE22/ZE40)
+• Renault ZOE Faza 2 (ZE50)
+• Renault Twingo Electric
+• Renault Twizy
+• Dacia Spring
+
+CE POȚI VEDEA
+• Baterie: nivel de încărcare real și utilizabil, stare de sănătate (SOH), tensiunile celulelor ca hartă termică, temperaturile modulelor
+• Încărcare: puterea de încărcare, puterea disponibilă, grafice și istoric de încărcare, detalii tehnice
+• Condus: viteză, putere, consum instantaneu și pe călătorie, cuplu la pedală și la roată, distanța până la destinație
+• Autonomie: estimarea mașinii și a CanZE, după stilul tău de condus
+• Climatizare, baterie de 12 V, frânare, curenți de scurgere și presiunea în anvelope (inclusiv citirea și scrierea ID-urilor senzorilor TPMS)
+• Diagnoză: coduri de eroare (DTC), versiuni de firmware și toate datele brute pentru curioși
+
+DESIGN
+• Design nou Material 3 cu teme luminoasă, întunecată și Material You, sau aspectul clasic al aplicației originale
+• Ecran de condus cu fundal colorat după stilul tău: verde pentru eco, apoi albastru, galben și mov
+• HUD de condus în modul peisaj, cu oglindire pentru reflexia în parbriz
+• Panou Android Auto cu nivelul de încărcare, autonomie, viteză și putere
+• Tablete, dispozitive pliabile și comenzi rapide de la tastatură
+• Mod demo pentru a explora aplicația fără mașină
+
+OPEN SOURCE
+Această aplicație este un fork al CanZE de la CanZE Team (Bob Fisch, Jeroen Meijer și colaboratori), rescris în Kotlin și Jetpack Compose. Toate cunoștințele despre mașini provin din anii lor de muncă. Codul sursă este pe GitHub.
+
+DE REȚINUT
+• Ai nevoie de un dongle OBD-II compatibil; clonele ELM327 ieftine variază ca calitate.
+• Aplicația în mare parte citește date; excepțiile sunt câteva funcții de expert marcate clar (de exemplu scrierea ID-urilor senzorilor de anvelope). Folosește-o pe propria răspundere și niciodată când te distrage de la condus.
+• CanZE nu este afiliată, aprobată sau legată de Renault sau Dacia. Renault, ZOE, Twingo, Twizy și Dacia Spring sunt mărci ale proprietarilor lor.

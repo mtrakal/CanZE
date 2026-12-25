@@ -1,0 +1,1 @@
+Celule baterie, încărcare și consum ale Renault ZOE prin dongle OBD
