@@ -38,6 +38,7 @@ import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.SystemUiCompat
 import lu.fisch.canze.androidauto.CanZeCarScreen
+import lu.fisch.canze.bluetooth.cancelConnect
 import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.DataLogger
 import lu.fisch.canze.classes.SafeDriving
@@ -501,6 +502,8 @@ class ComposeMainActivity :
         if (!SafeDriving.isSafe) return
         // display the spinner
         viewModel.busy = true
+        // a connect still trying (dongle out of range) would keep the lane, and so the settings, for half a minute
+        container.bluetoothManager.cancelConnect()
         onConnectionLane {
             container.device?.let { device ->
                 // stop the BT device
@@ -550,6 +553,7 @@ class ComposeMainActivity :
      */
     private fun toggleDemo() {
         viewModel.busy = true
+        container.bluetoothManager.cancelConnect()
         onConnectionLane {
             container.device?.let { device ->
                 device.stopAndJoin()

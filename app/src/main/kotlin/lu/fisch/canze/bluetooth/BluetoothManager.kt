@@ -29,3 +29,12 @@ interface BluetoothManager : BluetoothLink {
     /** Writes [message]; dropped (and logged) when not connected. */
     fun write(message: String)
 }
+
+/**
+ * Ends a connect that is still trying (and its retries), at once and on any thread: the connection lane runs the
+ * first connect itself, so a dongle out of range holds everything queued after it (opening the settings) for every
+ * socket type in turn. A link that is up stays: the poller is stopped first, then the link is closed in turn.
+ */
+fun BluetoothManager.cancelConnect() {
+    if (!isConnected) disconnect()
+}
