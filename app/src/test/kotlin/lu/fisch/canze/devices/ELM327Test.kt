@@ -159,6 +159,37 @@ class ELM327Test {
     }
 
     @Test
+    fun release_closesTheOwnLinkAndNeverConnectsAgain() {
+        // the settings switched to another dongle: the old BLE link must not stay next to the new one
+        val dongle = FakeElmDongle.genuine()
+        val elm = ELM327(dongle)
+
+        elm.release()
+
+        assertFalse(dongle.connected)
+        assertFalse(elm.connect())
+        assertEquals(0, dongle.connectCalls.get())
+        assertTrue(elm.released)
+    }
+
+    @Test
+    fun release_whileConnecting_dropsTheLinkTheConnectBrings() {
+        val dongle = FakeElmDongle.genuine()
+        dongle.connected = false
+        dongle.connectDelayMs = 300
+        val elm = ELM327(dongle)
+        var result = true
+        val connecting = thread { result = elm.connect() }
+
+        Thread.sleep(50)
+        elm.release()
+        connecting.join()
+
+        assertFalse(result)
+        assertFalse(dongle.connected)
+    }
+
+    @Test
     fun hardResetFailure_restartsTheConnectionThroughTheInjectedRestart() {
         val dongle = FakeElmDongle.genuine()
         dongle.connected = false // the dongle went away: init fails

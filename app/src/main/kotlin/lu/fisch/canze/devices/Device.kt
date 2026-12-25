@@ -143,6 +143,21 @@ abstract class Device(
 
     open fun disconnect() = Unit
 
+    /** This device was replaced by another one ([release]): it never connects or polls again. */
+    @Volatile
+    var released: Boolean = false
+        private set
+
+    /**
+     * The settings made another device: stop the poller and close a link of its own, for good. A connect
+     * still running on another thread must not bring the old dongle back next to the new one. Does not block.
+     */
+    open fun release() {
+        logger.i("Device.release")
+        released = true
+        pollerJob?.cancel()
+    }
+
     /* ----------------------------------------------------------------
      * Abstract methods (to be implemented in each "real" device)
      \ -------------------------------------------------------------- */
@@ -152,6 +167,10 @@ abstract class Device(
      */
     fun initConnection() {
         logger.i("Device.initConnection: start")
+        if (released) {
+            logger.i("Device.initConnection: released, no poller")
+            return
+        }
 
         if (this.isConnected) {
             logger.i("Device.initConnection: device is connected")

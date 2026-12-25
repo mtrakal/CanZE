@@ -52,8 +52,11 @@ class AppSettingsLoader(private val context: Context, private val dataLogger: ()
 
             // create a new device
             // the demo mode keeps its made-up dongle until it is switched off
+            val previous = container.device
             container.device = if (appState.demoMode) container.demoDevice() else container.deviceFactory.create(stored)
             val device = container.device
+            // nobody holds the old device any more: a BLE, WiFi or USB link of its own would stay up next to the new one
+            if (previous != null && previous !== device) previous.release()
             // classic Bluetooth: go insecure if ELM and in altFieldsMode
             container.connectionManager.setBluetoothTarget(
                 appState.bluetoothDeviceAddress,

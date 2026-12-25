@@ -179,6 +179,6 @@
         <error line="158" column="15" source="standard:property-naming" />
     </file>
     <file name="src/main/kotlin/lu/fisch/canze/devices/Device.kt">
-        <error line="363" column="161" source="standard:max-line-length" />
+        <error line="382" column="161" source="standard:max-line-length" />
     </file>
 </baseline>

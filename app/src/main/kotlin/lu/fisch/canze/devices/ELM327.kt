@@ -121,10 +121,16 @@ class ELM327 @JvmOverloads constructor(
     // one conversation with the dongle at a time: same lock as init, requests and diagnostics
     @Synchronized
     private fun connectOnce(): Boolean {
+        // a replaced device stays down: its dongle may be the new one's (BLE and classic mode of one dongle);
         // e.g. the USB permission result and onResume both connect: init the device only once
-        if (isConnected) return true
+        if (released || isConnected) return !released
         directConnectionListener?.onBeforeConnect()
-        val connected = transport.connect()
+        var connected = transport.connect()
+        if (connected && released) {
+            // released while connecting: drop the link at once
+            transport.disconnect()
+            connected = false
+        }
         logger.i("ELM327: connect " + transport.name + " > " + connected)
         if (directConnectionListener != null) {
             if (connected) {
@@ -139,6 +145,12 @@ class ELM327 @JvmOverloads constructor(
     override fun disconnect() {
         transport.disconnect()
         if (!usesBluetoothManager()) directConnectionListener?.onAfterDisconnect()
+    }
+
+    /** Also closes a link of its own (BLE, WiFi, USB; never blocks); classic Bluetooth stays with the Bluetooth manager. */
+    override fun release() {
+        super.release()
+        if (!usesBluetoothManager()) transport.disconnect()
     }
 
     /* ----------------------------------------------------------------
