@@ -65,3 +65,6 @@ firebase-service-account.json
 compiler.xml
 .hotswan/
 .handoff/
+
+# Backend (own private repository)
+/CanZE-BE/
