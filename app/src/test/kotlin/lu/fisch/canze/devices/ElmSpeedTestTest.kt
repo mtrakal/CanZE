@@ -5,6 +5,8 @@ import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
+import lu.fisch.canze.domain.elmtest.BusSpeed
+import lu.fisch.canze.domain.elmtest.SpeedLimit
 
 class ElmSpeedTestTest :
     ShouldSpec({
@@ -21,8 +23,8 @@ class ElmSpeedTestTest :
 
             val lines = run(dongle)
 
-            lines[0] shouldStartWith "small: 5/5 × ati in "
-            lines[0] shouldContain "requests/s"
+            lines[1] shouldStartWith "small: 5/5 × ati in "
+            lines[1] shouldContain "requests/s"
             dongle.receivedCommands.count { it == "ati" } shouldBe 5
         }
 
@@ -31,9 +33,9 @@ class ElmSpeedTestTest :
 
             val lines = run(dongle)
 
-            lines[1] shouldStartWith "large (ats0, no spaces): 3 frames in "
-            lines[1] shouldContain "no BUFFER FULL"
-            lines[2] shouldStartWith "large (ats1, spaces): 3 frames in "
+            lines[2] shouldStartWith "large (ats0, no spaces): 3 frames in "
+            lines[2] shouldContain "no BUFFER FULL"
+            lines[3] shouldStartWith "large (ats1, spaces): 3 frames in "
             dongle.receivedCommands shouldContainAll listOf("ath1", "ats0", "ats1", "atar", "atcf000", "atcm000", "atma")
             dongle.receivedCommands.count { it == "atma" } shouldBe 2
             lines.last() shouldBe "verdict: the dongle keeps up with the whole bus"
@@ -47,9 +49,9 @@ class ElmSpeedTestTest :
 
             val lines = run(dongle, monitorMs = 5_000)
 
-            lines[1] shouldContain "100 frames"
-            lines[1] shouldContain "BUFFER FULL after"
-            lines[1] shouldContain "the dongle cannot keep up"
+            lines[2] shouldContain "100 frames"
+            lines[2] shouldContain "BUFFER FULL after"
+            lines[2] shouldContain "the dongle cannot keep up"
             lines.last() shouldStartWith "verdict: "
         }
 
@@ -58,15 +60,30 @@ class ElmSpeedTestTest :
 
             val lines = run(dongle)
 
-            lines[1] shouldStartWith "large (ats0, no spaces): no frames in 200 ms"
-            lines.size shouldBe 3
+            lines[2] shouldStartWith "large (ats0, no spaces): no frames in 200 ms"
+            lines.size shouldBe 4
         }
 
         should("blame the link when spaces cost frames, else the firmware") {
-            val fast = ElmSpeedTest.Large("", framesPerSecond = 1000.0, bufferFull = true)
+            val fast = BusSpeed(spaces = false, frames = 1000, bytes = 17_000, ms = 1000, bufferFull = true)
 
-            ElmSpeedTest.verdict(fast, fast.copy(framesPerSecond = 700.0)).orEmpty() shouldContain "the link (UART/Bluetooth) is the limit"
-            ElmSpeedTest.verdict(fast, fast.copy(framesPerSecond = 950.0)).orEmpty() shouldContain "the dongle firmware is the limit"
-            ElmSpeedTest.verdict(fast, fast.copy(framesPerSecond = 0.0)) shouldBe null
+            ElmSpeedTest.limit(fast, fast.copy(spaces = true, frames = 700)) shouldBe SpeedLimit.LINK
+            ElmSpeedTest.limit(fast, fast.copy(spaces = true, frames = 950)) shouldBe SpeedLimit.FIRMWARE
+            ElmSpeedTest.limit(fast.copy(bufferFull = false), fast.copy(spaces = true, bufferFull = false)) shouldBe SpeedLimit.KEEPS_UP
+            ElmSpeedTest.limit(fast, fast.copy(spaces = true, frames = 0)) shouldBe null
+        }
+
+        should("return the measured values with the link and the dongle's version") {
+            val dongle = FakeElmDongle.genuine().apply { freeFrameLine = "5D7FFFF00000000" }
+            dongle.echo = false
+
+            val speed = ElmSpeedTest(dongle, requests = 5, monitorMs = 200).run {}
+
+            speed.link shouldBe dongle.name.substringBefore(' ')
+            speed.elmVersion shouldStartWith "ELM327"
+            speed.small.answered shouldBe 5
+            speed.withoutSpaces.frames shouldBe 3
+            speed.withSpaces.spaces shouldBe true
+            speed.limit shouldBe SpeedLimit.KEEPS_UP
         }
     })

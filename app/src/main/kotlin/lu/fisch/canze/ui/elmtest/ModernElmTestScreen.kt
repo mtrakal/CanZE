@@ -28,7 +28,7 @@ fun ModernElmTestRoute(
     viewModel: ElmTestViewModel = viewModel {
         val container = CanZeApplication.container
         ElmTestViewModel(
-            TestDongleUseCase(container.dongleTestPort, container.obdRepository, container.logger),
+            TestDongleUseCase(container.dongleTestPort, container.obdRepository, container.logger, container.dongleSpeedRecorder),
             AppStrings::getStringSingle,
             dispatchers = container.dispatchers,
             cleanupScope = container.backgroundScope,

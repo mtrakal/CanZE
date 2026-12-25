@@ -46,6 +46,8 @@ import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.domain.car.CarDetection
 import lu.fisch.canze.domain.car.DetectCarUseCase
+import lu.fisch.canze.domain.elmtest.CheckDongleUseCase
+import lu.fisch.canze.domain.elmtest.DongleCheck
 import lu.fisch.canze.domain.home.HomeTab
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.AppMessages
@@ -419,7 +421,7 @@ class ComposeMainActivity :
     private fun showContent() = setContent {
         if (viewModel.onboarding) {
             ModernTheme(themeMode) {
-                OnboardingRoute(onDone = ::finishOnboarding, onCloseApp = ::finishAndRemoveTask, detectCar = ::detectCar)
+                OnboardingRoute(onDone = ::finishOnboarding, onCloseApp = ::finishAndRemoveTask, detectCar = ::detectCar, checkDongle = ::checkDongle)
             }
             return@setContent
         }
@@ -457,6 +459,10 @@ class ComposeMainActivity :
 
     /** The car step of the onboarding: connect the dongle just saved and ask the car which model it is. */
     private suspend fun detectCar(): CarDetection = DetectCarUseCase(container.obdRepository, ::connectForDetection)()
+
+    /** The dongle step of the onboarding: connect the dongle and measure its speed (kept for the dongle statistics). */
+    private suspend fun checkDongle(): DongleCheck =
+        CheckDongleUseCase(container.dongleTestPort, container.dongleSpeedRecorder, container.dispatchers, ::connectForDetection)()
 
     /** Loads the dongle saved on the connection step and waits for it (the connection runs on its own thread). */
     private suspend fun connectForDetection(): Boolean {

@@ -4,6 +4,7 @@ import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.data.connection.ConnectionManager
 import lu.fisch.canze.devices.Device
 import lu.fisch.canze.devices.ELM327
+import lu.fisch.canze.domain.elmtest.DongleSpeed
 import lu.fisch.canze.domain.elmtest.DongleTestPort
 
 /** [DongleTestPort] over the current [Device] and the [ConnectionManager]. */
@@ -57,7 +58,5 @@ class DeviceDongleTestPort(
         (device() as? ELM327)?.runDiagnostics { line -> report(line.orEmpty()) }
     }
 
-    override fun measureSpeed(report: (String) -> Unit) {
-        (device() as? ELM327)?.measureSpeed(report)
-    }
+    override fun measureSpeed(report: (String) -> Unit): DongleSpeed? = (device() as? ELM327)?.measureSpeed(report)
 }

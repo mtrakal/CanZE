@@ -69,7 +69,10 @@ class TestDongleUseCaseTest :
             val obd = FakeObdRepository().apply { answers[isoTp] = ObdResponse.Error("-E-ISOTP rx error:NODATA") }
             val port = port(elm = true).also {
                 every { it.runDiagnostics(any()) } answers { firstArg<(String) -> Unit>()("atz: ELM327<sp>v1.5\n") }
-                every { it.measureSpeed(any()) } answers { firstArg<(String) -> Unit>()("small: 50/50\n") }
+                every { it.measureSpeed(any()) } answers {
+                    firstArg<(String) -> Unit>()("small: 50/50\n")
+                    null
+                }
             }
 
             run(port, obd).drop(4) shouldBe listOf(

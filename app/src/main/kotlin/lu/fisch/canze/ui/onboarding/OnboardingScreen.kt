@@ -60,6 +60,7 @@ import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.domain.car.CarDetection
 import lu.fisch.canze.domain.car.CarInfo
+import lu.fisch.canze.domain.elmtest.DongleCheck
 import lu.fisch.canze.ui.main.AppPermissions
 import lu.fisch.canze.ui.theme.modern.ModernTheme
 import lu.fisch.canze.ui.theme.preview.CanzePreview
@@ -71,6 +72,7 @@ fun OnboardingRoute(
     onDone: () -> Unit,
     onCloseApp: () -> Unit,
     detectCar: suspend () -> CarDetection,
+    checkDongle: suspend () -> DongleCheck,
     modifier: Modifier = Modifier,
     viewModel: OnboardingViewModel = LocalContext.current.applicationContext.let { context ->
         viewModel {
@@ -82,6 +84,7 @@ fun OnboardingRoute(
                     }
                 },
                 detectCar = detectCar,
+                checkDongle = checkDongle,
             )
         }
     },
@@ -131,6 +134,7 @@ fun OnboardingScreen(
             OnboardingStep.CAR -> CarStep(state, onIntent)
             OnboardingStep.PERMISSIONS -> PermissionsStep(state.bluetoothAllowed, onIntent)
             OnboardingStep.CONNECTION -> connection()
+            OnboardingStep.DONGLE -> DongleStep(state, onIntent)
         }
     }
 }
@@ -201,7 +205,11 @@ private fun CarStep(state: OnboardingState, onIntent: (OnboardingIntent) -> Unit
         title = stringResource(R.string.onboarding_car_title),
         text = stringResource(R.string.onboarding_car_text),
         start = StepButton(stringResource(R.string.onboarding_back), { onIntent(OnboardingIntent.Back) }),
-        end = StepButton(stringResource(R.string.onboarding_finish), { onIntent(OnboardingIntent.Next) }, enabled = car != null),
+        end = StepButton(
+            stringResource(if (state.dongle) R.string.onboarding_continue else R.string.onboarding_finish),
+            { onIntent(OnboardingIntent.Next) },
+            enabled = car != null,
+        ),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(OnboardingDimens.rowGap)) {
             if (state.dongle) DetectCard(state.detection, onIntent)

@@ -957,6 +957,21 @@
     <string name="onboarding_detect_no_answer">The car did not answer. Switch the ignition on and try again, or pick the model below.</string>
     <string name="onboarding_detect">Detect</string>
     <string name="onboarding_detect_again">Try again</string>
+    <string name="onboarding_dongle_title">Test the dongle</string>
+    <string name="onboarding_dongle_text">CanZE checks that the dongle works and measures how fast it answers and how much of the car\'s bus it passes. The result stays on the phone: it will help to recommend dongles.</string>
+    <string name="onboarding_dongle_check_title">Dongle speed</string>
+    <string name="onboarding_dongle_check_text">Takes about 15 seconds. Switch the ignition on to measure the whole bus too.</string>
+    <string name="onboarding_dongle_running">Measuring…</string>
+    <string name="onboarding_dongle_check">Start the test</string>
+    <string name="onboarding_dongle_not_elm">This dongle is not an ELM327: its speed cannot be measured.</string>
+    <string name="onboarding_dongle_init_failed">The dongle does not answer as expected: %1$s</string>
+    <string name="onboarding_dongle_works">The dongle works (%1$s).</string>
+    <string name="onboarding_dongle_round_trip">Answer time: %1$.0f ms (%2$.0f requests per second).</string>
+    <string name="onboarding_dongle_bus">Whole bus: %1$.0f frames per second, %2$.1f kB/s.</string>
+    <string name="onboarding_dongle_no_bus">The bus was not measured: switch the ignition on and try again.</string>
+    <string name="onboarding_dongle_keeps_up">It keeps up with the whole bus.</string>
+    <string name="onboarding_dongle_limit_link">It cannot keep up with the whole bus: its link is the limit. Normal screens work fine.</string>
+    <string name="onboarding_dongle_limit_firmware">It cannot keep up with the whole bus: its firmware is the limit. Normal screens work fine.</string>
     <string name="onboarding_group_zoe_ph2">ZOE PHASE 2</string>
     <string name="onboarding_group_zoe_ph1">ZOE PHASE 1</string>
     <string name="onboarding_group_dacia" translatable="false">DACIA</string>

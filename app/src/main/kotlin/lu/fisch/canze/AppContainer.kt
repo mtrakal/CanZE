@@ -26,6 +26,7 @@ import lu.fisch.canze.data.device.DeviceFactory
 import lu.fisch.canze.data.dtc.DeviceDtcRepository
 import lu.fisch.canze.data.dump.DumpFile
 import lu.fisch.canze.data.elmtest.DeviceDongleTestPort
+import lu.fisch.canze.data.elmtest.FileDongleReports
 import lu.fisch.canze.data.expert.FileExpertBackups
 import lu.fisch.canze.data.firmware.AssetFirmwareDefinitions
 import lu.fisch.canze.data.firmware.CsvFirmwareDump
@@ -64,6 +65,9 @@ import lu.fisch.canze.domain.ddt.DdtWriteUseCase
 import lu.fisch.canze.domain.driving.ObserveDrivingUseCase
 import lu.fisch.canze.domain.dtc.DtcRepository
 import lu.fisch.canze.domain.dump.DumpWriter
+import lu.fisch.canze.domain.elmtest.DongleReportInfo
+import lu.fisch.canze.domain.elmtest.DongleReports
+import lu.fisch.canze.domain.elmtest.DongleSpeedRecorder
 import lu.fisch.canze.domain.elmtest.DongleTestPort
 import lu.fisch.canze.domain.expert.ExpertBackups
 import lu.fisch.canze.domain.expert.ExpertConfigUseCase
@@ -90,6 +94,7 @@ import lu.fisch.canze.domain.reports.ClusterTestUseCase
 import lu.fisch.canze.domain.reports.ServiceReportsUseCase
 import lu.fisch.canze.domain.reports.TcuInspectionUseCase
 import lu.fisch.canze.domain.research.ResearchUseCase
+import lu.fisch.canze.domain.settings.DeviceTypes
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.domain.speedcontrol.ObserveSpeedcontrolUseCase
 import lu.fisch.canze.domain.summary.ObserveSummaryUseCase
@@ -409,6 +414,27 @@ class AppContainer(
             spring = { CarInfo.isSpring },
             altFields = { appState.altFieldsMode },
         )
+    }
+
+    /** The dongle speed tests not sent yet (statistics per dongle model, to be uploaded later). */
+    val dongleReports: DongleReports by lazy {
+        FileDongleReports(File(appContext?.filesDir ?: File(System.getProperty("java.io.tmpdir").orEmpty()), "dongle_reports.json"), logger)
+    }
+
+    /** Keeps each measured dongle speed with the app, car, phone and dongle type (never the dongle's address). */
+    val dongleSpeedRecorder: DongleSpeedRecorder by lazy {
+        DongleSpeedRecorder(dongleReports, {
+            val stored = settingsRepository.load()
+            val bluetooth = stored.deviceType == DeviceTypes.ELM_327 || stored.deviceType == DeviceTypes.ELM_BLE
+            DongleReportInfo(
+                appVersion = BuildConfig.VERSION_NAME,
+                car = stored.car,
+                connection = stored.deviceType,
+                dongleName = stored.deviceName.takeIf { bluetooth },
+                phone = Build.MANUFACTURER + " " + Build.MODEL,
+                androidSdk = Build.VERSION.SDK_INT,
+            )
+        })
     }
 
     /** The bus recorder (debug builds): listens to the bus through the ELM327, writes bus-<date>.txt. */

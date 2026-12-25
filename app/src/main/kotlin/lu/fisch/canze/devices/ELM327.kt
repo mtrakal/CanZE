@@ -37,6 +37,7 @@ import lu.fisch.canze.data.connection.AppConnectionRestart
 import lu.fisch.canze.devices.transport.BluetoothTransport
 import lu.fisch.canze.devices.transport.ElmTransport
 import lu.fisch.canze.domain.connection.ConnectionRestart
+import lu.fisch.canze.domain.elmtest.DongleSpeed
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
@@ -616,9 +617,10 @@ class ELM327 @JvmOverloads constructor(
      * screen. The poller must be stopped. The dongle is initialised again at the end.
      */
     @Synchronized
-    fun measureSpeed(report: (String) -> Unit) {
-        ElmSpeedTest(transport).run(report)
+    fun measureSpeed(report: (String) -> Unit): DongleSpeed {
+        val speed = ElmSpeedTest(transport).run(report)
         report("init again: " + initDevice(TOUGHNESS_HARD) + "\n")
+        return speed
     }
 
     private fun diag(report: Consumer<String?>, command: String?, timeout: Int) {

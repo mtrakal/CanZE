@@ -8,15 +8,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lu.fisch.canze.domain.car.CarDetection
+import lu.fisch.canze.domain.elmtest.DongleCheck
 import lu.fisch.canze.domain.settings.SettingKeys
 import lu.fisch.canze.domain.settings.SettingsRepository
 import lu.fisch.canze.ui.mvi.MviViewModel
 
 /**
- * The first start, in this order: the terms, the permissions, the connection, the car. The car comes
- * last, so it can be detected through the dongle just picked.
+ * The first start, in this order: the terms, the permissions, the connection, the car, the dongle test.
+ * The car comes after the connection, so it can be detected through the dongle just picked; the dongle
+ * test (skippable) only follows when a dongle was saved.
  */
-enum class OnboardingStep { TERMS, PERMISSIONS, CONNECTION, CAR }
+enum class OnboardingStep { TERMS, PERMISSIONS, CONNECTION, CAR, DONGLE }
 
 /** The car detection of the car step. */
 @Immutable
@@ -41,6 +43,10 @@ data class OnboardingState(
     /** A dongle was saved on the connection step: the car can be detected. */
     val dongle: Boolean = false,
     val detection: Detection? = null,
+    /** The dongle test runs (about 15 s). */
+    val checking: Boolean = false,
+    /** The result of the last dongle test, null before one. */
+    val check: DongleCheck? = null,
 )
 
 sealed interface OnboardingIntent {
@@ -50,7 +56,7 @@ sealed interface OnboardingIntent {
 
     data class PickCar(val car: Int) : OnboardingIntent
 
-    /** Continue on the permissions step; finish on the car step. */
+    /** Continue on the permissions and the car step (finish there without a dongle); finish on the dongle step. */
     data object Next : OnboardingIntent
 
     data object Back : OnboardingIntent
@@ -58,7 +64,7 @@ sealed interface OnboardingIntent {
     /** The answer to the permission request of [OnboardingEffect.RequestBluetooth]. */
     data class PermissionsResult(val granted: Boolean) : OnboardingIntent
 
-    /** Go on without the permissions. */
+    /** Go on without the permissions, or finish without the dongle test. */
     data object Skip : OnboardingIntent
 
     /** The connection step is done: [dongle] when one was saved, false when the user set it for later. */
@@ -66,6 +72,9 @@ sealed interface OnboardingIntent {
 
     /** Ask the car which model it is. */
     data object Detect : OnboardingIntent
+
+    /** Test the dongle and measure its speed. */
+    data object CheckDongle : OnboardingIntent
 }
 
 sealed interface OnboardingEffect {
@@ -81,12 +90,13 @@ sealed interface OnboardingEffect {
 
 /**
  * [bluetoothAllowed] reads the permission state (it changes in Android's dialog and settings);
- * [detectCar] connects the saved dongle and asks the car.
+ * [detectCar] connects the saved dongle and asks the car; [checkDongle] connects it and measures its speed.
  */
 class OnboardingViewModel(
     private val settings: SettingsRepository,
     private val bluetoothAllowed: () -> Boolean,
     private val detectCar: suspend () -> CarDetection = { CarDetection.NoConnection },
+    private val checkDongle: suspend () -> DongleCheck = { DongleCheck.NoConnection },
 ) : MviViewModel<OnboardingState, OnboardingIntent, OnboardingEffect>() {
 
     private val mutableState = MutableStateFlow(
@@ -117,7 +127,7 @@ class OnboardingViewModel(
                 show(OnboardingStep.CONNECTION)
             }
 
-            OnboardingIntent.Skip -> show(OnboardingStep.CONNECTION)
+            OnboardingIntent.Skip -> skip()
 
             is OnboardingIntent.ConnectionDone -> {
                 mutableState.update { it.copy(dongle = intent.dongle, detection = null) }
@@ -125,6 +135,25 @@ class OnboardingViewModel(
             }
 
             OnboardingIntent.Detect -> detect()
+
+            OnboardingIntent.CheckDongle -> check()
+        }
+    }
+
+    private fun skip() {
+        when (mutableState.value.step) {
+            OnboardingStep.PERMISSIONS -> show(OnboardingStep.CONNECTION)
+            OnboardingStep.DONGLE -> if (!mutableState.value.checking) sendEffect(OnboardingEffect.Done)
+            OnboardingStep.TERMS, OnboardingStep.CONNECTION, OnboardingStep.CAR -> Unit
+        }
+    }
+
+    private fun check() {
+        if (mutableState.value.checking) return
+        mutableState.update { it.copy(checking = true) }
+        viewModelScope.launch {
+            val check = checkDongle()
+            mutableState.update { it.copy(checking = false, check = check) }
         }
     }
 
@@ -157,7 +186,13 @@ class OnboardingViewModel(
                 sendEffect(OnboardingEffect.RequestBluetooth)
             }
 
-            OnboardingStep.CAR -> if (state.car != null) sendEffect(OnboardingEffect.Done)
+            OnboardingStep.CAR -> when {
+                state.car == null -> Unit
+                state.dongle -> show(OnboardingStep.DONGLE)
+                else -> sendEffect(OnboardingEffect.Done)
+            }
+
+            OnboardingStep.DONGLE -> if (!state.checking) sendEffect(OnboardingEffect.Done)
 
             OnboardingStep.TERMS, OnboardingStep.CONNECTION -> Unit
         }
@@ -168,6 +203,7 @@ class OnboardingViewModel(
         OnboardingStep.PERMISSIONS -> OnboardingStep.TERMS
         OnboardingStep.CONNECTION -> OnboardingStep.PERMISSIONS
         OnboardingStep.CAR -> OnboardingStep.CONNECTION
+        OnboardingStep.DONGLE -> OnboardingStep.CAR.takeUnless { mutableState.value.checking }
     }
 
     private fun show(step: OnboardingStep) = mutableState.update { it.copy(step = step, bluetoothAllowed = bluetoothAllowed()) }

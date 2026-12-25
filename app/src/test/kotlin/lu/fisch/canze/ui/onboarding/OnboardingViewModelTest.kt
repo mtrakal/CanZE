@@ -11,17 +11,23 @@ import kotlinx.coroutines.test.setMain
 import lu.fisch.canze.data.settings.inMemorySettings
 import lu.fisch.canze.domain.car.CarDetection
 import lu.fisch.canze.domain.car.CarInfo
+import lu.fisch.canze.domain.elmtest.DongleCheck
 import lu.fisch.canze.domain.settings.SettingChoice
 import lu.fisch.canze.domain.settings.SettingKeys
 import lu.fisch.canze.ui.settings.SettingsViewModel
 
-/** The first start: terms, permissions, connection, car. */
+/** The first start: terms, permissions, connection, car, dongle test. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class OnboardingViewModelTest :
     ShouldSpec({
-        class Setup(stored: Map<String, Any> = emptyMap(), var allowed: Boolean = false, detection: CarDetection = CarDetection.NoConnection) {
+        class Setup(
+            stored: Map<String, Any> = emptyMap(),
+            var allowed: Boolean = false,
+            detection: CarDetection = CarDetection.NoConnection,
+            check: DongleCheck = DongleCheck.NoConnection,
+        ) {
             val settings = inMemorySettings(stored)
-            val viewModel = OnboardingViewModel(settings, { allowed }) { detection }
+            val viewModel = OnboardingViewModel(settings, { allowed }, { detection }, { check })
             val state get() = viewModel.state.value
         }
 
@@ -151,6 +157,44 @@ class OnboardingViewModelTest :
                 setup.viewModel.onIntent(OnboardingIntent.Detect)
 
                 setup.state.detection shouldBe Detection.NoAnswer
+            }
+        }
+
+        context("the dongle test") {
+            beforeTest { Dispatchers.setMain(UnconfinedTestDispatcher()) }
+            afterTest { Dispatchers.resetMain() }
+
+            fun atDongleStep(setup: Setup): Setup = setup.apply {
+                viewModel.onIntent(OnboardingIntent.ConnectionDone(dongle = true))
+                viewModel.onIntent(OnboardingIntent.PickCar(zoe))
+                viewModel.onIntent(OnboardingIntent.Next)
+            }
+
+            should("follow the car step only with a dongle saved") {
+                atDongleStep(Setup(mapOf("appDisclaimerSeen" to true))).state.step shouldBe OnboardingStep.DONGLE
+            }
+
+            should("show the measured speed, then finish") {
+                val measured = DongleCheck.InitFailed("no prompt")
+                val setup = atDongleStep(Setup(mapOf("appDisclaimerSeen" to true), check = measured))
+
+                setup.viewModel.onIntent(OnboardingIntent.CheckDongle)
+
+                setup.state.checking shouldBe false
+                setup.state.check shouldBe measured
+                setup.viewModel.onIntent(OnboardingIntent.Next)
+                setup.viewModel.effects.first() shouldBe OnboardingEffect.Done
+            }
+
+            should("finish without the test when skipped, and go back to the car") {
+                val skipped = atDongleStep(Setup(mapOf("appDisclaimerSeen" to true)))
+                skipped.viewModel.onIntent(OnboardingIntent.Skip)
+                skipped.viewModel.effects.first() shouldBe OnboardingEffect.Done
+                skipped.state.check shouldBe null
+
+                val back = atDongleStep(Setup(mapOf("appDisclaimerSeen" to true)))
+                back.viewModel.onIntent(OnboardingIntent.Back)
+                back.state.step shouldBe OnboardingStep.CAR
             }
         }
 

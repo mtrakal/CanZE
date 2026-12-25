@@ -71,9 +71,14 @@ sealed interface DongleTestStep {
  * connected, initialise it, request an ISO-TP frame (cluster on a ZOE, EVC on a Spring) and a
  * free frame, then let an ELM327 report its raw answers to a series of commands and measure its speed.
  *
- * The poller stays stopped; [startPoller] when the screen goes.
+ * The poller stays stopped; [startPoller] when the screen goes. The speed goes to [recorder] (dongle statistics).
  */
-class TestDongleUseCase(private val port: DongleTestPort, private val obd: ObdRepository, private val logger: Logger = AppLog) {
+class TestDongleUseCase(
+    private val port: DongleTestPort,
+    private val obd: ObdRepository,
+    private val logger: Logger = AppLog,
+    private val recorder: DongleSpeedRecorder? = null,
+) {
 
     suspend operator fun invoke(report: (DongleTestStep) -> Unit) {
         report(DongleTestStep.PollerStopping)
@@ -99,10 +104,11 @@ class TestDongleUseCase(private val port: DongleTestPort, private val obd: ObdRe
     /** How fast the link is: small requests, then the whole bus (also in the debug log). */
     private fun measureSpeed(report: (DongleTestStep) -> Unit) {
         report(DongleTestStep.SpeedStarted)
-        port.measureSpeed { line ->
+        val speed = port.measureSpeed { line ->
             logger.d("Speed: " + line.trim())
             report(DongleTestStep.SpeedLine(line))
         }
+        speed?.let { recorder?.record(it) }
         report(DongleTestStep.SpeedDone)
     }
 
