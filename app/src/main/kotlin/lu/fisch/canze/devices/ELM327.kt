@@ -611,6 +611,16 @@ class ELM327 @JvmOverloads constructor(
         report.accept("--- init again: " + initDevice(TOUGHNESS_HARD) + "\n")
     }
 
+    /**
+     * The two speed tests of [ElmSpeedTest] (small requests, then the whole bus) for the ELM test
+     * screen. The poller must be stopped. The dongle is initialised again at the end.
+     */
+    @Synchronized
+    fun measureSpeed(report: (String) -> Unit) {
+        ElmSpeedTest(transport).run(report)
+        report("init again: " + initDevice(TOUGHNESS_HARD) + "\n")
+    }
+
     private fun diag(report: Consumer<String?>, command: String?, timeout: Int) {
         report.accept(command + ": " + printable(sendAndWaitForPrompt(command, timeout).trimControlChars()) + "\n")
     }

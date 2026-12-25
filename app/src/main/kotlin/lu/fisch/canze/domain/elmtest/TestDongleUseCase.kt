@@ -58,12 +58,18 @@ sealed interface DongleTestStep {
     data class DiagnosticsLine(val line: String) : DongleTestStep
 
     data object DiagnosticsDone : DongleTestStep
+
+    data object SpeedStarted : DongleTestStep
+
+    data class SpeedLine(val line: String) : DongleTestStep
+
+    data object SpeedDone : DongleTestStep
 }
 
 /**
  * The dongle self test of `ElmTestActivity`: stop the poller, make sure a dongle exists and is
  * connected, initialise it, request an ISO-TP frame (cluster on a ZOE, EVC on a Spring) and a
- * free frame, then let an ELM327 report its raw answers to a series of commands.
+ * free frame, then let an ELM327 report its raw answers to a series of commands and measure its speed.
  *
  * The poller stays stopped; [startPoller] when the screen goes.
  */
@@ -84,10 +90,21 @@ class TestDongleUseCase(private val port: DongleTestPort, private val obd: ObdRe
                 report(DongleTestStep.DiagnosticsLine(line))
             }
             report(DongleTestStep.DiagnosticsDone)
+            measureSpeed(report)
         }
     }
 
     fun startPoller() = port.startPoller()
+
+    /** How fast the link is: small requests, then the whole bus (also in the debug log). */
+    private fun measureSpeed(report: (DongleTestStep) -> Unit) {
+        report(DongleTestStep.SpeedStarted)
+        port.measureSpeed { line ->
+            logger.d("Speed: " + line.trim())
+            report(DongleTestStep.SpeedLine(line))
+        }
+        report(DongleTestStep.SpeedDone)
+    }
 
     private suspend fun ensureDevice(report: (DongleTestStep) -> Unit): Boolean {
         if (port.hasDevice()) return true

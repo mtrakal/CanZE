@@ -39,4 +39,7 @@ interface DongleTestPort {
 
     /** Sends a series of AT commands and requests and reports each raw answer (blocks for seconds). */
     fun runDiagnostics(report: (String) -> Unit)
+
+    /** Measures the speed of the link: small requests, then the whole bus (blocks for about 12 s). */
+    fun measureSpeed(report: (String) -> Unit)
 }

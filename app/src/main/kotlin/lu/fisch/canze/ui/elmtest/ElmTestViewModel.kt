@@ -70,6 +70,9 @@ class ElmTestViewModel(
             DongleTestStep.DiagnosticsStarted -> "\n\nDongle diagnostics (raw answers):\n"
             is DongleTestStep.DiagnosticsLine -> step.line
             DongleTestStep.DiagnosticsDone -> "\nDiagnostics done.\n"
+            DongleTestStep.SpeedStarted -> "\n".repeat(2) + "Dongle speed (small requests, then the whole bus, about 12 s):\n"
+            is DongleTestStep.SpeedLine -> step.line
+            DongleTestStep.SpeedDone -> "\nSpeed test done.\n"
             else -> ""
         }
 

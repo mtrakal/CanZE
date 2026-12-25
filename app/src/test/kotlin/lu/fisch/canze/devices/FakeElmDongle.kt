@@ -21,6 +21,10 @@ internal class FakeElmDongle : ElmTransport {
     var spaces = true
     var spacesCanBeDisabled = true
 
+    /** How many frames an atma sends, and what it says after them (then it stops by itself), e.g. BUFFER FULL. */
+    var monitorLines = MONITOR_LINES
+    var monitorEnd: String? = null
+
     private val output = ArrayDeque<Char>()
     private val input = StringBuilder()
     private var monitoring = false
@@ -109,7 +113,11 @@ internal class FakeElmDongle : ElmTransport {
 
             command == "atma" -> {
                 monitoring = true
-                repeat(MONITOR_LINES) { emit(format(freeFrameLine) + lineEnd) }
+                repeat(monitorLines) { emit(format(freeFrameLine) + lineEnd) }
+                monitorEnd?.let {
+                    monitoring = false
+                    emit(it + lineEnd + lineEnd + ">")
+                }
             }
 
             else -> {

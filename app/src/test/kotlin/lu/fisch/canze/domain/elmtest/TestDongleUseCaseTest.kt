@@ -65,10 +65,11 @@ class TestDongleUseCaseTest :
             obd.requests shouldBe listOf(evc)
         }
 
-        should("stop at the first failed step, then report the raw answers of an ELM327") {
+        should("stop at the first failed step, then report the raw answers and the speed of an ELM327") {
             val obd = FakeObdRepository().apply { answers[isoTp] = ObdResponse.Error("-E-ISOTP rx error:NODATA") }
             val port = port(elm = true).also {
                 every { it.runDiagnostics(any()) } answers { firstArg<(String) -> Unit>()("atz: ELM327<sp>v1.5\n") }
+                every { it.measureSpeed(any()) } answers { firstArg<(String) -> Unit>()("small: 50/50\n") }
             }
 
             run(port, obd).drop(4) shouldBe listOf(
@@ -77,6 +78,9 @@ class TestDongleUseCaseTest :
                 DongleTestStep.DiagnosticsStarted,
                 DongleTestStep.DiagnosticsLine("atz: ELM327<sp>v1.5\n"),
                 DongleTestStep.DiagnosticsDone,
+                DongleTestStep.SpeedStarted,
+                DongleTestStep.SpeedLine("small: 50/50\n"),
+                DongleTestStep.SpeedDone,
             )
         }
 

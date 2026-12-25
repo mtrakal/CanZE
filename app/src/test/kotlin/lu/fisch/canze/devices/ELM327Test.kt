@@ -205,6 +205,22 @@ class ELM327Test {
     }
 
     @Test
+    fun measureSpeed_reportsBothTestsAndInitsAgain() {
+        val dongle = FakeElmDongle.cheapClone().apply { freeFrameLine = "5D7FFFF00000000" }
+        val elm = initialised(dongle)
+        val report = StringBuilder()
+
+        elm.measureSpeed { report.append(it) }
+
+        val text = report.toString()
+        assertTrue(text, text.contains("small: 50/50"))
+        assertTrue(text, text.contains("large (ats0, no spaces): 3 frames"))
+        assertTrue(text, text.contains("init again: true"))
+        // initialised again afterwards: no ids in the answers
+        assertEquals("ath0", dongle.receivedCommands.last { it.startsWith("ath") })
+    }
+
+    @Test
     fun monitorBus_listensToEachRangeWithFilterAndMaskAndInitsAgain() {
         val dongle = FakeElmDongle.cheapClone().apply { freeFrameLine = "5D7FFFF00000000" }
         val elm = initialised(dongle)

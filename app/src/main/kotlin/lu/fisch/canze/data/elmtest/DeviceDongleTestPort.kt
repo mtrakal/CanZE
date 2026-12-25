@@ -56,4 +56,8 @@ class DeviceDongleTestPort(
     override fun runDiagnostics(report: (String) -> Unit) {
         (device() as? ELM327)?.runDiagnostics { line -> report(line.orEmpty()) }
     }
+
+    override fun measureSpeed(report: (String) -> Unit) {
+        (device() as? ELM327)?.measureSpeed(report)
+    }
 }
