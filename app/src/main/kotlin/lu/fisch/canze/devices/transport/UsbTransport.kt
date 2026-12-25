@@ -25,6 +25,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.hardware.usb.UsbDevice
 import android.hardware.usb.UsbDeviceConnection
 import android.hardware.usb.UsbManager
 import android.os.Build
@@ -36,6 +37,7 @@ import java.io.IOException
 import java.util.ArrayDeque
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.classes.trimControlChars
+import lu.fisch.canze.domain.elmtest.LinkIdentity
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.messages.AppMessages
@@ -53,6 +55,9 @@ class UsbTransport @JvmOverloads constructor(private val address: String?, priva
     private var usbPort: UsbSerialPort? = null
     private var connection: UsbDeviceConnection? = null
     private var ioManager: SerialInputOutputManager? = null
+
+    @Volatile
+    private var linkIdentity = LinkIdentity()
     private val rxQueue = ArrayDeque<Byte>()
 
     @Synchronized
@@ -132,6 +137,7 @@ class UsbTransport @JvmOverloads constructor(private val address: String?, priva
                 return false
             }
             usbPort = selectedPort
+            linkIdentity = identityOf(usbDevice)
             usbPort?.open(connection)
             usbPort?.setParameters(lastWorkingBaudRate, 8, UsbSerialPort.STOPBITS_1, UsbSerialPort.PARITY_NONE)
             // several CH340 / FTDI based cables only pass data when DTR/RTS are asserted
@@ -263,6 +269,20 @@ class UsbTransport @JvmOverloads constructor(private val address: String?, priva
 
     override val name: String
         get() = "USB"
+
+    /** The converter (vendor and product id, its strings), never its serial number. */
+    override val identity: LinkIdentity
+        get() = linkIdentity
+
+    private fun identityOf(device: UsbDevice): LinkIdentity {
+        val strings = try {
+            device.manufacturerName to device.productName
+        } catch (e: SecurityException) {
+            logger.d("USB: no device strings: " + e.message)
+            null to null
+        }
+        return LinkIdentity(manufacturer = strings.first, model = strings.second, usbVendorId = device.vendorId, usbProductId = device.productId)
+    }
 
     companion object {
         const val ADDRESS_PREFIX: String = "USB:"

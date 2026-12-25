@@ -24,7 +24,8 @@ data class DongleReportInfo(
 @Serializable
 data class DongleReport(val timeMs: Long, val info: DongleReportInfo, val speed: DongleSpeed, val schema: Int = SCHEMA) {
     companion object {
-        const val SCHEMA = 1
+        /** 2: the dongle identity (at@2, sti, stdi, link hardware). */
+        const val SCHEMA = 2
     }
 }
 

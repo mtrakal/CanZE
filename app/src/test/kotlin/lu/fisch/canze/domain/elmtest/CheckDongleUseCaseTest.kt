@@ -85,7 +85,7 @@ class CheckDongleUseCaseTest :
 
             again.removeUpTo(1)
             FileDongleReports(file, NoOpLogger).list().map { it.timeMs } shouldBe listOf(2L)
-            file.readText() shouldContain "\"schema\":1"
+            file.readText() shouldContain "\"schema\":${DongleReport.SCHEMA}"
             file.delete()
         }
     })

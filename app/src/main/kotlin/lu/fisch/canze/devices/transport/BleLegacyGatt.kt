@@ -42,6 +42,17 @@ internal abstract class NotifyingGattCallback : BluetoothGattCallback() {
     /** A notification (or indication) with its value. */
     abstract fun onNotification(value: ByteArray?)
 
+    /** The answer to a read of [characteristic]: its [value] when [status] is success. */
+    abstract fun onRead(characteristic: BluetoothGattCharacteristic, value: ByteArray?, status: Int)
+
+    override fun onCharacteristicRead(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray, status: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) onRead(characteristic, value, status)
+    }
+
+    override fun onCharacteristicRead(g: BluetoothGatt?, characteristic: BluetoothGattCharacteristic, status: Int) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) onRead(characteristic, characteristic.value, status)
+    }
+
     override fun onCharacteristicChanged(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) onNotification(value)
     }

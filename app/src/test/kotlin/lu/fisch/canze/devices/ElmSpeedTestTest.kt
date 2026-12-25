@@ -6,6 +6,7 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
 import lu.fisch.canze.domain.elmtest.BusSpeed
+import lu.fisch.canze.domain.elmtest.LinkIdentity
 import lu.fisch.canze.domain.elmtest.SpeedLimit
 
 class ElmSpeedTestTest :
@@ -23,8 +24,8 @@ class ElmSpeedTestTest :
 
             val lines = run(dongle)
 
-            lines[1] shouldStartWith "small: 5/5 × ati in "
-            lines[1] shouldContain "requests/s"
+            lines[3] shouldStartWith "small: 5/5 × ati in "
+            lines[3] shouldContain "requests/s"
             dongle.receivedCommands.count { it == "ati" } shouldBe 5
         }
 
@@ -33,9 +34,9 @@ class ElmSpeedTestTest :
 
             val lines = run(dongle)
 
-            lines[2] shouldStartWith "large (ats0, no spaces): 3 frames in "
-            lines[2] shouldContain "no BUFFER FULL"
-            lines[3] shouldStartWith "large (ats1, spaces): 3 frames in "
+            lines[4] shouldStartWith "large (ats0, no spaces): 3 frames in "
+            lines[4] shouldContain "no BUFFER FULL"
+            lines[5] shouldStartWith "large (ats1, spaces): 3 frames in "
             dongle.receivedCommands shouldContainAll listOf("ath1", "ats0", "ats1", "atar", "atcf000", "atcm000", "atma")
             dongle.receivedCommands.count { it == "atma" } shouldBe 2
             lines.last() shouldBe "verdict: the dongle keeps up with the whole bus"
@@ -49,9 +50,9 @@ class ElmSpeedTestTest :
 
             val lines = run(dongle, monitorMs = 5_000)
 
-            lines[2] shouldContain "100 frames"
-            lines[2] shouldContain "BUFFER FULL after"
-            lines[2] shouldContain "the dongle cannot keep up"
+            lines[4] shouldContain "100 frames"
+            lines[4] shouldContain "BUFFER FULL after"
+            lines[4] shouldContain "the dongle cannot keep up"
             lines.last() shouldStartWith "verdict: "
         }
 
@@ -60,8 +61,8 @@ class ElmSpeedTestTest :
 
             val lines = run(dongle)
 
-            lines[2] shouldStartWith "large (ats0, no spaces): no frames in 200 ms"
-            lines.size shouldBe 4
+            lines[4] shouldStartWith "large (ats0, no spaces): no frames in 200 ms"
+            lines.size shouldBe 6
         }
 
         should("blame the link when spaces cost frames, else the firmware") {
@@ -85,5 +86,16 @@ class ElmSpeedTestTest :
             speed.withoutSpaces.frames shouldBe 3
             speed.withSpaces.spaces shouldBe true
             speed.limit shouldBe SpeedLimit.KEEPS_UP
+        }
+
+        should("ask who the dongle is: at@1, at@2, sti and stdi (a plain ELM327 says ?)") {
+            val dongle = FakeElmDongle.genuine().apply { echo = false }
+
+            val speed = ElmSpeedTest(dongle, requests = 1, monitorMs = 50).run {}
+
+            dongle.receivedCommands shouldContainAll listOf("at@1", "at@2", "sti", "stdi")
+            speed.stVersion shouldBe "?"
+            speed.stDevice shouldBe "?"
+            speed.hardware shouldBe LinkIdentity()
         }
     })

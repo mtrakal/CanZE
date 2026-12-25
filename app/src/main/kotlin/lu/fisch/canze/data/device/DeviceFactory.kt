@@ -72,7 +72,7 @@ class DeviceFactory(
             Kind.NONE -> null
             Kind.CAN_SEE -> CanSee(bluetoothManager, logger, messages, connectionRestart)
             Kind.HTTP -> Http(logger, messages, connectionRestart)
-            Kind.ELM327_BLUETOOTH -> ELM327(BluetoothTransport(bluetoothManager), logger, messages, connectionRestart)
+            Kind.ELM327_BLUETOOTH -> ELM327(BluetoothTransport(bluetoothManager, address), logger, messages, connectionRestart)
             Kind.ELM327_BLE -> ELM327(BleTransport(address, context, bluetooth, logger), logger, messages, connectionRestart)
             Kind.ELM327_USB -> ELM327(UsbTransport(address, logger), logger, messages, connectionRestart)
             Kind.ELM327_WIFI -> ELM327(WifiTransport(address, logger), logger, messages, connectionRestart)

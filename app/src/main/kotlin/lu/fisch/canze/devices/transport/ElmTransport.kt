@@ -21,6 +21,7 @@
 package lu.fisch.canze.devices.transport
 
 import java.io.IOException
+import lu.fisch.canze.domain.elmtest.LinkIdentity
 
 /**
  * Byte pipe to an ELM327 compatible dongle. The ELM327 protocol driver only talks to this
@@ -56,4 +57,7 @@ interface ElmTransport {
      * protocol timeout.
      */
     fun extraLatency(): Int = 0
+
+    /** What the link tells about the dongle's hardware (for the dongle statistics), known once connected. */
+    val identity: LinkIdentity get() = LinkIdentity()
 }

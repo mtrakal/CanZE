@@ -35,8 +35,12 @@ enum class SpeedLimit {
 }
 
 /**
- * The speed test of an ELM327 over [link] (`BLE`, `BT`, `WiFi`, `USB`): who it is ([elmVersion] from `ati`, [description] from `at@1`), the round trip
- * ([small]) and the whole bus ([withoutSpaces], [withSpaces]; no frames without bus traffic), [limit] when both saw frames.
+ * The speed test of an ELM327 over [link] (`BLE`, `BT`, `WiFi`, `USB`).
+ *
+ * Who it is: [elmVersion] (`ati`), [description] (`at@1`), [deviceId] (`at@2`), [stVersion] and [stDevice]
+ * (`sti`, `stdi` of an STN chip; `?` from a plain ELM327 or a clone) and what the link tells ([hardware]).
+ * How fast: the round trip ([small]) and the whole bus ([withoutSpaces], [withSpaces]; no frames without
+ * bus traffic), [limit] when both saw frames.
  */
 @Immutable
 @Serializable
@@ -48,6 +52,10 @@ data class DongleSpeed(
     val withoutSpaces: BusSpeed,
     val withSpaces: BusSpeed,
     val limit: SpeedLimit?,
+    val deviceId: String = "",
+    val stVersion: String = "",
+    val stDevice: String = "",
+    val hardware: LinkIdentity = LinkIdentity(),
 ) {
     /** The bus was measured (a car with the ignition on). */
     val busMeasured: Boolean get() = withoutSpaces.frames > 0

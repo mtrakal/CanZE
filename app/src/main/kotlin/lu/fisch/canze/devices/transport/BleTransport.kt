@@ -33,12 +33,14 @@ import android.content.Context
 import android.os.Build
 import java.util.ArrayDeque
 import java.util.Locale
+import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.Volatile
 import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.devices.transport.BleUart.Characteristic
+import lu.fisch.canze.domain.elmtest.LinkIdentity
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 
@@ -69,6 +71,13 @@ class BleTransport(address: String?, private val context: Context?, private val 
 
     @Volatile
     private var connected = false
+
+    @Volatile
+    private var linkIdentity = LinkIdentity()
+
+    /** The value of the last characteristic read (Device Information). */
+    @Volatile
+    private var lastRead: String? = null
 
     private val rxQueue = ArrayDeque<Byte?>()
     private val writeDone = Semaphore(0)
@@ -121,6 +130,11 @@ class BleTransport(address: String?, private val context: Context?, private val 
         }
 
         override fun onNotification(value: ByteArray?) = received(value)
+
+        override fun onRead(characteristic: BluetoothGattCharacteristic, value: ByteArray?, status: Int) {
+            lastRead = if (status == BluetoothGatt.GATT_SUCCESS) value?.toString(Charsets.UTF_8)?.trim { it <= ' ' }?.takeIf { it.isNotEmpty() } else null
+            finishStep(status == BluetoothGatt.GATT_SUCCESS)
+        }
     }
 
     init {
@@ -192,6 +206,7 @@ class BleTransport(address: String?, private val context: Context?, private val 
                     logger.d("BLE: service " + service.uuid + " characteristic " + c.uuid + " properties " + c.properties)
                 }
             }
+            linkIdentity = LinkIdentity.ofMac(macAddress).copy(services = g.services.map { LinkIdentity.shortUuid(it.uuid.toString()) }.distinct())
             val channel = BleUart.pickChannel(found) ?: return fail("no serial service found, is this an OBD dongle?")
             logger.d("BLE: notify " + channel.notify.uuid + ", write " + channel.write.uuid)
 
@@ -212,6 +227,8 @@ class BleTransport(address: String?, private val context: Context?, private val 
             if (g.requestMtu(DESIRED_MTU)) awaitStep(STEP_TIMEOUT)
             if (cancelled) return fail("connect cancelled")
             speedUp(g)
+            readDeviceInformation(g)
+            if (cancelled) return fail("connect cancelled")
 
             clear()
             connected = true
@@ -250,6 +267,26 @@ class BleTransport(address: String?, private val context: Context?, private val 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             g.setPreferredPhy(BluetoothDevice.PHY_LE_2M_MASK, BluetoothDevice.PHY_LE_2M_MASK, BluetoothDevice.PHY_OPTION_NO_PREFERRED)
         }
+    }
+
+    /** The Device Information service (maker, model, versions), if the dongle has it: for the dongle statistics. */
+    @Throws(InterruptedException::class)
+    private fun readDeviceInformation(g: BluetoothGatt) {
+        val service = g.getService(DEVICE_INFORMATION) ?: return
+        fun read(uuid: UUID): String? {
+            val characteristic = service.getCharacteristic(uuid) ?: return null
+            lastRead = null
+            startStep()
+            return if (!cancelled && g.readCharacteristic(characteristic) && awaitStep(READ_TIMEOUT)) lastRead else null
+        }
+        linkIdentity = linkIdentity.copy(
+            manufacturer = read(MANUFACTURER_NAME),
+            model = read(MODEL_NUMBER),
+            firmware = read(FIRMWARE_REVISION),
+            hardware = read(HARDWARE_REVISION),
+            software = read(SOFTWARE_REVISION),
+        )
+        logger.d("BLE: device information " + linkIdentity)
     }
 
     @Throws(InterruptedException::class)
@@ -371,6 +408,10 @@ class BleTransport(address: String?, private val context: Context?, private val 
     override val name: String
         get() = "BLE $macAddress"
 
+    /** The OUI, the services and the Device Information of the dongle, known once connected. */
+    override val identity: LinkIdentity
+        get() = linkIdentity
+
     override fun extraLatency(): Int {
         // connection interval + notification delivery: multi frame answers came ~750 ms late
         return 1000
@@ -387,5 +428,14 @@ class BleTransport(address: String?, private val context: Context?, private val 
         // the default ATT MTU of 23 leaves 20 bytes per packet. Ask for more, accept what we get;
         // 247 fills one link layer packet with data length extension (251 bytes)
         private const val DESIRED_MTU = 247
+
+        /** A read of the Device Information service: short, it delays the connect. */
+        private const val READ_TIMEOUT = 1000
+        private val DEVICE_INFORMATION: UUID = UUID.fromString("0000180a-0000-1000-8000-00805f9b34fb")
+        private val MANUFACTURER_NAME: UUID = UUID.fromString("00002a29-0000-1000-8000-00805f9b34fb")
+        private val MODEL_NUMBER: UUID = UUID.fromString("00002a24-0000-1000-8000-00805f9b34fb")
+        private val FIRMWARE_REVISION: UUID = UUID.fromString("00002a26-0000-1000-8000-00805f9b34fb")
+        private val HARDWARE_REVISION: UUID = UUID.fromString("00002a27-0000-1000-8000-00805f9b34fb")
+        private val SOFTWARE_REVISION: UUID = UUID.fromString("00002a28-0000-1000-8000-00805f9b34fb")
     }
 }

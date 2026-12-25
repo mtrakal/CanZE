@@ -36,7 +36,13 @@ class ElmSpeedTest(
         report("link: $link\n")
         drain()
         val description = command("at@1").trim()
+        // who makes it: an STN chip answers sti / stdi, a plain ELM327 or a clone says "?"
+        val deviceId = command("at@2").trim()
+        val stVersion = command("sti").trim()
+        val stDevice = command("stdi").trim()
         val small = small()
+        report("identity: ati=$elmVersion, at@1=$description, at@2=$deviceId, sti=$stVersion, stdi=$stDevice\n")
+        report("hardware: " + transport.identity.summary() + "\n")
         report(text(small) + "\n")
         val withoutSpaces = large(spaces = false)
         report(text(withoutSpaces) + "\n")
@@ -44,7 +50,7 @@ class ElmSpeedTest(
         report(text(withSpaces) + "\n")
         val limit = limit(withoutSpaces, withSpaces)
         verdict(limit, withoutSpaces, withSpaces)?.let { report(it + "\n") }
-        return DongleSpeed(link, elmVersion, description, small, withoutSpaces, withSpaces, limit)
+        return DongleSpeed(link, elmVersion, description, small, withoutSpaces, withSpaces, limit, deviceId, stVersion, stDevice, transport.identity)
     }
 
     /** The answer to `ati`: the ELM version the dongle claims. */
