@@ -40,6 +40,24 @@ FOLDABLE_SCREENS = ["Play_foldable_driving", "Play_foldable_battery"]
 CUT_420_DPI = 100
 CUT_480_DPI = 115
 
+# Google Play promotes an app only with screenshots of at least 1080 px on both sides
+MIN_SIDE = 1080
+
+
+def widen(image: Image.Image) -> Image.Image:
+    """Repeats the edge columns until the image is MIN_SIDE wide (the phone shots are 1078 px)."""
+    missing = MIN_SIDE - image.width
+    if missing <= 0:
+        return image
+    left = missing // 2
+    wide = Image.new("RGB", (MIN_SIDE, image.height))
+    wide.paste(image, (left, 0))
+    for x in range(left):
+        wide.paste(image.crop((0, 0, 1, image.height)), (x, 0))
+    for x in range(left + image.width, MIN_SIDE):
+        wide.paste(image.crop((image.width - 1, 0, image.width, image.height)), (x, 0))
+    return wide
+
 
 def copy(names: list[str], target: Path, cut: int) -> None:
     target.mkdir(parents=True, exist_ok=True)
@@ -47,10 +65,10 @@ def copy(names: list[str], target: Path, cut: int) -> None:
         old.unlink()
     for index, name in enumerate(names, start=1):
         image = Image.open(SOURCE / f"{name}.png").convert("RGB")
-        cropped = image.crop((0, 0, image.width, image.height - cut))
+        cropped = widen(image.crop((0, 0, image.width, image.height - cut)))
         long_side, short_side = max(cropped.size), min(cropped.size)
         # Google Play: each side 320..3840 px, the long side at most twice the short one
-        assert 320 <= short_side and long_side <= 3840 and long_side <= 2 * short_side, cropped.size
+        assert MIN_SIDE <= short_side and long_side <= 3840 and long_side <= 2 * short_side, cropped.size
         cropped.save(target / f"{index}.png", optimize=True)
         print(f"{target.relative_to(ROOT)}/{index}.png  {name}  {cropped.size[0]}x{cropped.size[1]}")
 
