@@ -112,6 +112,10 @@ class BleTransport(address: String?, private val context: Context?, private val 
             finishStep(status == BluetoothGatt.GATT_SUCCESS)
         }
 
+        override fun onPhyUpdate(g: BluetoothGatt?, txPhy: Int, rxPhy: Int, status: Int) {
+            logger.d("BLE: PHY tx " + txPhy + ", rx " + rxPhy + ", status " + status)
+        }
+
         override fun onCharacteristicWrite(g: BluetoothGatt?, characteristic: BluetoothGattCharacteristic?, status: Int) {
             writeDone.release()
         }
@@ -207,6 +211,7 @@ class BleTransport(address: String?, private val context: Context?, private val 
             startStep()
             if (g.requestMtu(DESIRED_MTU)) awaitStep(STEP_TIMEOUT)
             if (cancelled) return fail("connect cancelled")
+            speedUp(g)
 
             clear()
             connected = true
@@ -233,6 +238,19 @@ class BleTransport(address: String?, private val context: Context?, private val 
         } else {
             BleLegacyGatt.connect(device, context, callback)
         }
+
+    /**
+     * Throughput is capped by the connection interval: the default (balanced, 30-50 ms) gave about 15.6 kB/s and
+     * 33 ms per request on a Vgate iCar Pro. High priority asks for 7.5-15 ms, 2M PHY doubles the air rate where
+     * both sides support it. Both are requests: the dongle may refuse, the connection works either way.
+     */
+    private fun speedUp(g: BluetoothGatt) {
+        val priority = g.requestConnectionPriority(BluetoothGatt.CONNECTION_PRIORITY_HIGH)
+        logger.d("BLE: high connection priority requested: " + priority)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            g.setPreferredPhy(BluetoothDevice.PHY_LE_2M_MASK, BluetoothDevice.PHY_LE_2M_MASK, BluetoothDevice.PHY_OPTION_NO_PREFERRED)
+        }
+    }
 
     @Throws(InterruptedException::class)
     private fun enableNotifications(g: BluetoothGatt, characteristic: BluetoothGattCharacteristic): Boolean {
@@ -366,7 +384,8 @@ class BleTransport(address: String?, private val context: Context?, private val 
         private const val WRITE_ATTEMPTS = 5
         private const val WRITE_RETRY_DELAY = 20
 
-        // the default ATT MTU of 23 leaves 20 bytes per packet. Ask for more, accept what we get
-        private const val DESIRED_MTU = 185
+        // the default ATT MTU of 23 leaves 20 bytes per packet. Ask for more, accept what we get;
+        // 247 fills one link layer packet with data length extension (251 bytes)
+        private const val DESIRED_MTU = 247
     }
 }
