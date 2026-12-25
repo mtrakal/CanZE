@@ -11,6 +11,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
@@ -383,7 +384,7 @@ class AppContainer(
     val observeSpeedcontrol: ObserveSpeedcontrolUseCase by lazy { ObserveSpeedcontrolUseCase(obdRepository) }
 
     /** Which fields the current car defines, and their units. */
-    val fieldCatalog: FieldCatalog by lazy { FieldsCatalog() }
+    val fieldCatalog: FieldCatalog by lazy { FieldsCatalog(definitionsState.map { }) }
 
     val observeSummary: ObserveSummaryUseCase by lazy { ObserveSummaryUseCase(obdRepository, fieldCatalog) }
     val observeHomeStatus: ObserveHomeStatusUseCase by lazy { ObserveHomeStatusUseCase(obdRepository, fieldCatalog) }

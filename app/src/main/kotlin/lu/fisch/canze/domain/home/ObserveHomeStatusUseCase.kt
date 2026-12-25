@@ -1,6 +1,8 @@
 package lu.fisch.canze.domain.home
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import lu.fisch.canze.domain.obd.FieldCatalog
 import lu.fisch.canze.domain.obd.ObdRepository
@@ -23,9 +25,16 @@ data class HomeStatus(
  * The status card of the modern home screen: usable SOC, range, SOH, 12 V and the plug, each from
  * the first field of its list the car has (as the summary screen picks them), every [INTERVAL] ms
  * while the home screen is shown. The tiles show no live values (decided for plan 2).
+ *
+ * The fields are chosen again after every reload of the definitions: the home screen is often created
+ * while they are still loading (no fields yet), and it showed dashes until the app was restarted.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class ObserveHomeStatusUseCase(private val obd: ObdRepository, private val catalog: FieldCatalog) {
-    operator fun invoke(): Flow<HomeStatus> {
+    operator fun invoke(): Flow<HomeStatus> = catalog.changes.flatMapLatest { observeLoaded() }
+
+    /** The values of the fields the loaded definitions have. */
+    private fun observeLoaded(): Flow<HomeStatus> {
         val sids = Item.entries.associateWith { item -> item.sids.firstOrNull { catalog.exists(it) } }
         return obd.observe(sids.values.filterNotNull().distinct(), INTERVAL).map { values ->
             fun value(item: Item) = sids[item]?.let { values[it] } ?: Double.NaN

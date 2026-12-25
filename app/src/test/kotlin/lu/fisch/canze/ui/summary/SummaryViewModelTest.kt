@@ -8,6 +8,7 @@ import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -32,6 +33,7 @@ class SummaryViewModelTest :
         }
 
         val catalog: FieldCatalog = mockk {
+            every { changes } returns flowOf(Unit)
             every { exists(any()) } answers {
                 firstArg<String>() in setOf("42e.0", ObserveSummaryUseCase.TRIP_METER_B, ObserveSummaryUseCase.TRIP_ENERGY_B)
             }

@@ -7,7 +7,10 @@ import io.mockk.mockk
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -31,7 +34,10 @@ class HomeStatusViewModelTest :
             Locale.setDefault(locale)
         }
 
-        fun catalog(vararg sids: String): FieldCatalog = mockk { every { exists(any()) } answers { firstArg<String>() in sids } }
+        fun catalog(vararg sids: String): FieldCatalog = mockk {
+            every { changes } returns flowOf(Unit)
+            every { exists(any()) } answers { firstArg<String>() in sids }
+        }
 
         should("format the card and show dashes without values") {
             HomeStatusViewModel.stateOf(HomeStatus(userSoc = 64.4, range = 152.6, stateOfHealth = 93.0, auxVoltage = 14.12, plugged = true)) shouldBe
@@ -48,6 +54,28 @@ class HomeStatusViewModelTest :
                 val status = ObserveHomeStatusUseCase(obd, catalog)().first()
 
                 status shouldBe HomeStatus(userSoc = 80.0, stateOfHealth = 91.0, plugged = false)
+            }
+        }
+
+        should("show the values once the definitions are loaded after the home screen was created") {
+            runTest {
+                val loaded = mutableSetOf<String>()
+                val reloads = MutableStateFlow(0)
+                val catalog: FieldCatalog = mockk {
+                    every { changes } returns reloads.map { }
+                    every { exists(any()) } answers { firstArg<String>() in loaded }
+                }
+                val obd = FakeObdRepository().apply { emit(mapOf("42e.0" to 72.0, "658.33" to 95.0, "7ec.622005.24" to 12.4)) }
+                // created while no definitions are loaded (the settings load in the background)
+                val viewModel = HomeStatusViewModel(ObserveHomeStatusUseCase(obd, catalog))
+                viewModel.state.first() shouldBe HomeStatusState()
+
+                loaded += listOf("42e.0", "658.33", "7ec.622005.24")
+                reloads.value = 1
+
+                val state = viewModel.state.first { it.userSoc != HomeStatusState.DASH }
+                state.stateOfHealth shouldBe "95"
+                state.auxVoltage shouldBe "12.4"
             }
         }
 

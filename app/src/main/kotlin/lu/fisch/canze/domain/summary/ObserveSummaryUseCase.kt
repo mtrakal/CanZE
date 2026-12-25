@@ -1,6 +1,8 @@
 package lu.fisch.canze.domain.summary
 
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 import lu.fisch.canze.domain.obd.FieldCatalog
 import lu.fisch.canze.domain.obd.ObdRepository
@@ -53,9 +55,11 @@ class ObserveSummaryUseCase(private val obd: ObdRepository, private val catalog:
         return item.sids.firstOrNull { catalog.exists(it) }?.let { SummaryLine(item, it, catalog.unit(it)) }
     }
 
-    operator fun invoke(): Flow<List<SummaryLine>> {
+    /** The rows with their values; the rows are chosen again after every reload of the definitions. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    operator fun invoke(): Flow<List<SummaryLine>> = catalog.changes.flatMapLatest { _ ->
         val lines = lines()
-        return obd.observe(lines.mapNotNull { it.sid }, INTERVAL).map { values ->
+        obd.observe(lines.mapNotNull { it.sid }, INTERVAL).map { values ->
             lines.map { line -> line.sid?.let { line.copy(value = values[it] ?: Double.NaN) } ?: line }
         }
     }
