@@ -206,7 +206,7 @@ class BleTransport(address: String?, private val context: Context?, private val 
                     logger.d("BLE: service " + service.uuid + " characteristic " + c.uuid + " properties " + c.properties)
                 }
             }
-            linkIdentity = LinkIdentity.ofMac(macAddress).copy(services = g.services.map { LinkIdentity.shortUuid(it.uuid.toString()) }.distinct())
+            linkIdentity = LinkIdentity(services = g.services.map { LinkIdentity.shortUuid(it.uuid.toString()) }.distinct())
             val channel = BleUart.pickChannel(found) ?: return fail("no serial service found, is this an OBD dongle?")
             logger.d("BLE: notify " + channel.notify.uuid + ", write " + channel.write.uuid)
 

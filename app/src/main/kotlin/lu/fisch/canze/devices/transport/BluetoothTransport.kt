@@ -22,13 +22,12 @@ package lu.fisch.canze.devices.transport
 
 import java.io.IOException
 import lu.fisch.canze.bluetooth.BluetoothManager
-import lu.fisch.canze.domain.elmtest.LinkIdentity
 
 /**
  * Classic Bluetooth (SPP) transport. The connection itself is still managed by the
  * BluetoothManager singleton (connect / retry logic lives there).
  */
-class BluetoothTransport(private val bluetooth: BluetoothManager, private val address: String? = null) : ElmTransport {
+class BluetoothTransport(private val bluetooth: BluetoothManager) : ElmTransport {
     override fun connect(): Boolean = isConnected
 
     override fun disconnect() {
@@ -50,8 +49,4 @@ class BluetoothTransport(private val bluetooth: BluetoothManager, private val ad
 
     override val name: String
         get() = "BT"
-
-    /** The maker of the Bluetooth module (from the [address]), never the address itself. */
-    override val identity: LinkIdentity
-        get() = LinkIdentity.ofMac(address)
 }

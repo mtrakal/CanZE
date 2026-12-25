@@ -41,11 +41,16 @@ import lu.fisch.canze.interfaces.BluetoothEvent
 
 /**
  * [BluetoothManager] on the phone's Bluetooth ([system], null without Bluetooth). A failed connect is
- * tried again every [RETRY_DELAY_MS] in [scope] until it connects or [disconnect] is called.
+ * tried again every [RETRY_DELAY_MS] in [scope] until it connects or [disconnect] is called. A socket
+ * that does not connect within [connectTimeoutMs] is closed (Android may wait for minutes).
  */
 @SuppressLint("MissingPermission") // BLUETOOTH_CONNECT is asked for by ComposeMainActivity, a SecurityException is caught
-class AndroidBluetoothManager(private val system: SystemBluetoothManager?, private val scope: CoroutineScope, private val logger: Logger = AppLog) :
-    BluetoothManager {
+class AndroidBluetoothManager(
+    private val system: SystemBluetoothManager?,
+    private val scope: CoroutineScope,
+    private val logger: Logger = AppLog,
+    private val connectTimeoutMs: Long = CONNECT_TIMEOUT_MS,
+) : BluetoothManager {
     @Volatile
     private var socket: BluetoothSocket? = null
 
@@ -172,7 +177,19 @@ class AndroidBluetoothManager(private val system: SystemBluetoothManager?, priva
                 val candidate = type.create(device)
                 // a disconnect() closes it, which ends a connect that hangs
                 socket = candidate
-                candidate.connect()
+                // Android may wait for minutes (12 for an out of range dongle): close it after connectTimeoutMs
+                val watchdog = scope.launch {
+                    delay(connectTimeoutMs)
+                    if (socket === candidate) {
+                        logger.w(LOG_PREFIX + "Socket connect (${type.label}) takes longer than $connectTimeoutMs ms, closing it")
+                        closeSocket()
+                    }
+                }
+                try {
+                    candidate.connect()
+                } finally {
+                    watchdog.cancel()
+                }
                 lastWorkingType = type
                 logger.i(LOG_PREFIX + "Socket connected (${type.label})")
                 return candidate
@@ -290,6 +307,9 @@ class AndroidBluetoothManager(private val system: SystemBluetoothManager?, priva
 
         /** The pause before connecting again after a failed connect. */
         const val RETRY_DELAY_MS = 2000L
+
+        /** The longest wait for one socket to connect: a dongle in range answers within a few seconds. */
+        const val CONNECT_TIMEOUT_MS = 15_000L
 
         /** The Serial Port Profile. */
         val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")

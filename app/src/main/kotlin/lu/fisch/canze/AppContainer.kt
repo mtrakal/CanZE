@@ -430,7 +430,7 @@ class AppContainer(
                 appVersion = BuildConfig.VERSION_NAME,
                 car = stored.car,
                 connection = stored.deviceType,
-                dongleName = stored.deviceName.takeIf { bluetooth },
+                dongleName = DongleReportInfo.dongleNameOf(stored.deviceName.takeIf { bluetooth }),
                 phone = Build.MANUFACTURER + " " + Build.MODEL,
                 androidSdk = Build.VERSION.SDK_INT,
             )

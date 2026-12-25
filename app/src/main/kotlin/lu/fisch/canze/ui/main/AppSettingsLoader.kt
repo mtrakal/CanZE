@@ -7,6 +7,7 @@ import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Frames
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.classes.DataLogger
+import lu.fisch.canze.data.connection.deviceReplaced
 import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.devices.ELM327
 import lu.fisch.canze.domain.car.CarInfo
@@ -56,7 +57,10 @@ class AppSettingsLoader(private val context: Context, private val dataLogger: ()
             container.device = if (appState.demoMode) container.demoDevice() else container.deviceFactory.create(stored)
             val device = container.device
             // nobody holds the old device any more: a BLE, WiFi or USB link of its own would stay up next to the new one
-            if (previous != null && previous !== device) previous.release()
+            if (previous != null && previous !== device) {
+                previous.release()
+                container.bluetoothManager.deviceReplaced(previous, device)
+            }
             // classic Bluetooth: go insecure if ELM and in altFieldsMode
             container.connectionManager.setBluetoothTarget(
                 appState.bluetoothDeviceAddress,

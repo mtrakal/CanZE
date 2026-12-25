@@ -14,7 +14,20 @@ data class DongleReportInfo(
     val dongleName: String?,
     val phone: String,
     val androidSdk: Int,
-)
+) {
+    /** This info with [dongleName] cleaned by [dongleNameOf] (reports written before the cleaning). */
+    fun withoutAddress(): DongleReportInfo = copy(dongleName = dongleNameOf(dongleName))
+
+    companion object {
+        private val MAC = Regex("(?i)\\b([0-9a-f]{2}[:-]){5}[0-9a-f]{2}\\b")
+
+        /**
+         * The Bluetooth name of a stored dongle without its address: the settings keep `name\naddress`
+         * (and the address is no use for the statistics, cheap dongles make it up). Null when nothing is left.
+         */
+        fun dongleNameOf(stored: String?): String? = stored?.lineSequence()?.firstOrNull()?.replace(MAC, "")?.trim()?.ifEmpty { null }
+    }
+}
 
 /**
  * One speed test of a dongle, kept on the phone to be sent later: the statistics per dongle model
@@ -24,8 +37,8 @@ data class DongleReportInfo(
 @Serializable
 data class DongleReport(val timeMs: Long, val info: DongleReportInfo, val speed: DongleSpeed, val schema: Int = SCHEMA) {
     companion object {
-        /** 2: the dongle identity (at@2, sti, stdi, link hardware). */
-        const val SCHEMA = 2
+        /** 2: the dongle identity (at@2, sti, stdi, link hardware); 3: nothing from the Bluetooth address. */
+        const val SCHEMA = 3
     }
 }
 

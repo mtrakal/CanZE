@@ -1,9 +1,20 @@
 package lu.fisch.canze.bluetooth
 
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager as SystemBluetoothManager
+import android.bluetooth.BluetoothSocket
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import io.mockk.every
+import io.mockk.mockk
+import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Semaphore
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import lu.fisch.canze.domain.logging.RecordingLogger
@@ -38,5 +49,46 @@ class AndroidBluetoothManagerTest :
             bluetooth.disconnect()
             scope.advanceTimeBy(10_000)
             tries() shouldHaveSize 3
+        }
+
+        should("close a socket that does not connect in time, and go on with the next socket type") {
+            val scope = TestScope()
+            val logger = RecordingLogger()
+            val started = Semaphore(0)
+            fun hangingSocket(): BluetoothSocket {
+                val closed = CountDownLatch(1)
+                return mockk {
+                    every { connect() } answers {
+                        started.release()
+                        closed.await(5, TimeUnit.SECONDS)
+                        throw IOException("socket closed")
+                    }
+                    every { close() } answers { closed.countDown() }
+                    every { isConnected } returns false
+                }
+            }
+            val device = mockk<BluetoothDevice> {
+                every { createRfcommSocketToServiceRecord(any()) } answers { hangingSocket() }
+                every { createInsecureRfcommSocketToServiceRecord(any()) } answers { hangingSocket() }
+            }
+            val adapter = mockk<BluetoothAdapter> {
+                every { isEnabled } returns true
+                every { getRemoteDevice(any<String>()) } returns device
+                every { cancelDiscovery() } returns true
+            }
+            val system = mockk<SystemBluetoothManager> { every { this@mockk.adapter } returns adapter }
+            val bluetooth = AndroidBluetoothManager(system, scope, logger, connectTimeoutMs = 1_000)
+
+            val connecting = thread { bluetooth.connect("AA:BB:CC:DD:EE:FF", secure = true) }
+            // secure, then insecure SPP: each one hangs until the timeout closes it
+            repeat(2) {
+                started.tryAcquire(5, TimeUnit.SECONDS) shouldBe true
+                scope.advanceTimeBy(1_001)
+            }
+            connecting.join(5_000)
+
+            connecting.isAlive shouldBe false
+            logger.lines.filter { "takes longer than 1000 ms" in it } shouldHaveSize 2
+            bluetooth.disconnect()
         }
     })

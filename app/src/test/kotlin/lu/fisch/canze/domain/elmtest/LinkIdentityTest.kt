@@ -2,33 +2,15 @@ package lu.fisch.canze.domain.elmtest
 
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
-import io.kotest.matchers.string.shouldNotContain
 
-/** The dongle's hardware for the statistics: the maker of the module, never the address. */
+/** The dongle's hardware for the statistics: what the dongle tells about itself, never its address. */
 class LinkIdentityTest :
     ShouldSpec({
-        should("keep the maker's prefix and a hash of the address, not the address") {
-            val identity = LinkIdentity.ofMac("00:1d:a5:12:34:56")
-
-            identity.macPrefix shouldBe "00:1D:A5"
-            identity.unitHash?.length shouldBe 16
-            identity.unitHash.orEmpty() shouldNotContain "123456"
-            identity.toString() shouldNotContain "12:34:56"
-        }
-
-        should("give the same hash for one dongle, with or without the BLE prefix, and another for another one") {
-            LinkIdentity.ofMac("BLE:00:1D:A5:12:34:56") shouldBe LinkIdentity.ofMac("00:1D:A5:12:34:56")
-            LinkIdentity.ofMac("00:1D:A5:12:34:57").unitHash shouldNotBe LinkIdentity.ofMac("00:1D:A5:12:34:56").unitHash
-        }
-
-        should("have no maker for a random address, nothing for no address") {
-            val random = LinkIdentity.ofMac("C2:11:22:33:44:55")
-            random.macPrefix shouldBe null
-            random.unitHash shouldNotBe null
-
-            LinkIdentity.ofMac(null) shouldBe LinkIdentity()
-            LinkIdentity.ofMac("192.168.0.10:35000") shouldBe LinkIdentity()
+        should("list what is known, and say so when nothing is") {
+            LinkIdentity(services = listOf("FFF0"), manufacturer = "JINXUSOLU", model = "JXSL-MIC34LE").summary() shouldBe
+                "services FFF0, maker JINXUSOLU, model JXSL-MIC34LE"
+            LinkIdentity(usbVendorId = 0x1a86, usbProductId = 0x7523).summary() shouldBe "USB 1a86:7523"
+            LinkIdentity().summary() shouldBe "nothing known"
         }
 
         should("shorten the Bluetooth base UUIDs only") {

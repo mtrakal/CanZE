@@ -31,7 +31,8 @@ class FileDongleReports(private val file: File, private val logger: Logger = App
     private fun load(): List<DongleReport> = reports ?: read().also { reports = it }
 
     private fun read(): List<DongleReport> = try {
-        if (file.exists()) json.decodeFromString<List<DongleReport>>(file.readText()) else emptyList()
+        // older reports kept the address in the dongle name: never send it
+        if (file.exists()) json.decodeFromString<List<DongleReport>>(file.readText()).map { it.copy(info = it.info.withoutAddress()) } else emptyList()
     } catch (e: IOException) {
         logger.d("Dongle reports: can't read $file: $e")
         emptyList()

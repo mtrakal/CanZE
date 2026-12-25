@@ -84,6 +84,32 @@ class ConnectionManagerTest {
     }
 
     @Test
+    fun deviceReplaced_classicByADirectOne_closesTheClassicLink() {
+        val classic = FakeDevice(direct = false)
+        val ble = FakeDevice(direct = true)
+
+        link.deviceReplaced(classic, ble)
+
+        assertEquals(listOf("disconnect"), link.calls)
+    }
+
+    @Test
+    fun deviceReplaced_classicByClassicOrDirectByAnything_leavesTheLink() {
+        link.deviceReplaced(FakeDevice(direct = false), FakeDevice(direct = false))
+        link.deviceReplaced(FakeDevice(direct = true), FakeDevice(direct = false))
+        link.deviceReplaced(FakeDevice(direct = true), null)
+
+        assertTrue(link.calls.isEmpty())
+    }
+
+    @Test
+    fun deviceReplaced_classicByNone_closesTheClassicLink() {
+        link.deviceReplaced(FakeDevice(direct = false), null)
+
+        assertEquals(listOf("disconnect"), link.calls)
+    }
+
+    @Test
     fun connect_withoutADevice_stillStartsTheBluetoothManager() {
         manager(null).connect()
 
