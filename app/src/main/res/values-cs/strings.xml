@@ -51,7 +51,7 @@
                             <b>Používáním tohoto software zasahujete do své auta a to pomocí hardware a software mimo vaši
                             kontrolu, vytvořeného volným týmem zájemců v tomto oboru. Každé auto je potenciálně smrtící
                             vozidlo a mohli byste zranit nebo zabít sebe nebo ostatní jeho používáním, nebo dokonce
-                            věnováním pozornosti displejem namísto sledování silnice.</b></html></string>]]></string>
+                            věnováním pozornosti displejem namísto sledování silnice.</b></html>]]></string>
     <string name="toast_Reconnecting">Opakované připojení Bluetooth…</string>
     <!-- <string name="toast_WaitingSettings">Stopping Bluetooth. Settings are being loaded. Please wait ....</string> -->
     <string name="toast_NotWhileDriving">Není možné během jízdy…</string>

@@ -66,7 +66,7 @@
                             <b>By using this software you are interfering with your car and doing that with hardware and
                             software beyond your control, created by a loose team of interested amateurs in this field. Any
                             car is a possibly lethal piece of machinery and you might hurt or kill yourself or others using
-                            it, or even paying attention to the displays instead of watching the road.</b></html></string>]]></string>
+                            it, or even paying attention to the displays instead of watching the road.</b></html>]]></string>
     <string name="toast_Reconnecting">Reconnecting Bluetooth…</string>
     <!-- <string name="toast_WaitingSettings">Stopping Bluetooth. Settings are being loaded. Please wait ....</string> -->
     <string name="toast_NotWhileDriving">Not possible while driving…</string>

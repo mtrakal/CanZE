@@ -39,21 +39,21 @@
 
     <string name="toast_BluetoothLost">A Bluetooth kapcsolat megszakadt!</string>
     <string name="prompt_Disclaimer">Hivatalos nyilatkozat</string>
-    <string name="prompt_DisclaimerText"><![CDATA[<html>CanZE (“the software”) is provided as is. Use the software at your own
-                            risk. The authors make no warranties as to performance or fitness for a particular purpose,
-                            or any other warranties whether expressed or implied. No oral or written communication
-                            from or information provided by the authors shall create a warranty. Under no circumstances
-                            shall the authors be liable for direct, indirect, special, incidental, or consequential
-                            damages resulting from the use, misuse, or inability to use the software, even if the author
-                            has been advised of the possibility of such damages. These exclusions and limitations may not
-                            apply in all jurisdictions. You may have additional rights and some of these limitations may not
-                            apply to you. This software is only intended for scientific usage.
+    <string name="prompt_DisclaimerText"><![CDATA[<html>A CanZE („a szoftver”) jelenlegi állapotában, mindenféle garancia nélkül érhető el. A szoftvert
+                            saját felelősségedre használod. A szerzők nem vállalnak garanciát a működésre vagy egy adott célra
+                            való alkalmasságra, sem semmilyen más kifejezett vagy hallgatólagos garanciát. A szerzők szóbeli
+                            vagy írásos közlése vagy általuk adott információ nem keletkeztet garanciát. A szerzők semmilyen
+                            körülmények között nem felelnek a szoftver használatából, helytelen használatából vagy
+                            használhatatlanságából eredő közvetlen, közvetett, különleges, véletlen vagy következményes
+                            károkért, még akkor sem, ha tájékoztatták őket ilyen károk lehetőségéről. Ezek a kizárások és
+                            korlátozások nem minden joghatóságban érvényesek. Lehetnek további jogaid, és egyes korlátozások
+                            rád nem vonatkozhatnak. Ez a szoftver kizárólag tudományos célú használatra készült.
                             <br>
                             <br>
-                            <b>By using this software you are interfering with your car and doing that with hardware and
-                            software beyond your control, created by a loose team of interested amateurs in this field. Any
-                            car is a possibly lethal piece of machinery and you might hurt or kill yourself or others using
-                            it, or even paying attention to the displays instead of watching the road.</b></html></string>]]></string>
+                            <b>A szoftver használatával beavatkozol az autódba, ráadásul olyan hardverrel és szoftverrel,
+                            amely nem a te ellenőrzésed alatt áll, és amelyet a terület iránt érdeklődő amatőrök laza csapata
+                            készített. Minden autó potenciálisan halálos gép, és használata közben megsebesítheted vagy
+                            megölheted magadat vagy másokat, akár csak azzal is, hogy az út helyett a kijelzőket figyeled.</b></html>]]></string>
     <string name="toast_Reconnecting">Bluetooth újracsatlakozás...</string>
     <!-- <string name="toast_WaitingSettings">Stopping Bluetooth. Settings are being loaded. Please wait ....</string> -->
     <string name="toast_NotWhileDriving">Vezetés közben nem lehetséges…</string>

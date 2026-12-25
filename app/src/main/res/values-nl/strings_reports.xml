@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Service reports: debug builds only for now. -->
+<resources>
+    <string name="button_ServiceReports">Servicerapporten</string>
+    <string name="reports_intro">Eenmalige controles van de accu, het 12V-systeem en de kilometerstand. Ze lezen alleen, er verandert niets in de auto. Contact aan.</string>
+    <string name="reports_not_for_car">Alleen voor een ZOE fase 1 (Q210, R240, Q90, R90/R110).</string>
+    <string name="reports_run">Lezen</string>
+    <string name="reports_running">Bezig met lezen…</string>
+    <string name="reports_copy">Rapport kopiëren</string>
+
+    <string name="reports_battery_title">Gezondheid van de hoogspanningsaccu</string>
+    <string name="reports_battery_text">SOH, alle celspanningen met hun spreiding, balancering en levensduurtellers. Handig bij het kopen of verkopen van een tweedehands auto of voor een garantieclaim.</string>
+    <string name="reports_soh">Gezondheid (SOH)</string>
+    <string name="reports_real_soc">Echte SOC</string>
+    <string name="reports_pack_voltage">Pakketspanning</string>
+    <string name="reports_cells_read">Gelezen cellen</string>
+    <string name="reports_cell_min_max">Cel min / max</string>
+    <string name="reports_cell_spread">Celspreiding</string>
+    <string name="reports_balancing">Cellen die nu balanceren</string>
+    <string name="reports_max_charge_power">Max. laadvermogen</string>
+    <string name="reports_avg_temperature">Gemiddelde accutemperatuur</string>
+    <string name="reports_battery_km">Afstand van de accu</string>
+    <string name="reports_lifetime_kwh">Geleverde energie (totaal)</string>
+    <string name="reports_charges">Volledige / gedeeltelijke ladingen</string>
+    <string name="reports_serial">Serienummer accu</string>
+    <string name="reports_soh_good">goed</string>
+    <string name="reports_soh_fair">redelijk, normale veroudering</string>
+    <string name="reports_soh_degraded">sterk achteruitgegaan</string>
+    <string name="reports_spread_excellent">uitstekende balans</string>
+    <string name="reports_spread_acceptable">acceptabel</string>
+    <string name="reports_spread_high">hoog: een zwakke cel of balanceren nog bezig</string>
+
+    <string name="reports_aux_title">12V-accu en DC-DC</string>
+    <string name="reports_aux_text">Een vermoeide 12V-accu is de meest voorkomende ZOE-pech. Lees het liefst twee keer: één keer wakker maar niet rijklaar, één keer in READY.</string>
+    <string name="reports_aux_voltage">Spanning 12V-accu</string>
+    <string name="reports_dcdc_voltage">Uitgangsspanning DC-DC</string>
+    <string name="reports_dcdc_current">Uitgangsstroom DC-DC</string>
+    <string name="reports_dcdc_load">Belasting DC-DC</string>
+    <string name="reports_voltage_setpoint">Ingestelde 14V-spanning</string>
+    <string name="reports_aux_charging">DC-DC laadt, normaal met contact aan</string>
+    <string name="reports_aux_resting">rustspanning OK (DC-DC niet actief?)</string>
+    <string name="reports_aux_low">LAAG: laad of vervang de 12V-accu binnenkort</string>
+    <string name="reports_aux_critical">KRITIEK: de auto wordt misschien niet wakker</string>
+
+    <string name="reports_odometer_title">Kilometertellercontrole</string>
+    <string name="reports_odometer_text">Vergelijkt de kilometerstand van de EVC (leidend), het instrumentenpaneel en de accucontroller. Een kilometerteller mag alleen worden gecorrigeerd tot de waarde van de EVC.</string>
+    <string name="reports_evc_km">Echte kilometerstand (EVC)</string>
+    <string name="reports_cluster_km">Kilometerteller instrumentenpaneel</string>
+    <string name="reports_difference">Verschil</string>
+    <string name="reports_unit">Afstandseenheid instrumentenpaneel</string>
+    <string name="reports_unit_km">km</string>
+    <string name="reports_unit_miles">mijl</string>
+    <string name="reports_before_abs_to_cluster">Kilometerstand vóór synchronisatie ABS → paneel</string>
+    <string name="reports_before_cluster_to_abs">Kilometerstand vóór synchronisatie paneel → ABS</string>
+    <string name="reports_odometer_agree">EVC en paneel komen overeen. Ziet de weergave er nog steeds verkeerd uit, controleer dan de eenheid.</string>
+    <string name="reports_odometer_miles_as_km">Paneel ≈ EVC × 1,61: het paneel telt mijlen als kilometers.</string>
+    <string name="reports_odometer_km_as_miles">Paneel ≈ EVC × 0,62: het paneel telt kilometers als mijlen.</string>
+    <string name="reports_odometer_higher">Het paneel toont meer dan de EVC, typisch voor een gebruikt paneel uit een andere auto. Het kan niet worden verlaagd.</string>
+    <string name="reports_odometer_lower">Het paneel toont minder dan de EVC; een dealer kan het instellen tot de waarde van de EVC.</string>
+
+    <string name="reports_charging_title">Controle laadsysteem</string>
+    <string name="reports_charging_text">Actieve foutcodes van de lader (BCB-OBC), de voertuigcontroller (EVC) en de accu (LBC) na een mislukte lading. Nog niet uitgevoerde tests worden weggelaten. Wis de codes op het DTC-scherm zodra ze zijn genoteerd.</string>
+    <string name="reports_charging_ok">geen fout</string>
+    <string name="reports_charging_no_answer">geen antwoord</string>
+    <string name="reports_charging_summary">Laadketen</string>
+    <string name="reports_charging_clean">schoon</string>
+    <plurals name="reports_charging_faults">
+        <item quantity="one">%d fout</item>
+        <item quantity="other">%d fouten</item>
+    </plurals>
+
+    <string name="reports_tcu_title">TCU / SIM</string>
+    <string name="reports_tcu_text">Identiteit, SIM en backendinstellingen van de telematica-unit. Die slaapt vaak: zet de auto in READY en lees opnieuw als hij niet antwoordt. Renault heeft de backend van de ZOE fase 1 uitgeschakeld.</string>
+    <string name="reports_tcu_vin">VIN</string>
+    <string name="reports_tcu_software">Software</string>
+    <string name="reports_tcu_software_version">Softwareversie</string>
+    <string name="reports_tcu_hardware">Hardware</string>
+    <string name="reports_tcu_imei">IMEI</string>
+    <string name="reports_tcu_phone">Telefoonnummer SIM</string>
+    <string name="reports_tcu_network">Netwerk</string>
+    <string name="reports_tcu_registered">Aangemeld op het netwerk</string>
+    <string name="reports_tcu_apn">APN</string>
+    <string name="reports_tcu_sms_center">SMS-centrale</string>
+    <string name="reports_tcu_backend_url">Backend-URL</string>
+    <string name="reports_tcu_ip">IP-adres</string>
+    <string name="reports_tcu_wifi">Naam wifinetwerk</string>
+    <string name="reports_tcu_restart">TCU herstarten</string>
+    <string name="reports_tcu_restart_title">De TCU herstarten?</string>
+    <string name="reports_tcu_restart_text">De telematicamodem herstart (ECU-reset). Er wordt niets opgeslagen; het is de oplossing voor een TCU die niet meer met het netwerk praat. Geef hem een minuut om zich opnieuw aan te melden. Auto in READY.</string>
+    <string name="reports_tcu_restart_yes">Ja, herstarten</string>
+    <string name="reports_tcu_restart_no">Nee</string>
+    <string name="reports_tcu_restarted">De TCU wordt herstart.</string>
+    <string name="reports_tcu_restart_failed">Herstart geweigerd: %1$s</string>
+
+    <string name="reports_cluster_test_title">Paneeltest</string>
+    <string name="reports_cluster_test_text">Zet alle waarschuwingslampjes aan, laat de zoemer klinken of toont een testpatroon, om een kapot lampje of pixel te vinden. Er wordt niets opgeslagen. Druk op Stop als je klaar bent.</string>
+    <string name="reports_cluster_test_lamps">Lampjes</string>
+    <string name="reports_cluster_test_buzzer">Zoemer</string>
+    <string name="reports_cluster_test_display">Display</string>
+    <string name="reports_cluster_test_stop">Stop</string>
+    <string name="reports_cluster_test_failed">Het paneel weigerde: %1$s</string>
+</resources>

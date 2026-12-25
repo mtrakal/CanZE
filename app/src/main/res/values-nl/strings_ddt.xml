@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_Ddt">DDT-definities</string>
+    <string name="ddt_intro">Open de definitie van één ECU (een JSON-bestand uit de ecu.zip van DDT4All) of de hele ecu.zip en kies de ECU daarin. CanZE levert er geen mee: hun licentie staat dat niet toe. Leesverzoeken kunnen worden verstuurd. Schrijfacties voor gegevens met een leesverzoek voor de back-up kunnen na bevestiging worden geschreven; andere opdrachten worden alleen getoond.</string>
+    <string name="ddt_open">Open een definitie of ecu.zip…</string>
+    <string name="ddt_open_failed">Kan het bestand niet openen: %1$s</string>
+    <string name="ddt_ecu">CAN %1$s · verzoeken: %2$d, waarvan lezen: %3$d</string>
+    <string name="ddt_filter">Verzoeken zoeken</string>
+    <string name="ddt_read">Lezen</string>
+    <string name="ddt_reading">Bezig met lezen…</string>
+    <string name="ddt_not_sent">niet verstuurd</string>
+    <string name="ddt_failed">Geen antwoord: %1$s</string>
+    <string name="ddt_edit">Schrijven…</string>
+    <string name="ddt_edit_text">De huidige waarden zijn ingevuld. Wijzig wat nodig is; de rest wordt geschreven zoals het is.</string>
+    <string name="ddt_write">Schrijven…</string>
+    <string name="ddt_cancel">Annuleren</string>
+    <string name="ddt_invalid">Geen geldige waarde</string>
+    <string name="ddt_confirm_text">De huidige waarden worden vóór het schrijven gelezen en als back-up bewaard (ook op de telefoon).</string>
+    <string name="ddt_status_failed">Niet geschreven: %1$s</string>
+    <string name="ddt_status_kept">Geschreven.</string>
+    <string name="ddt_status_restored">De back-up is teruggeschreven.</string>
+    <string name="ddt_status_restore_failed">De back-up kon niet worden teruggeschreven: %1$s</string>
+    <string name="ddt_backups_hint">Open de definitie van een ECU om de back-ups ervan terug te schrijven.</string>
+    <string name="ddt_archive">ECU\'s in het archief: %1$d, getoond: %2$d</string>
+    <string name="ddt_only_zoe">Alleen ZOE</string>
+    <string name="ddt_scan_hint">Lees de ECU\'s van de auto om alleen die te tonen (ZOE fase 1, contact aan).</string>
+    <string name="ddt_scan">Auto uitlezen</string>
+    <string name="ddt_scan_again">Opnieuw uitlezen</string>
+    <string name="ddt_scanning">ECU\'s van de auto uitlezen…</string>
+    <string name="ddt_scan_none">Geen ECU antwoordde. Zet het contact aan en controleer de dongle (fase 2 wordt nog niet ondersteund).</string>
+    <string name="ddt_scan_found">ECU\'s in de auto: %1$d, passende bestanden: %2$d</string>
+    <string name="ddt_only_car">Alleen mijn auto</string>
+    <string name="ddt_in_car">Past bij je auto</string>
+    <string name="ddt_in_car_close">Dichtst bij je auto (andere versie)</string>
+    <string name="ddt_entry_filter">ECU\'s zoeken (naam, groep, auto)</string>
+    <string name="ddt_choose_entry">Andere ECU uit het archief</string>
+</resources>

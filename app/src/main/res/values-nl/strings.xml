@@ -1,0 +1,865 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <string name="action_settings">Instellingen</string>
+    <string name="default_Yes">Ja</string>
+    <string name="default_No">Nee</string>
+    <string name="default_Ok">OK</string>
+    <string name="default_NotOk">Niet OK</string>
+    <string name="default_Cancel">Annuleren</string>
+    <string name="default_Reset">Resetten</string>
+    <string name="format_NoView" formatted="false">Geen view met id \'%s%s\'</string>
+    <string name="unit_Nm">Nm</string>
+    <string name="unit_SpeedKm">\u0020km/h</string>
+    <string name="unit_SpeedMi">\u0020mi/h</string>
+    <string name="unit_ConsumptionKm">\u0020kWh/100km</string>
+    <string name="unit_ConsumptionMiAlt">\u0020mi/kWh</string>
+    <string name="label_debug">Debug\u0020</string>
+    <string name="default_debug">#Debug</string>
+    <string name="toast_BluetoothLost">Bluetooth-verbinding verbroken!</string>
+    <string name="prompt_Disclaimer">Formele disclaimer</string>
+    <string name="prompt_DisclaimerText"><![CDATA[<html>CanZE (“de software”) wordt geleverd zoals hij is. Gebruik van de software is
+                            op eigen risico. De auteurs geven geen garanties over de prestaties of de geschiktheid voor een bepaald doel,
+                            noch enige andere garantie, uitdrukkelijk of stilzwijgend. Geen enkele mondelinge of schriftelijke mededeling
+                            of informatie van de auteurs vormt een garantie. In geen geval
+                            zijn de auteurs aansprakelijk voor directe, indirecte, bijzondere, incidentele of gevolgschade
+                            die voortvloeit uit het gebruik, misbruik of het niet kunnen gebruiken van de software, ook niet als de auteur
+                            op de hoogte is gesteld van de mogelijkheid van dergelijke schade. Deze uitsluitingen en beperkingen zijn mogelijk niet
+                            in alle rechtsgebieden van toepassing. Je hebt mogelijk aanvullende rechten en sommige van deze beperkingen gelden mogelijk
+                            niet voor jou. Deze software is uitsluitend bedoeld voor wetenschappelijk gebruik.
+                            <br>
+                            <br>
+                            <b>Door deze software te gebruiken grijp je in op je auto, met hardware en
+                            software waar je geen controle over hebt, gemaakt door een losse groep geïnteresseerde amateurs op dit gebied. Elke
+                            auto is een mogelijk dodelijke machine en je kunt jezelf of anderen verwonden of doden door
+                            hem te gebruiken, of zelfs door op de displays te letten in plaats van op de weg.</b></html>]]></string>
+    <string name="toast_Reconnecting">Bluetooth opnieuw verbinden…</string>
+    <string name="toast_NotWhileDriving">Niet mogelijk tijdens het rijden…</string>
+    <string name="toast_AdjustSettings">Pas eerst de instellingen aan</string>
+    <string name="toast_BackAgainToExit">Druk nogmaals op terug om af te sluiten</string>
+    <string name="menu_Main">Hoofd</string>
+    <string name="help_Main">Veeg om te wisselen tussen de schermen Hoofd, Technisch en Experimenteel.</string>
+    <string name="menu_Technical">Technisch</string>
+    <string name="menu_Experimental">Experimenteel</string>
+    <string name="help_Experimental">Deze knoppen zijn alleen bedoeld om te testen</string>
+    <string name="title_activity_alldata">Alle gegevens</string>
+    <string name="title_activity_auxbatt">12 volt accu</string>
+    <string name="button_AuxBatt">12 volt accu</string>
+    <string name="label_AuxStatus">Vervangingsadvies</string>
+    <string name="graph_VoltageState">Spanning, voertuigstatus</string>
+    <string name="label_vehiclestate">Voertuigstatus</string>
+    <string-array name="list_VehicleState">
+        <item>Slaapt, uit (0:red)</item>
+        <item>Wakker, uit (1:green)</item>
+        <item>Contact aan (2:blue)</item>
+        <item>Starten (3:yellow)</item>
+        <item>Wakker, aan (4:cyan)</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>    </string-array>
+    <string-array name="list_VehicleStatePh2">
+        <item>Slaapt, uit (0:red)</item>
+        <item>Wakker, uit (1:green)</item>
+        <item>Slaapstand op komst (2:blue)</item>
+        <item>AutoACC (3:yellow)</item>
+        <item>4</item>
+        <item>Contact aan</item>
+        <item>Start bezig</item>
+        <item>Motor actief</item>
+        <item>Autostart</item>
+        <item>Motor stop</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>13</item>
+        <item>14</item>
+        <item>15</item>    </string-array>
+    <string name="label_VoltageLoad">Spanning onder belasting</string>
+    <string name="label_CurrentLoad">Stroom onder belasting</string>
+    <string-array name="list_AuxStatus">
+        <item>Geen</item>
+        <item>1</item>
+        <item>2</item>
+        <item>Binnenkort</item>
+        <item>4</item>
+        <item>Nu</item>
+        <item>6</item>
+        <item>7</item>    </string-array>
+    <string name="title_activity_battery">Accu</string>
+    <string name="button_Battery">Accu</string>
+    <string name="graph_SOH">Gezondheidstoestand (%)</string>
+    <string name="graph_RealIndicatedSoc">SOC werkelijk / gebruiker (%)</string>
+    <string name="help_QA"><![CDATA[Meer gedetailleerde informatie over deze gegevens vind je in de <a href=\'http://canze.fisch.lu/qa/\'>Q & A-sectie</a> van de <a href=\'http://canze.fisch.lu/\'>CanZE-homepage</a>.]]></string>
+    <string name="graph_CellVoltages">Celspanningen (V)</string>
+    <string name="graph_ModuleTemperatures">Temperaturen accumodules (°C)</string>
+    <string name="header_GridParameters">Netparameters</string>
+    <string name="label_MainsCurrentType">Type netstroom</string>
+    <string-array name="list_MainsCurrentType">
+        <item>Nok</item>
+        <item>AC mono</item>
+        <item>AC tri</item>
+        <item>DC</item>
+        <item>AC bi</item>    </string-array>
+    <string name="label_phaseCurrent">Fasestroom RMS 1/2/3 (A)</string>
+    <string name="label_PhaseVoltage">Fasespanning 1/2/3 (V)</string>
+    <string name="label_InterPhaseVoltage">Spanning tussen fasen 12/23/31 (V)</string>
+    <string name="label_MainsActivePowerConsumed">Opgenomen actief netvermogen (W)</string>
+    <string name="label_GroundResistanceOhm">Aardweerstand (Ω)</string>
+    <string name="label_CompletionStatus">Voltooiingsstatus</string>
+    <string-array name="list_CompletionStatus">
+        <item>Init</item>
+        <item>HF10</item>
+        <item>-</item>
+        <item>Netaarde</item>
+        <item>-</item>
+        <item>Aardstroom</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Aarde</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Lek DC</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Lek LF</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Lek DC+LF</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Lek HF</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Lek DC+HF</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Lek LF+HF</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Lek DC+LF+HF</item>
+    </string-array>
+    <string name="label_SupervisorState">Supervisorstatus</string>
+    <string-array name="list_SupervisorState">
+        <item>Init</item>
+        <item>Wait</item>
+        <item>ClosingS2</item>
+        <item>InitType</item>
+        <item>InitLkg</item>
+        <item>InitChg</item>
+        <item>Charge</item>
+        <item>ZeroAmpMode</item>
+        <item>EndOfChg</item>
+        <item>OpeningS2</item>
+        <item>ReadyToSleep</item>
+        <item>EmergencyStop</item>
+        <item>InitChargeDF</item>
+        <item>OCPStop</item>
+        <item>WaitS2</item>    </string-array>
+    <string-array name="list_SupervisorStatePh2">
+        <item>Init</item>
+        <item>StandByPowerOn</item>
+        <item>ClosingS2</item>
+        <item>InitType</item>
+        <item>Initlkg</item>
+        <item>StandByPowerOnSetup</item>
+        <item>Charge</item>
+        <item>ZeroAmpMode</item>
+        <item>EndOfCharge</item>
+        <item>OpeningRL</item>
+        <item>STestOK</item>
+        <item>-</item>
+        <item>STestWait</item>
+        <item>STestAct</item>
+        <item>WaitRLCHA</item>
+        <item>WaitRLContactorTri</item>
+        <item>OpeningCapaMC</item>
+        <item>-</item>    </string-array>
+    <string name="title_activity_braking">Remmeninfo</string>
+    <string name="button_Braking">Remmen</string>
+    <string name="label_driver_torque_request">Gevraagd koppel</string>
+    <string name="label_ElecBrakeWheelsTorqueApplied">Toegepast elektrisch koppel (regeneratie)</string>
+    <string name="label_diff_friction_torque">Toegepast wrijvingskoppel (verliezen)</string>
+    <string name="default_ZeroNm">0 Nm</string>
+    <string name="help_AllTorques">Alle koppels worden gegeven als gecombineerd wielkoppel, niet als motorkoppel.</string>
+    <string name="message_CantConnect">Kan geen verbinding maken. Bluetooth nog niet ingesteld?</string>
+    <string name="title_activity_charging">Laden</string>
+    <string name="button_Charging">Laden</string>
+    <string name="button_ChargingTech">Laden (tech)</string>
+    <string name="header_Charging">Laderparameters</string>
+    <string name="header_Battery">Accuparameters</string>
+    <string name="header_DrivingCh">Rijden</string>
+    <string name="header_CompTemp">Temperaturen en balancering accumodules</string>
+    <string name="label_max_charge">Max. accu laden/regeneratie kW</string>
+    <string name="label_max_pilot">Pilotstroom laden (A)</string>
+    <string name="label_UserSOC">Bruikbare laadtoestand (%)</string>
+    <string name="label_RealSOC">Werkelijke laadtoestand (%)</string>
+    <string name="label_HvTemp">Gemiddelde accutemperatuur (°C)</string>
+    <string name="label_SOH">Gezondheidstoestand (%)</string>
+    <string name="label_ETF">Energie tot vol (kWh)</string>
+    <string name="label_DISTA">Beschikbaar bereik</string>
+    <string name="label_Volt">HV-accuspanning (V)</string>
+    <string name="label_Amps">HV-accustroom (A)</string>
+    <string name="label_DcPwr">DC-vermogen (kW)</string>
+    <string name="label_AvChPwr">Beschikbaar laadvermogen (kW)</string>
+    <string name="label_AvEner">Beschikbare energie (kWh)</string>
+    <string name="label_12V">12 volt spanning (V)</string>
+    <string name="label_12A">12 volt stroom (A)</string>
+    <string name="label_DcLoad">DC-DC-belasting (%)</string>
+    <string name="label_HKM">Kilometerstand accu</string>
+    <string name="label_Plug">Status stekker</string>
+    <string-array name="list_PlugStatus">
+        <item>Niet aangesloten</item>
+        <item>Aangesloten</item>    </string-array>
+    <string name="header_EVSEParameters">CCS-parameters</string>
+    <string name="EVSEStatus">Laderstatus</string>
+    <string-array name="list_EVSEStatus">
+        <item>OK</item>
+        <item>EVSEnotReady</item>
+        <item>EVSEShutdown</item>
+        <item>EVSE_UtilityInterruptEvent</item>
+        <item>EVSE_IsolationMonitoringActive</item>
+        <item>EVSE_EmergencyShutdown</item>
+        <item>EVSE_Malfunction</item>
+        <item>Gereserveerd 8-C</item>
+        <item>Opnieuw onderhandelen</item>    </string-array>
+    <string name="EVSEFailureStatus">Storingsstatus</string>
+    <string-array name="list_EVSEFailureStatus">
+        <item>OK</item>
+        <item>OK_CertificateExpiresSoon</item>
+        <item>FAILED_CertificateExpired</item>
+        <item>FAILED_ContractCanceled</item>
+        <item>FAILED_CertificateRevoked</item>
+        <item>FAILED_CertificateNotAllowedAtThisEVSE</item>
+        <item>FAILED_NoCertificate Available</item>
+        <item>FAILED_WrongEnergyTransferMode</item>
+        <item>FAILED_WrongChargeParameter</item>
+        <item>FAILED_ChargingProfileInvalid</item>
+        <item>FAILED_ServiceIDInvalid</item>
+        <item>FAILED_UnknownSession</item>
+        <item>FAILED_ServiceSelectionInvalid</item>
+        <item>FAILED_TariffSelectionInvalid</item>
+        <item>FAILED_PaymentSelectionInvalid</item>
+        <item>FAILED_CertChainError</item>
+        <item>FAILED_ChallengeInvalid</item>
+        <item>FAILED_MeteringSignatureNotValid</item>
+        <item>FAILED_NoChargeServiceSelected</item>
+        <item>FAILED_SequenceError</item>
+        <item>FAILED_SignatureError</item>
+        <item>FAILED_NoCertificateAvailable</item>
+        <item>FAILED_PowerDeliveryNotApplied</item>
+        <item>FAILED</item>
+        <item>FAILED_ContactorError</item>    </string-array>
+    <string name="EVReady">EV gereed</string>
+    <string-array name="list_EVReady">
+        <item>EV is niet klaar om te laden</item>
+        <item>EV is klaar om te laden</item>    </string-array>
+    <string name="CPLCComStatus">Communicatiestatus</string>
+    <string-array name="list_CPLCComStatus">
+        <item>Geen HLC-communicatie tot stand gebracht</item>
+        <item>HLC-communicatie wordt gestart</item>
+        <item>HLC-communicatie is gereed - beveiligde modus</item>
+        <item>HLC-communicatie is gestopt</item>
+        <item>HLC-communicatiefout</item>
+        <item>HLC-communicatie is gereed - onbeveiligde modus</item>
+        <item>Niet gebruikt</item>
+        <item>Waarde niet beschikbaar [beginwaarde]</item>
+        <item>HLC-communicatie is niet gereed - TLS-setup mislukt</item>
+        <item>HLC-communicatie is niet gereed - TLS-timeout</item>
+        <item>HLC-communicatie is niet gereed - TLS niet ondersteund</item>
+        <item>HLC-communicatie is niet gereed - SDP-timeout</item>
+        <item>HLC-communicatie is niet gereed - ISO-2-versie niet ondersteund</item>
+        <item>HLC-communicatie is niet gereed - V2G-setup-timeout</item>
+        <item>HLC-communicatie is niet gereed - V2G mislukt</item>    </string-array>
+    <string name="EVRequestState">EV-aanvraagstatus</string>
+    <string-array name="list_EVRequestState">
+        <item>Geen HLC-aanvraag</item>
+        <item>Aanvraag communicatie- en service-instelling</item>
+        <item>Aanvraag ontdekking laadparameters</item>
+        <item>Aanvraag kabelcontrole</item>
+        <item>Aanvraag voorlading</item>
+        <item>Aanvraag stroomlevering</item>
+        <item>Aanvraag stroomvraag</item>
+        <item>Aanvraag meterbewijs</item>
+        <item>Aanvraag lasdetectie</item>
+        <item>Aanvraag sessiestop</item>
+        <item>Matching Reset</item>
+        <item>Aanvraag laadstatus</item>
+        <item>AC BPT</item>
+        <item>DC BPT</item>    </string-array>
+    <string name="EVSEState">Laderstatus</string>
+    <string-array name="list_EVSEState">
+        <item>Geen HLC-communicatie tot stand gebracht</item>
+        <item>Communicatie en service-instelling tot stand gebracht</item>
+        <item>Antwoord ontdekking laadparameters</item>
+        <item>Antwoord kabelcontrole</item>
+        <item>Antwoord voorlading</item>
+        <item>Antwoord stroomlevering</item>
+        <item>Antwoord stroomvraag</item>
+        <item>Antwoord meterbewijs</item>
+        <item>Antwoord lasdetectie</item>
+        <item>Antwoord sessiestop met EVSE (laadstation)</item>
+        <item>Antwoord laadstatus</item>    </string-array>
+    <string name="EVSEMaxPower">DC-laden max. vermogen (W)</string>
+    <string name="EVSEPowerLimitReached">DC-laden vermogenslimiet bereikt</string>
+    <string name="EVSEMaxVoltage">DC-laden max. spanning (V)</string>
+    <string name="EVSEPresentVoltage">DC-laden huidige spanning (V)</string>
+    <string name="EVSEVoltageLimitReached">DC-laden spanningslimiet bereikt</string>
+    <string name="EVSEMaxCurrent">DC-laden max. stroom (A)</string>
+    <string name="EVSEPresentCurrent">DC-laden huidige stroom (A)</string>
+    <string name="EVSECurrentLimitReached">DC-laden stroomlimiet bereikt</string>
+    <string-array name="list_EVSELimitReached">
+        <item>Nee</item>
+        <item>Ja</item>    </string-array>
+    <string name="title_activity_charging_graph">Laadgrafieken</string>
+    <string name="button_ChargingGraphs">Laadgrafieken</string>
+    <string name="graph_PilotPower">Pilotstroom laden (A), laadvermogen (kW)</string>
+    <string name="graph_MaxRealChPwr">Max. acculaadvermogen (kW) / DC-laadvermogen (kW)</string>
+    <string name="graph_EnergyTemperature">Beschikbare energie (kWh), temperatuur (°C)</string>
+    <string name="title_activity_charging_history">Laadgeschiedenis</string>
+    <string name="button_chargingHistory">Laadgeschiedenis</string>
+    <string name="header_ChargingHistory">Laatste 10 laadsessies</string>
+    <string name="label_distance">Kilometerstand</string>
+    <string name="label_EndOfChargeStatus">Einde</string>
+    <string name="label_TypeOfCharge">Type</string>
+    <string name="label_EndSoc">SOC</string>
+    <string name="label_EndBatteryTemp">Temp.</string>
+    <string name="label_HistDuration">Duur</string>
+    <string-array name="list_ChargingHistEnd" tools:ignore="Typos">
+        <item>Vol</item>
+        <item>Los</item>
+        <item>Afgebr.</item>
+        <item>Mislukt</item>
+        <item>Gepland</item>
+        <item>Flt1</item>
+        <item>Flt22</item>
+        <item>Flt3</item>
+        <item>Flt4</item>
+        <item>Flt5</item>
+        <item>Flt6</item>    </string-array>
+    <string-array name="list_ChargingHistTyp">
+        <item>Langzaam</item>
+        <item>Snel</item>
+        <item>Drop</item>
+        <item>Onbek.</item>
+        <item>Gepland</item>    </string-array>
+    <string name="header_ChargeSummary">Laadoverzicht</string>
+    <string name="label_TotKwh">Totaal accugebruik (kWh)</string>
+    <string name="label_TotKwhRegen">Totale energie uit regeneratief remmen (kWh)</string>
+    <string name="label_CountFull">Volledige ladingen (#)</string>
+    <string name="label_CountPartial">Gedeeltelijke ladingen (#)</string>
+    <string name="title_activity_clima_tech">Klimaat</string>
+    <string name="button_Climate">Klimaat</string>
+    <string name="label_ThermalComfortPower">Energieverbruik thermisch comfort (W)</string>
+    <string name="label_ClimaLoopMode">Klimaatlusmodus</string>
+    <string name="label_HVBatConditioningMode">Conditioneringsmodus HV-accu</string>
+    <string name="label_Temperatures">Temperaturen (°C)</string>
+    <string name="label_HVEvaporationTemp">HV-verdampingstemp. (°C)</string>
+    <string name="label_ACPressure">Druk (bar)</string>
+    <string name="label_HVCoolingState">Koelstatus HV</string>
+    <string name="label_EngineFanSpeed">Ventilatorsnelheid motor (%)</string>
+    <string-array name="list_CoolingStatus">
+        <item>Nee</item>
+        <item>Alleen koelen</item>
+        <item>Gekoppeld koelen</item>
+        <item>Niet beschikbaar</item>    </string-array>
+    <string-array name="list_ConditioningStatus">
+        <item>Blaasaanvr.</item>
+        <item>Koelaanvr.</item>
+        <item>Verwarmaanvr.</item>
+        <item>Geen aanvr.</item>    </string-array>
+    <string-array name="list_ConditioningStatusPh2">
+        <item>NoRequest</item>
+        <item>CoolCabinCoupleByAir</item>
+        <item>CoolBattCoupleByAir</item>
+        <item>CoolBattAloneByAir</item>
+        <item>CoolCabinCouple</item>    </string-array>
+    <string-array name="list_ClimateStatus">
+        <item>Niet beschikbaar</item>
+        <item>AC</item>
+        <item>AC ontdooien</item>
+        <item> </item>
+        <item>Warmtepomp</item>
+        <item> </item>
+        <item>Ontwasemen</item>
+        <item>Inactief</item>    </string-array>
+    <string-array name="list_ClimateStatusPh2">
+        <item>Niet beschikbaar</item>
+        <item>AC</item>
+        <item>AC ontdooien</item>
+        <item>AC naar warmtepomp</item>
+        <item>Warmtepomp</item>
+        <item>Warmtepomp naar AC</item>
+        <item>-</item>
+        <item>Inactief</item>    </string-array>
+    <string name="label_IH_ClimCompPWRStatus">Compressortoerental, ECO</string>
+    <string name="graph_Climatech">Buiten (°C), binnen (°C), instelwaarde (°C), accu (°C)</string>
+    <string name="title_activity_consumption">Verbruik</string>
+    <string name="button_Consumption">Verbruik</string>
+    <string name="label_WheelTorque">Wielkoppel</string>
+    <string name="label_InstantConsumption">Momentaan verbruik</string>
+    <string name="label_kWh100km">kWh/100km</string>
+    <string name="graph_PowerSoc">Vermogen (kW), SOC (%)</string>
+    <string name="graph_SpeedConsumption">Snelheid (km/h), verbruik (kWh/100km)</string>
+    <string name="graph_PowerDelta">Vermogen (kWh), verschil met werkelijkheid (km)</string>
+    <string name="graph_RangeDelta">Bereik (km), verschil met werkelijkheid (km)</string>
+    <string name="graph_DeltaRange">Verschil met werkelijkheid (km), bereik (km)</string>
+    <string name="title_activity_dash">Dashboard</string>
+    <string name="button_Dash">Dashboard</string>
+    <string name="format_NoSid" formatted="false">%s: sid %s bestaat niet</string>
+    <string name="title_activity_driving">Rij-info</string>
+    <string name="driving_section_now">Nu en bestemming</string>
+    <string name="driving_section_pedal">Pedaal en koppel</string>
+    <string name="driving_section_trip">Rit</string>
+    <string name="title_driving_hud">Rij-HUD</string>
+    <string name="menu_driving_hud">Rij-HUD</string>
+    <string name="heatmap_cell_title">Cel %1$d</string>
+    <string name="heatmap_cell_voltage">Spanning (V)</string>
+    <string name="heatmap_cell_deviation">T.o.v. gemiddelde (mV)</string>
+    <string name="heatmap_cell_module">Module</string>
+    <string name="heatmap_cell_balancing">Balancering</string>
+    <string name="heatmap_cell_hint">Tik op een cel voor details</string>
+    <plurals name="battery_cells_count">
+        <item quantity="one">%1$d cel</item>
+        <item quantity="other">%1$d cellen</item>
+    </plurals>
+    <string name="battery_soc_real">Werkelijk</string>
+    <string name="battery_soc_user">Gebruiker</string>
+    <string name="heat_legend_low">Laag</string>
+    <string name="heat_legend_mean">Gemiddeld</string>
+    <string name="heat_legend_high">Hoog</string>
+    <string name="charging_state_on">Laden</string>
+    <string name="charging_state_off">Niet aan het laden</string>
+    <string name="charging_power_plot">DC-laadvermogen (kW)</string>
+    <string name="consumption_legend_power">Vermogen</string>
+    <string name="consumption_legend_soc">SOC</string>
+    <string name="consumption_legend_speed">Snelheid</string>
+    <string name="consumption_legend_consumption">Verbruik</string>
+    <string name="consumption_legend_delta">Verschil met werkelijkheid</string>
+    <string name="consumption_legend_range">Bereik</string>
+    <string name="clima_legend_compressor_power">Compressorvermogen (W)</string>
+    <string name="clima_legend_compressor_on">Compressor aan</string>
+    <string name="clima_legend_outside">Buiten</string>
+    <string name="clima_legend_cabin">Interieur</string>
+    <string name="clima_legend_setpoint">Instelwaarde</string>
+    <string name="clima_legend_battery">Accu</string>
+    <string name="aa_cell_voltage_range">Bereik celspanning (V)</string>
+    <string name="home_group_diagnostics">Diagnose</string>
+    <string name="home_group_expert">Expert</string>
+    <string name="nav_home">Start</string>
+    <string name="shortcut_group_navigation">Navigatie</string>
+    <string name="home_quick_access">Snelle toegang</string>
+    <string name="home_plugged">Aangesloten</string>
+    <string name="home_unplugged">Losgekoppeld</string>
+    <string name="home_health">Gezondheid</string>
+    <string name="range_legend_energy">Energie</string>
+    <string name="auxbatt_legend_voltage">Spanning</string>
+    <string name="menu_demo">Demo</string>
+    <string name="menu_demo_stop">Demo stoppen</string>
+    <string name="demo_started">Demo gestart: verzonnen waarden, er wordt niets opgeslagen</string>
+    <string name="demo_stopped">Demo gestopt</string>
+    <string name="plot_now">nu</string>
+    <string name="plot_minutes_ago">-%1$d min</string>
+    <string name="hud_mirror">Voorruitspiegeling</string>
+    <string name="button_Driving">Rijden</string>
+    <string name="label_pedal">Pedaalstand</string>
+    <string name="label_wheel_torque">Wielkoppel</string>
+    <string name="label_DistToDest">Afstand tot bestemming</string>
+    <string name="label_DistAvailAtDest">Afst. beschikbaar bij best.</string>
+    <string name="label_TripConsumption">Ritverbruik</string>
+    <string name="label_TripDistance">Ritafstand</string>
+    <string name="label_TripEnergy">Rit-energie (kWh)</string>
+    <string name="button_Double">Dubbel</string>
+    <string name="prompt_Distance">RESTERENDE AFSTAND</string>
+    <string name="prompt_SetDistance">Voer de afstand naar je bestemming in. Het scherm schat hoeveel rijafstand er bij aankomst nog in je accu zit</string>
+    <string name="title_activity_dtc">Diagnostische foutcodes</string>
+    <string name="button_DtcReadout">DTC uitlezen</string>
+    <string name="button_QueryDTCs">Opvragen</string>
+    <string name="button_ClearDTCs">Wissen</string>
+    <string name="button_AllData">Alle gegevens</string>
+    <string name="help_DTC">Om DTC\'s te kunnen wissen:\n\nSteek de sleutelkaart in\n\nZet de versnelling op D\n\nHoud de startknop ongeveer 5 seconden ingedrukt tot de melding \'Kaart verwijderen\' verschijnt\n\nZet de versnelling op P</string>
+    <string name="message_PollerStopping">\n\nWacht tot de poller-thread is gestopt…\n</string>
+    <string name="message_Connecting">\nVerbinden met apparaat…</string>
+    <string name="message_NoConnection">\nGeen verbinding. Sluit dit scherm en controleer of je apparaat is gekoppeld en verbonden\n</string>
+    <string name="message_NoEcuDefinition">\nGeen definities gevonden voor deze ECU. Alleen DTC-codes worden getoond\n</string>
+    <string name="message_SendingInit">\nInitialisatiereeks verzenden\n</string>
+    <string name="message_InitFailed">\nInitialisatie mislukt\n</string>
+    <string name="message_StartTestSession">\nStartreeks testersessie verzenden</string>
+    <string name="message_NoTestSessionField">Veld voor sessiestart bestaat niet\n</string>
+    <string name="message_UnexpectedResult">Opdracht verzonden, maar onverwacht resultaat ontvangen:[</string>
+    <string name="message_GetDtcs">\nStartreeks DTC\'s verzenden:[</string>
+    <string name="message_NoGetDtcsField">Veld voor DTC\'s opvragen bestaat niet\n</string>
+    <string name="message_NoActiveDtcs">\nGeen actieve DTC\'s\n</string>
+    <string name="message_clear">"Wissen "</string>
+    <string name="message_NoClearDtcField">Veld voor DTC\'s wissen bestaat niet\n</string>
+    <string name="message_MessageNull">Bericht is leeg. Staat de auto aan?\n</string>
+    <string name="message_ClearSuccessful">Wissen lijkt gelukt, vraag de DTC\'s opnieuw op\n</string>
+    <string name="message_DumpDone">Klaar. Logbestand aangemaakt</string>
+    <string name="format_DumpWriting" formatted="false">Wacht, %s wordt geschreven</string>
+    <string name="title_activity_elm_test">ELM327-dongle testen</string>
+    <string name="button_ElmTesting">ELM-test</string>
+    <string name="message_ExpectedResult">Verwacht resultaat ontvangen\n==========\n</string>
+    <string name="message_FieldNotExists">Het gevraagde veld bestaat niet. Dit is een fout in de testsuite, meld dit alsjeblieft\n</string>
+    <string name="message_Ready">\nGereed</string>
+    <string name="message_ResultEmpty">Resultaat is leeg. Je dongle zal niet werken\n</string>
+    <string name="message_Problem">Probleem:</string>
+    <string name="message_PrepIsoTp">\nVoorbereide ISO-TP-opdracht CLUSTER SW wordt verwerkt\n</string>
+    <string name="message_PrepFree">\nVoorbereid vrij frame PARK BRAKE wordt verwerkt\n</string>
+    <string name="message_NoFreeTesting">\nVrije frames worden niet getest, omdat je ISOTP-velden hebt ingeschakeld\n</string>
+    <string name="message_DevicePassed">\nJe apparaat is voor alle tests geslaagd, het werkt waarschijnlijk prima\n</string>
+    <string name="message_HardResetFailed">Harde reset mislukt, Bluetooth wordt opnieuw gestart …</string>
+    <string name="message_ELM13Ready">ELM gereed, versie 1.3, zou moeten werken</string>
+    <string name="message_ELM14Ready">ELM gereed, versie 1.4, zou moeten werken</string>
+    <string name="message_ELM8015Ready">ELM gereed, versie innocar, zou moeten werken</string>
+    <string name="message_ELMReady">ELM is nu gereed</string>
+    <string name="message_ELMUnknown">ELM gereed, onbekende versie, werkt waarschijnlijk niet, meld het alsjeblieft als het wel werkt</string>
+    <string name="title_activity_fieldtest">Veldtest</string>
+    <string name="button_FieldTest">Veldtest</string>
+    <string name="title_activity_firmware">Firmware</string>
+    <string name="button_Firmware">Firmware</string>
+    <string name="help_Ecus"><![CDATA[Tik op een ECU voor details. Lees <a href="http://canze.fisch.lu/computers/">hier</a> meer over de computers van de auto.]]></string>
+    <string name="button_WriteCsv">Alles naar csv schrijven</string>
+    <string name="format_NoAsset" formatted="false">Geen toegang tot asset %s</string>
+    <string name="title_activity_heatmap_bat">Temperatuurheatmap</string>
+    <string name="button_HeatmapTemperature">Temperatuurheatmap</string>
+    <string name="title_activity_heatmap_cellvoltage">Spanningsheatmap</string>
+    <string name="button_HeatmapVoltage">Spanningsheatmap</string>
+    <string name="label_CellVoltageTop">Hoogste celspanning (V)</string>
+    <string name="label_CellVoltageBottom">Laagste celspanning (V)</string>
+    <string name="label_CellVoltageDelta">Verschil celspanning (mV)</string>
+    <string name="title_activity_leakCurrents">Lekstromen</string>
+    <string name="button_LeakCurrents">Lekstromen</string>
+    <string name="label_LeakCurrentDc">Lekstroom DC (mA)</string>
+    <string name="label_LeakCurrentLf">Lekstroom LF, 50 Hz (mA)</string>
+    <string name="label_LeakCurrentHf">Lekstroom HF, 10 Khz (mA)</string>
+    <string name="label_LeakCurrentEhf">Lekstroom EHF, 10 KHz-harmonischen (mA)</string>
+    <string name="title_activity_prediction">Laadvoorspelling</string>
+    <string name="button_ChargingPrediction">Laadvoorspelling</string>
+    <string name="label_StateAtThisMoment">Toestand op dit moment</string>
+    <string name="label_BatteryTemperature">Accutemperatuur</string>
+    <string name="label_ACPower">AC-vermogen</string>
+    <string name="label_StateOfCharge">Laadtoestand (%)</string>
+    <string name="label_ChargingPrediction">Laadvoorspelling</string>
+    <string name="label_Duration">Duur (uu:mm)</string>
+    <string name="label_Soc">SOC</string>
+    <string name="label_Range">Besch. bereik</string>
+    <string name="label_DcPower">DC-laadverm.</string>
+    <string name="title_activity_range">Bereik</string>
+    <string name="button_Range">Bereik</string>
+    <string name="label_RangeRemaining">Beschikbaar bereik volgens de auto:</string>
+    <string name="label_RangeRemainingCanZE">Beschikbaar bereik volgens CanZE:</string>
+    <string name="label_EstimatedDrivingStyleLoss">Geschat energieverlies door rijstijl:</string>
+    <string name="graph_DistanceEnergy">Beschikbaar bereik (km), beschikbare energie (kWh)</string>
+    <string name="title_activity_research">Onderzoek</string>
+    <string name="button_Research">Onderzoek</string>
+    <string name="title_activity_settings">Instellingen</string>
+    <string name="build">Build:</string>
+    <string name="version">Versie:</string>
+    <string name="label_RemoteDevice">Extern apparaat</string>
+    <string name="label_DeviceAddress">Apparaatadres</string>
+    <string name="label_DeviceType">Apparaattype</string>
+    <string name="label_Car">Auto</string>
+    <string name="label_LogLevel">Logniveau</string>
+    <string name="label_SafeDrivingMode">Veilige rijmodus</string>
+    <string name="label_BluetoothBackgroundMode">Bluetooth-achtergrondmodus</string>
+    <string name="label_Miles">Mijlen</string>
+    <string name="label_AltFields">ISOTP-velden gebruiken</string>
+    <string name="label_Debug">Debug</string>
+    <string name="label_Fields">Velden</string>
+    <string name="help_Fields">Dit logt alle velden die door het huidige scherm worden opgevraagd.</string>
+    <string name="label_Actions">Acties</string>
+    <string name="label_ClearCachedData">Gecachte gegevens wissen</string>
+    <string name="prompt_YesIKnow">Ja</string>
+    <string name="prompt_NoSecureWay">Nee</string>
+    <string name="prompt_Attention">LET OP</string>
+    <string name="prompt_WarningDriving">Rijden zonder volledige aandacht voor het verkeer is extreem gevaarlijk en brengt je eigen leven en dat van anderen in gevaar. Deze modus uitschakelen wordt absoluut niet aangeraden!\n\n Weet je zeker dat je de veilige rijmodus wilt uitschakelen?</string>
+    <string name="prompt_NoThanks">Nee, bedankt</string>
+    <string name="prompt_BluetoothOn">Bluetooth actief laten terwijl de app op de achtergrond draait kan andere apps die Bluetooth gebruiken storen. Het kan ook je accu leegmaken als je vergeet CanZE af te sluiten of deze optie uit te schakelen.<br /><br /><b>Als je deze functie gebruikt, blijft de verbinding actief, ook als je je Android-apparaat uit- en weer aanzet.</b><br /><br />Weet je zeker dat je de Bluetooth-achtergrondmodus wilt inschakelen?</string>
+    <string name="prompt_NoSd">Externe SD-kaart niet beschikbaar, niet beschrijfbaar of niet genoeg ruimte over om gegevens te loggen.<br /><br /><b>Gegevensexport kan niet worden ingeschakeld!</b></string>
+    <string name="prompt_Sorry">Sorry…</string>
+    <string name="toast_CacheCleared">Cache is gewist…</string>
+    <string name="toast_NoBluetooth">Dit apparaat heeft geen Bluetooth-adapter.\n\nSorry…</string>
+    <string name="label_Settings_Device">Apparaat</string>
+    <string name="label_CarModel">Model</string>
+    <string name="label_DistanceUnit">Afstandseenheid</string>
+    <string name="label_Kilometers">Kilometers</string>
+    <string name="label_Security">Beveiliging</string>
+    <string name="label_Display">Weergave</string>
+    <string name="label_LogLevelSummary">Bepaalt het niveau van de getoonde debugmeldingen</string>
+    <string name="label_Logging">Logging</string>
+    <string name="label_ConfigureCustomFragment">Eigen scherm configureren</string>
+    <string name="label_StartupActivity">Startscherm</string>
+    <string name="label_Theme">Thema</string>
+    <string name="label_ThemeFollowSystem">Systeem volgen</string>
+    <string name="label_ThemeDark">Donker</string>
+    <string name="label_ThemeLight">Licht</string>
+    <string name="label_ThemeDynamic">Material You (kleuren van achtergrond)</string>
+    <string name="label_UiStyle">UI-stijl</string>
+    <string name="label_UiStyleClassic">Klassiek</string>
+    <string name="label_UiStyleModern">Modern</string>
+    <string name="label_EcoLimit">Eco-limiet (kW)</string>
+    <string name="label_HighLimit">Limiet hoog verbruik (kW)</string>
+    <string name="help_EcoLimits">De kleur van de rijschermen verandert bij deze accuvermogens.</string>
+    <string name="label_ToastLevelNone">Geen</string>
+    <string name="label_ToastLevelElm">Apparaat</string>
+    <string name="label_ToastLevelElmCar">Alles</string>
+    <string name="label_Info">Info</string>
+    <string name="title_activity_settingscustom">Instellingen eigen scherm</string>
+    <string name="title_activity_speedcontrol">Gemiddelde snelheid</string>
+    <string name="button_speedcontrol">Gem. snelheid</string>
+    <string name="label_averageSpeed">Gemiddelde snelheid</string>
+    <string name="label_TapToStart">Tik ergens om te starten of te resetten</string>
+    <string name="message_gotfirst">Eerste waarde ontvangen…</string>
+    <string name="message_gotsecond">Tweede waarde ontvangen…</string>
+    <string name="message_waitsecond">Wachten op tweede waarde…</string>
+    <string name="title_activity_tires">Bandeninfo</string>
+    <string name="button_Tires">Banden</string>
+    <string name="help_PressuresMbar">Alle drukken in mbar. Drukken worden alleen ontvangen tijdens het rijden.</string>
+    <string name="label_TireSpdPresMisadaption">Afwijking snelheid-bandenspanning</string>
+    <string name="label_TireFL">Linksvoor</string>
+    <string name="label_TireFR">Rechtsvoor</string>
+    <string name="label_TireRL">Linksachter</string>
+    <string name="label_TireRR">Rechtsachter</string>
+    <string name="button_Tires_write">schrijven</string>
+    <string name="button_Tires_read">lezen</string>
+    <string name="button_TiresSaveToA">OPSLAAN IN A</string>
+    <string name="button_TiresLoadFromA">LADEN UIT A</string>
+    <string name="button_TiresSaveToB">OPSLAAN IN B</string>
+    <string name="button_TiresLoadFromB">LADEN UIT B</string>
+    <string name="button_TiresSwapFrontRear">VOOR EN ACHTER WISSELEN</string>
+    <string-array name="list_TireStatus">
+        <item>OK</item>
+        <item>Geen info</item>
+        <item>Te hoog</item>
+        <item>-</item>
+        <item>Leeg</item>
+        <item>Leeg</item>
+        <item>Te laag</item>
+        <item>-</item>    </string-array>
+    <string name="title_activity_widget">WidgetActivity</string>
+    <string name="menu_Custom">Eigen</string>
+    <string name="label_ClimBlowerSpeed">Snelheid interieurventilator (%)</string>
+    <string name="label_ClimACConsumption">Vermogen AC-compressor (W)</string>
+    <string name="label_ClimACCompressorState">Status AC-compressor</string>
+    <string name="label_ClimACCompressorAuth">Autorisatie AC-compressor</string>
+    <string name="label_ClimACCompressorRPM">Toerental AC-compressor (rpm)</string>
+    <string name="label_ClimACCompressorVoltage">Spanning AC-compressor (V)</string>
+    <string name="label_ClimACCompressorTemp">Temperatuur module AC-compressor (°C)</string>
+    <string name="label_ClimACCompressorError">Fout AC-compressor</string>
+    <string name="label_ClimACCompressorInterlock">Interlock AC-compressor</string>
+    <string name="label_FreonPressure">Druk koudemiddel (bar)</string>
+    <string name="label_BCBWaterTemp">BCB-watertemperatuur (°C)</string>
+    <string name="label_BCBInternalTemp">BCB-interne temperatuur</string>
+    <string name="label_HeatWaterTemp">Watertemperatuur verwarming (°C)</string>
+    <string name="label_ClimSetpoint">Klimaatinstelwaarde (°C)</string>
+    <string name="label_FanCabinStatus">Status interieurventilator</string>
+    <string name="label_ETSState">Status thermisch systeem (ETS)</string>
+    <string name="label_FanActivation">Aanvraag radiateurventilator</string>
+    <string name="label_EngineFanSpeedCounter">Teller lage snelheid radiateurventilator</string>
+    <string name="button_Summary">Overzicht</string>
+    <string name="title_activity_summary">Overzicht</string>
+    <string name="label_RealSoC">Werkelijke laadtoestand (%)</string>
+    <string name="label_HVSoC">HV-laadtoestand, EVC (%)</string>
+    <string name="label_Speed">Snelheid</string>
+    <string name="label_Odometer">Kilometerstand</string>
+    <string name="label_OutsideTemp">Buitentemperatuur (°C)</string>
+    <string name="navigate_up">Omhoog navigeren</string>
+    <string name="more_options">Meer opties</string>
+    <string name="setting_not_set">Niet ingesteld</string>
+    <string name="eco_state_regen">Regen</string>
+    <string name="eco_state_eco">Eco</string>
+    <string name="eco_state_normal">Normaal</string>
+    <string name="eco_state_high">Hoog</string>
+    <string name="eco_state_neutral">-</string>
+    <string name="gauge_power_description">Accuvermogen %1$s, %2$s</string>
+    <string name="onboarding_welcome_title">Welkom bij CanZE</string>
+    <string name="onboarding_welcome_text">Live gegevens van je Renault ZOE of Dacia Spring: accu, laden, verbruik en meer, uitgelezen via een OBD-dongle.</string>
+    <string name="onboarding_terms_title">Voordat je begint</string>
+    <string name="onboarding_terms_risk">CanZE wordt geleverd zoals het is. Je gebruikt het op eigen risico: de auteurs geven geen garantie en zijn niet aansprakelijk voor schade door het gebruik van de software.</string>
+    <string name="onboarding_terms_driving">Sluit de dongle aan terwijl de auto geparkeerd staat en bedien de app niet tijdens het rijden.</string>
+    <string name="onboarding_terms_full">Lees de volledige voorwaarden</string>
+    <string name="onboarding_decline">Weigeren</string>
+    <string name="onboarding_accept">Accepteren en doorgaan</string>
+    <string name="onboarding_car_title">Welke auto heb je?</string>
+    <string name="onboarding_car_text">De gegevens die CanZE uitleest hangen af van het model.</string>
+    <string name="onboarding_detected_detail">%1$s · gedetecteerd</string>
+    <string name="onboarding_detect_title">Auto detecteren</string>
+    <string name="onboarding_detect_text">CanZE kan de auto vragen welk model het is. Zet het contact aan en tik op Detecteren.</string>
+    <string name="onboarding_detect_running">De auto wordt bevraagd…</string>
+    <string name="onboarding_detect_found">Gevonden. Controleer hieronder het model en rond af.</string>
+    <string name="onboarding_detect_found_pick">De accu is bekend, de motor (R of Q) niet: kies hieronder je model.</string>
+    <string name="onboarding_detect_no_connection">De dongle kon niet verbinden. Controleer of hij in de OBD-aansluiting zit en aanstaat.</string>
+    <string name="onboarding_detect_no_answer">De auto antwoordde niet. Zet het contact aan en probeer het opnieuw, of kies hieronder het model.</string>
+    <string name="onboarding_detect">Detecteren</string>
+    <string name="onboarding_detect_again">Opnieuw proberen</string>
+    <string name="onboarding_group_zoe_ph2">ZOE FASE 2</string>
+    <string name="onboarding_group_zoe_ph1">ZOE FASE 1</string>
+    <string name="onboarding_car_ze50">ZE50, vanaf 2019</string>
+    <string name="onboarding_continue">Doorgaan</string>
+    <string name="onboarding_back">Terug</string>
+    <string name="onboarding_skip">Overslaan</string>
+    <string name="onboarding_allow">Toestaan</string>
+    <string name="onboarding_permissions_title">Apparaten in de buurt toestaan</string>
+    <string name="onboarding_permissions_text">CanZE communiceert via Bluetooth met de dongle. Android heeft je toestemming nodig om hem te vinden en ermee te verbinden.</string>
+    <string name="onboarding_permission_nearby">Apparaten in de buurt</string>
+    <string name="onboarding_permission_nearby_text">Bluetooth- en BLE-dongles vinden en verbinden.</string>
+    <string name="onboarding_permission_allowed">Toegestaan</string>
+    <string name="onboarding_permission_not_allowed">Nog niet toegestaan</string>
+    <string name="onboarding_permission_network">Lokaal netwerk</string>
+    <string name="onboarding_permission_network_text">Een wifi-dongle op zijn eigen netwerk bereiken.</string>
+    <string name="onboarding_permission_network_later">Wordt gevraagd als je een wifi-dongle kiest</string>
+    <string name="onboarding_connection_title">Hoe verbind je?</string>
+    <string name="onboarding_connection_text">Kies de dongle in de OBD-aansluiting van je auto. Je kunt dit later wijzigen in de instellingen.</string>
+    <string name="onboarding_group_found">GEVONDEN</string>
+    <string name="onboarding_group_other">ANDERE OPTIES</string>
+    <string name="onboarding_none_found">Nog geen dongle gevonden. Zoek een BLE-dongle of koppel een Bluetooth-dongle.</string>
+    <string name="onboarding_paired">Bluetooth, gekoppeld · %1$s</string>
+    <string name="onboarding_search_ble">Zoeken naar BLE-dongles</string>
+    <string name="onboarding_wifi">Wifi-dongle</string>
+    <string name="onboarding_usb">USB-dongle</string>
+    <string name="onboarding_pair_new">Nieuwe Bluetooth-dongle koppelen</string>
+    <string name="onboarding_later">Later</string>
+    <string name="onboarding_finish">Voltooien</string>
+    <string name="settings_car">Auto</string>
+    <string name="settings_dongle">Dongle</string>
+    <string name="settings_not_chosen">Niet gekozen</string>
+    <string name="settings_tap_to_pick">Tik om te kiezen</string>
+    <string name="settings_group_appearance">Uiterlijk</string>
+    <string name="settings_group_driving">Rijden</string>
+    <string name="settings_group_start">Start</string>
+    <string name="settings_group_connection">Verbinding</string>
+    <string name="settings_group_troubleshooting">Probleemoplossing</string>
+    <string name="settings_group_about">Over</string>
+    <string name="settings_theme">Thema</string>
+    <string name="settings_theme_system">Systeem</string>
+    <string name="settings_theme_light">Licht</string>
+    <string name="settings_theme_dark">Donker</string>
+    <string name="settings_theme_dynamic">Achtergrond</string>
+    <string name="settings_style">App-stijl</string>
+    <string name="settings_style_text">Klassiek behoudt de oude tabs en knoppen</string>
+    <string name="settings_safe_driving">Veilige rijmodus</string>
+    <string name="settings_safe_driving_text">Geen schermwijzigingen terwijl de auto rijdt</string>
+    <string name="settings_limits">Kleurlimieten</string>
+    <string name="settings_limits_text">Waar de rijschermen geel en rood worden</string>
+    <string name="settings_distance">Afstand</string>
+    <string name="settings_km">Kilometers</string>
+    <string name="settings_miles">Mijlen</string>
+    <string name="settings_start_with">Starten met</string>
+    <string name="settings_custom_screen">Eigen scherm</string>
+    <string name="settings_custom_screen_text">Knoppen van het tabblad Eigen</string>
+    <string name="settings_background">Bluetooth op de achtergrond aanhouden</string>
+    <string name="settings_background_text">Loggen gaat door met het scherm uit</string>
+    <string name="settings_isotp">ISO-TP-velden gebruiken</string>
+    <string name="settings_isotp_text">De auto uitlezen met multi-frame-aanvragen</string>
+    <string name="settings_messages">Meldingen</string>
+    <string name="settings_messages_basic">Basis</string>
+    <string name="settings_messages_dongle">Dongle</string>
+    <string name="settings_messages_car">Dongle en auto</string>
+    <string name="settings_debug_log">Debuglog</string>
+    <string name="settings_debug_log_text">Schrijft een logbestand voor bugrapporten</string>
+    <string name="settings_field_log">Veldlog</string>
+    <string name="settings_field_log_text">Logt de velden van het geopende scherm</string>
+    <string name="settings_clear_cache">Gecachte gegevens wissen</string>
+    <string name="settings_clear_cache_title">Gecachte gegevens wissen?</string>
+    <string name="settings_clear_cache_text">De opgeslagen laadgeschiedenis en de gecachte waarden worden verwijderd. Je instellingen blijven behouden.</string>
+    <string name="settings_clear">Wissen</string>
+    <string name="settings_cancel">Annuleren</string>
+    <string name="settings_done">Klaar</string>
+    <string name="settings_dongle_text">De adapter in de OBD-aansluiting van je auto</string>
+    <string name="settings_expert">EXPERT</string>
+    <string name="settings_http">HTTP-gateway</string>
+    <string name="settings_address">Adres</string>
+    <string name="settings_limits_sheet_text">De rijschermen en de HUD veranderen van kleur bij deze accuvermogens.</string>
+    <string name="settings_eco_up_to">ECO tot</string>
+    <string name="settings_high_from">Hoog vanaf</string>
+    <string name="settings_reset_limits">Terugzetten naar %1$d / %2$d</string>
+    <string name="settings_safe_off_title">Veilig rijden uitschakelen?</string>
+    <string name="settings_safe_off_text">Niet volledig opletten in het verkeer brengt je eigen leven en dat van anderen in gevaar. Met veilig rijden uit kan elk scherm worden gewijzigd terwijl de auto rijdt.</string>
+    <string name="settings_turn_off">Uitschakelen</string>
+    <string name="settings_keep_on">Aanhouden</string>
+    <string name="settings_background_title">Bluetooth aanhouden?</string>
+    <string name="settings_keep">Aanhouden</string>
+    <string name="settings_no_thanks">Nee, bedankt</string>
+</resources>

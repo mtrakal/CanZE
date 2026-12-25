@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_BusRecorder">Înregistrator magistrală</string>
+    <string name="bus_intro">Ascultă magistrala mașinii (nu trimite nimic) și scrie fiecare cadru în bus-&lt;data&gt;.txt în dosarul CanZE. Apasă Marcaj de fiecare dată când schimbi ceva (luminile aprinse, modul afișajului): id-urile care se schimbă după un marcaj sunt evidențiate. Un ELM327 nu poate urmări toată magistrala, așa că ascultă câte un bloc pe rând.</string>
+    <string name="bus_ranges">Blocuri de id-uri</string>
+    <string name="bus_dwell">Timp per bloc</string>
+    <string name="bus_seconds">%1$d s</string>
+    <string name="bus_start">Pornește înregistrarea</string>
+    <string name="bus_stop">Oprește</string>
+    <string name="bus_mark">Marcaj %1$d</string>
+    <string name="bus_recording">Înregistrare: %1$d cadre, %2$d marcaje</string>
+    <string name="bus_ids_heading">Id-uri auzite</string>
+    <string name="bus_counts">%1$d× · %2$d schimbări</string>
+    <string name="bus_no_dongle">Niciun ELM327 conectat.</string>
+    <string name="bus_no_file">Fișierul nu poate fi creat (stocare).</string>
+    <string name="bus_done">Au fost salvate %1$d cadre în %2$s</string>
+    <string name="bus_dongle_said">Dongle-ul a răspuns: %1$s</string>
+</resources>

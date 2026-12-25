@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Service reports: debug builds only for now. -->
+<resources>
+    <string name="button_ServiceReports">Rapoarte de service</string>
+    <string name="reports_intro">Verificări unice ale bateriei, ale sistemului de 12 V și ale kilometrajului. Doar citesc, nimic din mașină nu se schimbă. Contactul pus.</string>
+    <string name="reports_not_for_car">Doar pentru ZOE faza 1 (Q210, R240, Q90, R90/R110).</string>
+    <string name="reports_run">Citește</string>
+    <string name="reports_running">Se citește…</string>
+    <string name="reports_copy">Copiază raportul</string>
+
+    <string name="reports_battery_title">Starea bateriei de înaltă tensiune</string>
+    <string name="reports_battery_text">SOH, toate tensiunile celulelor cu dispersia lor, echilibrarea și contoarele pe toată durata de viață. Util la cumpărarea sau vânzarea unei mașini second-hand sau pentru o reclamație în garanție.</string>
+    <string name="reports_soh">Starea de sănătate (SOH)</string>
+    <string name="reports_real_soc">SOC real</string>
+    <string name="reports_pack_voltage">Tensiunea pachetului</string>
+    <string name="reports_cells_read">Celule citite</string>
+    <string name="reports_cell_min_max">Celulă min / max</string>
+    <string name="reports_cell_spread">Dispersia celulelor</string>
+    <string name="reports_balancing">Celule în echilibrare acum</string>
+    <string name="reports_max_charge_power">Putere maximă de încărcare</string>
+    <string name="reports_avg_temperature">Temperatura medie a bateriei</string>
+    <string name="reports_battery_km">Distanța bateriei</string>
+    <string name="reports_lifetime_kwh">Energie livrată (total)</string>
+    <string name="reports_charges">Încărcări complete / parțiale</string>
+    <string name="reports_serial">Numărul de serie al bateriei</string>
+    <string name="reports_soh_good">bună</string>
+    <string name="reports_soh_fair">acceptabilă, îmbătrânire normală</string>
+    <string name="reports_soh_degraded">degradată semnificativ</string>
+    <string name="reports_spread_excellent">echilibru excelent</string>
+    <string name="reports_spread_acceptable">acceptabil</string>
+    <string name="reports_spread_high">mare: o celulă slabă sau echilibrare în așteptare</string>
+
+    <string name="reports_aux_title">Bateria de 12 V și DC-DC</string>
+    <string name="reports_aux_text">O baterie de 12 V obosită este cea mai frecventă pană a ZOE. Cel mai bine citește de două ori: o dată treaz dar nu pregătit, o dată în READY.</string>
+    <string name="reports_aux_voltage">Tensiunea bateriei de 12 V</string>
+    <string name="reports_dcdc_voltage">Tensiunea de ieșire DC-DC</string>
+    <string name="reports_dcdc_current">Curentul de ieșire DC-DC</string>
+    <string name="reports_dcdc_load">Sarcina DC-DC</string>
+    <string name="reports_voltage_setpoint">Tensiunea setată 14 V</string>
+    <string name="reports_aux_charging">DC-DC încarcă, normal cu contactul pus</string>
+    <string name="reports_aux_resting">tensiune în repaus OK (DC-DC inactiv?)</string>
+    <string name="reports_aux_low">SCĂZUTĂ: încarcă sau înlocuiește curând bateria de 12 V</string>
+    <string name="reports_aux_critical">CRITICĂ: mașina s-ar putea să nu pornească</string>
+
+    <string name="reports_odometer_title">Verificarea kilometrajului</string>
+    <string name="reports_odometer_text">Compară kilometrajul din EVC (de referință), din bordul de instrumente și din controlerul bateriei. Un kilometraj poate fi corectat doar până la valoarea din EVC.</string>
+    <string name="reports_evc_km">Kilometraj real (EVC)</string>
+    <string name="reports_cluster_km">Kilometrajul bordului</string>
+    <string name="reports_difference">Diferență</string>
+    <string name="reports_unit">Unitatea de distanță a bordului</string>
+    <string name="reports_unit_km">km</string>
+    <string name="reports_unit_miles">mile</string>
+    <string name="reports_before_abs_to_cluster">Kilometraj înainte de resincronizarea ABS → bord</string>
+    <string name="reports_before_cluster_to_abs">Kilometraj înainte de resincronizarea bord → ABS</string>
+    <string name="reports_odometer_agree">EVC și bordul coincid. Dacă afișajul tot pare greșit, verifică setarea unității.</string>
+    <string name="reports_odometer_miles_as_km">Bord ≈ EVC × 1,61: bordul numără milele ca kilometri.</string>
+    <string name="reports_odometer_km_as_miles">Bord ≈ EVC × 0,62: bordul numără kilometrii ca mile.</string>
+    <string name="reports_odometer_higher">Bordul arată mai mult decât EVC, tipic pentru un bord second-hand de la altă mașină. Nu poate fi scăzut.</string>
+    <string name="reports_odometer_lower">Bordul arată mai puțin decât EVC; un dealer îl poate seta până la valoarea din EVC.</string>
+
+    <string name="reports_charging_title">Verificarea sistemului de încărcare</string>
+    <string name="reports_charging_text">Coduri de eroare active ale încărcătorului (BCB-OBC), ale controlerului vehiculului (EVC) și ale bateriei (LBC) după o încărcare eșuată. Testele încă nerulate sunt omise. Șterge codurile din ecranul DTC după ce le-ai notat.</string>
+    <string name="reports_charging_ok">nicio eroare</string>
+    <string name="reports_charging_no_answer">niciun răspuns</string>
+    <string name="reports_charging_summary">Lanțul de încărcare</string>
+    <string name="reports_charging_clean">curat</string>
+    <plurals name="reports_charging_faults">
+        <item quantity="one">%d eroare</item>
+        <item quantity="few">%d erori</item>
+        <item quantity="other">%d de erori</item>
+    </plurals>
+
+    <string name="reports_tcu_title">TCU / SIM</string>
+    <string name="reports_tcu_text">Identitatea, SIM-ul și setările de backend ale unității telematice. Doarme des: pune mașina în READY și citește din nou dacă nu răspunde. Renault a oprit backend-ul pentru ZOE faza 1.</string>
+    <string name="reports_tcu_vin">VIN</string>
+    <string name="reports_tcu_software">Software</string>
+    <string name="reports_tcu_software_version">Versiune software</string>
+    <string name="reports_tcu_hardware">Hardware</string>
+    <string name="reports_tcu_imei">IMEI</string>
+    <string name="reports_tcu_phone">Numărul de telefon al SIM-ului</string>
+    <string name="reports_tcu_network">Rețea</string>
+    <string name="reports_tcu_registered">Înregistrat în rețea</string>
+    <string name="reports_tcu_apn">APN</string>
+    <string name="reports_tcu_sms_center">Centru SMS</string>
+    <string name="reports_tcu_backend_url">URL backend</string>
+    <string name="reports_tcu_ip">Adresă IP</string>
+    <string name="reports_tcu_wifi">Numele rețelei WiFi</string>
+    <string name="reports_tcu_restart">Repornește TCU</string>
+    <string name="reports_tcu_restart_title">Repornești TCU?</string>
+    <string name="reports_tcu_restart_text">Modemul telematic repornește (resetare ECU). Nimic nu se salvează; este soluția pentru un TCU care nu mai comunică cu rețeaua. Lasă-i un minut să se înregistreze din nou. Mașina în READY.</string>
+    <string name="reports_tcu_restart_yes">Da, repornește</string>
+    <string name="reports_tcu_restart_no">Nu</string>
+    <string name="reports_tcu_restarted">TCU repornește.</string>
+    <string name="reports_tcu_restart_failed">Repornire refuzată: %1$s</string>
+
+    <string name="reports_cluster_test_title">Test bord</string>
+    <string name="reports_cluster_test_text">Aprinde toate martorii, pornește avertizorul sonor sau afișează un model de test, pentru a găsi un martor sau pixel defect. Nimic nu se salvează. Apasă Oprește când ai terminat.</string>
+    <string name="reports_cluster_test_lamps">Martori</string>
+    <string name="reports_cluster_test_buzzer">Avertizor sonor</string>
+    <string name="reports_cluster_test_display">Afișaj</string>
+    <string name="reports_cluster_test_stop">Oprește</string>
+    <string name="reports_cluster_test_failed">Bordul a refuzat: %1$s</string>
+</resources>

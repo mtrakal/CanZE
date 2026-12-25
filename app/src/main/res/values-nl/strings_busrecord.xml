@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_BusRecorder">Busrecorder</string>
+    <string name="bus_intro">Luistert naar de bus van de auto (verstuurt niets) en schrijft elk frame naar bus-&lt;datum&gt;.txt in de map CanZE. Druk op Markering telkens als je iets verandert (lichten aan, weergavemodus): de id\'s die na een markering veranderen, worden gemarkeerd. Een ELM327 kan de hele bus niet bijhouden, dus luistert hij om de beurt naar één blok.</string>
+    <string name="bus_ranges">Id-blokken</string>
+    <string name="bus_dwell">Tijd per blok</string>
+    <string name="bus_seconds">%1$d s</string>
+    <string name="bus_start">Opname starten</string>
+    <string name="bus_stop">Stop</string>
+    <string name="bus_mark">Markering %1$d</string>
+    <string name="bus_recording">Opname: %1$d frames, %2$d markeringen</string>
+    <string name="bus_ids_heading">Gehoorde id\'s</string>
+    <string name="bus_counts">%1$d× · %2$d wijzigingen</string>
+    <string name="bus_no_dongle">Geen ELM327 verbonden.</string>
+    <string name="bus_no_file">Het bestand kan niet worden aangemaakt (opslag).</string>
+    <string name="bus_done">%1$d frames opgeslagen in %2$s</string>
+    <string name="bus_dongle_said">De dongle zei: %1$s</string>
+</resources>

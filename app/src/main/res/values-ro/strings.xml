@@ -1,0 +1,922 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="action_settings">Setări</string>
+
+    <string name="default_Yes">Da</string>
+    <string name="default_No">Nu</string>
+    <string name="default_Ok">OK</string>
+    <string name="default_NotOk">Nu e OK</string>
+    <string name="default_Cancel">Anulează</string>
+    <string name="default_Reset">Resetează</string>
+
+    <string name="format_NoView" formatted="false">Nicio vizualizare cu id-ul \'%s%s\'</string>
+
+    <string name="unit_Nm">Nm</string>
+    <string name="unit_SpeedKm">\u0020km/h</string>
+    <string name="unit_SpeedMi">\u0020mi/h</string>
+    <string name="unit_ConsumptionKm">\u0020kWh/100km</string>
+    <string name="unit_ConsumptionMiAlt">\u0020mi/kWh</string>
+
+    <string name="label_debug">Debug\u0020</string>
+    <string name="default_debug">#Debug</string>
+
+    <string name="toast_BluetoothLost">Conexiunea Bluetooth s-a pierdut!</string>
+    <string name="prompt_Disclaimer">Declinarea oficială a responsabilității</string>
+    <string name="prompt_DisclaimerText"><![CDATA[<html>CanZE („software-ul”) este furnizat în starea în care se află. Utilizezi software-ul pe propriul risc. Autorii nu oferă nicio garanție privind performanța sau adecvarea pentru un anumit scop, nici alte garanții, exprese sau implicite. Nicio comunicare orală sau scrisă din partea autorilor și nicio informație furnizată de aceștia nu creează o garanție. În niciun caz autorii nu vor fi răspunzători pentru daune directe, indirecte, speciale, incidentale sau subsecvente rezultate din utilizarea, utilizarea necorespunzătoare sau imposibilitatea utilizării software-ului, chiar dacă autorul a fost informat despre posibilitatea unor astfel de daune. Aceste excluderi și limitări pot să nu se aplice în toate jurisdicțiile. Este posibil să ai drepturi suplimentare, iar unele dintre aceste limitări să nu se aplice în cazul tău. Acest software este destinat exclusiv utilizării științifice.
+                            <br>
+                            <br>
+                            <b>Folosind acest software, intervii asupra mașinii tale, cu hardware și software aflate în afara controlului tău, create de o echipă informală de amatori pasionați de domeniu. Orice mașină este un utilaj potențial letal și te poți răni sau îi poți răni pe alții folosind-o, sau chiar uitându-te la afișaje în loc să urmărești drumul.</b></html>]]></string>
+    <string name="toast_Reconnecting">Se reconectează Bluetooth…</string>
+    <string name="toast_NotWhileDriving">Nu este posibil în timpul condusului…</string>
+    <string name="toast_AdjustSettings">Mai întâi ajustează setările</string>
+    <string name="toast_BackAgainToExit">Apasă încă o dată înapoi pentru a ieși</string>
+
+    <string name="menu_Main">Principal</string>
+    <string name="help_Main">Folosește gesturile de glisare pentru a comuta între ecranele Principal, Tehnic și Experimental.</string>
+
+    <string name="menu_Technical">Tehnic</string>
+
+    <string name="menu_Experimental">Experimental</string>
+    <string name="help_Experimental">Aceste butoane sunt doar pentru testare</string>
+
+    <string name="title_activity_alldata">Toate datele</string>
+
+    <string name="title_activity_auxbatt">Baterie de 12 V</string>
+    <string name="button_AuxBatt">Baterie 12 V</string>
+    <string name="label_AuxStatus">Recomandare de înlocuire</string>
+    <string name="graph_VoltageState">Tensiune, starea vehiculului</string>
+    <string name="label_vehiclestate">Starea vehiculului</string>
+    <string-array name="list_VehicleState">
+        <item>Adormit, oprit (0:roșu)</item>
+        <item>Treaz, oprit (1:verde)</item>
+        <item>Contact pus (2:albastru)</item>
+        <item>Pornire (3:galben)</item>
+        <item>Treaz, pornit (4:cyan)</item>
+        <item>5</item>
+        <item>6</item>
+        <item>7</item>
+    </string-array>
+    <string-array name="list_VehicleStatePh2">
+        <item>Adormit, oprit (0:roșu)</item>
+        <item>Treaz, oprit (1:verde)</item>
+        <item>Mod repaus în așteptare (2:albastru)</item>
+        <item>AutoACC (3:galben)</item>
+        <item>4</item>
+        <item>Contact pus</item>
+        <item>Pornire în curs</item>
+        <item>Motor activ</item>
+        <item>Pornire automată</item>
+        <item>Motor oprit</item>
+        <item>10</item>
+        <item>11</item>
+        <item>12</item>
+        <item>13</item>
+        <item>14</item>
+        <item>15</item>
+    </string-array>
+    <string name="label_VoltageLoad">Tensiune sub sarcină</string>
+    <string name="label_CurrentLoad">Curent sub sarcină</string>
+    <string-array name="list_AuxStatus">
+        <item>Niciuna</item>
+        <item>1</item>
+        <item>2</item>
+        <item>În curând</item>
+        <item>4</item>
+        <item>Acum</item>
+        <item>6</item>
+        <item>7</item>
+    </string-array>
+
+    <string name="title_activity_battery">Baterie</string>
+    <string name="button_Battery">Baterie</string>
+    <string name="graph_SOH">Starea de sănătate (%)</string>
+    <string name="graph_RealIndicatedSoc">SOC real / utilizator (%)</string>
+    <string name="help_QA"><![CDATA[Informații mai detaliate despre aceste date găsești în <a href=\'http://canze.fisch.lu/qa/\'>secțiunea de întrebări și răspunsuri</a> de pe <a href=\'http://canze.fisch.lu/\'>pagina CanZE</a>.]]></string>
+    <string name="graph_CellVoltages">Tensiunile celulelor (V)</string>
+    <string name="graph_ModuleTemperatures">Temperaturile modulelor bateriei (°C)</string>
+
+    <string name="header_GridParameters">Parametrii rețelei</string>
+    <string name="label_MainsCurrentType">Tipul curentului de rețea</string>
+    <string-array name="list_MainsCurrentType">
+        <item>Nok</item>
+        <item>AC mono</item>
+        <item>AC tri</item>
+        <item>DC</item>
+        <item>AC bi</item>
+    </string-array>
+    <string name="label_phaseCurrent">Curent de fază RMS 1/2/3 (A)</string>
+    <string name="label_PhaseVoltage">Tensiune de fază 1/2/3 (V)</string>
+    <string name="label_InterPhaseVoltage">Tensiune între faze 12/23/31 (V)</string>
+    <string name="label_MainsActivePowerConsumed">Putere activă consumată din rețea (W)</string>
+    <string name="label_GroundResistanceOhm">Rezistența de împământare (Ω)</string>
+    <string name="label_CompletionStatus">Starea finalizării</string>
+    <string-array name="list_CompletionStatus">
+        <item>Init</item>
+        <item>HF10</item>
+        <item>-</item>
+        <item>Mains Ground</item>
+        <item>-</item>
+        <item>Earth Current</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Ground</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Leakage DC</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Leakage LF</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Leakage DC+LF</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Leakage HF</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Leakage DC+HF</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Leakage LF+HF</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>-</item>
+        <item>Leakage DC+LF+HF</item>
+    </string-array>
+    <string name="label_SupervisorState">Starea supervizorului</string>
+    <string-array name="list_SupervisorState">
+        <item>Init</item>
+        <item>Wait</item>
+        <item>ClosingS2</item>
+        <item>InitType</item>
+        <item>InitLkg</item>
+        <item>InitChg</item>
+        <item>Charge</item>
+        <item>ZeroAmpMode</item>
+        <item>EndOfChg</item>
+        <item>OpeningS2</item>
+        <item>ReadyToSleep</item>
+        <item>EmergencyStop</item>
+        <item>InitChargeDF</item>
+        <item>OCPStop</item>
+        <item>WaitS2</item>
+    </string-array>
+    <string-array name="list_SupervisorStatePh2">
+        <item>Init</item>
+        <item>StandByPowerOn</item>
+        <item>ClosingS2</item>
+        <item>InitType</item>
+        <item>Initlkg</item>
+        <item>StandByPowerOnSetup</item>
+        <item>Charge</item>
+        <item>ZeroAmpMode</item>
+        <item>EndOfCharge</item>
+        <item>OpeningRL</item>
+        <item>STestOK</item>
+        <item>-</item>
+        <item>STestWait</item>
+        <item>STestAct</item>
+        <item>WaitRLCHA</item>
+        <item>WaitRLContactorTri</item>
+        <item>OpeningCapaMC</item>
+        <item>-</item>
+    </string-array>
+
+    <string name="title_activity_braking">Informații frânare</string>
+    <string name="button_Braking">Frânare</string>
+    <string name="label_driver_torque_request">Cuplu solicitat</string>
+    <string name="label_ElecBrakeWheelsTorqueApplied">Cuplu electric aplicat (recuperare)</string>
+    <string name="label_diff_friction_torque">Cuplu de frecare aplicat (pierderi)</string>
+    <string name="default_ZeroNm">0 Nm</string>
+    <string name="help_AllTorques">Toate cuplurile sunt exprimate ca cupluri combinate la roți, nu ca cupluri ale motorului.</string>
+
+    <string name="message_CantConnect">Nu mă pot conecta. Bluetooth nu este încă configurat?</string>
+
+    <string name="title_activity_charging">Încărcare</string>
+    <string name="button_Charging">Încărcare</string>
+    <string name="button_ChargingTech">Încărcare tehnic</string>
+    <string name="header_Charging">Parametrii încărcătorului</string>
+    <string name="header_Battery">Parametrii bateriei</string>
+    <string name="header_DrivingCh">Condus</string>
+    <string name="header_CompTemp">Temperaturile modulelor bateriei și echilibrare</string>
+    <string name="label_max_charge">Încărcare/recuperare max. a bateriei (kW)</string>
+    <string name="label_max_pilot">Curent pilot de încărcare (A)</string>
+    <string name="label_UserSOC">Starea de încărcare utilizabilă (%)</string>
+    <string name="label_RealSOC">Starea de încărcare reală (%)</string>
+    <string name="label_HvTemp">Temperatura medie a bateriei (°C)</string>
+    <string name="label_SOH">Starea de sănătate (%)</string>
+    <string name="label_ETF">Energie până la plin (kWh)</string>
+    <string name="label_DISTA">Autonomie disponibilă</string>
+    <string name="label_Volt">Tensiunea bateriei HV (V)</string>
+    <string name="label_Amps">Curentul bateriei HV (A)</string>
+    <string name="label_DcPwr">Putere DC (kW)</string>
+    <string name="label_AvChPwr">Putere de încărcare disponibilă (kW)</string>
+    <string name="label_AvEner">Energie disponibilă (kWh)</string>
+    <string name="label_12V">Tensiune 12 V (V)</string>
+    <string name="label_12A">Curent 12 V (A)</string>
+    <string name="label_DcLoad">Sarcină DC-DC (%)</string>
+    <string name="label_HKM">Kilometraj baterie</string>
+    <string name="label_Plug">Starea ștecherului</string>
+    <string-array name="list_PlugStatus">
+        <item>Neconectat</item>
+        <item>Conectat</item>
+    </string-array>
+    <string name="header_EVSEParameters">Parametrii CCS</string>
+    <string name="EVSEStatus">Starea încărcătorului</string>
+    <string-array name="list_EVSEStatus">
+        <item>OK</item>
+        <item>EVSEnotReady</item>
+        <item>EVSEShutdown</item>
+        <item>EVSE_UtilityInterruptEvent</item>
+        <item>EVSE_IsolationMonitoringActive</item>
+        <item>EVSE_EmergencyShutdown</item>
+        <item>EVSE_Malfunction</item>
+        <item>Reserved 8-C</item>
+        <item>Renegotiate</item>
+    </string-array>
+    <string name="EVSEFailureStatus">Starea defecțiunii</string>
+    <string-array name="list_EVSEFailureStatus">
+        <item>OK</item>
+        <item>OK_CertificateExpiresSoon</item>
+        <item>FAILED_CertificateExpired</item>
+        <item>FAILED_ContractCanceled</item>
+        <item>FAILED_CertificateRevoked</item>
+        <item>FAILED_CertificateNotAllowedAtThisEVSE</item>
+        <item>FAILED_NoCertificate Available</item>
+        <item>FAILED_WrongEnergyTransferMode</item>
+        <item>FAILED_WrongChargeParameter</item>
+        <item>FAILED_ChargingProfileInvalid</item>
+        <item>FAILED_ServiceIDInvalid</item>
+        <item>FAILED_UnknownSession</item>
+        <item>FAILED_ServiceSelectionInvalid</item>
+        <item>FAILED_TariffSelectionInvalid</item>
+        <item>FAILED_PaymentSelectionInvalid</item>
+        <item>FAILED_CertChainError</item>
+        <item>FAILED_ChallengeInvalid</item>
+        <item>FAILED_MeteringSignatureNotValid</item>
+        <item>FAILED_NoChargeServiceSelected</item>
+        <item>FAILED_SequenceError</item>
+        <item>FAILED_SignatureError</item>
+        <item>FAILED_NoCertificateAvailable</item>
+        <item>FAILED_PowerDeliveryNotApplied</item>
+        <item>FAILED</item>
+        <item>FAILED_ContactorError</item>
+    </string-array>
+    <string name="EVReady">EV pregătit</string>
+    <string-array name="list_EVReady">
+        <item>EV nu este pregătit pentru încărcare</item>
+        <item>EV este pregătit pentru încărcare</item>
+    </string-array>
+    <string name="CPLCComStatus">Starea comunicației</string>
+    <string-array name="list_CPLCComStatus">
+        <item>Nu este stabilită nicio comunicație HLC</item>
+        <item>Comunicația HLC se inițializează</item>
+        <item>Comunicația HLC este pregătită - mod securizat</item>
+        <item>Comunicația HLC este oprită</item>
+        <item>Eroare de comunicație HLC</item>
+        <item>Comunicația HLC este pregătită - mod nesecurizat</item>
+        <item>Nefolosit</item>
+        <item>Valoare indisponibilă [valoare inițială]</item>
+        <item>Comunicația HLC nu este pregătită - configurarea TLS a eșuat</item>
+        <item>Comunicația HLC nu este pregătită - timeout TLS</item>
+        <item>Comunicația HLC nu este pregătită - TLS neacceptat</item>
+        <item>Comunicația HLC nu este pregătită - timeout SDP</item>
+        <item>Comunicația HLC nu este pregătită - versiune ISO-2 neacceptată</item>
+        <item>Comunicația HLC nu este pregătită - timeout la configurarea V2G</item>
+        <item>Comunicația HLC nu este pregătită - V2G a eșuat</item>
+    </string-array>
+    <string name="EVRequestState">Starea cererii EV</string>
+    <string-array name="list_EVRequestState">
+        <item>Nicio cerere HLC</item>
+        <item>Cerere de comunicare și configurare a serviciului</item>
+        <item>Cerere de descoperire a parametrilor de încărcare</item>
+        <item>Cerere de verificare a cablului</item>
+        <item>Cerere de preîncărcare</item>
+        <item>Cerere de livrare a puterii</item>
+        <item>Cerere de curent</item>
+        <item>Cerere de confirmare a măsurării</item>
+        <item>Cerere de detectare a sudării</item>
+        <item>Cerere de oprire a sesiunii</item>
+        <item>Matching Reset</item>
+        <item>Cerere privind starea încărcării</item>
+        <item>AC BPT</item>
+        <item>DC BPT</item>
+    </string-array>
+    <string name="EVSEState">Starea încărcătorului</string>
+    <string-array name="list_EVSEState">
+        <item>Nu este stabilită nicio comunicație HLC</item>
+        <item>Comunicarea și configurarea serviciului sunt stabilite</item>
+        <item>Răspuns la descoperirea parametrilor de încărcare</item>
+        <item>Răspuns la verificarea cablului</item>
+        <item>Răspuns la preîncărcare</item>
+        <item>Răspuns la livrarea puterii</item>
+        <item>Răspuns la cererea de curent</item>
+        <item>Răspuns la confirmarea măsurării</item>
+        <item>Răspuns la detectarea sudării</item>
+        <item>Răspuns la oprirea sesiunii cu EVSE (stație de încărcare)</item>
+        <item>Răspuns privind starea încărcării</item>
+    </string-array>
+    <string name="EVSEMaxPower">Putere max. încărcare DC (W)</string>
+    <string name="EVSEPowerLimitReached">Limita de putere la încărcarea DC atinsă</string>
+    <string name="EVSEMaxVoltage">Tensiune max. încărcare DC (V)</string>
+    <string name="EVSEPresentVoltage">Tensiune actuală încărcare DC (V)</string>
+    <string name="EVSEVoltageLimitReached">Limita de tensiune la încărcarea DC atinsă</string>
+    <string name="EVSEMaxCurrent">Curent max. încărcare DC (A)</string>
+    <string name="EVSEPresentCurrent">Curent actual încărcare DC (A)</string>
+    <string name="EVSECurrentLimitReached">Limita de curent la încărcarea DC atinsă</string>
+    <string-array name="list_EVSELimitReached">
+        <item>Nu</item>
+        <item>Da</item>
+    </string-array>
+
+    <string name="title_activity_charging_graph">Grafice de încărcare</string>
+    <string name="button_ChargingGraphs">Grafice de încărcare</string>
+    <string name="graph_PilotPower">Curent pilot de încărcare (A), putere de încărcare (kW)</string>
+    <string name="graph_MaxRealChPwr">Încărcare max. baterie (kW) / putere de încărcare DC (kW)</string>
+    <string name="graph_EnergyTemperature">Energie disponibilă (kWh), temperatură (°C)</string>
+
+    <string name="title_activity_charging_history">Istoric încărcări</string>
+    <string name="button_chargingHistory">Istoric încărcări</string>
+    <string name="header_ChargingHistory">Ultimele 10 sesiuni</string>
+    <string name="label_distance">Kilometraj</string>
+    <string name="label_EndOfChargeStatus">Final</string>
+    <string name="label_TypeOfCharge">Tip</string>
+    <string name="label_EndSoc">SOC</string>
+    <string name="label_EndBatteryTemp">Temp</string>
+    <string name="label_HistDuration">Durată</string>
+    <string-array name="list_ChargingHistEnd">
+        <item>Plin</item>
+        <item>Deconect.</item>
+        <item>Întrerupt</item>
+        <item>Eșuat</item>
+        <item>Progr.</item>
+        <item>Flt1</item>
+        <item>Flt22</item>
+        <item>Flt3</item>
+        <item>Flt4</item>
+        <item>Flt5</item>
+        <item>Flt6</item>
+    </string-array>
+    <string-array name="list_ChargingHistTyp">
+        <item>Lentă</item>
+        <item>Rapidă</item>
+        <item>Drop</item>
+        <item>Necun.</item>
+        <item>Progr.</item>
+    </string-array>
+    <string name="header_ChargeSummary">Rezumatul încărcărilor</string>
+    <string name="label_TotKwh">Consum total al bateriei (kWh)</string>
+    <string name="label_TotKwhRegen">Energie totală din frânarea recuperativă (kWh)</string>
+    <string name="label_CountFull">Încărcări complete (#)</string>
+    <string name="label_CountPartial">Încărcări parțiale (#)</string>
+
+    <string name="title_activity_clima_tech">Climatizare</string>
+    <string name="button_Climate">Climatizare</string>
+    <string name="label_ThermalComfortPower">Putere consumată pentru confort termic (W)</string>
+    <string name="label_ClimaLoopMode">Modul buclei de climatizare</string>
+    <string name="label_HVBatConditioningMode">Modul de condiționare a bateriei HV</string>
+    <string name="label_Temperatures">Temperaturi (°C)</string>
+    <string name="label_HVEvaporationTemp">Temp. evaporare HV (°C)</string>
+    <string name="label_ACPressure">Presiune (bar)</string>
+    <string name="label_HVCoolingState">Starea răcirii HV</string>
+    <string name="label_EngineFanSpeed">Turația ventilatorului motorului (%)</string>
+    <string-array name="list_CoolingStatus">
+        <item>Nu</item>
+        <item>Răcire separată</item>
+        <item>Răcire cuplată</item>
+        <item>Indisponibil</item>
+    </string-array>
+    <string-array name="list_ConditioningStatus">
+        <item>Cerere ventilare</item>
+        <item>Cerere răcire</item>
+        <item>Cerere încălzire</item>
+        <item>Fără cerere</item>
+    </string-array>
+    <string-array name="list_ConditioningStatusPh2">
+        <item>NoRequest</item>
+        <item>CoolCabinCoupleByAir</item>
+        <item>CoolBattCoupleByAir</item>
+        <item>CoolBattAloneByAir</item>
+        <item>CoolCabinCouple</item>
+    </string-array>
+    <string-array name="list_ClimateStatus">
+        <item>Indisponibil</item>
+        <item>AC</item>
+        <item>AC dezghețare</item>
+        <item> </item>
+        <item>Pompă de căldură</item>
+        <item> </item>
+        <item>Dezaburire</item>
+        <item>Inactiv</item>
+    </string-array>
+    <string-array name="list_ClimateStatusPh2">
+        <item>Indisponibil</item>
+        <item>AC</item>
+        <item>AC dezghețare</item>
+        <item>AC către pompă de căldură</item>
+        <item>Pompă de căldură</item>
+        <item>Pompă de căldură către AC</item>
+        <item>-</item>
+        <item>Mod inactiv</item>
+    </string-array>
+    <string name="label_IH_ClimCompPWRStatus">Turația compresorului, ECO</string>
+    <string name="graph_Climatech">Exterior (°C), interior (°C), valoare țintă (°C), baterie (°C)</string>
+
+    <string name="title_activity_consumption">Consum</string>
+    <string name="button_Consumption">Consum</string>
+    <string name="label_WheelTorque">Cuplu la roți</string>
+    <string name="label_InstantConsumption">Consum instantaneu</string>
+    <string name="label_kWh100km">kWh/100km</string>
+    <string name="graph_PowerSoc">Putere (kW), SOC (%)</string>
+    <string name="graph_SpeedConsumption">Viteză (km/h), consum (kWh/100km)</string>
+    <string name="graph_PowerDelta">Putere (kWh), diferența față de realitate (km)</string>
+    <string name="graph_RangeDelta">Autonomie (km), diferența față de realitate (km)</string>
+    <string name="graph_DeltaRange">Diferența față de realitate (km), autonomie (km)</string>
+
+    <string name="title_activity_dash">Bord</string>
+    <string name="button_Dash">Bord</string>
+
+    <string name="format_NoSid" formatted="false">%s: sid %s nu există</string>
+
+    <string name="title_activity_driving">Informații condus</string>
+    <string name="driving_section_now">Acum și destinația</string>
+    <string name="driving_section_pedal">Pedală și cuplu</string>
+    <string name="driving_section_trip">Călătorie</string>
+    <string name="title_driving_hud">HUD de condus</string>
+    <string name="menu_driving_hud">HUD de condus</string>
+    <string name="heatmap_cell_title">Celula %1$d</string>
+    <string name="heatmap_cell_voltage">Tensiune (V)</string>
+    <string name="heatmap_cell_deviation">Față de medie (mV)</string>
+    <string name="heatmap_cell_module">Modul</string>
+    <string name="heatmap_cell_balancing">Echilibrare</string>
+    <string name="heatmap_cell_hint">Atinge o celulă pentru detalii</string>
+    <plurals name="battery_cells_count">
+        <item quantity="one">%1$d celulă</item>
+        <item quantity="few">%1$d celule</item>
+        <item quantity="other">%1$d de celule</item>
+    </plurals>
+    <string name="battery_soc_real">Real</string>
+    <string name="battery_soc_user">Utilizator</string>
+    <string name="heat_legend_low">Scăzut</string>
+    <string name="heat_legend_mean">Mediu</string>
+    <string name="heat_legend_high">Ridicat</string>
+    <string name="charging_state_on">Se încarcă</string>
+    <string name="charging_state_off">Nu se încarcă</string>
+    <string name="charging_power_plot">Putere de încărcare DC (kW)</string>
+    <string name="consumption_legend_power">Putere</string>
+    <string name="consumption_legend_soc">SOC</string>
+    <string name="consumption_legend_speed">Viteză</string>
+    <string name="consumption_legend_consumption">Consum</string>
+    <string name="consumption_legend_delta">Diferența față de realitate</string>
+    <string name="consumption_legend_range">Autonomie</string>
+    <string name="clima_legend_compressor_power">Puterea compresorului (W)</string>
+    <string name="clima_legend_compressor_on">Compresor pornit</string>
+    <string name="clima_legend_outside">Exterior</string>
+    <string name="clima_legend_cabin">Habitaclu</string>
+    <string name="clima_legend_setpoint">Valoare țintă</string>
+    <string name="clima_legend_battery">Baterie</string>
+    <string name="aa_cell_voltage_range">Intervalul tensiunilor celulelor (V)</string>
+    <string name="home_group_diagnostics">Diagnostic</string>
+    <string name="home_group_expert">Expert</string>
+    <string name="nav_home">Acasă</string>
+    <string name="shortcut_group_navigation">Navigare</string>
+    <string name="home_quick_access">Acces rapid</string>
+    <string name="home_plugged">Conectat la priză</string>
+    <string name="home_unplugged">Deconectat</string>
+    <string name="home_health">Sănătate</string>
+    <string name="range_legend_energy">Energie</string>
+    <string name="auxbatt_legend_voltage">Tensiune</string>
+    <string name="menu_demo">Demo</string>
+    <string name="menu_demo_stop">Oprește demo</string>
+    <string name="demo_started">Demo pornit: valori inventate, nimic nu este salvat</string>
+    <string name="demo_stopped">Demo oprit</string>
+    <string name="plot_now">acum</string>
+    <string name="plot_minutes_ago">-%1$d min</string>
+    <string name="hud_mirror">Oglindă pe parbriz</string>
+    <string name="button_Driving">Condus</string>
+    <string name="label_pedal">Poziția pedalei</string>
+    <string name="label_wheel_torque">Cuplu la roți</string>
+    <string name="label_DistToDest">Distanța până la destinație</string>
+    <string name="label_DistAvailAtDest">Dist. disponibilă la dest.</string>
+    <string name="label_TripConsumption">Consumul călătoriei</string>
+    <string name="label_TripDistance">Distanța călătoriei</string>
+    <string name="label_TripEnergy">Energia călătoriei (kWh)</string>
+    <string name="button_Double">Dublu</string>
+    <string name="prompt_Distance">DISTANȚA RĂMASĂ</string>
+    <string name="prompt_SetDistance">Introdu distanța până la destinație. Ecranul va estima distanța rămasă pe care o poți parcurge cu bateria la sosire</string>
+
+    <string name="title_activity_dtc">Coduri de eroare de diagnostic</string>
+    <string name="button_DtcReadout">Citire DTC</string>
+    <string name="button_QueryDTCs">Interogare</string>
+    <string name="button_ClearDTCs">Șterge</string>
+    <string name="button_AllData">Toate datele</string>
+    <string name="help_DTC">Pentru a activa ștergerea DTC-urilor:\n\nIntrodu cardul-cheie\n\nPune selectorul pe D\n\nȚine apăsat butonul de pornire aproximativ 5 secunde, până apare mesajul \'Remove card\'\n\nPune selectorul pe P</string>
+    <string name="message_PollerStopping">\n\nAșteaptă până se oprește firul de interogare…\n</string>
+    <string name="message_Connecting">\nSe conectează la dispozitiv…</string>
+    <string name="message_NoConnection">\nFără conexiune. Închide acest ecran și asigură-te că dispozitivul este asociat și conectat\n</string>
+    <string name="message_NoEcuDefinition">\nNu găsesc definițiile pentru acest ECU. Se afișează doar codurile DTC\n</string>
+    <string name="message_SendingInit">\nSe trimite secvența de inițializare\n</string>
+    <string name="message_InitFailed">\nInițializarea a eșuat\n</string>
+    <string name="message_StartTestSession">\nSe trimite secvența de pornire a sesiunii de test</string>
+    <string name="message_NoTestSessionField">Câmpul de pornire a sesiunii nu există\n</string>
+    <string name="message_UnexpectedResult">Interogare trimisă, dar s-a primit un rezultat neașteptat:[</string>
+    <string name="message_GetDtcs">\nSe trimite secvența de citire a DTC-urilor:[</string>
+    <string name="message_NoGetDtcsField">Câmpul de citire a DTC-urilor nu există\n</string>
+    <string name="message_NoActiveDtcs">\nNu există DTC-uri active\n</string>
+    <string name="message_clear">"Șterge "</string>
+    <string name="message_NoClearDtcField">Câmpul de ștergere a DTC-urilor nu există\n</string>
+    <string name="message_MessageNull">Mesajul este nul. Este mașina pornită?\n</string>
+    <string name="message_ClearSuccessful">Ștergerea pare reușită, interoghează din nou DTC-urile\n</string>
+    <string name="message_DumpDone">Gata. Fișierul jurnal a fost creat</string>
+    <string name="format_DumpWriting" formatted="false">Așteaptă, se scrie %s</string>
+
+    <string name="title_activity_elm_test">Testare dongle ELM327</string>
+    <string name="button_ElmTesting">Test ELM</string>
+    <string name="message_ExpectedResult">S-a primit rezultatul așteptat\n==========\n</string>
+    <string name="message_FieldNotExists">Câmpul solicitat nu există. Este o eroare în suita de teste, te rog raportează-o\n</string>
+    <string name="message_Ready">\nGata</string>
+    <string name="message_ResultEmpty">Rezultatul este gol. Dongle-ul tău nu va funcționa\n</string>
+    <string name="message_Problem">Problemă:</string>
+    <string name="message_PrepIsoTp">\nSe procesează comanda ISO-TP pregătită CLUSTER SW\n</string>
+    <string name="message_PrepFree">\nSe procesează cadrul liber pregătit PARK BRAKE\n</string>
+    <string name="message_NoFreeTesting">\nCadrele libere nu se testează, deoarece ai ales Folosește câmpuri ISOTP\n</string>
+    <string name="message_DevicePassed">\nDispozitivul tău a trecut toate testele, probabil va funcționa fără probleme\n</string>
+
+    <string name="message_HardResetFailed">Resetarea completă a eșuat, se repornește Bluetooth …</string>
+    <string name="message_ELM13Ready">ELM pregătit, versiunea 1.3, ar trebui să funcționeze</string>
+    <string name="message_ELM14Ready">ELM pregătit, versiunea 1.4, ar trebui să funcționeze</string>
+    <string name="message_ELM8015Ready">ELM pregătit, versiunea innocar, ar trebui să funcționeze</string>
+    <string name="message_ELMReady">ELM este acum pregătit</string>
+    <string name="message_ELMUnknown">ELM pregătit, versiune necunoscută, probabil nu va funcționa; te rog anunță-ne dacă totuși funcționează</string>
+
+    <string name="title_activity_fieldtest">Test câmpuri</string>
+    <string name="button_FieldTest">Test câmpuri</string>
+
+    <string name="title_activity_firmware">Firmware</string>
+    <string name="button_Firmware">Firmware</string>
+    <string name="help_Ecus"><![CDATA[Atinge un ECU pentru detalii. Află mai multe despre calculatoarele mașinii <a href="http://canze.fisch.lu/computers/">aici</a>.]]></string>
+    <string name="button_WriteCsv">Scrie tot în CSV</string>
+
+    <string name="format_NoAsset" formatted="false">Nu pot accesa resursa %s</string>
+
+    <string name="title_activity_heatmap_bat">Hartă termică a temperaturii</string>
+    <string name="button_HeatmapTemperature">Hartă termică a temperaturii</string>
+
+    <string name="title_activity_heatmap_cellvoltage">Hartă termică a tensiunii</string>
+    <string name="button_HeatmapVoltage">Hartă termică a tensiunii</string>
+    <string name="label_CellVoltageTop">Cea mai mare tensiune a unei celule (V)</string>
+    <string name="label_CellVoltageBottom">Cea mai mică tensiune a unei celule (V)</string>
+    <string name="label_CellVoltageDelta">Diferența de tensiune între celule (mV)</string>
+
+    <string name="title_activity_leakCurrents">Curenți de dispersie</string>
+    <string name="button_LeakCurrents">Curenți de dispersie</string>
+    <string name="label_LeakCurrentDc">Curent de dispersie DC (mA)</string>
+    <string name="label_LeakCurrentLf">Curent de dispersie LF, 50 Hz (mA)</string>
+    <string name="label_LeakCurrentHf">Curent de dispersie HF, 10 kHz (mA)</string>
+    <string name="label_LeakCurrentEhf">Curent de dispersie EHF, armonici de 10 kHz (mA)</string>
+
+    <string name="title_activity_prediction">Predicția încărcării</string>
+    <string name="button_ChargingPrediction">Predicția încărcării</string>
+    <string name="label_StateAtThisMoment">Starea în acest moment</string>
+    <string name="label_BatteryTemperature">Temperatura bateriei</string>
+    <string name="label_ACPower">Putere AC</string>
+    <string name="label_StateOfCharge">Starea de încărcare (%)</string>
+    <string name="label_ChargingPrediction">Predicția încărcării</string>
+    <string name="label_Duration">Durată (hh:mm)</string>
+    <string name="label_Soc">SOC</string>
+    <string name="label_Range">Autonomie disp.</string>
+    <string name="label_DcPower">Put. înc. DC</string>
+
+    <string name="title_activity_range">Autonomie</string>
+    <string name="button_Range">Autonomie</string>
+    <string name="label_RangeRemaining">Autonomie disponibilă după mașină:</string>
+    <string name="label_RangeRemainingCanZE">Autonomie disponibilă după CanZE:</string>
+    <string name="label_EstimatedDrivingStyleLoss">Pierdere estimată de energie din cauza stilului de condus:</string>
+    <string name="graph_DistanceEnergy">Autonomie disponibilă (km), energie disponibilă (kWh)</string>
+
+    <string name="title_activity_research">Cercetare</string>
+    <string name="button_Research">Cercetare</string>
+
+    <string name="title_activity_settings">Setări</string>
+    <string name="build">Build:</string>
+    <string name="version">Versiune:</string>
+    <string name="label_RemoteDevice">Dispozitiv la distanță</string>
+    <string name="label_DeviceAddress">Adresa dispozitivului</string>
+    <string name="label_DeviceType">Tipul dispozitivului</string>
+    <string name="label_Car">Mașină</string>
+    <string name="label_LogLevel">Nivel de jurnalizare</string>
+    <string name="label_SafeDrivingMode">Mod condus în siguranță</string>
+    <string name="label_BluetoothBackgroundMode">Mod Bluetooth în fundal</string>
+    <string name="label_Miles">Mile</string>
+    <string name="label_AltFields">Folosește câmpuri ISOTP</string>
+    <string name="label_Debug">Debug</string>
+    <string name="label_Fields">Câmpuri</string>
+    <string name="help_Fields">Jurnalizează toate câmpurile solicitate de ecranul curent.</string>
+    <string name="label_Actions">Acțiuni</string>
+    <string name="label_ClearCachedData">Șterge datele din cache</string>
+    <string name="prompt_YesIKnow">Da</string>
+    <string name="prompt_NoSecureWay">Nu</string>
+    <string name="prompt_Attention">ATENȚIE</string>
+    <string name="prompt_WarningDriving">Să conduci fără să fii atent la trafic este extrem de periculos și îți pune viața, precum și viața celor din jur, în pericol. Dezactivarea acestui mod nu este deloc recomandată!\n\n Sigur vrei să continui cu dezactivarea modului condus în siguranță?</string>
+    <string name="prompt_NoThanks">Nu, mulțumesc</string>
+    <string name="prompt_BluetoothOn">Dacă lași Bluetooth activ în timp ce aplicația rulează în fundal, poți afecta alte aplicații care folosesc Bluetooth. De asemenea, îți poate consuma bateria dacă uiți să închizi CanZE sau să dezactivezi această opțiune.<br /><br /><b>Dacă folosești această funcție, conexiunea rămâne activă chiar dacă repornești dispozitivul Android.</b><br /><br />Sigur vrei să continui cu activarea modului Bluetooth în fundal?</string>
+    <string name="prompt_NoSd">Cardul SD extern nu este disponibil, nu poate fi scris sau nu are suficient spațiu liber pentru jurnalizarea datelor.<br /><br /><b>Exportul datelor nu poate fi activat!</b></string>
+    <string name="prompt_Sorry">Îmi pare rău…</string>
+    <string name="toast_CacheCleared">Cache-ul a fost șters…</string>
+    <string name="toast_NoBluetooth">Acest dispozitiv nu are niciun adaptor Bluetooth.\n\nÎmi pare rău…</string>
+
+    <string name="label_Settings_Device">Dispozitiv</string>
+    <string name="label_CarModel">Model</string>
+    <string name="label_DistanceUnit">Unitate de distanță</string>
+    <string name="label_Kilometers">Kilometri</string>
+    <string name="label_Security">Securitate</string>
+    <string name="label_Display">Afișare</string>
+    <string name="label_LogLevelSummary">Definește nivelul mesajelor de debug afișate</string>
+    <string name="label_Logging">Jurnalizare</string>
+    <string name="label_ConfigureCustomFragment">Configurează ecranul personalizat</string>
+    <string name="label_StartupActivity">Ecran de pornire</string>
+    <string name="label_Theme">Temă</string>
+    <string name="label_ThemeFollowSystem">Urmează sistemul</string>
+    <string name="label_ThemeDark">Întunecată</string>
+    <string name="label_ThemeLight">Luminoasă</string>
+    <string name="label_ThemeDynamic">Material You (culorile fundalului)</string>
+    <string name="label_UiStyle">Stilul interfeței</string>
+    <string name="label_UiStyleClassic">Clasic</string>
+    <string name="label_UiStyleModern">Modern</string>
+    <string name="label_EcoLimit">Limită eco (kW)</string>
+    <string name="label_HighLimit">Limită de consum ridicat (kW)</string>
+    <string name="help_EcoLimits">Culoarea ecranelor de condus se schimbă la aceste puteri ale bateriei.</string>
+    <string name="label_ToastLevelNone">Niciunul</string>
+    <string name="label_ToastLevelElm">Dispozitiv</string>
+    <string name="label_ToastLevelElmCar">Toate</string>
+    <string name="label_Info">Info</string>
+
+    <string name="title_activity_settingscustom">Setări ecran personalizat</string>
+
+    <string name="title_activity_speedcontrol">Viteza medie</string>
+    <string name="button_speedcontrol">Viteză medie</string>
+    <string name="label_averageSpeed">Viteza medie</string>
+    <string name="label_TapToStart">Atinge oriunde pentru a porni sau a reseta</string>
+    <string name="message_gotfirst">Prima valoare primită…</string>
+    <string name="message_gotsecond">A doua valoare primită…</string>
+    <string name="message_waitsecond">Se așteaptă a doua valoare…</string>
+
+    <string name="title_activity_tires">Informații anvelope</string>
+    <string name="button_Tires">Anvelope</string>
+    <string name="help_PressuresMbar">Toate presiunile sunt în mbar. Presiunile se primesc doar în timpul condusului.</string>
+    <string name="label_TireSpdPresMisadaption">Neadaptare viteză-presiune</string>
+    <string name="label_TireFL">Față stânga</string>
+    <string name="label_TireFR">Față dreapta</string>
+    <string name="label_TireRL">Spate stânga</string>
+    <string name="label_TireRR">Spate dreapta</string>
+    <string name="button_Tires_write">scrie</string>
+    <string name="button_Tires_read">citește</string>
+    <string name="button_TiresSaveToA">SALVEAZĂ ÎN A</string>
+    <string name="button_TiresLoadFromA">ÎNCARCĂ DIN A</string>
+    <string name="button_TiresSaveToB">SALVEAZĂ ÎN B</string>
+    <string name="button_TiresLoadFromB">ÎNCARCĂ DIN B</string>
+    <string name="button_TiresSwapFrontRear">INVERSEAZĂ FAȚĂ-SPATE</string>
+    <string-array name="list_TireStatus">
+        <item>OK</item>
+        <item>Fără info</item>
+        <item>Supragonflat</item>
+        <item>-</item>
+        <item>Dezumflat</item>
+        <item>Dezumflat</item>
+        <item>Subgonflat</item>
+        <item>-</item>
+    </string-array>
+
+    <string name="title_activity_widget">WidgetActivity</string>
+
+    <string name="menu_Custom">Personalizat</string>
+
+    <string name="label_ClimBlowerSpeed">Turația ventilatorului din habitaclu (%)</string>
+    <string name="label_ClimACConsumption">Puterea compresorului AC (W)</string>
+    <string name="label_ClimACCompressorState">Starea compresorului AC</string>
+    <string name="label_ClimACCompressorAuth">Autorizarea compresorului AC</string>
+    <string name="label_ClimACCompressorRPM">Turația compresorului AC (rpm)</string>
+    <string name="label_ClimACCompressorVoltage">Tensiunea compresorului AC (V)</string>
+    <string name="label_ClimACCompressorTemp">Temperatura modulului compresorului AC (°C)</string>
+    <string name="label_ClimACCompressorError">Eroare compresor AC</string>
+    <string name="label_ClimACCompressorInterlock">Interblocare compresor AC</string>
+    <string name="label_FreonPressure">Presiunea agentului frigorific (bar)</string>
+    <string name="label_BCBWaterTemp">Temperatura apei BCB (°C)</string>
+    <string name="label_BCBInternalTemp">Temperatura internă BCB</string>
+    <string name="label_HeatWaterTemp">Temperatura apei din încălzitor (°C)</string>
+    <string name="label_ClimSetpoint">Valoarea țintă a climatizării (°C)</string>
+    <string name="label_FanCabinStatus">Starea ventilatorului din habitaclu</string>
+    <string name="label_ETSState">Starea sistemului termic (ETS)</string>
+    <string name="label_FanActivation">Cerere ventilator radiator</string>
+    <string name="label_EngineFanSpeedCounter">Contor turație redusă ventilator radiator</string>
+
+    <string name="button_Summary">Rezumat</string>
+    <string name="title_activity_summary">Rezumat</string>
+    <string name="label_RealSoC">Starea de încărcare reală (%)</string>
+    <string name="label_HVSoC">Starea de încărcare HV, EVC (%)</string>
+    <string name="label_Speed">Viteză</string>
+    <string name="label_Odometer">Kilometraj</string>
+    <string name="label_OutsideTemp">Temperatura exterioară (°C)</string>
+
+    <string name="navigate_up">Navighează în sus</string>
+    <string name="more_options">Mai multe opțiuni</string>
+    <string name="setting_not_set">Nesetat</string>
+    <string name="eco_state_regen">Recuperare</string>
+    <string name="eco_state_eco">Eco</string>
+    <string name="eco_state_normal">Normal</string>
+    <string name="eco_state_high">Ridicat</string>
+    <string name="eco_state_neutral">-</string>
+    <string name="gauge_power_description">Puterea bateriei %1$s, %2$s</string>
+    <string name="onboarding_welcome_title">Bun venit în CanZE</string>
+    <string name="onboarding_welcome_text">Date în timp real de la Renault ZOE sau Dacia Spring: baterie, încărcare, consum și altele, citite printr-un dongle OBD.</string>
+    <string name="onboarding_terms_title">Înainte să începi</string>
+    <string name="onboarding_terms_risk">CanZE este furnizat în starea în care se află. Îl folosești pe propriul risc: autorii nu oferă nicio garanție și nu răspund pentru daunele rezultate din utilizarea software-ului.</string>
+    <string name="onboarding_terms_driving">Conectează dongle-ul cât timp mașina este parcată și nu folosi aplicația în timpul condusului.</string>
+    <string name="onboarding_terms_full">Citește termenii completi</string>
+    <string name="onboarding_decline">Refuz</string>
+    <string name="onboarding_accept">Accept și continui</string>
+    <string name="onboarding_car_title">Ce mașină ai?</string>
+    <string name="onboarding_car_text">Datele pe care le citește CanZE depind de model.</string>
+    <string name="onboarding_detected_detail">%1$s · detectat</string>
+    <string name="onboarding_detect_title">Detectează mașina</string>
+    <string name="onboarding_detect_text">CanZE poate întreba mașina ce model este. Pornește contactul, apoi atinge Detectează.</string>
+    <string name="onboarding_detect_running">Se întreabă mașina…</string>
+    <string name="onboarding_detect_found">Găsit. Verifică modelul de mai jos și termină.</string>
+    <string name="onboarding_detect_found_pick">Bateria este cunoscută, motorul (R sau Q) nu: alege modelul tău mai jos.</string>
+    <string name="onboarding_detect_no_connection">Dongle-ul nu s-a conectat. Verifică dacă este în mufa OBD și pornit.</string>
+    <string name="onboarding_detect_no_answer">Mașina nu a răspuns. Pornește contactul și încearcă din nou, sau alege modelul mai jos.</string>
+    <string name="onboarding_detect">Detectează</string>
+    <string name="onboarding_detect_again">Încearcă din nou</string>
+    <string name="onboarding_group_zoe_ph2">ZOE FAZA 2</string>
+    <string name="onboarding_group_zoe_ph1">ZOE FAZA 1</string>
+    <string name="onboarding_car_ze50">ZE50, din 2019</string>
+    <string name="onboarding_continue">Continuă</string>
+    <string name="onboarding_back">Înapoi</string>
+    <string name="onboarding_skip">Omite</string>
+    <string name="onboarding_allow">Permite</string>
+    <string name="onboarding_permissions_title">Permite dispozitivele din apropiere</string>
+    <string name="onboarding_permissions_text">CanZE comunică cu dongle-ul prin Bluetooth. Android are nevoie de permisiunea ta pentru a-l găsi și a se conecta la el.</string>
+    <string name="onboarding_permission_nearby">Dispozitive din apropiere</string>
+    <string name="onboarding_permission_nearby_text">Găsește și conectează dongle-uri Bluetooth și BLE.</string>
+    <string name="onboarding_permission_allowed">Permis</string>
+    <string name="onboarding_permission_not_allowed">Încă nepermis</string>
+    <string name="onboarding_permission_network">Rețea locală</string>
+    <string name="onboarding_permission_network_text">Accesează un dongle Wi-Fi în propria lui rețea.</string>
+    <string name="onboarding_permission_network_later">Se solicită când alegi un dongle Wi-Fi</string>
+    <string name="onboarding_connection_title">Cum te conectezi?</string>
+    <string name="onboarding_connection_text">Alege dongle-ul din mufa OBD a mașinii tale. Îl poți schimba mai târziu în Setări.</string>
+    <string name="onboarding_group_found">GĂSITE</string>
+    <string name="onboarding_group_other">ALTE METODE</string>
+    <string name="onboarding_none_found">Niciun dongle găsit încă. Caută un dongle BLE sau asociază unul Bluetooth.</string>
+    <string name="onboarding_paired">Bluetooth, asociat · %1$s</string>
+    <string name="onboarding_search_ble">Caută dongle-uri BLE</string>
+    <string name="onboarding_wifi">Dongle Wi-Fi</string>
+    <string name="onboarding_usb">Dongle USB</string>
+    <string name="onboarding_pair_new">Asociază un dongle Bluetooth nou</string>
+    <string name="onboarding_later">Mai târziu</string>
+    <string name="onboarding_finish">Termină</string>
+    <string name="settings_car">Mașină</string>
+    <string name="settings_dongle">Dongle</string>
+    <string name="settings_not_chosen">Neales</string>
+    <string name="settings_tap_to_pick">Atinge pentru a alege</string>
+    <string name="settings_group_appearance">Aspect</string>
+    <string name="settings_group_driving">Condus</string>
+    <string name="settings_group_start">Pornire</string>
+    <string name="settings_group_connection">Conexiune</string>
+    <string name="settings_group_troubleshooting">Depanare</string>
+    <string name="settings_group_about">Despre</string>
+    <string name="settings_theme">Temă</string>
+    <string name="settings_theme_system">Sistem</string>
+    <string name="settings_theme_light">Luminoasă</string>
+    <string name="settings_theme_dark">Întunecată</string>
+    <string name="settings_theme_dynamic">Fundal</string>
+    <string name="settings_style">Stilul aplicației</string>
+    <string name="settings_style_text">Clasic păstrează filele și butoanele vechi</string>
+    <string name="settings_safe_driving">Mod condus în siguranță</string>
+    <string name="settings_safe_driving_text">Fără schimbări de ecran cât timp mașina se mișcă</string>
+    <string name="settings_limits">Limite de culoare</string>
+    <string name="settings_limits_text">Unde ecranele de condus devin galbene și roșii</string>
+    <string name="settings_distance">Distanță</string>
+    <string name="settings_km">Kilometri</string>
+    <string name="settings_miles">Mile</string>
+    <string name="settings_start_with">Pornește cu</string>
+    <string name="settings_custom_screen">Ecran personalizat</string>
+    <string name="settings_custom_screen_text">Butoanele filei Personalizat</string>
+    <string name="settings_background">Păstrează Bluetooth pornit în fundal</string>
+    <string name="settings_background_text">Jurnalizarea continuă cu ecranul stins</string>
+    <string name="settings_isotp">Folosește câmpuri ISO-TP</string>
+    <string name="settings_isotp_text">Citește mașina cu cereri pe mai multe cadre</string>
+    <string name="settings_messages">Mesaje</string>
+    <string name="settings_messages_basic">De bază</string>
+    <string name="settings_messages_dongle">Dongle</string>
+    <string name="settings_messages_car">Dongle și mașină</string>
+    <string name="settings_debug_log">Jurnal de debug</string>
+    <string name="settings_debug_log_text">Scrie un fișier jurnal pentru rapoartele de erori</string>
+    <string name="settings_field_log">Jurnal de câmpuri</string>
+    <string name="settings_field_log_text">Jurnalizează câmpurile ecranului deschis</string>
+    <string name="settings_clear_cache">Șterge datele din cache</string>
+    <string name="settings_clear_cache_title">Ștergi datele din cache?</string>
+    <string name="settings_clear_cache_text">Istoricul de încărcări salvat și valorile din cache se șterg. Setările rămân.</string>
+    <string name="settings_clear">Șterge</string>
+    <string name="settings_cancel">Anulează</string>
+    <string name="settings_done">Gata</string>
+    <string name="settings_dongle_text">Adaptorul din mufa OBD a mașinii tale</string>
+    <string name="settings_expert">EXPERT</string>
+    <string name="settings_http">Gateway HTTP</string>
+    <string name="settings_address">Adresă</string>
+    <string name="settings_limits_sheet_text">Ecranele de condus și HUD-ul își schimbă culoarea la aceste puteri ale bateriei.</string>
+    <string name="settings_eco_up_to">ECO până la</string>
+    <string name="settings_high_from">Ridicat de la</string>
+    <string name="settings_reset_limits">Resetează la %1$d / %2$d</string>
+    <string name="settings_safe_off_title">Dezactivezi condusul în siguranță?</string>
+    <string name="settings_safe_off_text">Lipsa atenției depline la trafic îți pune în pericol viața și viețile celor din jur. Cu modul condus în siguranță dezactivat, orice ecran poate fi schimbat cât timp mașina se mișcă.</string>
+    <string name="settings_turn_off">Dezactivează</string>
+    <string name="settings_keep_on">Las-o activată</string>
+    <string name="settings_background_title">Păstrezi Bluetooth pornit?</string>
+    <string name="settings_keep">Las-o activată</string>
+    <string name="settings_no_thanks">Nu, mulțumesc</string>
+</resources>

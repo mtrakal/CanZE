@@ -146,7 +146,7 @@ Tools:
 
 - Try every function on a car, with backups and restore.
 - Done: `strings_expert.xml`, `strings_reports.xml` and `strings_ddt.xml` are translated into all
-  languages (de, fr, hu and uk machine translated: native speakers should review them); lint
+  languages (de, fr, hu, nl, ro and uk machine translated: native speakers should review them); lint
   checks missing translations again.
 - Decide whether the writes need an extra step: typing the ECU name, or a car in READY with the
   parking brake on.

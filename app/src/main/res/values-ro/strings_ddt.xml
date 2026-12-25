@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="button_Ddt">Definiții DDT</string>
+    <string name="ddt_intro">Deschide definiția unui ECU (un fișier JSON din ecu.zip al DDT4All) sau tot ecu.zip și alege ECU-ul din el. CanZE nu include niciuna: licența lor nu permite acest lucru. Cererile de citire pot fi trimise. Scrierile datelor care au o cerere de citire pentru backup pot fi scrise după o confirmare; celelalte comenzi sunt doar afișate.</string>
+    <string name="ddt_open">Deschide o definiție sau ecu.zip…</string>
+    <string name="ddt_open_failed">Fișierul nu poate fi deschis: %1$s</string>
+    <string name="ddt_ecu">CAN %1$s · cereri: %2$d, dintre care de citire: %3$d</string>
+    <string name="ddt_filter">Caută cereri</string>
+    <string name="ddt_read">Citește</string>
+    <string name="ddt_reading">Se citește…</string>
+    <string name="ddt_not_sent">netrimis</string>
+    <string name="ddt_failed">Niciun răspuns: %1$s</string>
+    <string name="ddt_edit">Scrie…</string>
+    <string name="ddt_edit_text">Valorile actuale sunt completate. Schimbă ce ai nevoie; restul se scrie așa cum este.</string>
+    <string name="ddt_write">Scrie…</string>
+    <string name="ddt_cancel">Anulează</string>
+    <string name="ddt_invalid">Valoare nevalidă</string>
+    <string name="ddt_confirm_text">Valorile actuale sunt citite și păstrate ca backup (și în telefon) înainte de scriere.</string>
+    <string name="ddt_status_failed">Nescris: %1$s</string>
+    <string name="ddt_status_kept">Scris.</string>
+    <string name="ddt_status_restored">Backup-ul a fost scris înapoi.</string>
+    <string name="ddt_status_restore_failed">Backup-ul nu a putut fi scris înapoi: %1$s</string>
+    <string name="ddt_backups_hint">Deschide definiția unui ECU pentru a-i scrie înapoi backup-urile.</string>
+    <string name="ddt_archive">ECU-uri în arhivă: %1$d, afișate: %2$d</string>
+    <string name="ddt_only_zoe">Doar ZOE</string>
+    <string name="ddt_scan_hint">Citește ECU-urile mașinii pentru a le afișa doar pe ale ei (ZOE faza 1, contactul pus).</string>
+    <string name="ddt_scan">Citește mașina</string>
+    <string name="ddt_scan_again">Citește din nou</string>
+    <string name="ddt_scanning">Se citesc ECU-urile mașinii…</string>
+    <string name="ddt_scan_none">Niciun ECU nu a răspuns. Pune contactul și verifică dongle-ul (faza 2 nu este încă suportată).</string>
+    <string name="ddt_scan_found">ECU-uri în mașină: %1$d, fișiere potrivite: %2$d</string>
+    <string name="ddt_only_car">Doar mașina mea</string>
+    <string name="ddt_in_car">Se potrivește mașinii tale</string>
+    <string name="ddt_in_car_close">Cel mai apropiat de mașina ta (versiune diferită)</string>
+    <string name="ddt_entry_filter">Caută ECU-uri (nume, grup, mașină)</string>
+    <string name="ddt_choose_entry">Alt ECU din arhivă</string>
+</resources>

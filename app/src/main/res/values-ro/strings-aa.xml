@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android Auto screen strings -->
+    <string name="aa_connection_status_title">Starea conexiunii</string>
+    <string name="aa_connection_status_disconnected">Neconectat la vehicul</string>
+    <string name="aa_connection_instructions_title">Instrucțiuni</string>
+    <string name="aa_connection_instructions_text">Deschide aplicația CanZE și conectează-te la vehicul</string>
+</resources>
