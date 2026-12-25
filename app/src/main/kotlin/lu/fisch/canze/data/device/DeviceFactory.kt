@@ -1,5 +1,8 @@
 package lu.fisch.canze.data.device
 
+import android.bluetooth.BluetoothManager as SystemBluetoothManager
+import android.content.Context
+import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.data.connection.AppConnectionRestart
 import lu.fisch.canze.devices.CanSee
 import lu.fisch.canze.devices.Device
@@ -18,9 +21,12 @@ import lu.fisch.canze.domain.settings.AppSettings
 
 /** Creates the [Device] (and for an ELM327 its transport) the settings ask for. */
 class DeviceFactory(
+    private val bluetoothManager: BluetoothManager,
     private val logger: Logger = AppLog,
     private val messages: UserMessages = AppMessages,
     private val connectionRestart: ConnectionRestart = AppConnectionRestart,
+    private val context: Context? = null,
+    private val bluetooth: SystemBluetoothManager? = null,
 ) {
 
     enum class Kind { NONE, CAN_SEE, HTTP, ELM327_BLUETOOTH, ELM327_BLE, ELM327_USB, ELM327_WIFI }
@@ -64,10 +70,10 @@ class DeviceFactory(
         val address = settings.deviceAddress
         return when (kindOf(settings)) {
             Kind.NONE -> null
-            Kind.CAN_SEE -> CanSee(logger, messages, connectionRestart)
+            Kind.CAN_SEE -> CanSee(bluetoothManager, logger, messages, connectionRestart)
             Kind.HTTP -> Http(logger, messages, connectionRestart)
-            Kind.ELM327_BLUETOOTH -> ELM327(BluetoothTransport(), logger, messages, connectionRestart)
-            Kind.ELM327_BLE -> ELM327(BleTransport(address, logger), logger, messages, connectionRestart)
+            Kind.ELM327_BLUETOOTH -> ELM327(BluetoothTransport(bluetoothManager), logger, messages, connectionRestart)
+            Kind.ELM327_BLE -> ELM327(BleTransport(address, context, bluetooth, logger), logger, messages, connectionRestart)
             Kind.ELM327_USB -> ELM327(UsbTransport(address, logger), logger, messages, connectionRestart)
             Kind.ELM327_WIFI -> ELM327(WifiTransport(address, logger), logger, messages, connectionRestart)
         }

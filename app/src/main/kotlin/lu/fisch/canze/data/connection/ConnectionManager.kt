@@ -1,7 +1,6 @@
 package lu.fisch.canze.data.connection
 
 import android.bluetooth.BluetoothSocket
-import java.security.InvalidParameterException
 import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +27,7 @@ import lu.fisch.canze.interfaces.BluetoothEvent
  */
 class ConnectionManager(
     private val device: () -> Device?,
-    private val bluetooth: BluetoothLink = BluetoothManagerLink,
+    private val bluetooth: BluetoothLink,
     private val messages: UserMessages = AppMessages,
     private val logger: Logger = AppLog,
     private val background: (Runnable) -> Unit = { Thread(it).start() },
@@ -113,7 +112,7 @@ class ConnectionManager(
                     } else {
                         bluetooth.reconnect()
                     }
-                } catch (e: InvalidParameterException) {
+                } catch (e: IllegalStateException) {
                     logger.w("ConnectionManager.ensureConnected: no dongle address", e)
                     cantConnect()
                 }

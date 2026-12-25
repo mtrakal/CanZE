@@ -16,6 +16,7 @@ import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.devices.ELM327
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.messages.MessageLevel
+import lu.fisch.canze.domain.settings.BluetoothState
 import lu.fisch.canze.interfaces.BluetoothIconHandler
 
 private val connectionManager get() = CanZeApplication.container.connectionManager
@@ -29,7 +30,7 @@ private fun toast(resource: Int) = AppToast.toast(MessageLevel.ALWAYS, resource)
  * (was `configureBluetoothManager` and `configureDirectConnectionListener` of the old main activity).
  * [isHomeVisible] tells whether the main menu is shown: after a connect the device then resets its fields.
  */
-class BluetoothSetup(private val isHomeVisible: () -> Boolean, private val requestEnable: () -> Unit) {
+class BluetoothSetup(private val bluetooth: BluetoothManager, private val isHomeVisible: () -> Boolean, private val requestEnable: () -> Unit) {
     /** USB and WiFi dongles do not need any Bluetooth permission, so their listener is always set. */
     fun configureDirectConnectionListener() {
         ELM327.setDirectConnectionListener(connectionManager.connectionEvents { CanZeApplication.container.device?.init(isHomeVisible()) })
@@ -37,16 +38,13 @@ class BluetoothSetup(private val isHomeVisible: () -> Boolean, private val reque
 
     fun configureBluetoothManager() {
         // configure Bluetooth manager
-        BluetoothManager.instance.setBluetoothEvent(
-            connectionManager.connectionEvents { CanZeApplication.container.device?.init(isHomeVisible()) },
-        )
+        bluetooth.events = connectionManager.connectionEvents { CanZeApplication.container.device?.init(isHomeVisible()) }
 
         // detect hardware status
-        val state = BluetoothManager.instance.hardwareState
-        if (state == BluetoothManager.STATE_BLUETOOTH_NOT_AVAILABLE) {
-            toast("Sorry, but your device doesn't seem to have Bluetooth support!")
-        } else if (state == BluetoothManager.STATE_BLUETOOTH_NOT_ACTIVE) {
-            requestEnable()
+        when (bluetooth.state) {
+            BluetoothState.MISSING -> toast("Sorry, but your device doesn't seem to have Bluetooth support!")
+            BluetoothState.OFF -> requestEnable()
+            BluetoothState.ON -> Unit
         }
     }
 }

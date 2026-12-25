@@ -121,7 +121,7 @@ internal fun settingsViewModel(context: Context): SettingsViewModel {
     val container = CanZeApplication.container
     return SettingsViewModel(
         settings = container.settingsRepository,
-        dongles = AndroidDongleFinder(context, container.logger),
+        dongles = AndroidDongleFinder(context, container.systemBluetoothManager, container.logger),
         startupScreens = CatalogStartupScreens(context),
         app = SettingsAppInfo(appVersionInfo(context), ::storageAvailable) { clearCachedData(context) },
         messages = container.messages,

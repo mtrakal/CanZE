@@ -1,5 +1,7 @@
 package lu.fisch.canze.data.device
 
+import kotlinx.coroutines.test.TestScope
+import lu.fisch.canze.bluetooth.AndroidBluetoothManager
 import lu.fisch.canze.data.device.DeviceFactory.Kind
 import lu.fisch.canze.devices.CanSee
 import lu.fisch.canze.devices.ELM327
@@ -15,7 +17,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DeviceFactoryTest {
-    private val factory = DeviceFactory(RecordingLogger(), RecordingUserMessages())
+    private val factory = DeviceFactory(AndroidBluetoothManager(null, TestScope()), RecordingLogger(), RecordingUserMessages())
 
     private fun settings(type: String, address: String? = null) = AppSettings(
         deviceName = null,

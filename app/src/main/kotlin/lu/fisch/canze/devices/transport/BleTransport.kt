@@ -26,6 +26,7 @@ import android.bluetooth.BluetoothGatt
 import android.bluetooth.BluetoothGattCharacteristic
 import android.bluetooth.BluetoothGattConnectionSettings
 import android.bluetooth.BluetoothGattDescriptor
+import android.bluetooth.BluetoothManager
 import android.bluetooth.BluetoothProfile
 import android.bluetooth.BluetoothStatusCodes
 import android.content.Context
@@ -36,8 +37,6 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.Volatile
-import lu.fisch.canze.CanZeApplication
-import lu.fisch.canze.bluetooth.bluetoothAdapterOf
 import lu.fisch.canze.classes.trimControlChars
 import lu.fisch.canze.devices.transport.BleUart.Characteristic
 import lu.fisch.canze.domain.logging.AppLog
@@ -52,7 +51,12 @@ import lu.fisch.canze.domain.logging.Logger
  * written packet waits for its callback.
  */
 @SuppressLint("MissingPermission") // BLUETOOTH_CONNECT is requested by ComposeMainActivity, SecurityException is caught
-class BleTransport @JvmOverloads constructor(address: String?, private val logger: Logger = AppLog) : ElmTransport {
+class BleTransport(
+    address: String?,
+    private val context: Context?,
+    private val bluetooth: BluetoothManager?,
+    private val logger: Logger = AppLog,
+) : ElmTransport {
     private val macAddress: String
 
     @Volatile
@@ -159,8 +163,8 @@ class BleTransport @JvmOverloads constructor(address: String?, private val logge
     private fun connectLocked(): Boolean {
         if (isConnected) return true
         cancelled = false
-        val context = CanZeApplication.container.appContext
-        val adapter = bluetoothAdapterOf(context)
+        val context = context
+        val adapter = bluetooth?.adapter
         if (context == null || adapter == null || !adapter.isEnabled) {
             logger.w("BLE: Bluetooth not available or not enabled")
             return false

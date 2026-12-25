@@ -38,7 +38,6 @@ import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
 import lu.fisch.canze.activities.SystemUiCompat
 import lu.fisch.canze.androidauto.CanZeCarScreen
-import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.classes.AppToast
 import lu.fisch.canze.classes.DataLogger
 import lu.fisch.canze.classes.SafeDriving
@@ -122,7 +121,7 @@ class ComposeMainActivity :
     private val settingsLoader = AppSettingsLoader(this) { dataLogger }
     private val iconActions = BluetoothIconActions { settingsLoader.load() }
     private val enableBluetooth = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {}
-    private val bluetoothSetup = BluetoothSetup({ isHomeVisible }, { enableBluetooth.launch(enableBluetoothIntent()) })
+    private val bluetoothSetup = BluetoothSetup(container.bluetoothManager, { isHomeVisible }, { enableBluetooth.launch(enableBluetoothIntent()) })
     private val permissions = PermissionController(this, usesWifi = ::usesWifiDongle) { bluetoothSetup.configureBluetoothManager() }
 
     /** The configured device is the WiFi dongle (needs the local network permission on Android 17+). */
@@ -280,7 +279,7 @@ class ComposeMainActivity :
                 if (!device.usesBluetoothManager()) device.disconnect()
             }
             // disconnect the bluetooth
-            BluetoothManager.instance.disconnect()
+            container.bluetoothManager.disconnect()
         }
 
         // un-register for bluetooth changes
@@ -503,7 +502,7 @@ class ComposeMainActivity :
                 device.clearFields()
                 // USB / WiFi are not disconnected by stopAndJoin
                 if (!device.usesBluetoothManager()) device.disconnect()
-                BluetoothManager.instance.disconnect()
+                container.bluetoothManager.disconnect()
             }
             // load the screen
             permissions.check()
@@ -551,7 +550,7 @@ class ComposeMainActivity :
                 device.clearFields()
                 device.disconnect()
             }
-            BluetoothManager.instance.disconnect()
+            container.bluetoothManager.disconnect()
             val start = !container.appState.demoMode
             if (start) {
                 container.appState.demoMode = true

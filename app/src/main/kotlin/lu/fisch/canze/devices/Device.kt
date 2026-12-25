@@ -37,7 +37,6 @@ import lu.fisch.canze.actors.Fields
 import lu.fisch.canze.actors.Frame
 import lu.fisch.canze.actors.Message
 import lu.fisch.canze.actors.VirtualField
-import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.data.connection.AppConnectionRestart
 import lu.fisch.canze.database.CanzeDataSource
 import lu.fisch.canze.domain.connection.ConnectionRestart
@@ -124,17 +123,17 @@ abstract class Device(
     var lastInitProblem: String = ""
 
     /* ----------------------------------------------------------------
-     * Connection. By default a device talks through the BluetoothManager. Devices with their
-     * own transport (USB, WiFi) override these.
+     * Connection: each device says how it is connected (classic Bluetooth through the
+     * BluetoothManager, or a transport of its own).
      \ -------------------------------------------------------------- */
 
     /**
      * @return true if the connection is set up and torn down by the BluetoothManager
      */
-    open fun usesBluetoothManager(): Boolean = true
+    open fun usesBluetoothManager(): Boolean = false
 
     open val isConnected: Boolean
-        get() = BluetoothManager.instance.isConnected
+        get() = false
 
     /**
      * Open a connection that is not managed by the BluetoothManager. Blocking, never call this
@@ -142,9 +141,7 @@ abstract class Device(
      */
     open fun connect(): Boolean = this.isConnected
 
-    open fun disconnect() {
-        BluetoothManager.instance.disconnect()
-    }
+    open fun disconnect() = Unit
 
     /* ----------------------------------------------------------------
      * Abstract methods (to be implemented in each "real" device)

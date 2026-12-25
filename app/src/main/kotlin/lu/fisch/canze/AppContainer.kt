@@ -1,5 +1,6 @@
 package lu.fisch.canze
 
+import android.bluetooth.BluetoothManager as SystemBluetoothManager
 import android.content.Context
 import android.os.Build
 import android.os.Environment
@@ -13,6 +14,8 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Fields
+import lu.fisch.canze.bluetooth.AndroidBluetoothManager
+import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.data.alldata.DeviceAllDataSource
 import lu.fisch.canze.data.busrecord.DeviceBusMonitorPort
 import lu.fisch.canze.data.connection.ConnectionManager
@@ -118,6 +121,8 @@ class AppContainer(
     val dispatchers: DispatcherProvider = AppDispatchers,
     /** The application context: strings and toasts for code without an Activity; null in unit tests. */
     val appContext: Context? = null,
+    /** The phone's Bluetooth service (the adapter, BLE); null without Bluetooth and in unit tests. */
+    val systemBluetoothManager: SystemBluetoothManager? = null,
 ) {
     /** The global settings state (car, modes, toast level). */
     val appState: AppState = AppState()
@@ -223,8 +228,18 @@ class AppContainer(
     /** The stored settings; the only access to them. */
     val settingsRepository: SettingsRepository by lazy { settingsProvider(backgroundScope) }
 
+    /** The classic Bluetooth connection to the dongle (the SPP dongles and CanSee). */
+    val bluetoothManager: BluetoothManager by lazy { AndroidBluetoothManager(systemBluetoothManager, backgroundScope, logger) }
+
     val deviceFactory: DeviceFactory by lazy {
-        DeviceFactory(logger, messages, connectionRestart = { connectionManager.restart() })
+        DeviceFactory(
+            bluetoothManager,
+            logger,
+            messages,
+            connectionRestart = { connectionManager.restart() },
+            context = appContext,
+            bluetooth = systemBluetoothManager,
+        )
     }
 
     val obdRepository: ObdRepository by lazy {
@@ -253,7 +268,7 @@ class AppContainer(
     }
 
     val connectionManager: ConnectionManager by lazy {
-        ConnectionManager(device = { device }, messages = messages, logger = logger)
+        ConnectionManager(device = { device }, bluetooth = bluetoothManager, messages = messages, logger = logger)
     }
 
     /** The made-up dongle of the demo mode ([AppState.demoMode]); it reports its connection like a real one. */

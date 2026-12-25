@@ -39,11 +39,20 @@ import lu.fisch.canze.domain.messages.UserMessages
  * Created by robertfisch on 07.09.2015.
  */
 class CanSee @JvmOverloads constructor(
+    private val bluetooth: BluetoothManager,
     logger: Logger = AppLog,
     messages: UserMessages = AppMessages,
     connectionRestart: ConnectionRestart = AppConnectionRestart,
 ) : Device(logger, messages, connectionRestart) {
     private var wrongCount = 0
+
+    // the connection is the classic Bluetooth one, set up by the ConnectionManager
+    override fun usesBluetoothManager(): Boolean = true
+
+    override val isConnected: Boolean
+        get() = bluetooth.isConnected
+
+    override fun disconnect() = bluetooth.disconnect()
 
     // the actual filter
     // private int fieldIndex = 0;
@@ -52,8 +61,8 @@ class CanSee @JvmOverloads constructor(
     private fun sendAndWaitForAnswer(command: String?, waitMillis: Int, timeout: Int): String {
         // empty incoming buffer. This is necessary to ensure things get not horribly out of sync
         try {
-            while (BluetoothManager.instance.available() > 0) {
-                BluetoothManager.instance.read()
+            while (bluetooth.available() > 0) {
+                bluetooth.read()
             }
         } catch (e: IOException) {
             // ignore
@@ -62,7 +71,7 @@ class CanSee @JvmOverloads constructor(
         if (command != null) {
             // prefix fir EOM to make sure the previous command is done!
             // BluetoothManager.getInstance().write("\r\n"+command + "\r\n");
-            BluetoothManager.instance.write(command + "\n")
+            bluetooth.write(command + "\n")
         }
         // logger.d("Send > "+command);
         // wait if needed
@@ -84,8 +93,8 @@ class CanSee @JvmOverloads constructor(
         while (!stop && runtime < timeout) {
             // logger.d("Delta = "+(Calendar.getInstance().getTimeInMillis()-start));
             try {
-                if (BluetoothManager.instance.available() > 0) { // read a byte
-                    val data = BluetoothManager.instance.read()
+                if (bluetooth.available() > 0) { // read a byte
+                    val data = bluetooth.read()
                     // logger.d("Received byte:" + Integer.toHexString(data));
                     if (data != -1) { // if it is a real one
                         val ch = data.toChar() // convert it to a character

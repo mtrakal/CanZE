@@ -27,24 +27,24 @@ import lu.fisch.canze.bluetooth.BluetoothManager
  * Classic Bluetooth (SPP) transport. The connection itself is still managed by the
  * BluetoothManager singleton (connect / retry logic lives there).
  */
-class BluetoothTransport : ElmTransport {
+class BluetoothTransport(private val bluetooth: BluetoothManager) : ElmTransport {
     override fun connect(): Boolean = isConnected
 
     override fun disconnect() {
-        BluetoothManager.instance.disconnect()
+        bluetooth.disconnect()
     }
 
     override val isConnected: Boolean
-        get() = BluetoothManager.instance.isConnected
+        get() = bluetooth.isConnected
 
     @Throws(IOException::class)
-    override fun available(): Int = BluetoothManager.instance.available()
+    override fun available(): Int = bluetooth.available()
 
     @Throws(IOException::class)
-    override fun read(): Int = BluetoothManager.instance.read()
+    override fun read(): Int = bluetooth.read()
 
     override fun write(message: String) {
-        BluetoothManager.instance.write(message)
+        bluetooth.write(message)
     }
 
     override val name: String

@@ -5,7 +5,6 @@ import lu.fisch.canze.BuildConfig
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.actors.Ecus
 import lu.fisch.canze.actors.Frames
-import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.classes.Crashlytics
 import lu.fisch.canze.classes.DataLogger
 import lu.fisch.canze.database.CanzeDataSource
@@ -40,11 +39,6 @@ class AppSettingsLoader(private val context: Context, private val dataLogger: ()
             appState.debugLogMode = stored.debugLog
             appState.fieldLogMode = stored.fieldLog
             appState.toastLevel = stored.toastLevel
-
-            val btName = appState.bluetoothDeviceName
-            if (btName != null && btName.length > HTTP_PREFIX.length) {
-                BluetoothManager.instance.isDummyMode = btName.substring(0, HTTP_PREFIX.length).compareTo(HTTP_PREFIX) == 0
-            }
 
             // Set car model
             appState.car = stored.car
@@ -85,9 +79,5 @@ class AppSettingsLoader(private val context: Context, private val dataLogger: ()
                 e.printStackTrace()
             }
         }
-    }
-
-    private companion object {
-        const val HTTP_PREFIX = "HTTP"
     }
 }

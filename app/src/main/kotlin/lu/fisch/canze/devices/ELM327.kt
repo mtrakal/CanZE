@@ -50,7 +50,7 @@ import lu.fisch.canze.interfaces.BluetoothEvent
  * Main loop fir ELM
  */
 class ELM327 @JvmOverloads constructor(
-    private val transport: ElmTransport = BluetoothTransport(),
+    private val transport: ElmTransport,
     logger: Logger = AppLog,
     messages: UserMessages = AppMessages,
     connectionRestart: ConnectionRestart = AppConnectionRestart,

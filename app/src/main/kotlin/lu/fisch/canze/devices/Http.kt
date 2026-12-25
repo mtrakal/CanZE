@@ -45,6 +45,16 @@ class Http @JvmOverloads constructor(
 ) : Device(logger, messages, connectionRestart) {
     private var urlLeader: String? = null
 
+    // every request is a plain HTTP call: nothing to connect
+    override fun usesBluetoothManager(): Boolean = false
+
+    override val isConnected: Boolean
+        get() = true
+
+    override fun connect(): Boolean = true
+
+    override fun disconnect() = Unit
+
     private fun sendAndWaitForAnswer(command: String?, waitMillis: Int, timeout: Int): String {
         val result: String
 

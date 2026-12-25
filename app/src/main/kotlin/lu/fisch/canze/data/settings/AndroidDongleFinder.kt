@@ -4,6 +4,7 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager
 import android.bluetooth.le.ScanCallback
 import android.bluetooth.le.ScanResult
 import android.content.Context
@@ -17,7 +18,6 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import lu.fisch.canze.devices.transport.UsbTransport
-import lu.fisch.canze.bluetooth.bluetoothAdapterOf
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.settings.BleDongle
 import lu.fisch.canze.domain.settings.BleScanFailedException
@@ -27,11 +27,11 @@ import lu.fisch.canze.domain.settings.SettingChoice
 
 /** [DongleFinder] on the phone's Bluetooth adapter and USB host (as `SettingsActivity` did it). */
 @SuppressLint("MissingPermission") // ComposeMainActivity asks for the Bluetooth permissions before it opens the settings; scans check [canScan]
-class AndroidDongleFinder(context: Context, private val logger: Logger) : DongleFinder {
+class AndroidDongleFinder(context: Context, private val bluetooth: BluetoothManager?, private val logger: Logger) : DongleFinder {
     private val context = context.applicationContext
 
     private val adapter: BluetoothAdapter?
-        get() = bluetoothAdapterOf(context)
+        get() = bluetooth?.adapter
 
     override fun bluetoothState(): BluetoothState {
         val adapter = adapter

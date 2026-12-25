@@ -1,6 +1,7 @@
 package lu.fisch.canze
 
 import android.app.Application
+import android.bluetooth.BluetoothManager
 import lu.fisch.canze.data.logging.AndroidLogger
 import lu.fisch.canze.data.settings.DataStoreSettingsRepository
 import lu.fisch.canze.domain.logging.AppLog
@@ -13,7 +14,11 @@ class CanZeApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         AppLog.init(AndroidLogger())
-        current = AppContainer({ scope -> DataStoreSettingsRepository.create(this, AppLog, scope) }, appContext = this)
+        current = AppContainer(
+            { scope -> DataStoreSettingsRepository.create(this, AppLog, scope) },
+            appContext = this,
+            systemBluetoothManager = getSystemService(BluetoothManager::class.java),
+        )
     }
 
     companion object {
