@@ -1,6 +1,6 @@
 package lu.fisch.canze.data.connection
 
-/** The classic Bluetooth connection, set up and torn down by the [BluetoothManager]. */
+/** The classic Bluetooth connection, as the ConnectionManager uses it (see `lu.fisch.canze.bluetooth.BluetoothManager`). */
 interface BluetoothLink {
     /** Connects (and keeps reconnecting) to [address]. */
     fun connect(address: String?, secure: Boolean)
@@ -10,5 +10,3 @@ interface BluetoothLink {
 
     fun disconnect()
 }
-
-/** [BluetoothLink] over the app-wide [BluetoothManager]. */

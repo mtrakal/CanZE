@@ -23,6 +23,7 @@ package lu.fisch.canze.bluetooth
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothManager as SystemBluetoothManager
 import android.bluetooth.BluetoothSocket
 import java.io.IOException
 import java.io.InputStream
@@ -37,18 +38,14 @@ import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
 import lu.fisch.canze.domain.settings.BluetoothState
 import lu.fisch.canze.interfaces.BluetoothEvent
-import android.bluetooth.BluetoothManager as SystemBluetoothManager
 
 /**
  * [BluetoothManager] on the phone's Bluetooth ([system], null without Bluetooth). A failed connect is
  * tried again every [RETRY_DELAY_MS] in [scope] until it connects or [disconnect] is called.
  */
 @SuppressLint("MissingPermission") // BLUETOOTH_CONNECT is asked for by ComposeMainActivity, a SecurityException is caught
-class AndroidBluetoothManager(
-    private val system: SystemBluetoothManager?,
-    private val scope: CoroutineScope,
-    private val logger: Logger = AppLog,
-) : BluetoothManager {
+class AndroidBluetoothManager(private val system: SystemBluetoothManager?, private val scope: CoroutineScope, private val logger: Logger = AppLog) :
+    BluetoothManager {
     @Volatile
     private var socket: BluetoothSocket? = null
 

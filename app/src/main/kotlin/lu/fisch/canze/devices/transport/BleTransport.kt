@@ -51,12 +51,8 @@ import lu.fisch.canze.domain.logging.Logger
  * written packet waits for its callback.
  */
 @SuppressLint("MissingPermission") // BLUETOOTH_CONNECT is requested by ComposeMainActivity, SecurityException is caught
-class BleTransport(
-    address: String?,
-    private val context: Context?,
-    private val bluetooth: BluetoothManager?,
-    private val logger: Logger = AppLog,
-) : ElmTransport {
+class BleTransport(address: String?, private val context: Context?, private val bluetooth: BluetoothManager?, private val logger: Logger = AppLog) :
+    ElmTransport {
     private val macAddress: String
 
     @Volatile
