@@ -34,7 +34,9 @@ PHONE = [
 
 # the large screens of PlayStoreScreenshotTest
 TABLET = ["Play_tablet_driving", "Play_tablet_battery"]
-FOLDABLE_SCREENS = ["Play_foldable_driving", "Play_foldable_battery"]
+# Google Play wants an unfolded 1:1 and 4:3 one and a 10:16 one of the outer screen; they are rendered taller
+# and cut from the bottom to that width:height ratio, which also drops the debug line
+FOLDABLE_SCREENS = [("Play_foldable_square_driving", 1, 1), ("Play_foldable_4x3_battery", 4, 3), ("Play_foldable_outer_battery", 10, 16)]
 
 # the debug line and the padding below it: about 38 dp, in pixels of each density
 CUT_420_DPI = 100
@@ -73,11 +75,26 @@ def copy(names: list[str], target: Path, cut: int) -> None:
         print(f"{target.relative_to(ROOT)}/{index}.png  {name}  {cropped.size[0]}x{cropped.size[1]}")
 
 
+def copy_ratio(screens: list[tuple[str, int, int]], target: Path, debug_line: int) -> None:
+    target.mkdir(parents=True, exist_ok=True)
+    for old in target.glob("*.png"):
+        old.unlink()
+    for index, (name, width, height) in enumerate(screens, start=1):
+        image = Image.open(SOURCE / f"{name}.png").convert("RGB")
+        new_height = image.width * height // width
+        assert image.width * height % width == 0 and new_height <= image.height - debug_line, (name, image.size)
+        cropped = image.crop((0, 0, image.width, new_height))
+        # Google Play (foldables): each side 960..3840 px
+        assert 960 <= min(cropped.size) and max(cropped.size) <= 3840, cropped.size
+        cropped.save(target / f"{index}.png", optimize=True)
+        print(f"{target.relative_to(ROOT)}/{index}.png  {name}  {cropped.size[0]}x{cropped.size[1]}")
+
+
 def main() -> None:
     copy(PHONE, GRAPHICS / "phone-screenshots", CUT_420_DPI)
     copy(TABLET, GRAPHICS / "tablet-screenshots", CUT_480_DPI)
     copy(TABLET, GRAPHICS / "large-tablet-screenshots", CUT_480_DPI)
-    copy(FOLDABLE_SCREENS, FOLDABLE, CUT_420_DPI)
+    copy_ratio(FOLDABLE_SCREENS, FOLDABLE, CUT_420_DPI)
 
 
 if __name__ == "__main__":

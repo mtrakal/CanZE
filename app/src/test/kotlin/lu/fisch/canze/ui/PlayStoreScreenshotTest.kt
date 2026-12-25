@@ -29,7 +29,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The large screen screenshots of the Google Play listing (dark modern style, like the phone ones):
- * an unfolded foldable and a 7 inch tablet held upright. `tools/play_screenshots.py` copies them into the
+ * a foldable (unfolded 1:1 and 4:3, the outer screen 10:16) and a 7 inch tablet held upright. `tools/play_screenshots.py` copies them into the
  * listing.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -66,12 +66,16 @@ class PlayStoreScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = FOLDABLE)
-    fun drivingFoldable() = driving("Play_foldable_driving")
+    @Config(qualifiers = FOLDABLE_SQUARE)
+    fun drivingFoldableSquare() = driving("Play_foldable_square_driving")
 
     @Test
-    @Config(qualifiers = FOLDABLE)
-    fun batteryFoldable() = battery("Play_foldable_battery")
+    @Config(qualifiers = FOLDABLE_4_3)
+    fun batteryFoldable43() = battery("Play_foldable_4x3_battery")
+
+    @Test
+    @Config(qualifiers = FOLDABLE_OUTER)
+    fun batteryFoldableOuter() = battery("Play_foldable_outer_battery")
 
     @Test
     @Config(qualifiers = TABLET_PORTRAIT)
@@ -84,6 +88,19 @@ class PlayStoreScreenshotTest {
     private companion object {
         /** A 7 inch tablet held upright: 1800 x 2880 px. */
         const val TABLET_PORTRAIT = "w600dp-h960dp-xxhdpi"
+
+        /**
+         * Unfolded, 1:1 after the cut: 1890 x 1890 px. Google Play wants for foldables an unfolded 1:1 and 4:3 screenshot
+         * and a 10:16 one of the outer screen. Each is rendered 40 dp taller: `tools/play_screenshots.py` cuts the debug
+         * line off down to the ratio.
+         */
+        const val FOLDABLE_SQUARE = "w720dp-h760dp-420dpi"
+
+        /** Unfolded, 4:3 after the cut: 2100 x 1575 px. */
+        const val FOLDABLE_4_3 = "w800dp-h640dp-420dpi"
+
+        /** The outer screen held upright, 10:16 after the cut: 1200 x 1920 px. */
+        const val FOLDABLE_OUTER = "w400dp-h680dp-xxhdpi"
 
         val drivingSample = DrivingValues(
             dcPowerOut = 12.0,
