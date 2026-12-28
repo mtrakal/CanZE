@@ -1,0 +1,8 @@
+CanZE 2.0.9, a CanZE új generációja
+• A kezdeti beállítás teszteli az OBD dongle-t: működik-e és milyen gyors
+• Az ELM327 teszt méri a dongle sebességét, és hogy bírja-e a teljes CAN buszt
+• Gyorsabb BLE dongle-ök
+• Román és holland fordítás
+• A dongle cseréje a beállításokban lezárja a régi kapcsolatot
+• A beállítások azonnal megnyílnak, akkor is, ha a dongle hatótávon kívül van
+• Bluetooth: nincs lefagyás kapcsolatvesztéskor, nincs végtelen csatlakozás

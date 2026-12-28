@@ -1,0 +1,8 @@
+CanZE 2.0.9, the new generation of CanZE
+• Onboarding tests your OBD dongle: does it work and how fast
+• The ELM327 test measures the dongle speed and whether it keeps up with the whole CAN bus
+• Faster BLE dongles
+• Romanian and Dutch translations
+• Changing the dongle in the settings closes the old connection
+• Settings open at once when the dongle is out of range
+• Bluetooth: no freezes when the link drops, no endless connect attempts
