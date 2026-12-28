@@ -33,6 +33,7 @@ import kotlin.concurrent.Volatile
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import lu.fisch.canze.domain.logging.AppLog
 import lu.fisch.canze.domain.logging.Logger
@@ -67,6 +68,10 @@ class AndroidBluetoothManager(
     @Volatile
     private var retryJob: Job? = null
     private val retryLock = Any()
+
+    /** True while the retry job connects (a connect from outside then waits for it); false while it only waits. */
+    @Volatile
+    private var retryConnecting = false
 
     /** False after [disconnect]: no more retries, a connect in progress gives up. */
     @Volatile
@@ -110,7 +115,20 @@ class AndroidBluetoothManager(
 
     /** Connects; [fromRetry] when the retry job itself connects (it is "in progress" then). */
     private fun connect(address: String?, secure: Boolean, fromRetry: Boolean) {
-        val busy = synchronized(retryLock) { !fromRetry && retryJob?.isActive == true }
+        val busy = !fromRetry && synchronized(retryLock) {
+            when {
+                retryJob?.isActive != true -> false
+
+                retryConnecting -> true
+
+                else -> {
+                    // the retry only waits: this connect (maybe to another dongle) goes first, at once
+                    retryJob?.cancel()
+                    retryJob = null
+                    false
+                }
+            }
+        }
         when {
             busy -> logger.i(LOG_PREFIX + "aborting connect (another one is in progress ...)")
 
@@ -122,8 +140,9 @@ class AndroidBluetoothManager(
                 lastSecure = secure
                 if (!tryConnect(address, secure)) {
                     closeSocket()
-                    // no retry after a disconnect (it cancels the retry and closes the socket of a connect in progress)
-                    if (retry) scheduleRetry(address, secure, fromRetry)
+                    // no retry after a disconnect (it cancels the retry and closes the socket of a connect in progress),
+                    // nor without an address (the first start, no dongle chosen yet): it would hold up the connect to the dongle
+                    if (retry && !address.isNullOrEmpty()) scheduleRetry(address, secure, fromRetry)
                 }
             }
         }
@@ -207,7 +226,13 @@ class AndroidBluetoothManager(
             logger.i(LOG_PREFIX + "Starting new try")
             retryJob = scope.launch {
                 delay(RETRY_DELAY_MS)
-                connect(address, secure, fromRetry = true)
+                // a connect from outside cancels a retry that only waits, not one that connects
+                if (!synchronized(retryLock) { isActive.also { if (it) retryConnecting = true } }) return@launch
+                try {
+                    connect(address, secure, fromRetry = true)
+                } finally {
+                    retryConnecting = false
+                }
             }
         } else {
             logger.d(LOG_PREFIX + "Another try is still running --> abort this one")

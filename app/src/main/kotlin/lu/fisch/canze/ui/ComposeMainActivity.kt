@@ -465,12 +465,13 @@ class ComposeMainActivity :
     private suspend fun checkDongle(): DongleCheck =
         CheckDongleUseCase(container.dongleTestPort, container.dongleSpeedRecorder, container.dispatchers, ::connectForDetection)()
 
-    /** Loads the dongle saved on the connection step and waits for it (the connection runs on its own thread). */
+    /** Loads the dongle saved on the connection step and waits for it (the connection runs on the connection lane). */
     private suspend fun connectForDetection(): Boolean {
         withContext(container.dispatchers.main) {
             settingsLoader.load()
             if (permissions.hasBluetoothAccess()) bluetoothSetup.configureBluetoothManager()
-            if (container.device?.isConnected != true) container.connectionManager.connect()
+            // a classic Bluetooth connect blocks (one socket type after another): never on the main thread
+            if (container.device?.isConnected != true) onConnectionLane { container.connectionManager.connect() }
         }
         return withTimeoutOrNull(DETECT_CONNECT_TIMEOUT_MS) {
             while (container.device?.isConnected != true) delay(DETECT_CONNECT_POLL_MS)

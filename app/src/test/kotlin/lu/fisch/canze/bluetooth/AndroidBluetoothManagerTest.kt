@@ -51,6 +51,35 @@ class AndroidBluetoothManagerTest :
             tries() shouldHaveSize 3
         }
 
+        should("not try again without a device address (the first start, no dongle chosen yet)") {
+            val scope = TestScope()
+            val logger = RecordingLogger()
+            val bluetooth = AndroidBluetoothManager(null, scope, logger)
+
+            bluetooth.connect(null, secure = true)
+            scope.advanceTimeBy(10_000)
+
+            logger.lines.filter { "Connect failed" in it } shouldHaveSize 1
+            logger.lines.filter { "Starting new try" in it } shouldHaveSize 0
+        }
+
+        should("connect at once while a retry only waits, also to another dongle") {
+            val scope = TestScope()
+            val logger = RecordingLogger()
+            val bluetooth = AndroidBluetoothManager(null, scope, logger)
+
+            bluetooth.connect("AA:BB:CC:DD:EE:FF", secure = true)
+            scope.advanceTimeBy(500)
+            bluetooth.connect("11:22:33:44:55:66", secure = true)
+
+            logger.lines.filter { "aborting connect" in it } shouldHaveSize 0
+            logger.lines.filter { "Connect failed" in it } shouldHaveSize 2
+            // one retry is left, the one of the last connect
+            scope.advanceTimeBy(2_500)
+            logger.lines.filter { "Connect failed" in it } shouldHaveSize 3
+            bluetooth.disconnect()
+        }
+
         should("close a socket that does not connect in time, and go on with the next socket type") {
             val scope = TestScope()
             val logger = RecordingLogger()
