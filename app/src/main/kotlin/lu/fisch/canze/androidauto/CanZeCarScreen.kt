@@ -49,7 +49,8 @@ import lu.fisch.canze.R
 /**
  * The CanZE screen of Android Auto (plan 3): one of the three dashboards (Driving, Battery,
  * Charging) as a pane, the other two as its actions; a welcome list until the dongle is connected,
- * data arrived or the demo runs. A new template only when the shown content changed.
+ * data arrived or the demo runs. A new template only when the shown content changed. The screen connects the dongle
+ * itself ([AaConnection]): nothing is to be done on the phone while driving.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CanZeCarScreen(
@@ -57,17 +58,21 @@ class CanZeCarScreen(
     private val source: AaDashboardSource = defaultSource(),
     connected: Flow<Boolean> = CanZeApplication.container.connectionManager.state.map { CanZeApplication.container.device?.isConnected == true },
     private val demo: () -> Boolean = { CanZeApplication.container.appState.demoMode },
+    private val connection: AaConnection = AaConnection(carContext),
 ) : Screen(carContext) {
 
     private val panel = MutableStateFlow(AaPanel.DRIVING)
     private var pane: AaPane? = null
     private var isConnected = false
     private var lastShown: Shown? = null
+    private var configured = true
 
     init {
         lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStart(owner: LifecycleOwner) {
                 startedScreens++
+                configured = connection.configured()
+                connection.connect()
             }
 
             override fun onStop(owner: LifecycleOwner) {
@@ -76,6 +81,7 @@ class CanZeCarScreen(
 
             override fun onDestroy(owner: LifecycleOwner) {
                 source.clear()
+                connection.end()
             }
         })
         lifecycleScope.launch {
@@ -116,21 +122,28 @@ class CanZeCarScreen(
         return if (apiLevel() >= HEADER_API_LEVEL) template.setHeader(header(title)).build() else template.legacyHeader(title).build()
     }
 
-    /** No dongle, no data, no demo: how to connect. */
+    /** No dongle, no data, no demo: the connection state, connect again, the demo. Nothing asks for the phone. */
     private fun welcome(): Template {
         val list = ItemList.Builder()
-            .addItem(row(R.string.aa_connection_status_title, R.string.aa_connection_status_disconnected))
-            .addItem(row(R.string.aa_connection_instructions_title, R.string.aa_connection_instructions_text))
-            .build()
+        welcomeRows(configured).forEach { item ->
+            val row = row(item.title, item.text)
+            list.addItem(
+                when (item) {
+                    WelcomeRow.STATUS_CONNECTING, WelcomeRow.STATUS_NO_DONGLE -> row.build()
+                    WelcomeRow.CONNECT_AGAIN -> row.setOnClickListener { connection.connect() }.build()
+                    WelcomeRow.DEMO -> row.setOnClickListener { connection.startDemo() }.build()
+                },
+            )
+        }
         val title = title(carContext.getString(R.string.app_name))
-        val template = ListTemplate.Builder().setSingleList(list)
+        val template = ListTemplate.Builder().setSingleList(list.build())
         return if (apiLevel() >= HEADER_API_LEVEL) template.setHeader(header(title)).build() else template.legacyHeader(title).build()
     }
 
     /** The title with the app icon (car API level 7+). */
     private fun header(title: String): Header = Header.Builder().setTitle(title).setStartHeaderAction(Action.APP_ICON).build()
 
-    private fun row(title: Int, text: Int): Row = Row.Builder().setTitle(carContext.getString(title)).addText(carContext.getString(text)).build()
+    private fun row(title: Int, text: Int): Row.Builder = Row.Builder().setTitle(carContext.getString(title)).addText(carContext.getString(text))
 
     private fun title(text: String): String = if (demo()) text + " " + carContext.getString(R.string.aa_demo_badge) else text
 
@@ -179,6 +192,13 @@ class CanZeCarScreen(
         val isActive: Boolean
             get() = startedScreens > 0
 
+        /** The rows of the welcome list: with a chosen dongle it is connecting (and can be tried again), the demo always. */
+        internal fun welcomeRows(configured: Boolean): List<WelcomeRow> = if (configured) {
+            listOf(WelcomeRow.STATUS_CONNECTING, WelcomeRow.CONNECT_AGAIN, WelcomeRow.DEMO)
+        } else {
+            listOf(WelcomeRow.STATUS_NO_DONGLE, WelcomeRow.DEMO)
+        }
+
         /** A pane with at least one value (a dongle may send without the connection state knowing yet). */
         internal fun hasValues(pane: AaPane): Boolean = pane.rows.any { it.title != "-" }
 
@@ -193,4 +213,12 @@ class CanZeCarScreen(
             return AaDashboardSource(container.obdRepository, container.settingsRepository, container.currentCar, container.milesMode())
         }
     }
+}
+
+/** A row of the welcome list of the car screen. */
+internal enum class WelcomeRow(val title: Int, val text: Int) {
+    STATUS_CONNECTING(R.string.aa_connection_status_title, R.string.aa_connection_status_connecting),
+    STATUS_NO_DONGLE(R.string.aa_connection_status_title, R.string.aa_connection_status_no_dongle),
+    CONNECT_AGAIN(R.string.aa_connect_again_title, R.string.aa_connect_again_text),
+    DEMO(R.string.aa_demo_title, R.string.aa_demo_text),
 }

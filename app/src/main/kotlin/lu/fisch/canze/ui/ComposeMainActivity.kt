@@ -1,11 +1,9 @@
 package lu.fisch.canze.ui
 
 import android.app.AlertDialog
-import android.bluetooth.BluetoothDevice
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.res.Configuration
 import android.content.res.Resources.Theme
 import android.hardware.usb.UsbManager
@@ -71,12 +69,12 @@ import lu.fisch.canze.ui.home.ModernHomeRoute
 import lu.fisch.canze.ui.main.AppFieldRegistrar
 import lu.fisch.canze.ui.main.AppSettingsLoader
 import lu.fisch.canze.ui.main.BluetoothIconActions
-import lu.fisch.canze.ui.main.BluetoothLossReceiver
 import lu.fisch.canze.ui.main.BluetoothSetup
 import lu.fisch.canze.ui.main.DebugConsoleHolder
 import lu.fisch.canze.ui.main.MainViewModel
 import lu.fisch.canze.ui.main.PermissionController
 import lu.fisch.canze.ui.main.enableBluetoothIntent
+import lu.fisch.canze.ui.main.switchDemo
 import lu.fisch.canze.ui.navigation.CanzeNavigation
 import lu.fisch.canze.ui.navigation.Screen
 import lu.fisch.canze.ui.navigation.ScreenCatalog
@@ -132,7 +130,6 @@ class ComposeMainActivity :
         val factory = container.deviceFactory
         return container.device != null && factory.kindOf(container.settingsRepository.load()) == DeviceFactory.Kind.ELM327_WIFI
     }
-    private val lossReceiver = BluetoothLossReceiver { isFinishing }
     private val navigator = ScreenNavigator(onOpened = ::entryOpened, onClosed = ::entryClosed)
 
     /** Between resume and pause. */
@@ -202,9 +199,6 @@ class ComposeMainActivity :
 
         // setup cleaning (once every hour)
         Handler(Looper.getMainLooper()).postDelayed({ CanzeDataSource.instance?.cleanUp() }, CLEANUP_DELAY_MS)
-
-        // register for bluetooth changes
-        registerReceiver(lossReceiver, IntentFilter(BluetoothDevice.ACTION_ACL_DISCONNECTED))
 
         // load fields from static code
         AppLog.d("Loaded fields: " + container.fields.size())
@@ -281,12 +275,10 @@ class ComposeMainActivity :
                 // USB / WiFi are not disconnected by stopAndJoin
                 if (!device.usesBluetoothManager()) device.disconnect()
             }
-            // disconnect the bluetooth
-            container.bluetoothManager.disconnect()
+            // disconnect the bluetooth, unless Android Auto shows CanZE: it keeps the dongle
+            if (!CanZeCarScreen.isActive) container.bluetoothManager.disconnect()
         }
 
-        // un-register for bluetooth changes
-        unregisterReceiver(lossReceiver)
         container.unbindActivity(this)
         super.onDestroy()
     }
@@ -556,24 +548,8 @@ class ComposeMainActivity :
         viewModel.busy = true
         container.bluetoothManager.cancelConnect()
         onConnectionLane {
-            container.device?.let { device ->
-                device.stopAndJoin()
-                device.clearFields()
-                device.disconnect()
-            }
-            container.bluetoothManager.disconnect()
             val start = !container.appState.demoMode
-            if (start) {
-                container.appState.demoMode = true
-            } else {
-                // still in demo mode: putting the stored values back writes nothing to the history
-                val fields = container.fields
-                for (i in 0..<fields.size()) {
-                    val field = fields.get(i)
-                    field?.setCalculatedValue(CanzeDataSource.instance?.getLast(field.sID) ?: Double.NaN)
-                }
-                container.appState.demoMode = false
-            }
+            switchDemo(container, start)
             runOnUiThread {
                 Toast.makeText(this, if (start) R.string.demo_started else R.string.demo_stopped, Toast.LENGTH_SHORT).show()
                 viewModel.demoActive = start

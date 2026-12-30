@@ -5,6 +5,7 @@ import android.os.Looper
 import androidx.car.app.OnDoneCallback
 import androidx.car.app.model.ListTemplate
 import androidx.car.app.model.PaneTemplate
+import androidx.car.app.model.Row
 import androidx.car.app.testing.TestCarContext
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,6 +42,23 @@ class CanZeCarScreenTest {
         idle()
 
         assertTrue(screen.onGetTemplate() is ListTemplate)
+    }
+
+    @Test
+    fun welcomeOffersConnectAgainAndTheDemoWithoutSendingToThePhone() {
+        idle()
+
+        val rows = requireNotNull((screen.onGetTemplate() as ListTemplate).singleList).items.map { it as Row }
+
+        assertEquals(listOf("Connection status", "Connect again", "Demo"), rows.map { it.title.toString() })
+        assertEquals("Connecting to the OBD dongle…", rows.first().texts.single().toString())
+        assertTrue(rows.drop(1).all { it.onClickDelegate != null })
+        assertTrue(rows.none { row -> row.texts.any { "app" in it.toString() } })
+    }
+
+    @Test
+    fun withoutAChosenDongleOnlyTheDemo() {
+        assertEquals(listOf(WelcomeRow.STATUS_NO_DONGLE, WelcomeRow.DEMO), CanZeCarScreen.welcomeRows(configured = false))
     }
 
     @Test

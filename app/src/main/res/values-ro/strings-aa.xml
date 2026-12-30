@@ -2,7 +2,10 @@
 <resources>
     <!-- Android Auto screen strings -->
     <string name="aa_connection_status_title">Starea conexiunii</string>
-    <string name="aa_connection_status_disconnected">Neconectat la vehicul</string>
-    <string name="aa_connection_instructions_title">Instrucțiuni</string>
-    <string name="aa_connection_instructions_text">Deschide aplicația CanZE și conectează-te la vehicul</string>
+    <string name="aa_connection_status_connecting">Conectare la dongle-ul OBD…</string>
+    <string name="aa_connection_status_no_dongle">Niciun dongle OBD ales în CanZE</string>
+    <string name="aa_connect_again_title">Reconectează</string>
+    <string name="aa_connect_again_text">Încearcă din nou dongle-ul OBD</string>
+    <string name="aa_demo_title">Demo</string>
+    <string name="aa_demo_text">Valori inventate, nu se salvează nimic</string>
 </resources>

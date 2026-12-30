@@ -2,7 +2,10 @@
 <resources>
     <!-- Android Auto screen strings - Hungarian -->
     <string name="aa_connection_status_title">Kapcsolat állapota</string>
-    <string name="aa_connection_status_disconnected">Nincs csatlakozva a járműhöz</string>
-    <string name="aa_connection_instructions_title">Útmutató</string>
-    <string name="aa_connection_instructions_text">Nyissa meg a CanZE alkalmazást és csatlakozzon a járművéhez</string>
+    <string name="aa_connection_status_connecting">Csatlakozás az OBD donglehoz…</string>
+    <string name="aa_connection_status_no_dongle">Nincs OBD dongle kiválasztva a CanZE-ben</string>
+    <string name="aa_connect_again_title">Újracsatlakozás</string>
+    <string name="aa_connect_again_text">Még egyszer megpróbálja az OBD donglet</string>
+    <string name="aa_demo_title">Bemutató</string>
+    <string name="aa_demo_text">Kitalált értékek, semmi sem kerül mentésre</string>
 </resources>

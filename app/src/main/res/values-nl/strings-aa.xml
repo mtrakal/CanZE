@@ -2,7 +2,10 @@
 <resources>
     <!-- Android Auto screen strings -->
     <string name="aa_connection_status_title">Verbindingsstatus</string>
-    <string name="aa_connection_status_disconnected">Niet verbonden met het voertuig</string>
-    <string name="aa_connection_instructions_title">Instructies</string>
-    <string name="aa_connection_instructions_text">Open de CanZE-app en maak verbinding met je voertuig</string>
+    <string name="aa_connection_status_connecting">Verbinden met de OBD-dongle…</string>
+    <string name="aa_connection_status_no_dongle">Geen OBD-dongle gekozen in CanZE</string>
+    <string name="aa_connect_again_title">Opnieuw verbinden</string>
+    <string name="aa_connect_again_text">Probeert de OBD-dongle nog een keer</string>
+    <string name="aa_demo_title">Demo</string>
+    <string name="aa_demo_text">Verzonnen waarden, er wordt niets opgeslagen</string>
 </resources>

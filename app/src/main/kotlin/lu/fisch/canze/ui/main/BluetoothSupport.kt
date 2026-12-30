@@ -10,6 +10,7 @@ import android.content.Intent
 import kotlinx.coroutines.launch
 import lu.fisch.canze.CanZeApplication
 import lu.fisch.canze.R
+import lu.fisch.canze.androidauto.CanZeCarScreen
 import lu.fisch.canze.bluetooth.BluetoothManager
 import lu.fisch.canze.classes.AppStrings
 import lu.fisch.canze.classes.AppToast
@@ -54,7 +55,8 @@ fun enableBluetoothIntent() = Intent(BluetoothAdapter.ACTION_REQUEST_ENABLE)
 
 /**
  * The classic Bluetooth connection was lost (the dongle went away): stop the poller, tell the user
- * and reconnect if the app is in the foreground or the background mode is on.
+ * and reconnect if the app is in the foreground, the background mode is on or Android Auto shows CanZE. Registered
+ * once for the whole app (also without an activity, for Android Auto); [isFinishing]: no toast (no activity shown).
  */
 class BluetoothLossReceiver(private val isFinishing: () -> Boolean) : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent) {
@@ -79,7 +81,8 @@ class BluetoothLossReceiver(private val isFinishing: () -> Boolean) : BroadcastR
         }
 
         // reconnect in the foreground or in the background mode
-        if (appContext?.let(::isInForeground) == true || CanZeApplication.container.appState.bluetoothBackgroundMode) {
+        // while Android Auto shows CanZE it is as in the background mode: the car screen has no other way to the dongle
+        if (appContext?.let(::isInForeground) == true || CanZeApplication.container.appState.bluetoothBackgroundMode || CanZeCarScreen.isActive) {
             connectionManager.connect()
         } else {
             toast("CanZE is sleeping ...")

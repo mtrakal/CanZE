@@ -2,7 +2,10 @@
 <resources>
     <!-- Android Auto screen strings -->
     <string name="aa_connection_status_title">Stav připojení</string>
-    <string name="aa_connection_status_disconnected">Nepřipojeno k vozidlu</string>
-    <string name="aa_connection_instructions_title">Instrukce</string>
-    <string name="aa_connection_instructions_text">Otevřete aplikaci CanZE a připojte se k vozidlu</string>
+    <string name="aa_connection_status_connecting">Připojuji OBD dongle…</string>
+    <string name="aa_connection_status_no_dongle">V CanZE není vybraný OBD dongle</string>
+    <string name="aa_connect_again_title">Připojit znovu</string>
+    <string name="aa_connect_again_text">Zkusí OBD dongle ještě jednou</string>
+    <string name="aa_demo_title">Ukázka</string>
+    <string name="aa_demo_text">Smyšlené hodnoty, nic se neukládá</string>
 </resources>
