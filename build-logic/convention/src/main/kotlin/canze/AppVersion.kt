@@ -10,7 +10,7 @@ package canze
 object AppVersion {
     const val MAJOR = 2
     const val MINOR = 0
-    const val PATCH = 9
+    const val PATCH = 10
 
     const val NAME = "$MAJOR.$MINOR.$PATCH"
 

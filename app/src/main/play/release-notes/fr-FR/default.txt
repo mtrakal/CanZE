@@ -1,8 +1,8 @@
-CanZE 2.0.9, la nouvelle génération de CanZE
+CanZE 2.0.10, la nouvelle génération de CanZE
+• Android Auto connecte le dongle tout seul, avec une démo
 • L'assistant de démarrage teste le dongle OBD : fonctionne-t-il et à quelle vitesse
 • Le test ELM327 mesure la vitesse du dongle et s'il suit tout le bus CAN
 • Dongles BLE plus rapides
 • Traductions roumaine et néerlandaise
-• Changer de dongle dans les réglages ferme l'ancienne connexion
 • Les réglages s'ouvrent tout de suite, même dongle hors de portée
 • Bluetooth : plus de blocage à la perte de connexion ni de connexion sans fin
